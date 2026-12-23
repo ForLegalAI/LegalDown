@@ -917,11 +917,19 @@ HTML-style comments are valid in LegalDown and MUST be stripped from all rendere
 # Limitation of Liability {#liability-limitations}
 ```
 
+A comment MUST be closed, and a comment that begins a line MUST NOT be followed by text. CommonMark treats a line that begins with `<!--` (after at most three spaces) as the start of an HTML block, which runs to the end of the line holding the next `-->`, or, when there is none, to the end of the document or of the enclosing list item or block quote. Everything in that block is left out of the output. A mistake in a comment can therefore remove a clause, or print a private note, and neither would be noticed. Each of the following is a validation Error (`comment-malformed`, §16.2):
+
+- An HTML block that begins with `<!--` holds anything other than comments and whitespace. In `<!-- reviewed --> The fee is due in advance.`, the sentence would disappear. This Error replaces the `raw-html` Warning (§8.7) for that block
+- An HTML block that begins with `<!--` holds a comment that is not closed within the block. An unclosed `<!-- TODO` would remove everything after it
+- In a heading, paragraph, or table cell, an unescaped `<!--` that the inline scan (§11.4) leaves as ordinary text begins no comment, because no `-->` follows in the same block. In `The cap is five million. <!-- too low?`, the note would be printed
+
+Write a comment on lines of its own, or after the text it concerns: `The fee is due in advance. <!-- reviewed -->`. A literal `<!--` is written `\<!--`.
+
 ### 8.7 Inherited CommonMark Features
 
 Because LegalDown is based on CommonMark (§1.3), documents may contain constructs to which this specification assigns no legal-drafting semantics. They are handled as follows:
 
-- **Raw HTML** (inline or block), other than comments (§8.6): ignored for rendered output by default — renderers MUST NOT emit it into output — and a validation Warning is emitted. Implementations MAY support the extended-table exception of §9.2 as a documented extension. The Warning fires whenever raw HTML is present, whether or not an extension processes it: it reports that the construct does not render portably, which remains true for every implementation that lacks the extension
+- **Raw HTML** (inline or block), other than comments (§8.6): ignored for rendered output by default — renderers MUST NOT emit it into output — and a validation Warning is emitted. An HTML block is ignored as a whole, including any text in it: a clause wrapped in `<div>` is not rendered. Of inline HTML only the tags are ignored, and the text between them is rendered. Implementations MAY support the extended-table exception of §9.2 as a documented extension. The Warning fires whenever raw HTML is present, whether or not an extension processes it: it reports that the construct does not render portably, which remains true for every implementation that lacks the extension
 - **Links** (`[text](url)` and autolinks, `<https://example.com>`): valid. Renderers MUST render them as hyperlinks in formats that support linking; in print-oriented output, style templates MAY additionally render the URL visibly (e.g., in parentheses or a note). A bare URL without angle brackets is plain text, as in CommonMark.
 - **Images** (`![alt](path)`): valid. The path follows the file-reference rules of §2.3; the image is rendered where the output format supports images and replaced by its alt text where it does not. Existence checking of image paths is a Full-level capability (§17.4)
 
@@ -1889,9 +1897,10 @@ For {{duration: 12, unit=MO}} after the engagement ends, neither party shall sol
 
 **Rules:**
 
-- A drafting note is written in the document's `language` and MAY contain several paragraphs and inline formatting. Its extent is its block quote as CommonMark parses it, including lazy continuation lines
+- A drafting note is written in the document's `language` and MAY contain several paragraphs and inline formatting. Its extent is its block quote as CommonMark parses it
+- A drafting note MUST stand at the top level of its file, not inside a list item or another block quote, and every line of it MUST begin with `>` (after at most three spaces). CommonMark also adds a line without `>` to a block quote when it directly follows the quote's paragraph text ("lazy continuation"), so a clause written there would become part of the note and be deleted with it. Either violation is an Error (`drafting-note-invalid`). Leave a blank line after a note; a note about a list item is written before the list
 - A block quote whose first line looks like an alert marker — `[!` followed by letters and `]` — but is not `[!DRAFTING]` is an ordinary quote; validators MUST emit a Warning (`drafting-note-unrecognized`), since a mistyped marker would otherwise leak guidance into the finished document
-- Drafting notes MAY appear in templates and drafts — in a template, anywhere except inside an include fragment (§15.3). Assembly removes them first, before resolving anything else (§15.7.2); the final check rejects any that remain (§15.9)
+- Drafting notes MAY appear in templates and drafts — in a template, not inside an include fragment (§15.3). Assembly removes them first, before resolving anything else (§15.7.2); the final check rejects any that remain (§15.9)
 - Directives inside a drafting note are recognized and validated, so that a `{{ref:}}` in a note cannot go stale unnoticed. A `{{def:}}` MUST NOT appear inside a drafting note, because assembly would remove the definition
 - Drafting notes are not conditional units, carry no anchors, and are never numbered
 - `[!DRAFTING]` is a fixed keyword, like a directive name, and is never rendered as written: renderers label the note using text from the style template (§13.7), so the label follows the document's language
@@ -2044,6 +2053,7 @@ Validators MUST categorize issues at three levels:
 | `value-curly-quote` | Unquoted directive value begins with a typographic quotation mark (possible auto-curled quote) | Warning |
 | `path-not-relative` | File-reference paths are relative and carry no URI scheme (§2.3) | Error |
 | `path-outside-root` | File-reference paths resolve within the document root, when one is configured (§2.3) | Error |
+| `comment-malformed` | Every comment is closed, and an HTML block that begins with `<!--` holds only comments and whitespace (§8.6) | Error |
 | `raw-html` | Raw HTML other than comments present (§8.7 — fires whether or not an extension processes it) | Warning |
 
 ### 16.3 Reference Validation
@@ -2206,6 +2216,7 @@ Template checks (§15) — these rows are Core (§17.2) within the document itse
 | `condition-never-true` | Each conditional unit's presence condition is satisfiable (§15.4); otherwise the unit can never appear | Warning |
 | `condition-reference-unsafe` | Each `{{ref:}}`, `{{term:}}`, and `{{attach:}}` outside drafting notes resolves under every combination of answers in which it is present (§15.4) | Error |
 | `choose-invalid` | Each `{{choose:}}` names a declared decision question, lists exactly its possible answers, each once, and appears outside headings and frontmatter (§15.5) | Error |
+| `drafting-note-invalid` | Each drafting note stands at the top level of its file, and every line of it begins with `>` (§15.6) | Error |
 | `drafting-note-def` | No `{{def:}}` appears inside a drafting note (§15.6) | Error |
 | `def-term-variable` | No `{{placeholder:}}` or `{{choose:}}` appears inside the quoted term a `{{def:}}` defines (§15.5) | Error |
 | `insertion-boundary` | Every `{{placeholder:}}` and `{{choose:}}` in the body of a document holding placeholders (a template, its fragments and LegalDown attachment files, or a draft) is separated from template text as §15.7.3 requires: permitted characters before and after, no `&`, `<`, or `\` in the run of text before it, and not inside a link or image destination or a link reference definition (Full where it reads a fragment or attachment file) | Error |

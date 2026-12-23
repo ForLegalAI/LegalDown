@@ -11,6 +11,52 @@ will be recorded here with a migration note.
 
 ## [Unreleased]
 
+> **Breaking changes.** These documents were accepted before and now draw an Error:
+>
+> - an unclosed comment, or text after a comment on a line that begins with it (`comment-malformed`)
+> - a drafting note inside a list item or another block quote, or with a line that does not begin
+>   with `>` (`drafting-note-invalid`)
+>
+> *Migration:* put comments on lines of their own or after the text they concern. Move a note above
+> the list it concerns, and leave a blank line after every note.
+
+### Text that disappears
+
+Three ordinary slips changed the text of a contract without a sufficient diagnostic. A clause
+written directly below a drafting note, with no blank line, is part of the note in CommonMark, and
+assembly deleted it. A comment that begins a line takes the rest of the line with it, and one that is
+never closed takes the rest of the document. A comment opened inside a paragraph and never closed
+does the opposite: it is ordinary text, so a private note was printed in the contract.
+
+#### Added
+
+- **§8.6** Comments must be closed, and a comment that begins a line is not followed by text.
+- **§15.6** A drafting note stands at the top level of its file, and every line of it begins with
+  `>`. Notes inside list items and other block quotes also had no defined removal.
+
+#### Changed
+
+- **§8.7** states that an HTML block is ignored together with the text in it, while of inline HTML
+  only the tags are ignored. The `raw-html` Warning is unchanged.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `comment-malformed` | — | Error, Core |
+| `drafting-note-invalid` | — | Error, Core |
+
+#### For implementers
+
+Neither rule is in the released reference validator (0.6.0), so the five new cases fail there.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §8.6, §8.7, §15.6, §16.2, §16.12
+- `llm/legaldown-spec-llm.md`
+- `fixtures/invalid/comment-malformed`, `fixtures/invalid/drafting-note-invalid`,
+  `fixtures/valid/comments-and-notes`, `fixtures/coverage.json`, `fixtures/README.md`
+
 ### Parsing foundation
 
 §1.3 claimed that LegalDown is a superset of CommonMark in which every CommonMark construct is

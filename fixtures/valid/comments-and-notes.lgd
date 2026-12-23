@@ -1,0 +1,36 @@
+---
+title: Fixture
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Fees {#fees}
+
+<!-- a comment on a line of its own -->
+<!-- one --> <!-- two -->
+
+<!--
+A comment over
+several lines.
+-->
+
+The Client shall pay the fees in advance. <!-- a comment after the text -->
+
+> [!DRAFTING]
+> The first paragraph of a note.
+>
+> The second paragraph of a note.
+
+A literal \<!-- is ordinary text.

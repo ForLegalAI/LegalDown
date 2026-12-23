@@ -1,0 +1,7 @@
+{
+  "diagnostics": [],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "8.6",
+  "note": "Well-formed comments and a drafting note that contains a blank line. None of them hides a clause."
+}

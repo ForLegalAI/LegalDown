@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "drafting-note-invalid",
+      "level": "error",
+      "line": 23
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "16.12",
+  "note": "The clause follows the note without a blank line, so CommonMark makes it part of the note and assembly would delete it. The diagnostic is on the first line that does not begin with >."
+}

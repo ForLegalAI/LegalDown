@@ -351,9 +351,9 @@ Standard CommonMark:
 - Lists (ordered and unordered) with blank lines before/after
 - Tables (GFM pipe tables with header row)
 - Block quotes (used for recitals/WHEREAS clauses); a block quote whose first line is `[!DRAFTING]` is a template drafting note (see Templates)
-- HTML comments `<!-- ... -->` — stripped from rendered output
+- HTML comments `<!-- ... -->` — stripped from rendered output. Put a comment on lines of its own or **after** the text it concerns, and always close it: text following a comment that begins a line, and everything after an unclosed comment, would not be rendered (Error)
 - Horizontal rules `---` — for major document divisions
-- Raw HTML other than comments: ignored for output + Warning
+- Raw HTML other than comments: ignored for output + Warning (an HTML block such as `<div>…</div>` loses its text too)
 - Links `[text](url)` and autolinks `<https://…>` (a bare URL is plain text): rendered as hyperlinks (print style templates may show the URL visibly)
 - Images `![alt](path)`: allowed; relative path under the document-root rule; alt text where the format has no images
 
@@ -396,7 +396,7 @@ Phrases are plain text — no directives or formatting inside. Not allowed in he
 
 **Where blanks and choices may sit** (in any document with placeholders — templates, their fragments and attachment files, and drafts): never inside the quoted term of a `{{def:}}` (the term must not vary); never inside a link or image destination `](…)` or on a link reference definition line (`[label]: …`); directly before one, only a letter/digit, space, line start, another directive's `}}`, or `( " ' “ ‘ „ « / -` (not `](`), with no `&`, `<`, or `\` in the word before it; directly after one, only a letter/digit, space, line end, another directive, or `. , ; : ) ! ? " ' ” ’ » / -`. So `invoice{{choose: vat, ...}}.` is fine, `**{{choose: ...}}**` and `AT&{{placeholder: x}}` are Errors.
 
-**Drafting notes** — guidance for the template user, removed on assembly; the marker is case-insensitive, directives inside are validated, `{{def:}}` inside is an Error, and a look-alike marker such as `[!DRAFT]` draws a Warning (it would be an ordinary quote):
+**Drafting notes** — guidance for the template user, removed on assembly; the marker is case-insensitive, directives inside are validated, `{{def:}}` inside is an Error; a note stands at the top level (not in a list or another quote), every line of it begins with `>`, and a blank line follows it, because a clause directly below would be deleted with the note (Error); a look-alike marker such as `[!DRAFT]` draws a Warning (it would be an ordinary quote):
 
 ```markdown
 > [!DRAFTING]
@@ -475,6 +475,8 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - `when=` naming an undeclared question, the wrong form for its type, or an undeclared value
 - `{{ref:}}`/`{{term:}}`/`{{attach:}}` that may point to an absent unit where the reference is present
 - `{{choose:}}` on a non-decision question, not listing exactly every possible answer, or placed in a heading or frontmatter
+- Unclosed comment, or text after a comment on a line that begins with the comment
+- Drafting note inside a list item or another block quote, or with a line that does not begin with `>`
 - `{{def:}}` inside a drafting note; a `{{placeholder:}}` or `{{choose:}}` inside a defined term's quotes, inside a link/image destination, or next to template punctuation it could combine with (see Templates)
 - Linked templates with different questions, non-text defaults, a `text` default present in one language but not another, placeholder types/currencies/units, conditions, or `{{choose:}}` parameter names — or a conditional item or ordinary paragraph without an explicit anchor to match it by (preamble paragraphs and include lines excepted: they match in order)
 - In a template: `{{include:}}` outside the template's own body, a fragment included twice, an attachment file used by two entries or also as a fragment, or a fragment holding a condition, a drafting note, or a heading without an explicit id

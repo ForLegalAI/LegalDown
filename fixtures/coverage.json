@@ -1,5 +1,5 @@
 {
-  "total_rules": 116,
+  "total_rules": 118,
   "covered": [
     "amend-def-override",
     "amend-term-undefined",
@@ -25,6 +25,7 @@
     "authoritative-not-declared",
     "brace-stray",
     "choose-invalid",
+    "comment-malformed",
     "condition-invalid",
     "condition-never-true",
     "condition-reference-unsafe",
@@ -46,6 +47,7 @@
     "directive-unknown-param",
     "document-type-invalid",
     "drafting-note-def",
+    "drafting-note-invalid",
     "drafting-note-unrecognized",
     "duration-invalid-unit",
     "duration-invalid-value",
