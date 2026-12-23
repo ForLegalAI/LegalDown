@@ -1,7 +1,7 @@
 # LegalDown Specification
 ## Version 0.2 DRAFT
 
-**Revision:** 2026-09-23 — change history in [CHANGELOG.md](../CHANGELOG.md)
+**Revision:** 2026-12-23 — change history in [CHANGELOG.md](../CHANGELOG.md)
 
 ---
 
@@ -29,7 +29,7 @@ LegalDown is a plain text markup language for authoring legal documents — incl
 
 ### 1.3 Relationship to Standard Markdown
 
-LegalDown is a superset of CommonMark (standard Markdown). All valid CommonMark constructs are valid LegalDown. LegalDown adds:
+LegalDown is based on [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/), extended with the table syntax of [GitHub Flavored Markdown](https://github.github.com/gfm/#tables-extension-) (GFM), and no other GFM extension. Where this specification says "Markdown" or "standard Markdown", it means this combination. Implementations MUST parse the document body as these two specifications define, except where this specification states otherwise; the order in which Markdown and LegalDown constructs are recognized is defined in §11.4. LegalDown adds:
 
 - YAML frontmatter for document metadata
 - Section identifier syntax
@@ -39,6 +39,15 @@ LegalDown is a superset of CommonMark (standard Markdown). All valid CommonMark 
 - Template constructs — questions, conditions, inline choices, and drafting notes (Section 15)
 - File inclusion directives
 - Validation requirements for legal-specific constraints
+
+LegalDown also restricts what a document may contain, so not every CommonMark document is a valid LegalDown document:
+
+- Headings have at most five levels and do not skip levels (§4.1), and heading text is plain text (§4.2)
+- Raw HTML other than comments is not rendered (§8.7)
+- Image paths are relative file references, never URLs (§2.3)
+- Lists have a blank line before and after (§8.2)
+
+Some constructs are parsed as CommonMark defines but given a legal meaning: list markers are replaced by legal enumeration at render time (§13.2), and a block quote that begins with `[!DRAFTING]` is a drafting note (§15.6).
 
 ### 1.4 Relationship to LeGit
 
@@ -610,7 +619,7 @@ Provider may suspend the Services if:
 - They are **never auto-generated** — automatic generation (§5.3) applies to headings only; anchors below heading level are always explicit and opt-in
 - The anchor marker is source-only and MUST NOT appear in rendered output
 - The rendered designation of an anchored item or paragraph is produced by the renderer under the active style template (§6.3, §13.2, §13.3) — the source never contains item letters or paragraph numbers
-- A `{#id}`-like marker — or a marker holding a condition, `{when=...}` (§15.3) — in any other position (mid-paragraph, in a table cell, on a block quote, before the first heading — except a marker holding only `when=` at the end of a preamble paragraph in a template, §15.3, and the marker of a top-level or preamble paragraph holding only an `{{include:}}`, §12.2) is not an anchor and is treated as literal text; validators SHOULD emit a Warning, since it usually indicates a misplaced anchor. This Warning does **not** apply inside code spans, code blocks, or HTML comments, where anchor markers are not recognized at all (§11.4)
+- A `{#id}`-like marker — or a marker holding a condition, `{when=...}` (§15.3) — in any other position (mid-paragraph, in a table cell, on a block quote, before the first heading — except a marker holding only `when=` at the end of a preamble paragraph in a template, §15.3, and the marker of a top-level or preamble paragraph holding only an `{{include:}}`, §12.2) is not an anchor and is treated as literal text; validators SHOULD emit a Warning, since it usually indicates a misplaced anchor. This Warning does **not** apply inside code spans, code blocks, HTML comments, or the other contexts of §11.4, where anchor markers are not recognized at all (§11.4)
 
 ---
 
@@ -910,10 +919,10 @@ HTML-style comments are valid in LegalDown and MUST be stripped from all rendere
 
 ### 8.7 Inherited CommonMark Features
 
-As a CommonMark superset (§1.3), LegalDown documents may contain constructs to which this specification assigns no legal-drafting semantics. They are handled as follows:
+Because LegalDown is based on CommonMark (§1.3), documents may contain constructs to which this specification assigns no legal-drafting semantics. They are handled as follows:
 
 - **Raw HTML** (inline or block), other than comments (§8.6): ignored for rendered output by default — renderers MUST NOT emit it into output — and a validation Warning is emitted. Implementations MAY support the extended-table exception of §9.2 as a documented extension. The Warning fires whenever raw HTML is present, whether or not an extension processes it: it reports that the construct does not render portably, which remains true for every implementation that lacks the extension
-- **Links** (`[text](url)` and autolinks): valid. Renderers MUST render them as hyperlinks in formats that support linking; in print-oriented output, style templates MAY additionally render the URL visibly (e.g., in parentheses or a note)
+- **Links** (`[text](url)` and autolinks, `<https://example.com>`): valid. A bare URL without angle brackets is plain text, as in CommonMark. Renderers MUST render them as hyperlinks in formats that support linking; in print-oriented output, style templates MAY additionally render the URL visibly (e.g., in parentheses or a note)
 - **Images** (`![alt](path)`): valid. The path follows the file-reference rules of §2.3; the image is rendered where the output format supports images and replaced by its alt text where it does not. Existence checking of image paths is a Full-level capability (§17.4)
 
 ---
@@ -922,7 +931,7 @@ As a CommonMark superset (§1.3), LegalDown documents may contain constructs to 
 
 ### 9.1 Standard Tables
 
-LegalDown supports standard Markdown tables for pricing schedules, comparison matrices, and structured data:
+LegalDown supports GFM tables (§1.3) for pricing schedules, comparison matrices, and structured data:
 
 ```markdown
 | Service Tier | Monthly Volume | Unit Price |
@@ -936,6 +945,7 @@ LegalDown supports standard Markdown tables for pricing schedules, comparison ma
 
 - Tables MUST include a header row
 - Alignment MAY be specified using colons in the separator row
+- A `|` inside a cell is written `\|`, also within a directive or a code span; an unescaped `|` always ends the cell (§11.4)
 - Renderers SHOULD format tables professionally in PDF and DOCX output
 
 ### 9.2 Table Limitations
@@ -1286,12 +1296,25 @@ Directives are **not** recognized inside:
 - Inline code spans (`` ` ``)
 - Fenced or indented code blocks
 - HTML comments (`<!-- -->`) — their content is stripped from output regardless (§8.6)
+- Other raw HTML (§8.7) — an HTML block, or an inline tag itself, such as the attribute in `<a title="...">`; the text between two inline tags is ordinary text, where directives are recognized
+- Autolinks, link and image destinations and titles, and link reference definitions
 
-In those contexts, directive-like text is literal text. The same exclusion applies to anchor and condition markers (`{#id}`, `{when=...}`, §5.2, §5.7, §15.3): such a marker appearing inside a code span, code block, or comment is not an anchor or condition, does not enter the anchor namespace, and MUST NOT trigger the misplaced-anchor Warning of §16.2. Drafting notes (§15.6) are block quotes, so directives inside them are recognized.
+In those contexts, directive-like text is literal text. In the last of them it would become part of a URL or title, so validators report it as `brace-stray` (§16.2), except that a `{{placeholder:}}` or `{{choose:}}` there is the `insertion-boundary` Error where §15.7.3 applies. The same exclusion applies to anchor and condition markers (`{#id}`, `{when=...}`, §5.2, §5.7, §15.3): such a marker appearing in one of these contexts is not an anchor or condition, does not enter the anchor namespace, and MUST NOT trigger the misplaced-anchor Warning of §16.2. Drafting notes (§15.6) are block quotes, so directives inside them are recognized.
+
+**Processing order.** Markdown and LegalDown constructs can overlap: a backtick inside a directive value, a `|` inside a directive in a table. So that every implementation reads such text the same way, the result MUST be that of the following phases, applied to each file in this order, however an implementation is built:
+
+1. **Frontmatter** is separated from the body (§3.1).
+2. **Blocks.** The body is divided into blocks — headings, paragraphs, lists, block quotes, tables, code blocks, HTML blocks — as CommonMark and the GFM table extension define. Directives and markers are ordinary text in this phase: they never change which block a line belongs to.
+3. **Table cells.** A table row is divided into cells at every `|` that is not preceded by an odd number of consecutive backslashes, even inside a directive or a code span. In each resulting cell, every `\|` is then replaced by `|` before anything else in the cell is read, so in a table `{{field: "a\|b", type=code}}` has the value `a|b`.
+4. **Inline scan.** The text of each heading, paragraph, and table cell is read once, from left to right, for backslash escapes, code spans, HTML comments and tags, autolinks, link and image destinations with their titles, and directives. **Whichever construct starts first wins**, and the text it covers is not read again. In ``{{field: a`b, type=code}} and `c` ``, the first backtick belongs to the directive and only `c` is a code span; in `` `{{ref: x}}` `` there is no directive. A backtick that opens no code span, because no matching backtick follows, is ordinary text.
+5. **Markers.** An anchor or condition marker (§5.2, §5.7, §15.3) is recognized at the end of its heading, list item, or paragraph, in text that phase 4 left as ordinary text.
+6. **Remaining inline constructs** — emphasis, link text, character references — are resolved as CommonMark defines. For the emphasis rules, a directive counts as the characters it is written with, so it begins with the punctuation character `{` and ends with `}`.
+
+A character reference never forms part of a directive or marker: `&#123;&#123;` is literal text.
 
 **Escaping a literal `{{`:** LegalDown inherits CommonMark backslash escapes for punctuation, so escaping the first brace (`\{`) prevents the sequence from forming a directive opener — `\{{ref: x}}` renders as the literal text `{{ref: x}}`.
 
-**Opener commitment:** In a recognized context, an unescaped `{{` immediately followed by a `name` and `:` begins a directive; if the directive cannot be completed according to the grammar on the same line (including an unterminated quoted value), it is malformed — a validation Error (§16.2). An unescaped `{{` **not** followed by a `name` and `:` is literal text; validators SHOULD emit a Warning, since stray double braces usually indicate a typo.
+**Opener commitment:** In a recognized context, an unescaped `{{` immediately followed by a `name` and `:` begins a directive; if the directive cannot be completed according to the grammar on the same line (in a table, within the same cell), or its quoted value is not terminated, it is malformed — a validation Error (§16.2). An unescaped `{{` **not** followed by a `name` and `:` is literal text; validators SHOULD emit a Warning, since stray double braces usually indicate a typo.
 
 ### 11.5 General Directive Rules
 
@@ -2017,7 +2040,7 @@ Validators MUST categorize issues at three levels:
 | `directive-duplicate-param` | Directive contains the same named parameter more than once | Error |
 | `directive-unknown` | Directive name is defined by this specification (unknown names render as `[UNKNOWN DIRECTIVE: name]`; Warning instead under §11.5's permissive mode or a newer declared `legaldown` version) | Error |
 | `directive-unknown-param` | Named parameter not defined for the directive (ignored for rendering) | Warning |
-| `brace-stray` | Unescaped `{{` in body text that does not begin a well-formed directive | Warning |
+| `brace-stray` | Unescaped `{{` in body text that is not followed by a directive name and `:`, or a directive in an autolink, a link or image destination or title, or a link reference definition, where it is not recognized (§11.4) | Warning |
 | `value-curly-quote` | Unquoted directive value begins with a typographic quotation mark (possible auto-curled quote) | Warning |
 | `path-not-relative` | File-reference paths are relative and carry no URI scheme (§2.3) | Error |
 | `path-outside-root` | File-reference paths resolve within the document root, when one is configured (§2.3) | Error |

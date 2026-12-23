@@ -1,6 +1,6 @@
 # LegalDown Spec — LLM Reference
 
-LegalDown is a plain-text markup language for legal documents, including contracts, unilateral acts, and collective acts. It is a CommonMark superset with legal-specific directives. This document is a condensed technical reference for reading, understanding, and generating LegalDown documents.
+LegalDown is a plain-text markup language for legal documents, including contracts, unilateral acts, and collective acts. It is based on CommonMark 0.31.2 plus GFM tables (no other GFM extension), with legal-specific directives and some restrictions. This document is a condensed technical reference for reading, understanding, and generating LegalDown documents.
 
 This reference covers specification **v0.2** (templates are §15 of the specification). Full specification: [`spec/legaldown-spec.md`](../spec/legaldown-spec.md). Working documents: [`examples/`](../examples) (simple and advanced tiers, with a feature-coverage table). Conformance corpus: [`fixtures/`](../fixtures) (one case per validation rule with its expected diagnostic).
 
@@ -185,7 +185,9 @@ All directives use `{{directive: argument}}` syntax. Case-sensitive, always lowe
 - Form: `{{name: positional, param=value, ...}}` — at most one positional value, always first; named parameters are order-insensitive; the same parameter must not appear twice (Error); a parameter unknown to the directive is ignored with a Warning (except `{{choose:}}`, where it is an Error)
 - No whitespace between `{{` and the name or between the name and `:`; whitespace after `:`, around commas, and before `}}` is syntax, not value content
 - **Quoting:** any value may be wrapped in straight double quotes (`"`, U+0022) to include commas or `}}`: `label="Smith, Jones & Co."`, `{{field: "Smith, Jones & Co. v. Doe", type=case-name}}`. Inside quotes, `\"` = literal quote, `\\` = literal backslash. Unquoted values must not contain `,`, `}}`, or line breaks (leading/trailing whitespace trimmed); quoted and unquoted spellings parse to the same value. Straight quotes only — typographic quotes (`“ ” „ « »`) do not delimit values (validators warn when an unquoted value starts with one)
-- Directives are recognized in body text (paragraphs, lists, table cells, block quotes) and in frontmatter only as quoted placeholder strings; they are **not** recognized inside code spans, code blocks, or HTML comments
+- Directives are recognized in body text (paragraphs, lists, table cells, block quotes) and in frontmatter only as quoted placeholder strings; they are **not** recognized inside code spans, code blocks, HTML comments or other raw HTML, nor in a link or image destination, title, or autolink (Warning)
+- Text is read left to right, and whichever construct starts first wins: a backtick inside a directive value does not open a code span, and a directive inside a code span is literal
+- In a table, write `|` as `\|`, also inside a directive or code span; an unescaped `|` always ends the cell
 - Literal `{{` in text: escape the first brace — `\{{ref: x}}` renders as literal `{{ref: x}}` (CommonMark backslash escape)
 - A `{{` followed by a name and `:` that cannot be completed as a directive on the same line is malformed (Error); a stray `{{` not followed by `name:` is literal text (Warning)
 - A `label` never suppresses a failure marker — an unresolved target renders its bracketed marker (`[UNKNOWN PARTY:]`, `[UNKNOWN SIDE:]`, `[UNDEFINED:]`, …) even when a `label` was supplied
@@ -347,12 +349,12 @@ Standard CommonMark:
 - `**bold**` — emphasis (NOT used for defined terms; terms use quotes + `{{def:}}`, styled by the renderer)
 - `*italic*`
 - Lists (ordered and unordered) with blank lines before/after
-- Tables (standard Markdown pipe tables with header row)
+- Tables (GFM pipe tables with header row)
 - Block quotes (used for recitals/WHEREAS clauses); a block quote whose first line is `[!DRAFTING]` is a template drafting note (see Templates)
 - HTML comments `<!-- ... -->` — stripped from rendered output
 - Horizontal rules `---` — for major document divisions
 - Raw HTML other than comments: ignored for output + Warning
-- Links `[text](url)` and autolinks: rendered as hyperlinks (print style templates may show the URL visibly)
+- Links `[text](url)` and autolinks `<https://…>` (a bare URL is plain text): rendered as hyperlinks (print style templates may show the URL visibly)
 - Images `![alt](path)`: allowed; relative path under the document-root rule; alt text where the format has no images
 
 ## Bilingual Documents
@@ -484,7 +486,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Circular definitions (scoped to each definition's containing paragraph)
 - Raw HTML other than comments in body (ignored for output; the warning fires even when an extension processes it, since it does not render portably)
 - Named parameter not defined for the directive (ignored for rendering)
-- Stray `{{` in body text that does not begin a well-formed directive
+- Stray `{{` in body text that is not followed by a directive name and `:`, or a directive inside a link or image destination or title, or an autolink
 - Unquoted directive value beginning with a typographic quotation mark (auto-curled quote)
 - `{#id}`-like or `{when=...}` marker outside an anchor or condition position (likely misplaced), or a marker repeating an attribute
 - Block quote starting with an alert-like marker (`[!...]`) other than `[!DRAFTING]` — a mistyped drafting note would reach the finished document

@@ -11,6 +11,45 @@ will be recorded here with a migration note.
 
 ## [Unreleased]
 
+### Parsing foundation
+
+§1.3 claimed that LegalDown is a superset of CommonMark in which every CommonMark construct is
+valid. It is not: level 6 headings, skipped levels, formatted headings, and remote images are
+Errors, and the pipe tables of §9 are not part of CommonMark at all. No CommonMark version was
+named, and nothing said which construct wins where Markdown and LegalDown overlap, so two
+implementations could read a backtick inside a directive value, or a `|` inside a directive in a
+table, differently.
+
+#### Changed
+
+- **§1.3** LegalDown is based on CommonMark 0.31.2 plus the GFM table extension, and no other GFM
+  extension. Its restrictions are listed.
+- **§11.4** defines the processing order: frontmatter, blocks, table cells, one left-to-right inline
+  scan in which the construct that starts first wins, markers, remaining inline constructs.
+- **§11.4** Directives are not recognized in raw HTML, autolinks, link or image destinations and
+  titles, or link reference definitions. The last four draw `brace-stray`, because the directive
+  source would otherwise become part of a URL unnoticed.
+- **§9.1** A `|` inside a table cell is written `\|`, also within a directive or a code span.
+- **§8.7** A bare URL without angle brackets is plain text, as in CommonMark.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `brace-stray` | A `{{` that begins no directive | Also a directive in an autolink, a link or image destination or title, or a link reference definition (Warning, unchanged) |
+
+#### For implementers
+
+The released reference validator (0.6.0) follows this order already, except that it does not report
+a directive in a link destination.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §1.3, §5.7, §8.7, §9.1, §11.4, §16.2
+- `llm/legaldown-spec-llm.md`
+- `fixtures/valid/parsing-order`, `fixtures/invalid/directive-malformed/table-pipe`,
+  `fixtures/invalid/brace-stray/link-destination`
+
 ### Fixture corrections
 
 A review of the corpus against the specification found expectations that a conforming validator

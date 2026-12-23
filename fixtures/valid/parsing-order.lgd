@@ -1,0 +1,36 @@
+---
+title: Fixture
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Scope {#scope}
+
+A code span hides a directive: `{{ref: no-such-section}}` is literal text.
+
+A directive hides a backtick: {{field: a`b, type=code}} and {{ref: scope}} and {{field: c`d, type=code}}.
+
+A code span that starts first hides the opener: ` {{ref: no-such-section, label=` ends here.
+
+A comment hides a directive <!-- {{ref: no-such-section}} --> but the text after it is read, see Section {{ref: scope}}.
+
+| Item | Code |
+|---|---|
+| Escaped pipe | {{field: "a\|b", type=code}} |
+| Escaped pipe in a code span | `{{ref: no\|such}}` |
+
+    {{ref: no-such-section}} in an indented code block
+
+Escaped opener: \{{ref: no-such-section}} is literal text.
