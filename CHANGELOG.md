@@ -31,6 +31,48 @@ will be recorded here with a migration note.
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
 > `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
 
+### Where blanks and choices may stand
+
+The insertion rules listed the characters permitted next to a blank. The list rejected ordinary text,
+such as `„{{placeholder: name}}“` and `{{placeholder: rate}}%`, and still let harmful cases through.
+A template line `<b {{placeholder: x}} >` became an HTML tag once it was filled, and the text in it
+disappeared. An empty phrase before a comment printed the comment. An answer such as `AT&T` in one
+blank could make the next blank invalid.
+
+#### Changed
+
+- **§15.7.3** lists what is forbidden instead of what is permitted. An insertion does not touch
+  emphasis marks or certain brackets, and does not follow an unfinished construct in its paragraph.
+  The rules apply to `{{choose:}}` and to `text` blanks only, because other blanks become directives.
+- **§15.7.3** adds rules for table rows and for lines that an empty phrase can leave empty.
+- **§15.7.3** An `&` in an answer is escaped unless a space, a tab, or the end of the line follows it.
+- **§15.7.3** A filled line keeps exactly the spaces at its start and end that the template line had.
+  Removing them could move text in or out of a list item, or lose a hard line break.
+- **§15.7.2** Step 5 also deletes a line of a block quote that is left with only `>`.
+- **§15.7.1** A `text` answer contains no control characters except tabs.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `insertion-boundary` | A list of permitted neighboring characters | A list of forbidden positions (§15.7.3) |
+
+*Migration:* most templates need no change. To make a whole list item optional, give it a condition
+instead of an empty phrase. Begin and end a table row that holds a blank with `|`.
+
+#### For implementers
+
+The released validator and assembler (0.6.0) implement the previous list. They reject
+`fixtures/valid/insertion-positions` and the template of `fixtures/assembly/insertion-positions`, and
+do not report `table-row`, `unfinished-tag`, `empty-list-item`, and `empty-before-comment`.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §11.4, §15.5, §15.7.1, §15.7.2, §15.7.3, §16.12
+- `llm/legaldown-spec-llm.md`
+- `fixtures/invalid/insertion-boundary`, `fixtures/valid/insertion-positions`,
+  `fixtures/assembly/insertion-positions`, `fixtures/README.md`
+
 ### A safety net for assembly
 
 A template without Errors is meant to assemble into a document without Errors, but nothing told an

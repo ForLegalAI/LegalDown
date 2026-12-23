@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
+      "line": 25
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "16.12",
+  "note": "Emphasis depends on the characters next to the asterisks, so an answer could break it (§15.7.3)."
+}

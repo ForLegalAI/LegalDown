@@ -1,0 +1,60 @@
+---
+title: Fixture
+document_type: contract
+questions:
+  company:
+    type: text
+    prompt: Name of the addressee
+  street:
+    type: text
+    prompt: Street
+  city:
+    type: text
+    prompt: City
+  code:
+    type: text
+    prompt: Reference code
+  contact:
+    type: text
+    prompt: Contact person
+  second-line:
+    type: boolean
+    prompt: Is a department named in the address?
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Notices {#notices}
+
+Notices are sent to „{{placeholder: company}}“ [{{placeholder: city}}] at this address:
+
+{{placeholder: company}}  
+{{choose: second-line, true="Legal Department", false=""}}  
+{{placeholder: street}}  
+{{placeholder: city}}
+
+The reference is {{placeholder: code}}/{{placeholder: contact}}.
+
+The notice names the department {{choose: second-line, true="Legal Department", false=""}}
+and the reference.
+
+> Notices are sent to
+> {{choose: second-line, true="Legal Department", false=""}}
+> the registered office.
+
+| Reference | Contact |
+|---|---|
+| {{placeholder: code}} | {{placeholder: contact}} |
+
+ {{placeholder: code}} is the file mark.

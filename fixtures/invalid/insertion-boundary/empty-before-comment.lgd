@@ -1,0 +1,28 @@
+---
+title: Fixture
+document_type: contract
+questions:
+  client-short-name:
+    type: text
+    prompt: Short name of the Client
+  by-courier:
+    type: boolean
+    prompt: Is delivery by courier permitted?
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Notices {#notices}
+
+{{choose: by-courier, true="by courier", false=""}} <!-- partner: confirm --> Notices are sent to the registered office.

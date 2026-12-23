@@ -1,0 +1,39 @@
+---
+title: Fixture
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Notices {#notices}
+
+Notices are sent to „AT\&T s.r.o.“ [Praha \*1\*] at this address:
+
+AT\&T s.r.o.  
+1\. května 5  
+Praha \*1\*
+
+The reference is # A\`7 \&/{{placeholder: contact, type=text}}.
+
+The notice names the department
+and the reference.
+
+> Notices are sent to
+> the registered office.
+
+| Reference | Contact |
+|---|---|
+| # A\`7 & | {{placeholder: contact, type=text}} |
+
+ \# A\`7 & is the file mark.
