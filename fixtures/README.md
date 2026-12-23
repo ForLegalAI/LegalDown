@@ -18,6 +18,7 @@ fixtures/
   valid/                       documents that MUST produce no Errors
     <case>.lgd
     <case>.expected.json
+    <case>/                    supporting files of a multi-file case
   invalid/
     <rule-id>/                 one directory per §16 rule id
       <case>.lgd               single-file case

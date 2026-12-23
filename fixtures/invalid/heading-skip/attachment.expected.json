@@ -1,0 +1,15 @@
+{
+  "entry": "attachment-main.lgd",
+  "diagnostics": [
+    {
+      "rule": "heading-skip",
+      "level": "error",
+      "file": "attachment-schedule.lgd",
+      "line": 3
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "full",
+  "spec": "16.2",
+  "note": "The attachment title counts as level 1, so a level 3 heading directly under it skips level 2 (§12.4)."
+}

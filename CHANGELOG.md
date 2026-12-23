@@ -36,6 +36,46 @@ will be recorded here with a migration note.
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
 > `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
 
+### Attachments follow the rules of the main body
+
+The specification did not say how the headings of an attachment are numbered. They start at `##`, so
+the first could print as 1, 0.1, or 9.1. The content of attachments was exempt from the structure
+checks. A reference into an attachment printed the English word "Section", next to the word the author
+had written. A PDF attachment could be missing from the output without any notice.
+
+#### Changed
+
+- **§12.4** The title of an attachment counts as its level 1 heading. Every check of body content
+  applies to attachment files, and text before the first `##` may carry anchors.
+- **§13.8** Numbering restarts in every attachment, so its `##` headings are 1, 2, 3. A style template
+  can no longer continue the numbers of the main body.
+- **§13.3** A reference between the main body and an attachment prints the number first and then the
+  title: "Section 2 (Schedule A: Service Description)". No word is generated.
+- **§12.4, §13.8** A renderer inserts a slip sheet with the title and file name for each attachment
+  that is not a LegalDown file, or its content. When a style template turns slip sheets off, the
+  renderer emits a Warning that names each attachment left out.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `heading-skip` | Did not apply to attachment files | Also a `###` before the first `##` in an attachment file |
+| All other checks of body content | Not stated for attachment files | Apply to them |
+
+*Migration:* begin the headings of an attachment file with `##`.
+
+#### For implementers
+
+The released validator and renderer (0.6.0 and 0.9.0) do not read attachment files. A renderer that
+does needs the numbering and the reference form above. The released renderer already prints the title
+and file name of every attachment.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §4.1, §5.7, §6.3, §12.4, §13.3, §13.8, §16.2, §16.10, §17.4
+- `llm/legaldown-spec-llm.md`
+- `fixtures/invalid/heading-skip`, `fixtures/valid/attachment-content`, `fixtures/README.md`
+
 ### Stable identifiers and matching definitions
 
 Assembly writes an identifier on a heading whose automatic identifier would change. Writing one can

@@ -120,8 +120,8 @@ When `attachments` is present in frontmatter, the document has attached files (s
 - Each attachment has `id` (required, unique identifier), `title` (required, rendered verbatim), and `file` (required, relative path)
 - Attachment ids share the same namespace as section identifiers — collisions are not allowed
 - The `title` is author-written; the renderer does not generate labels like "Schedule" or "Annex"
-- `.lgd`, `.legaldown`, and `.legal.md` files: rendered inline after the main body, content validated, body-only format (must not contain frontmatter or level 1 heading)
-- Other file types (`.pdf`, `.docx`, etc.): tracked for referencing and numbering but not rendered inline
+- `.lgd`, `.legaldown`, and `.legal.md` files: rendered inline after the main body, content validated like the main body, body-only format (must not contain frontmatter or level 1 heading). The title counts as the level 1 heading: start headings at `##`, and text before the first `##` may carry `{#id}` anchors. Each attachment numbers its own sections from 1
+- Other file types (`.pdf`, `.docx`, etc.): not validated; the output shows a slip sheet with the title and file name in the declared position, unless the renderer can insert the file
 - Attachments are rendered in declared order after the main body
 - LegalDown attachment files inherit the parent document's context (definitions, field types, metadata)
 - Section identifiers in attachment files must be unique across the entire combined document
@@ -200,7 +200,7 @@ All directives use `{{directive: argument}}` syntax. Case-sensitive, always lowe
 ```
 
 Resolves to the section number (e.g., "3.2"). Links to the target section.
-Broken references render as `[BROKEN REF: identifier]`. Only section identifiers and item/paragraph anchors are valid targets — referencing an attachment id with `{{ref:}}` is an Error (use `{{attach:}}`). Under a style template with no section numbering ("None" scheme), refs render the target's heading text (for item/paragraph anchors: heading text + enumeration path, "Termination (a)"); refs crossing attachment numbering restarts are qualified with the **target's** scope — the attachment title ("Schedule A: …, Section 2"), or the document title when the target is in the main body ("Master Service Agreement, Section 5").
+Broken references render as `[BROKEN REF: identifier]`. Only section identifiers and item/paragraph anchors are valid targets — referencing an attachment id with `{{ref:}}` is an Error (use `{{attach:}}`). Under a style template with no section numbering ("None" scheme), refs render the target's heading text (for item/paragraph anchors: heading text + enumeration path, "Termination (a)"); a ref between the main body and an attachment, or between two attachments, adds the **target's** title in parentheses after the number — "Section {{ref: service-levels}}" renders as "Section 2 (Schedule A: Service Description)", and "Section 5 (Master Service Agreement)" when the target is in the main body.
 
 ### Definitions
 

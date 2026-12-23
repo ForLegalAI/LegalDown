@@ -457,7 +457,7 @@ LegalDown uses Markdown heading syntax to define legal document hierarchy:
 
 **Rules:**
 
-- Level 1 (`#`) represents top-level provisions (articles, sections)
+- Level 1 (`#`) represents top-level provisions (articles, sections). In an attachment file, the attachment's `title` takes the place of the level 1 heading, and headings start at `##` (§12.4)
 - Heading levels MUST NOT skip levels — jumping from `#` to `###` without an intervening `##` is invalid
 - The maximum heading depth is 5 (`#####`); level 6 headings (`######`) are invalid
 - Setext headings (text underlined with `===` or `---`) are valid CommonMark and are treated as level 1 and level 2 headings respectively — they participate in hierarchy, numbering, and identifier generation exactly like ATX headings; ATX (`#`) style is RECOMMENDED
@@ -600,7 +600,7 @@ All LegalDown identifiers share one format (§5.2) but live in separate **namesp
 An explicit identifier MAY also be attached below heading level (in a template, the same positions MAY carry a condition, §15.3):
 
 - To a **list item** — placed at the very end of the item's first paragraph, before any nested blocks. Permitted at any list nesting depth, but not in lists inside block quotes or tables
-- To a **top-level paragraph** — a paragraph directly inside a section (not inside a list, block quote, or table, and not before the first heading), placed at the very end of the paragraph
+- To a **top-level paragraph** — a paragraph directly inside a section (not inside a list, block quote, or table, and not before the first heading — in an attachment file, the attachment's title is the first heading, §12.4), placed at the very end of the paragraph
 
 ```markdown
 # Suspension {#suspension}
@@ -662,7 +662,7 @@ Renderers MUST:
 
 When the target is an **item or paragraph anchor** (§5.7), the rendered designation is the containing section's number followed by the item's enumeration path or the paragraph's number under the active style template (e.g., "3.1(a)", "3.1(b)(ii)", "5.2" — §13.2). If the active style template does not enumerate the containing list or does not number paragraphs, the renderer MUST fall back to the containing section's number alone and emit a validation Warning.
 
-Rendering under the "None" numbering scheme and across attachment numbering restarts is defined in §13.3.
+Rendering under the "None" numbering scheme and between the main body and attachments is defined in §13.3.
 
 ### 6.4 Attachment References
 
@@ -1415,7 +1415,12 @@ Include targets use the same file model as LegalDown attachment files (§12.4): 
 
 ### 12.4 Attachment Files
 
-LegalDown attachment files are body-only LegalDown content fragments included by a parent LegalDown document. They MUST NOT contain frontmatter. They MUST NOT contain a level 1 heading (`#`). They inherit the parent document's context — definitions, field types, metadata. Attachment files are not standalone LegalDown documents for purposes of §4.1 and §16.2 validation. Instead, attachment files are validated using the attachment-specific rules in this section and §16.10, plus any validation that applies across the combined document such as identifier uniqueness.
+LegalDown attachment files are body-only LegalDown content fragments included by a parent LegalDown document. They MUST NOT contain frontmatter. They MUST NOT contain a level 1 heading (`#`). They inherit the parent document's context — definitions, field types, metadata. An attachment file is not a standalone document, but its content is held to the same rules as the main body:
+
+- The attachment's `title` counts as its level 1 heading. Headings in the file therefore start at `##`, and a `###` before the first `##` skips a level (`heading-skip`, §16.2)
+- Everything in the file lies in a section, so an attachment has no preamble (§4.4): items and top-level paragraphs before the first `##` MAY carry anchors (§5.7)
+- Every check of §16 that concerns body content applies to the file, and its diagnostics name the file and the line in it. Checks of frontmatter do not apply. Reading the file is a Full capability (§17.4)
+- Its sections are numbered on their own (§13.8)
 
 **What attachment files can use:**
 
@@ -1454,7 +1459,7 @@ Response time for critical issues shall not exceed {{duration: 4, unit=H}}.
 - Referenceable via `{{attach: id}}`
 - Occupy their declared position in the attachment order
 - Validators check that the file exists but perform no content validation
-- Renderers MAY insert a placeholder page showing the title, or omit from rendered output depending on style template configuration
+- Renderers show that the attachment belongs to the document, as §13.8 defines
 
 ---
 
@@ -1535,7 +1540,15 @@ For targets that are item or paragraph anchors (§5.7), render the containing se
 
 **Numbering scheme "None":** under the None scheme (§13.1) there is no section number; `{{ref:}}` MUST instead render the target's heading text, hyperlinked as usual. When the target is an item or paragraph anchor (§5.7), render the containing section's heading text followed by the item enumeration path or paragraph number — e.g., "Termination (a)"; if the style template does not enumerate the containing list or number paragraphs, fall back to the heading text alone with the §6.3 Warning.
 
-**References across attachment boundaries:** when the reference and its target lie in different numbering scopes (main body vs. an attachment, or two different attachments) and the active style template restarts numbering per attachment (§13.8), the renderer MUST qualify the designation with the **target's** scope: the attachment `title` when the target lies in an attachment (e.g., "Schedule A: Service Description, Section 2"), or the document `title` when the target lies in the main body (e.g., "Master Service Agreement, Section 5"). Under continuous numbering, or within the same scope, the plain designation is used.
+**References between the main body and attachments:** the main body and each attachment number their sections separately (§13.8), so a number alone would be ambiguous. When a reference and its target lie in different ones, the renderer MUST add the target's scope in parentheses after the designation: the attachment's `title` when the target lies in an attachment, or the document's `title` when it lies in the main body. The number comes first, so that it follows the author's own word, and no word is generated:
+
+| Source | Target | Rendered |
+|---|---|---|
+| `Section {{ref: service-levels}}` | Section 2 of an attachment | Section 2 (Schedule A: Service Description) |
+| `item {{ref: hosting}}` | An item before the first heading of an attachment | item (a) (Schedule A: Service Description) |
+| `Section {{ref: payment}}`, in an attachment | Section 5 of the main body | Section 5 (Master Service Agreement) |
+
+Within the same scope, the plain designation is used.
 
 ### 13.4 Definition Resolution
 
@@ -1650,9 +1663,10 @@ Attachments are rendered after the main document body, in the order declared in 
 
 - The renderer outputs the attachment `title` as the attachment heading — verbatim, with no generated labels
 - A separator (e.g., horizontal rule, page break) SHOULD be inserted before each attachment
-- Section numbering within LegalDown attachments follows the active numbering scheme — either continuing from the main body or restarting per attachment, configurable in the style template
-- Non-LegalDown attachments MAY render as a placeholder page (showing the title) or be omitted from rendered output, depending on style template configuration
-- Non-LegalDown attachments keep their declared position in the attachment order even when omitted from rendered output
+- **Numbering restarts in every attachment.** The `title` is not numbered. The `##` headings of an attachment are numbered as the level 1 headings of the main body are (1, 2, 3, …), its `###` headings as level 2 headings (1.1, 1.2, …), and so on. The main body and other attachments have no effect on these numbers
+- For text before the first heading of an attachment there is no section number. A list item there is designated by its enumeration path alone, such as "(a)". Section-qualified items and numbered paragraphs (§13.2) take plain numbers (1, 2, …) in an attachment without headings; in one with headings they stay unnumbered before the first heading, because their numbers would repeat those of the sections
+- **A non-LegalDown attachment is part of the document, so its absence MUST NOT go unnoticed.** In its declared position, the renderer inserts the file's content, if it can, or a slip sheet that shows the attachment's `title` and `file` name and nothing else, so that no generated text appears in a wrong language. A style template MAY turn slip sheets off; the renderer MUST then emit a Warning that names each attachment left out of the output
+- Below Full, the same applies to LegalDown attachments, whose content is not read (§17.5)
 
 ---
 
@@ -2113,7 +2127,7 @@ Validators MUST categorize issues at three levels:
 
 | ID | Check | Level |
 |---|---|---|
-| `heading-skip` | Heading levels do not skip | Error |
+| `heading-skip` | Heading levels do not skip; in an attachment file, the title counts as level 1 (§12.4; Full) | Error |
 | `heading-depth` | Heading depth does not exceed level 5 | Error |
 | `anchor-duplicate` | Explicit anchors (section identifiers, item and paragraph anchors) are unique within the anchor namespace (alternatives in a template excepted, §15.4) | Error |
 | `anchor-misplaced` | `{#id}`-like marker outside an anchor position, after another marker, or without text before it (one that holds `when=` is `condition-invalid`, §16.12), or an `#id` in the marker of a top-level or preamble paragraph holding only an `{{include:}}` (ignored, §12.2) (likely misplaced anchor, §5.7; not raised in the contexts of §11.4 where markers are not recognized) | Warning |
@@ -2266,7 +2280,7 @@ Validators MUST produce structured output indicating file, line number, identifi
 | `attachment-unreferenced` | Attachment declared but never referenced via `{{attach:}}` | Warning |
 | `attach-undeclared` | `{{attach:}}` references undeclared attachment id | Error |
 
-Non-LegalDown attachments: only file existence is checked.
+The checks of §16.2–§16.6 and §16.12 that concern body content also apply to the content of LegalDown attachment files (§12.4). Non-LegalDown attachments: only file existence is checked.
 
 ### 16.11 Include Validation
 
@@ -2372,7 +2386,7 @@ List enumeration (§13.2), style templates (§13.7), and signature block generat
 Everything in Rendering, plus all processing that reads files beyond the document itself. A Full implementation MUST additionally support:
 
 - File inclusion (§12.1–§12.3) and the remaining §16.11 checks (target exists, circular chains, fragment content rules, combined-document validation)
-- Attachment file processing: content rules (§12.4), attachment rendering (§13.8), and the remaining §16.10 checks (attachment file exists, contains no frontmatter and no level 1 heading, identifier uniqueness across the combined document)
+- Attachment file processing: content rules (§12.4), attachment rendering (§13.8), and the remaining §16.10 checks (attachment file exists, contains no frontmatter and no level 1 heading, identifier uniqueness across the combined document), and every other §16 check of body content in the attachment file (§12.4)
 - Amendment processing: loading a LegalDown original and importing its definitions (§7.5), and the remaining §16.8 checks (`amends.file` exists, `{{term:}}` resolution against the imported original)
 - Bilingual documents: Section 14 and the remaining §16.7 checks (cross-file structure, identifier, and language-set matching)
 - Existence checks for every path declared in frontmatter (`attachments[].file`, `amends.file`, `supersedes.file`, `translations`) and for image paths (§8.7)

@@ -1,0 +1,7 @@
+{
+  "diagnostics": [],
+  "exhaustive": false,
+  "requires_level": "full",
+  "spec": "12.4",
+  "note": "Attachment files start at level 2 or have no headings, and text before the first heading carries anchors, because the attachment title counts as the level 1 heading."
+}

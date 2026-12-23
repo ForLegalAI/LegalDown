@@ -1,0 +1,19 @@
+---
+title: Master Service Agreement
+attachments:
+  - id: schedule-a
+    title: "Schedule A: Service Description"
+    file: attachment-content/services.lgd
+  - id: schedule-b
+    title: "Schedule B: Penalties"
+    file: attachment-content/penalties.lgd
+---
+
+# Scope {#scope}
+
+The services are described in {{attach: schedule-a}}, with the hosting under item {{ref: hosting}}
+and the response times under Section {{ref: service-levels}}.
+
+# Penalties {#penalties}
+
+Penalties follow {{attach: schedule-b}}, paragraph {{ref: penalty-cap}}.
