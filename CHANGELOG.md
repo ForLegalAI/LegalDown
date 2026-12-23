@@ -18,11 +18,16 @@ will be recorded here with a migration note.
 >   with `>` (`drafting-note-invalid`)
 > - a link reference definition, `[label]: destination` (`link-definition`)
 > - a table row with more cells than the header row (`table-excess-cells`)
+> - `{when=...}` that is not a condition, because of its position, a second marker, or a repeated
+>   attribute (`condition-invalid`)
+> - a blank or choice after an unfinished construct, in a table row without outer `|`, or alone on the
+>   first line of a paragraph with an empty phrase (`insertion-boundary`)
 >
 > *Migration:* put comments on lines of their own or after the text they concern. Move a note above
 > the list it concerns, and leave a blank line after every note. Write links inline, as
 > `[text](url)`, or escape the bracket where the line is text. Escape a `|` that belongs to the text
-> of a cell.
+> of a cell. Write one marker, `{#fee when=fixed}`, instead of `{#fee} {when=fixed}`; the second form no
+> longer makes the clause conditional. Give an optional paragraph a condition, not an empty phrase.
 >
 > Rendered output changes for lists and headings inside block quotes: they are reproduced as written.
 > *Migration:* move a list that should be enumerated out of the block quote.
@@ -42,7 +47,8 @@ one language and permanent in the other.
 
 - **§5.5** One rule for all documents: a heading takes the lowest suffix whose result is not taken by an
   explicit anchor or an earlier heading.
-- **§15.7.2** Step 7 repeats until every heading has the identifier it had in the template.
+- **§15.7.2** Step 7 repeats until every heading has the identifier it had in the template. It says
+  where the identifier goes on a heading with closing `#` or an underline.
 - **§14.2, §14.3** Linked templates declare each definition under the same conditions.
 - **§15.7.4** The assembly guarantee states its scope. It covers Errors that depend on the document
   alone, not the final option, added checks, or the style template.
@@ -76,9 +82,14 @@ could also bring the marker before it to life.
 #### Added
 
 - **§15.7.2** Step 2 says what takes the place of removed text: nothing between items of one list, a
-  `<!-- -->` line where two lists would join, and otherwise one empty line.
+  `<!-- -->` line where two lists would join, and otherwise one empty line. An `{{include:}}` line
+  counts as a possible list, because its fragment may end or begin with one.
 - **§15.3** A unit has at most one marker. A marker after another marker, or without text before it, is
   literal text.
+- **§15.3** A `{when=...}` that is not a condition is an Error. Before, it drew a Warning, the clause was
+  present for every answer, and the marker was printed.
+- **§15.3** A text that begins with `[label]:` takes no condition, because deleting the marker could
+  leave a link reference definition.
 - **§2.1, §15.7.2** The byte order mark and line endings: a byte order mark is ignored, assembly keeps
   existing line endings, and added lines end like the first line of the file.
 
@@ -91,21 +102,21 @@ could also bring the marker before it to life.
 
 | Rule | Before | After |
 |---|---|---|
-| `anchor-misplaced` | Did not cover a second marker | Also a marker after another marker, or without text before it |
-
-*Migration:* write `{#fee when=fixed}` instead of `{#fee} {when=fixed}`.
+| `anchor-misplaced` | Did not cover a second marker; covered `{when=...}` | Also a marker after another marker, or without text before it; no longer a marker that holds `when=` |
+| `condition-invalid` | Only the question and value named | Also `{when=...}` that is not a condition, or stands on a text that begins with `[label]:` |
 
 #### For implementers
 
 The released assembler (0.6.0) leaves no separator and no empty line, so it does not produce the
-expected output of `fixtures/assembly/removal`. The released validator reports `{#fee}` in
-`{#fee} {when=fixed}` but still applies the condition; now both parts are literal text.
+expected output of `fixtures/assembly/removal`. In `{#fee} {when=fixed}`, the released tools still apply
+the condition and report only `{#fee}`, as a Warning; now the whole is an Error. They do not report the
+case `link-label`, and report `misplaced` as `anchor-misplaced`.
 
 #### Files touched
 
-- `spec/legaldown-spec.md` §2.1, §5.7, §15.3, §15.7.2
+- `spec/legaldown-spec.md` §2.1, §5.7, §15.3, §15.7.2, §16.2, §16.12
 - `llm/legaldown-spec-llm.md`
-- `fixtures/assembly/removal`, `fixtures/invalid/anchor-misplaced`, `fixtures/README.md`
+- `fixtures/assembly/removal`, `fixtures/invalid/condition-invalid`, `fixtures/README.md`
 
 ### Where blanks and choices may stand
 
@@ -119,8 +130,9 @@ blank could make the next blank invalid.
 
 - **§15.7.3** lists what is forbidden instead of what is permitted. An insertion does not touch
   certain brackets and does not follow an unfinished construct in its paragraph. It touches emphasis
-  marks only to begin or end a whole emphasis, as in `**{{placeholder: name}}**`. The rules apply to
-  `{{choose:}}` and to `text` blanks only, because other blanks become directives.
+  marks only to begin or end a whole emphasis, as in `**{{placeholder: name}}**` or
+  `(„**{{placeholder: name}}**“)`. The rules apply to `{{choose:}}` and to
+  `text` blanks only, because other blanks become directives.
 - **§15.7.3** adds rules for table rows and for lines that an empty phrase can leave empty. A phrase
   of spaces counts as empty, and such a line is never the first line of a paragraph.
 - **§15.7.3** The check of line starts is a table of patterns that looks at the filled line alone.

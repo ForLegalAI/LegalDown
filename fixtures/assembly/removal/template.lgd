@@ -51,7 +51,10 @@ The Client pays:
    - for the core services
    - for the extended services {when=extended}
 2. expenses {when=extended}
-3. taxes
+   - for travel
+3. taxes, namely:
+   - income tax {when=extended}
+   - value added tax
 
 # Training {#training when=extended}
 

@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "condition-invalid",
+      "level": "error",
+      "line": 25
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "16.12",
+  "note": "Deleting the marker would leave a link reference definition, which is not rendered."
+}

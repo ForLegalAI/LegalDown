@@ -27,7 +27,7 @@ sides:
 
 Notices are sent to „{{placeholder: client-short-name}}“ (“{{placeholder: client-short-name}}”), [{{placeholder: client-short-name}}], {{placeholder: client-short-name}}% and €{{placeholder: client-short-name}}.
 
-The addressee is **{{placeholder: client-short-name}}**, *the company {{placeholder: client-short-name}}*. A literal \*{{placeholder: client-short-name}}\* and R&D {{placeholder: client-short-name}} are text, and so is a < {{placeholder: client-short-name}}.
+The addressee is **{{placeholder: client-short-name}}**, *the company {{placeholder: client-short-name}}*. It is called („**{{placeholder: client-short-name}}**“). A literal \*{{placeholder: client-short-name}}\* and R&D {{placeholder: client-short-name}} are text, and so is a < {{placeholder: client-short-name}}.
 
 {{placeholder: client-short-name}}{{choose: by-courier, true="by courier", false=""}}{{placeholder: client-short-name}}
 
