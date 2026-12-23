@@ -29,6 +29,7 @@ A comment hides a directive <!-- {{ref: no-such-section}} --> but the text after
 | Item | Code |
 |---|---|
 | Escaped pipe | {{field: "a\|b", type=code}} |
+| Two backslashes before a pipe | {{field: a\\|b, type=code}} |
 | Escaped pipe in a code span | `{{ref: no\|such}}` |
 
     {{ref: no-such-section}} in an indented code block

@@ -48,7 +48,9 @@ does the opposite: it is ordinary text, so a private note was printed in the con
 
 #### For implementers
 
-Neither rule is in the released reference validator (0.6.0), so the five new cases fail there.
+Neither rule is in the released reference validator (0.6.0), so the new cases fail there. No rule
+can detect a recital that a `>` line joins to a drafting note, so §15.6 states it as a duty of the
+author.
 
 #### Files touched
 
@@ -86,15 +88,18 @@ table, differently.
 
 #### For implementers
 
-The released reference validator (0.6.0) follows this order already, except that it does not report
-a directive in a link destination.
+The released reference validator (0.6.0) follows this order for code spans, code blocks, comments,
+and table cells. It still recognizes directives inside inline HTML tags, autolinks, link titles,
+link reference definitions, and destinations written in `<…>`, and reports them as ordinary
+directives. It does not report a directive in any link destination as `brace-stray`.
 
 #### Files touched
 
 - `spec/legaldown-spec.md` §1.3, §5.7, §8.7, §9.1, §11.4, §16.2
 - `llm/legaldown-spec-llm.md`
 - `fixtures/valid/parsing-order`, `fixtures/invalid/directive-malformed/table-pipe`,
-  `fixtures/invalid/brace-stray/link-destination`
+  `fixtures/invalid/brace-stray/link-destination`,
+  `fixtures/invalid/brace-stray/link-destination-brackets`, `fixtures/invalid/ref-broken/not-a-link`
 
 ### Fixture corrections
 
