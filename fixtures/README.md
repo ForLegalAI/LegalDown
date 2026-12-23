@@ -59,7 +59,7 @@ renumbering.
 | Field | Meaning |
 |---|---|
 | `entry` | File the validator is pointed at. Optional for single-file cases (defaults to the sibling `.lgd`) |
-| `diagnostics` | Diagnostics that MUST appear. Matching is on `rule` + `level` (+ `line` when given) |
+| `diagnostics` | Diagnostics that MUST appear. Matching is on `rule` + `level` (+ `line` when given, + `file` when given). `file` is the path, relative to the case directory, of the file the diagnostic is reported in; without it, the diagnostic is in the entry file |
 | `exhaustive` | When `true`, the listed diagnostics are the **only** ones permitted. Default `false` |
 | `requires_level` | Lowest conformance level (§17) that can evaluate the case: `core`, `rendering`, or `full` |
 | `requires_capability` | Optional. A named capability the case needs beyond its level — currently only `assembly` (§17.6) |

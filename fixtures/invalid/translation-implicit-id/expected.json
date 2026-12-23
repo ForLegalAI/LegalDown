@@ -1,5 +1,5 @@
 {
-  "entry": "doc-en.lgd",
+  "entry": "doc-fr.lgd",
   "diagnostics": [
     {
       "rule": "translation-implicit-id",

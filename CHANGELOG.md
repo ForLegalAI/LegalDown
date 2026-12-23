@@ -11,7 +11,27 @@ will be recorded here with a migration note.
 
 ## [Unreleased]
 
-Nothing yet.
+### Fixture corrections
+
+A review of the corpus against the specification found expectations that a conforming validator
+could not meet, or that described the case wrongly. No rule, severity, or fixture document changes.
+
+#### Changed
+
+- `party-name-duplicate` expected line 10, the entry of a side; the repeated party name is on
+  line 12.
+- `attachment-id-duplicate` expected line 8, the `title` line; the repeated `id` is on line 7, the
+  line its sibling fixtures assert.
+- `translation-implicit-id` started from the primary document and expected a diagnostic in the
+  translation, yet was marked `core`, a level that opens no other file (§17.2). Its `entry` is now
+  the translation itself.
+- `party-name-malformed` and `side-name-malformed` cited §16.6; the rules are defined in §16.5.
+- The note of `placeholder-type-invalid` omitted `duration`, supported since 0.2 (§10.7).
+- `fixtures/README.md` documents the `file` key of a diagnostic, which 33 expectations already use.
+
+#### Files touched
+
+- `fixtures/README.md` and the six expectation files named above
 
 ---
 
