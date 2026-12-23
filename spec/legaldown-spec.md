@@ -922,7 +922,7 @@ HTML-style comments are valid in LegalDown and MUST be stripped from all rendere
 Because LegalDown is based on CommonMark (§1.3), documents may contain constructs to which this specification assigns no legal-drafting semantics. They are handled as follows:
 
 - **Raw HTML** (inline or block), other than comments (§8.6): ignored for rendered output by default — renderers MUST NOT emit it into output — and a validation Warning is emitted. Implementations MAY support the extended-table exception of §9.2 as a documented extension. The Warning fires whenever raw HTML is present, whether or not an extension processes it: it reports that the construct does not render portably, which remains true for every implementation that lacks the extension
-- **Links** (`[text](url)` and autolinks, `<https://example.com>`): valid. A bare URL without angle brackets is plain text, as in CommonMark. Renderers MUST render them as hyperlinks in formats that support linking; in print-oriented output, style templates MAY additionally render the URL visibly (e.g., in parentheses or a note)
+- **Links** (`[text](url)` and autolinks, `<https://example.com>`): valid. Renderers MUST render them as hyperlinks in formats that support linking; in print-oriented output, style templates MAY additionally render the URL visibly (e.g., in parentheses or a note). A bare URL without angle brackets is plain text, as in CommonMark.
 - **Images** (`![alt](path)`): valid. The path follows the file-reference rules of §2.3; the image is rendered where the output format supports images and replaced by its alt text where it does not. Existence checking of image paths is a Full-level capability (§17.4)
 
 ---
