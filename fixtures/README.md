@@ -96,7 +96,7 @@ runner must:
    or configuration the implementation lacks, and report it as skipped
    rather than passed — §17.5 forbids reporting checks that were not run.
 
-The nine `assembly/` cases:
+The ten `assembly/` cases:
 
 | Case | Exercises |
 |---|---|
@@ -105,6 +105,7 @@ The nine `assembly/` cases:
 | `escaping` | §15.7.3 escaping: `{`, emphasis and link characters, `&` before a letter, a heading marker at the start of a list item, and an ordered-list number completed by template text |
 | `frontmatter-and-defaults` | Removing an attachment and a remaining attachment's `when` entry; deleting an empty `{when=}` marker; a `duration` blank filled from a `default`; single- and double-quoted YAML escaping; escaped `{{choose:}}` phrases; deleting a line left blank by an empty phrase |
 | `draft-and-line-starts` | An unanswered declared blank keeps its type inline (a draft); an empty `{{choose:}}` at a line start leaves `2.` that is escaped; a line whose only phrase is a space is deleted; trailing spaces of a phrase that ends a line are trimmed |
+| `identifier-chain` | Two headings keep their identifiers; the second needs one only after the first has been written, so step 7 runs twice |
 | `insertion-positions` | Blanks next to quotation marks, brackets, emphasis marks, and each other in a draft (`&` escaped so that a later answer cannot complete a character reference); a backtick; hard line breaks kept, and an empty line removed, in an address; trailing spaces before an empty phrase; an empty line in a block quote; leading spaces kept; an answer that would begin a nested list; a date at the start of a continuation line, escaped although it could not begin a list there |
 | `removal` | What takes the place of removed text: nothing between items of a list, an empty line before a line that would turn text into a heading, and `<!-- -->` where two lists, or a list and an indented paragraph, would join; a marker on its own line |
 | `ordered-lists` | Renumbering the remaining items of ordered lists that lose some: a first item directly after paragraph text, `10.` becoming `09.` with its nested list kept, a list numbered all 1, and a quoted list left alone |

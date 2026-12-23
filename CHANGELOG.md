@@ -31,6 +31,41 @@ will be recorded here with a migration note.
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
 > `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
 
+### Stable identifiers and matching definitions
+
+Assembly writes an identifier on a heading whose automatic identifier would change. Writing one can
+change the identifier of another heading, for example with the headings `Fees` and `Fees 2`, and then a
+reference to that heading no longer resolved. In linked translations, a definition could be conditional in
+one language and permanent in the other.
+
+#### Changed
+
+- **§5.5** One rule for all documents: a heading takes the lowest suffix whose result is not taken by an
+  explicit anchor or an earlier heading.
+- **§15.7.2** Step 7 repeats until every heading has the identifier it had in the template.
+- **§14.2, §14.3** Linked templates declare each definition under the same conditions.
+- **§15.7.4** The assembly guarantee states its scope. It covers Errors that depend on the document
+  alone, not the final option, added checks, or the style template.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `translation-template-mismatch` | Did not compare the conditions of definitions | Error where they differ |
+
+#### For implementers
+
+The released assembler (0.6.0) runs step 7 once and leaves `# Fees 2` without its identifier in
+`fixtures/assembly/identifier-chain`. The released validator does not perform bilingual validation, so
+it does not report `translation-template-mismatch` at all.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §5.5, §14.2, §14.3, §15.7.2, §15.7.4, §16.7
+- `llm/legaldown-spec-llm.md`
+- `fixtures/assembly/identifier-chain`, `fixtures/invalid/translation-template-mismatch`,
+  `fixtures/README.md`
+
 ### What takes the place of removed text
 
 Deleting a drafting note or a conditional clause could change the text around it. A removed list item

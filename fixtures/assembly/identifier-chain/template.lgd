@@ -1,0 +1,37 @@
+---
+title: Fixture
+document_type: contract
+questions:
+  extended-scope:
+    type: boolean
+    prompt: Include the extended scope?
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Fees {when=extended-scope}
+
+The extended services have their own fee.
+
+# Fees
+
+The fee is fixed.
+
+# Fees 2
+
+The fee for later services is fixed separately.
+
+# Charges {#fees}
+
+Charges are paid in advance.

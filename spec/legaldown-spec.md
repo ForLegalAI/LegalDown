@@ -565,16 +565,14 @@ Implementations MUST resolve cross-references by matching the referenced identif
 
 ### 5.5 Duplicate Identifier Handling
 
-If the same identifier would be auto-generated for two different headings, implementations MUST:
+An auto-generated identifier (§5.3) may already be **taken**: by an explicit anchor anywhere in the document — a section identifier, an item or paragraph anchor, or an attachment id — or by an earlier heading. Implementations MUST then:
 
-1. Emit a validation warning recommending that the author add explicit identifiers to resolve the conflict
-2. Append a numeric suffix to the second and subsequent identifiers (`-2`, `-3`, etc.) to ensure uniqueness for rendering purposes
+1. Emit a validation Warning recommending that the author add an explicit identifier (`anchor-autogen-collision`, §16.2)
+2. Append the lowest numeric suffix, starting with `-2`, that makes an identifier not yet taken
 
-Suffixes are assigned in document order, are appended after the §5.3 algorithm completes, and are exempt from the 64-character maximum.
+Headings without an explicit identifier are handled in document order: the body with its include fragments spliced in, then the attachment files in declared order. Suffixes are appended after the §5.3 algorithm completes and are exempt from the 64-character maximum. For example, the headings `Fees`, `Fees`, and `Fees 2` receive `fees`, `fees-2`, and `fees-2-2`.
 
-In a template, two headings whose presence conditions are mutually exclusive never collide with each other (§15.4). A heading's auto-generated identifier then takes the lowest suffix — none, `-2`, `-3`, … — not already taken by an explicit identifier or by the identifier of an earlier heading it is not mutually exclusive with.
-
-The same handling applies when an auto-generated identifier would collide with an **explicit** anchor elsewhere in the document (a section identifier, item/paragraph anchor, or attachment id): the explicit identifier always wins, the auto-generated one receives the numeric suffix, and the warning is emitted.
+In a template, an identifier does not count as taken when everything that carries it is mutually exclusive with the heading (§15.4).
 
 ### 5.6 Identifier Namespaces
 
@@ -1705,7 +1703,7 @@ authoritative: en
 - Linked translation files MUST have identical heading hierarchy
 - Linked translation files MUST use identical section identifiers
 - Validators MUST check structural consistency between linked files
-- Linked templates (§15) MUST declare the same question ids, types, choice value ids, and `default` values — except that a `text` question's default is translated, so linked templates need only agree on whether it has one — use the same placeholder ids with the same effective types and fixed `currency` or `unit`, carry the same conditions on the same units — for every identifier (section identifier, item or paragraph anchor, attachment id), the set of conditions on the units that carry it MUST be identical in every linked template, which covers alternatives sharing an identifier (§15.4); every conditional list item and ordinary top-level paragraph MUST therefore carry an explicit anchor; conditional preamble paragraphs, which cannot carry anchors (§4.4), are compared in order within the preamble, and conditional `{{include:}}` paragraphs, which carry no anchor (§12.2), in order within their section — and list the same parameter names in corresponding `{{choose:}}` directives; only `prompt`, choice labels, `text` defaults, drafting notes, and `{{choose:}}` phrases are translated. One answers set therefore assembles every language version, to the same state — draft or final — in each
+- Linked templates (§15) MUST declare the same question ids, types, choice value ids, and `default` values — except that a `text` question's default is translated, so linked templates need only agree on whether it has one — use the same placeholder ids with the same effective types and fixed `currency` or `unit`, carry the same conditions on the same units — for every identifier (section identifier, item or paragraph anchor, attachment id), the set of conditions on the units that carry it MUST be identical in every linked template, which covers alternatives sharing an identifier (§15.4); every conditional list item and ordinary top-level paragraph MUST therefore carry an explicit anchor; conditional preamble paragraphs, which cannot carry anchors (§4.4), are compared in order within the preamble, and conditional `{{include:}}` paragraphs, which carry no anchor (§12.2), in order within their section — declare each definition under the same conditions — for every definition identifier, the presence conditions (§15.3) of its `{{def:}}` directives MUST be the same in every linked template — and list the same parameter names in corresponding `{{choose:}}` directives; only `prompt`, choice labels, `text` defaults, drafting notes, and `{{choose:}}` phrases are translated. One answers set therefore assembles every language version, to the same state — draft or final — in each
 - Cross-references resolve to section numbers (same in both versions)
 
 **Primary and translations:**
@@ -1723,7 +1721,7 @@ Bilingual synchronization validation — a Full-level capability (§17.4) — MU
 - All section identifiers match between the linked files
 - All `{{def:}}` identifiers exist in both files
 - The linked files declare the same set of languages (each file's `language` plus its `translations` keys)
-- Linked templates declare the same questions, defaults (for `text` questions, only whether one is present), placeholders, and conditions — every conditional item and ordinary paragraph carrying an explicit anchor to match by — and use the same parameter names in corresponding `{{choose:}}` directives (§14.2)
+- Linked templates declare the same questions, defaults (for `text` questions, only whether one is present), placeholders, and conditions — every conditional item and ordinary paragraph carrying an explicit anchor to match by — declare each definition under the same conditions, and use the same parameter names in corresponding `{{choose:}}` directives (§14.2)
 
 Violations are Errors; the per-rule severities are defined in §16.7.
 
@@ -1996,7 +1994,7 @@ Two terms are used below. A **blank line** is a line that is empty or holds only
 
    Placeholders without an answer stay, and the output is a draft (§15.1); because step 6 deletes `questions`, each one whose type came from its declaration gets that type written inline — `, type=TYPE` inserted directly after its id, unless a `type` is already written — so that it keeps its type, and with it any `currency` or `unit` parameter, in the draft. A body line that held a `{{choose:}}` before step 4 and, after steps 4 and 5, holds nothing but `>` markers, spaces, and tabs is deleted — for example a `{{choose:}}` on its own line whose phrase is `""`. Every other blank line is left to step 8.
 6. **Questions.** Delete the `questions` entry.
-7. **Identifiers.** Section identifiers do not change during assembly. Compute the auto-generated identifier (§5.3, §5.5) of every heading over the combined document produced by step 6 — the body with every remaining fragment spliced in at its directive, followed by the remaining LegalDown attachment files in declared order — before any change in this step; then, for every heading without an explicit identifier whose computed identifier differs from the one it had in the template's combined document, append ` {#id}` with the template's identifier to the heading line. Fragment headings always carry explicit identifiers (§15.3), so only headings in the template and its attachment files change.
+7. **Identifiers.** Section identifiers do not change during assembly. Compute the auto-generated identifier (§5.3, §5.5) of every heading over the combined document produced by step 6 — the body with every remaining fragment spliced in at its directive, followed by the remaining LegalDown attachment files in declared order — before any change in this step; then, for every heading without an explicit identifier whose computed identifier differs from the one it had in the template's combined document, append ` {#id}` with the template's identifier to the heading line. An identifier written this way can change those of other headings (§5.5), so repeat the computation and the additions until every heading has the identifier it had in the template. Fragment headings always carry explicit identifiers (§15.3), so only headings in the template and its attachment files change.
 8. **Blank lines.** In each output file, outside fenced and indented code blocks, replace every run of one or more blank lines in the body with a single empty line, and end the file with exactly one line break. An output file left with no non-blank line is written as an empty file (zero bytes).
 9. **Output check.** Validate the assembled document, with every output file, at the conformance level the implementation claims (§17), without the final option (§15.9), and report the diagnostics under their normal rule ids. Files that assembly leaves unchanged, such as non-LegalDown attachments and images, are resolved from the template's location. If the output has an Error, assembly has failed: the implementation MUST report the failure and MUST NOT present the output as an assembled document. It MAY make the output available for diagnosis, clearly marked as failed. For a translation group, an Error in one language version fails the whole group. This step changes nothing in the output.
 
@@ -2043,7 +2041,7 @@ No other character is escaped, so ordinary legal text — names, addresses, `s.r
 
 #### 15.7.4 The Assembly Guarantee (Non-Normative)
 
-If a template has no Errors at a given conformance level, every document assembled from it has no Errors at that level — read where the files it references resolve at the same relative paths as they did from the template (§15.7.2):
+If a template has no Errors at a given conformance level, every document assembled from it has no Errors at that level — read where the files it references resolve at the same relative paths as they did from the template (§15.7.2). The guarantee covers the Errors of §16 that depend on the document alone. It does not cover the final option (§15.9), checks an implementation adds, or anything that depends on the style template (§13.7), which can change after assembly.
 
 | Could fail after assembly | Prevented by |
 |---|---|
@@ -2051,6 +2049,7 @@ If a template has no Errors at a given conformance level, every document assembl
 | Broken `{{ref:}}`, `{{term:}}`, `{{attach:}}` | Reference safety (§15.4) |
 | Duplicate identifiers | Uniqueness between non-exclusive declarations (§15.4) |
 | Changed auto-generated identifiers | Identifier preservation (§15.7.2 step 7) |
+| Text joined with its neighbors by a removal, such as a heading formed by a following `---` | What takes the place of a removed unit (§15.7.2 step 2) |
 | Invalid dates, amounts, durations | Answer validation (§15.7.2 step 1) |
 | A missing phrase | `{{choose:}}` lists every answer (§15.5) |
 | Inserted text read as Markdown or directives | Escaping and insertion boundaries (§15.7.3) |
@@ -2226,7 +2225,7 @@ Where §3.10 permits a placeholder in a value field, a placeholder value satisfi
 | `translation-anchor-mismatch` | Section identifiers match between translations | Error |
 | `translation-def-mismatch` | Definition IDs match between translations | Error |
 | `translation-language-set-mismatch` | Linked files declare the same set of languages (`language` + `translations` keys) | Error |
-| `translation-template-mismatch` | Linked templates declare the same question ids, types, choice value ids, and defaults (for `text` questions, the same presence of a default), the same placeholder ids with the same effective types and fixed currency or unit, the same set of conditions for every identifier — sections, item and paragraph anchors, attachment ids, alternatives included — with every conditional item and ordinary top-level paragraph carrying an explicit anchor (preamble and `{{include:}}` paragraphs compared in order), and the same `{{choose:}}` parameter names (§14.2) | Error |
+| `translation-template-mismatch` | Linked templates declare the same question ids, types, choice value ids, and defaults (for `text` questions, the same presence of a default), the same placeholder ids with the same effective types and fixed currency or unit, the same set of conditions for every identifier — sections, item and paragraph anchors, attachment ids, alternatives included — with every conditional item and ordinary top-level paragraph carrying an explicit anchor (preamble and `{{include:}}` paragraphs compared in order), the same presence conditions for every definition identifier, and the same `{{choose:}}` parameter names (§14.2) | Error |
 | `translation-implicit-id` | Every heading and `{{def:}}` in a translation file (a linked file whose `language` differs from `authoritative`) carries an explicit identifier | Error |
 | `translation-authoritative-absent` | Auto-generated identifiers used in linked files when `authoritative` is absent (primary cannot be determined) | Warning |
 
