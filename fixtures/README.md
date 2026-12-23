@@ -88,7 +88,8 @@ runner must:
    assemble it with `answers.yaml` and assert the output is **byte-identical** to `expected.lgd`
    — or, for a case with an `expected/` tree, that the set of output files is exactly the files in
    that tree (a file absent there must not be written; an empty file there is written as zero
-   bytes) and each is byte-identical. These cases need the Assembly capability (§17.6), and the level
+   bytes) and each is byte-identical. Validate the output and assert no Error-level diagnostics
+   (§15.7.2 step 9). These cases need the Assembly capability (§17.6), and the level
    named in the case's `case.json` (`core` when there is none).
 4. Skip any case whose `requires_level` (in its expectation file, or an assembly case's
    `case.json`) exceeds the implementation's claimed conformance level, or that needs a capability

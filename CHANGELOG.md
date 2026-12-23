@@ -31,6 +31,30 @@ will be recorded here with a migration note.
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
 > `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
 
+### A safety net for assembly
+
+A template without Errors is meant to assemble into a document without Errors, but nothing told an
+assembler to check. When a case slipped through, the faulty document was delivered as a success.
+
+#### Added
+
+- **§15.7.2** Step 9, the output check: an assembler validates the document it has produced, and an
+  assembly whose output has an Error has failed. A template with Errors is refused.
+- **§15.7.4** states what the check cannot find: a fault that is not an Error.
+- **§15.8, §17.6** repeat the duty for rendering with answers and for the Assembly capability.
+
+No rule is new, and the output of a successful assembly is unchanged.
+
+#### For implementers
+
+The released assembler (0.6.0) refuses a template only for Errors in the template rules; it must
+refuse it for every Error, such as `ref-broken`. It must also add the output check.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §15.7.2, §15.7.4, §15.8, §17.6
+- `llm/legaldown-spec-llm.md`, `fixtures/README.md`
+
 ### Money, durations, and the language of values
 
 A currency code the renderer did not know replaced the whole amount: `{{money: 5000, currency=XBT}}`
