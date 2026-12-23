@@ -15,7 +15,7 @@ LegalDown is a plain text markup language for authoring legal documents — incl
 
 **Human-readable first.** Legal professionals must be able to read and edit LegalDown source files without specialized tools. A document in LegalDown should be immediately comprehensible to any lawyer opening it in a plain text editor.
 
-**Separation of content and presentation.** Document structure, hierarchy, and content are defined independently of visual formatting, numbering, and styling. A LegalDown document contains no hardcoded section numbers. All numbering is generated at render time by the renderer according to a configurable scheme. This means sections can be freely added, removed, or reordered without any manual renumbering.
+**Separation of content and presentation.** Document structure, hierarchy, and content are defined independently of visual formatting, numbering, and styling. A LegalDown document contains no hardcoded section numbers. All numbering is generated at render time by the renderer according to a configurable scheme. This means sections can be freely added, removed, or reordered without any manual renumbering. Text quoted in a block quote is the one exception: it is reproduced as written, numbers included (§8.4).
 
 **Machine-parseable.** Document structure must be unambiguous for automated processing, validation, transformation, and AI analysis.
 
@@ -47,9 +47,8 @@ LegalDown also restricts CommonMark, so not every CommonMark document is a valid
 - Link reference definitions are not allowed (§8.7)
 - A table row has no more cells than the header row (§9.1)
 - Image paths are relative file references, never URLs (§2.3)
-- Lists have a blank line before and after (§8.2)
 
-Some constructs are parsed as CommonMark defines but given a legal meaning: list markers are replaced by legal enumeration at render time (§13.2), and a block quote that begins with `[!DRAFTING]` is a drafting note (§15.6).
+Some constructs are parsed as CommonMark defines but given a legal meaning: list markers outside block quotes are replaced by legal enumeration at render time (§13.2), and a block quote that begins with `[!DRAFTING]` is a drafting note (§15.6).
 
 ### 1.4 Relationship to LeGit
 
@@ -874,9 +873,17 @@ Termination shall proceed as follows:
 
 **Rules:**
 
-- Lists MUST have a blank line before and after
+- Lists SHOULD have a blank line before and after
 - Nested lists are supported with consistent indentation (2 or 4 spaces)
-- Renderers SHOULD convert unordered lists to legal enumeration — (a), (b), (c); (i), (ii), (iii) — and MAY apply the same enumeration to ordered lists, per §13.2; ordered-list numbers in source are never authoritative (items are renumbered at render time)
+- Renderers SHOULD convert unordered lists to legal enumeration — (a), (b), (c); (i), (ii), (iii) — and MAY apply the same enumeration to ordered lists, per §13.2; ordered-list numbers in source are never authoritative (items are renumbered at render time). Lists inside block quotes are an exception to both: they are reproduced as written (§8.4)
+
+**Accidental lists.** CommonMark reads a line that begins with a number and `.` or `)`, or with `-`, `+`, or `*`, followed by a space, as a list item. A paragraph that begins with a date written as `31. prosince 2026` is therefore a list, and because its number is replaced at render time, the date changes. Write such a date as a directive (`{{date: 2026-12-31}}`, §10.2), or escape the character that makes the line a list item: `31\. prosince 2026`, `\- 5 %`. Validators MUST emit a Warning (`list-suspicious`, §16.2) for a list outside block quotes in each of these cases:
+
+- The list is not inside a list item and directly follows a line of paragraph text, with no blank line between them
+- A line of text directly follows the text of an item and is indented less than that text, so that it becomes part of the item although it looks like a new paragraph
+- An ordered list has only one item
+- The numbers written in an ordered list are neither 1, 2, 3, … nor all 1 (leading zeros are ignored)
+- The content of an item begins with another list, as in `31. 12. 2026`
 
 ### 8.3 Nested Lists
 
@@ -903,6 +910,21 @@ Block quotes are used for recitals, WHEREAS clauses, preambles, and quoted text.
 > WHEREAS, Client desires to engage Provider for certain technology services;
 >
 > NOW, THEREFORE, in consideration of the mutual covenants herein, the parties agree as follows:
+```
+
+**Quoted text is reproduced as written.** A block quote often holds words whose exact form matters, such as a clause of another agreement or a statute. Inside a block quote, at any depth, renderers MUST NOT apply the numbering and enumeration of §13:
+
+- Each item of an ordered list keeps the number and the delimiter (`.` or `)`) written for it in source, even where CommonMark would number it differently
+- Items of an unordered list are rendered with a bullet, not with legal enumeration
+- A heading is formatted text, not a section: it has no number and no identifier, `{{ref:}}` cannot target it, and the heading rules of §4 and the heading checks of §16.2 do not apply to it
+
+Directives inside a block quote are recognized and rendered as elsewhere (§11.4).
+
+```markdown
+Section 9 of the Original Agreement reads:
+
+> 2. The Client may terminate this Agreement on thirty days' notice.
+> 3. Notice is given in writing.
 ```
 
 ### 8.5 Horizontal Rules
@@ -1486,6 +1508,8 @@ Renderers SHOULD convert Markdown lists to legal enumeration based on nesting le
 
 Style templates MAY define different sequences per level (§13.7). This behavior MUST be configurable and MAY be disabled to preserve plain bullet points.
 
+This section does not apply to lists inside block quotes, which are reproduced as written (§8.4).
+
 **Ordered lists.** Renderers MUST renumber ordered list items sequentially at render time — the numbers written in source are not authoritative, consistent with §1.2 — and MAY apply the active enumeration scheme to ordered lists the same way as to unordered lists.
 
 **Section-qualified decimal items.** As an alternative to letter and roman markers, a style template MAY render first-level list items as section-qualified decimal numbers (5.1, 5.2, …) — the continental drafting convention for numbered, untitled provisions.
@@ -1948,6 +1972,8 @@ Two terms are used below. A **blank line** is a line that is empty or holds only
 
 1. **Answers.** Every question — declared, or implicit (an undeclared placeholder, §15.2) — takes its answer from the answers set, or else from its declaration's `default`. All answers are validated before any output is produced. An answer of the wrong form for its question's type (§15.7.1), one that disagrees with a currency or unit fixed by a placeholder, or a `text` answer containing `{{` for a placeholder in frontmatter is an Error (`answer-invalid`). A decision question is **needed** when a condition or `{{choose:}}` that uses it lies in a unit whose enclosing conditions are all true and outside any drafting note — so a question asked only inside an absent section, or only inside a drafting note, needs no answer; a needed decision question with neither an answer nor a `default` is an Error (`answer-missing`). Either Error stops assembly.
 2. **Removal.** Delete every drafting note — its whole extent (§15.6). Then evaluate the presence condition of every conditional unit and remove each unit that is absent, with everything it contains. A removed unit's lines run from its first line through its last non-blank line; for a section, through the last non-blank line before the next heading of the same or a higher level in the same file, or the end of that file. A removed `{{include:}}` paragraph is removed like any paragraph, and its fragment produces no output. A removed attachment's entry is deleted from `attachments`; if no attachment remains, the `attachments` entry itself is deleted.
+
+   When some but not all items of an ordered list are removed, the remaining items are renumbered in source: the first remaining item is given the number written for the first item of the list in the template, the second remaining item the number of the second item, and so on. A list numbered 1, 2, 3 that loses its first item becomes 1, 2; a list numbered 1, 1, 1 becomes 1, 1. A number with fewer digits than the one it replaces is filled with leading zeros to the same width (`10.` becomes `09.`), so that the item's content keeps its column; where the number would have more digits, the item keeps its own. Without this step, `2.` directly after paragraph text would no longer begin a list. Each nested list is treated separately.
 3. **Markers.** In every remaining marker, delete the `when=` attribute together with the whitespace that separated it from the other attribute. A marker left empty (`{}`) is deleted together with the spaces and tabs before it. On every remaining attachment, delete its `when` entry.
 4. **Choices.** Replace each remaining `{{choose:}}` with the phrase listed for the answer, escaped as in §15.7.3.
 5. **Blanks.** Replace each remaining `{{placeholder:}}` whose question has an answer (step 1):
@@ -2061,6 +2087,7 @@ Validators MUST categorize issues at three levels:
 | `path-not-relative` | File-reference paths are relative and carry no URI scheme (§2.3) | Error |
 | `path-outside-root` | File-reference paths resolve within the document root, when one is configured (§2.3) | Error |
 | `comment-malformed` | Every comment is closed, and an HTML block that begins with `<!--` holds only comments and whitespace (§8.6) | Error |
+| `list-suspicious` | No list outside block quotes looks accidental: it does not directly follow paragraph text, no text line is joined to an item without indentation, an ordered list has more than one item and is numbered 1, 2, 3, … or all 1, and no item begins with another list (§8.2) | Warning |
 | `link-definition` | No link reference definition (`[label]: destination`) is present (§8.7) | Error |
 | `table-excess-cells` | No table row has more cells than the header row (§9.1) | Error |
 | `raw-html` | Raw HTML other than comments present (§8.7 — fires whether or not an extension processes it) | Warning |

@@ -183,7 +183,8 @@ frontmatter under `field_types`, then reference them inline with
 **Numbering is never in the source.** This is worth repeating. Section
 numbers, list enumeration (a), (b), (i), (ii), and cross-reference text
 like "Section 3.2" are all generated at render time. The source file
-contains none of them.
+contains none of them. The one exception is text you quote in a block quote,
+which is reproduced exactly as written.
 
 ---
 

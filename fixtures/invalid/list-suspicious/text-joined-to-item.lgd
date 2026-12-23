@@ -1,0 +1,25 @@
+---
+title: Fixture
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Services {#services}
+
+The Provider shall:
+
+- advise the Client
+- represent the Client before the courts
+The Client shall pay the fees in advance.

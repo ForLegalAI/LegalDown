@@ -32,6 +32,7 @@ argument:
 
 - **No hardcoded numbers in source.** Section numbers, list markers, and cross-reference text are
   generated at render time (§1.2). Anything that puts them back into the document is a regression.
+  The one exception is text quoted in a block quote, which is reproduced as written (§8.4).
 - **Content and presentation stay separate.** How something *looks* belongs to the style template
   (§13.7), not the document.
 - **Determinism.** Two conformant implementations must produce the same result for the same input.

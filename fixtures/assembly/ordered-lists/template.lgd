@@ -1,0 +1,56 @@
+---
+title: Fixture
+document_type: contract
+questions:
+  insured:
+    type: boolean
+    prompt: Must the Provider hold insurance?
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Duties {#duties}
+
+The Provider shall:
+
+1. keep records of the Services
+2. protect the documents of the Client
+3. hold professional insurance {when=insured}
+4. name a contact person
+5. report progress every month
+6. answer questions without delay
+7. observe the safety rules
+8. return borrowed equipment
+9. train its staff
+10. on completion, hand over:
+    - the source files
+    - the documentation
+
+# Start {#start}
+
+Before the start, the Provider shall in this order:
+1. present the insurance policy {when=insured}
+2. sign this Agreement
+3. name a contact person
+
+# Documents {#documents}
+
+1. the order
+1. the insurance policy {when=insured}
+1. the acceptance record
+
+The general terms of the Client read:
+
+> 4. Every supplier keeps the documents for ten years.
+> 7. Copies are sufficient.

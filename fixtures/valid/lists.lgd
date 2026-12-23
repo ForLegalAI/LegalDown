@@ -1,0 +1,39 @@
+---
+title: Fixture
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Services {#services}
+
+The Provider shall:
+
+- advise the Client on corporate matters, including
+  the matters listed in the order
+- represent the Client:
+  - before the courts
+  - before public authorities
+
+Payment proceeds as follows:
+
+1. The Provider issues an invoice.
+2. The Client pays within thirty days.
+
+Termination proceeds as follows:
+
+1. A party gives notice.
+1. The notice period runs.
+
+31\. prosince 2026 is the last day of the term.

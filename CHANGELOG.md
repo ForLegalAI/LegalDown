@@ -23,6 +23,50 @@ will be recorded here with a migration note.
 > the list it concerns, and leave a blank line after every note. Write links inline, as
 > `[text](url)`, or escape the bracket where the line is text. Escape a `|` that belongs to the text
 > of a cell.
+>
+> Rendered output changes for lists and headings inside block quotes: they are reproduced as written.
+> *Migration:* move a list that should be enumerated out of the block quote.
+
+### Lists and quoted text
+
+A paragraph that begins with `31. prosince 2026` is a list in CommonMark, and because list numbers
+are replaced at render time, it was printed as `1. prosince 2026`, or with another number, without a
+diagnostic. For the same reason, a clause quoted from another agreement lost its own numbering. And
+when assembly removed the first item of an ordered list, `2.` directly after paragraph text no longer
+began a list, so the items ran into the paragraph.
+
+#### Added
+
+- **§8.2** Accidental lists: how to write a paragraph that begins with a number or a hyphen, and a
+  Warning for lists that look accidental.
+- **§8.4** The content of a block quote is reproduced as written: list numbers and delimiters are
+  kept, bullets stay bullets, and headings are not sections. This is the one exception to "no
+  hardcoded numbers in source" (§1.2).
+- **§15.7.2** Step 2 renumbers the remaining items of an ordered list that loses some of them, and
+  fills a shorter number with leading zeros so that nested content keeps its place.
+
+#### Changed
+
+- **§8.2** The blank line before and after a list is recommended (SHOULD) instead of required. The
+  requirement had no rule id, so nothing reported a violation; `list-suspicious` now does.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `list-suspicious` | — | Warning, Core |
+
+#### For implementers
+
+The released reference tools (validator 0.6.0, renderer 0.9.0) need three changes: the new Warning,
+renumbering during assembly, and rendering of block quotes as written.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §1.2, §1.3, §8.2, §8.4, §13.2, §15.7.2, §16.2
+- `llm/legaldown-spec-llm.md`, `README.md`, `CONTRIBUTING.md`
+- `fixtures/invalid/list-suspicious`, `fixtures/valid/lists`, `fixtures/valid/quoted-text`,
+  `fixtures/assembly/ordered-lists`, `fixtures/coverage.json`, `fixtures/README.md`
 
 ### Text that disappears
 

@@ -1,0 +1,49 @@
+---
+title: Fixture
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Duties {#duties}
+
+The Provider shall:
+
+1. keep records of the Services
+2. protect the documents of the Client
+3. name a contact person
+4. report progress every month
+5. answer questions without delay
+6. observe the safety rules
+7. return borrowed equipment
+8. train its staff
+09. on completion, hand over:
+    - the source files
+    - the documentation
+
+# Start {#start}
+
+Before the start, the Provider shall in this order:
+1. sign this Agreement
+2. name a contact person
+
+# Documents {#documents}
+
+1. the order
+1. the acceptance record
+
+The general terms of the Client read:
+
+> 4. Every supplier keeps the documents for ten years.
+> 7. Copies are sufficient.
