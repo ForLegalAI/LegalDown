@@ -187,7 +187,7 @@ All directives use `{{directive: argument}}` syntax. Case-sensitive, always lowe
 - **Quoting:** any value may be wrapped in straight double quotes (`"`, U+0022) to include commas or `}}`: `label="Smith, Jones & Co."`, `{{field: "Smith, Jones & Co. v. Doe", type=case-name}}`. Inside quotes, `\"` = literal quote, `\\` = literal backslash. Unquoted values must not contain `,`, `}}`, or line breaks (leading/trailing whitespace trimmed); quoted and unquoted spellings parse to the same value. Straight quotes only — typographic quotes (`“ ” „ « »`) do not delimit values (validators warn when an unquoted value starts with one)
 - Directives are recognized in body text (paragraphs, lists, table cells, block quotes) and in frontmatter only as quoted placeholder strings; they are **not** recognized inside code spans, code blocks, HTML comments or other raw HTML, nor in a link or image destination, title, or autolink (Warning)
 - Text is read left to right, and whichever construct starts first wins: a backtick inside a directive value does not open a code span, and a directive inside a code span is literal
-- In a table, write `|` as `\|`, also inside a directive or code span; an unescaped `|` always ends the cell
+- In a table, write `|` as `\|`, also inside a directive or code span; an unescaped `|` always ends the cell. A row with more cells than the header is an Error, because the excess text would not be rendered
 - Literal `{{` in text: escape the first brace — `\{{ref: x}}` renders as literal `{{ref: x}}` (CommonMark backslash escape)
 - A `{{` followed by a name and `:` that cannot be completed as a directive on the same line is malformed (Error); a stray `{{` not followed by `name:` is literal text (Warning)
 - A `label` never suppresses a failure marker — an unresolved target renders its bracketed marker (`[UNKNOWN PARTY:]`, `[UNKNOWN SIDE:]`, `[UNDEFINED:]`, …) even when a `label` was supplied
@@ -355,6 +355,7 @@ Standard CommonMark:
 - Horizontal rules `---` — for major document divisions
 - Raw HTML other than comments: ignored for output + Warning (an HTML block such as `<div>…</div>` loses its text too)
 - Links `[text](url)` and autolinks `<https://…>` (a bare URL is plain text): rendered as hyperlinks (print style templates may show the URL visibly)
+- Link reference definitions (`[label]: url`): Error, because they are not rendered. Write links inline; where the line is text, escape the bracket: `\[Note]: TBC`
 - Images `![alt](path)`: allowed; relative path under the document-root rule; alt text where the format has no images
 
 ## Bilingual Documents
@@ -394,7 +395,7 @@ A conditional paragraph. {when=!fixed-term}                 ← boolean is false
 
 Phrases are plain text — no directives or formatting inside. Not allowed in headings or frontmatter.
 
-**Where blanks and choices may sit** (in any document with placeholders — templates, their fragments and attachment files, and drafts): never inside the quoted term of a `{{def:}}` (the term must not vary); never inside a link or image destination `](…)` or on a link reference definition line (`[label]: …`); directly before one, only a letter/digit, space, line start, another directive's `}}`, or `( " ' “ ‘ „ « / -` (not `](`), with no `&`, `<`, or `\` in the word before it; directly after one, only a letter/digit, space, line end, another directive, or `. , ; : ) ! ? " ' ” ’ » / -`. So `invoice{{choose: vat, ...}}.` is fine, `**{{choose: ...}}**` and `AT&{{placeholder: x}}` are Errors.
+**Where blanks and choices may sit** (in any document with placeholders — templates, their fragments and attachment files, and drafts): never inside the quoted term of a `{{def:}}` (the term must not vary); never inside a link or image destination `](…)` or in a paragraph that begins with `[label]:` (write `\[` if the bracket is text); directly before one, only a letter/digit, space, line start, another directive's `}}`, or `( " ' “ ‘ „ « / -` (not `](`), with no `&`, `<`, or `\` in the word before it; directly after one, only a letter/digit, space, line end, another directive, or `. , ; : ) ! ? " ' ” ’ » / -`. So `invoice{{choose: vat, ...}}.` is fine, `**{{choose: ...}}**` and `AT&{{placeholder: x}}` are Errors.
 
 **Drafting notes** — guidance for the template user, removed on assembly; the marker is case-insensitive, directives inside are validated, `{{def:}}` inside is an Error; a note stands at the top level (not in a list or another quote), every line of it begins with `>`, and a blank line follows it, because a clause directly below would be deleted with the note (Error); separate a following block quote with an empty line, not a `>` line, or it becomes part of the note; a look-alike marker such as `[!DRAFT]` draws a Warning (it would be an ordinary quote):
 
@@ -476,6 +477,8 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - `{{ref:}}`/`{{term:}}`/`{{attach:}}` that may point to an absent unit where the reference is present
 - `{{choose:}}` on a non-decision question, not listing exactly every possible answer, or placed in a heading or frontmatter
 - Unclosed comment, or text after a comment on a line that begins with the comment
+- Link reference definition (`[label]: destination`)
+- Table row with more cells than the header row
 - Drafting note inside a list item or another block quote, or with a line that does not begin with `>`
 - `{{def:}}` inside a drafting note; a `{{placeholder:}}` or `{{choose:}}` inside a defined term's quotes, inside a link/image destination, or next to template punctuation it could combine with (see Templates)
 - Linked templates with different questions, non-text defaults, a `text` default present in one language but not another, placeholder types/currencies/units, conditions, or `{{choose:}}` parameter names — or a conditional item or ordinary paragraph without an explicit anchor to match it by (preamble paragraphs and include lines excepted: they match in order)

@@ -16,28 +16,39 @@ will be recorded here with a migration note.
 > - an unclosed comment, or text after a comment on a line that begins with it (`comment-malformed`)
 > - a drafting note inside a list item or another block quote, or with a line that does not begin
 >   with `>` (`drafting-note-invalid`)
+> - a link reference definition, `[label]: destination` (`link-definition`)
+> - a table row with more cells than the header row (`table-excess-cells`)
 >
 > *Migration:* put comments on lines of their own or after the text they concern. Move a note above
-> the list it concerns, and leave a blank line after every note.
+> the list it concerns, and leave a blank line after every note. Write links inline, as
+> `[text](url)`, or escape the bracket where the line is text. Escape a `|` that belongs to the text
+> of a cell.
 
 ### Text that disappears
 
-Three ordinary slips changed the text of a contract without a sufficient diagnostic. A clause
+Five ordinary slips changed the text of a contract without a sufficient diagnostic. A clause
 written directly below a drafting note, with no blank line, is part of the note in CommonMark, and
 assembly deleted it. A comment that begins a line takes the rest of the line with it, and one that is
 never closed takes the rest of the document. A comment opened inside a paragraph and never closed
-does the opposite: it is ordinary text, so a private note was printed in the contract.
+does the opposite: it is ordinary text, so a private note was printed in the contract. A line such as
+`[Note]: TBC` is a link reference definition in CommonMark, which prints nothing. GFM drops every
+table cell beyond the width of the header, so an unescaped `|` lost the rest of its row.
 
 #### Added
 
 - **§8.6** Comments must be closed, and a comment that begins a line is not followed by text.
 - **§15.6** A drafting note stands at the top level of its file, and every line of it begins with
   `>`. Notes inside list items and other block quotes also had no defined removal.
+- **§8.7** Link reference definitions are not allowed; links are written inline.
+- **§9.1** A table row has no more cells than the header row. It may have fewer.
 
 #### Changed
 
 - **§8.7** states that an HTML block is ignored together with the text in it, while of inline HTML
   only the tags are ignored. The `raw-html` Warning is unchanged.
+- **§15.7.3** A placeholder or choice must not stand in a paragraph where a link reference definition
+  could form, including one spread over several lines or completed by an empty phrase. The previous
+  text covered only a line that already is a definition.
 
 #### Validation changes
 
@@ -45,19 +56,25 @@ does the opposite: it is ordinary text, so a private note was printed in the con
 |---|---|---|
 | `comment-malformed` | — | Error, Core |
 | `drafting-note-invalid` | — | Error, Core |
+| `link-definition` | — | Error, Core |
+| `table-excess-cells` | — | Error, Core |
+| `insertion-boundary` | On a line that is a link reference definition | In a paragraph where one could form |
 
 #### For implementers
 
-Neither rule is in the released reference validator (0.6.0), so the new cases fail there. No rule
+None of the four new rules is in the released reference validator (0.6.0), so their cases fail there.
+It already applies the wider `insertion-boundary` check. No rule
 can detect a recital that a `>` line joins to a drafting note, so §15.6 states it as a duty of the
 author.
 
 #### Files touched
 
-- `spec/legaldown-spec.md` §8.6, §8.7, §15.6, §16.2, §16.12
+- `spec/legaldown-spec.md` §1.3, §8.6, §8.7, §9.1, §11.4, §15.6, §15.7.3, §16.2, §16.12
 - `llm/legaldown-spec-llm.md`
 - `fixtures/invalid/comment-malformed`, `fixtures/invalid/drafting-note-invalid`,
-  `fixtures/valid/comments-and-notes`, `fixtures/coverage.json`, `fixtures/README.md`
+  `fixtures/invalid/link-definition`, `fixtures/invalid/table-excess-cells`,
+  `fixtures/invalid/insertion-boundary/link-definition`, `fixtures/valid/comments-and-notes`,
+  `fixtures/valid/brackets-and-tables`, `fixtures/coverage.json`, `fixtures/README.md`
 
 ### Parsing foundation
 
@@ -75,8 +92,8 @@ table, differently.
 - **§11.4** defines the processing order: frontmatter, blocks, table cells, one left-to-right inline
   scan in which the construct that starts first wins, markers, remaining inline constructs.
 - **§11.4** Directives are not recognized in raw HTML, autolinks, link or image destinations and
-  titles, or link reference definitions. The last four draw `brace-stray`, because the directive
-  source would otherwise become part of a URL unnoticed.
+  titles, or link reference definitions. In autolinks, destinations, and titles they draw
+  `brace-stray`, because the directive source would otherwise become part of a URL unnoticed.
 - **§9.1** A `|` inside a table cell is written `\|`, also within a directive or a code span.
 - **§8.7** A bare URL without angle brackets is plain text, as in CommonMark.
 
@@ -84,7 +101,7 @@ table, differently.
 
 | Rule | Before | After |
 |---|---|---|
-| `brace-stray` | A `{{` that begins no directive | Also a directive in an autolink, a link or image destination or title, or a link reference definition (Warning, unchanged) |
+| `brace-stray` | A `{{` that begins no directive | Also a directive in an autolink or a link or image destination or title (Warning, unchanged) |
 
 #### For implementers
 

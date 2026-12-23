@@ -44,6 +44,8 @@ LegalDown also restricts CommonMark, so not every CommonMark document is a valid
 
 - Headings have at most five levels and do not skip levels (§4.1), and heading text is plain text (§4.2)
 - Raw HTML other than comments is not rendered (§8.7)
+- Link reference definitions are not allowed (§8.7)
+- A table row has no more cells than the header row (§9.1)
 - Image paths are relative file references, never URLs (§2.3)
 - Lists have a blank line before and after (§8.2)
 
@@ -931,6 +933,7 @@ Because LegalDown is based on CommonMark (§1.3), documents may contain construc
 
 - **Raw HTML** (inline or block), other than comments (§8.6): ignored for rendered output by default — renderers MUST NOT emit it into output — and a validation Warning is emitted. An HTML block is ignored as a whole, including any text in it: a clause on the lines directly between `<div>` and `</div>` is not rendered. Of inline HTML only the tags are ignored, and the text between them is rendered. Implementations MAY support the extended-table exception of §9.2 as a documented extension. The Warning fires whenever raw HTML is present, whether or not an extension processes it: it reports that the construct does not render portably, which remains true for every implementation that lacks the extension
 - **Links** (`[text](url)` and autolinks, `<https://example.com>`): valid. Renderers MUST render them as hyperlinks in formats that support linking; in print-oriented output, style templates MAY additionally render the URL visibly (e.g., in parentheses or a note). A bare URL without angle brackets is plain text, as in CommonMark.
+- **Link reference definitions** (`[label]: destination`, possibly spread over several lines): an Error (`link-definition`, §16.2). CommonMark leaves a definition out of the output, so a line such as `[Note]: TBC`, meant as text, would disappear without notice. Write links inline, as `[text](url)`, and escape the bracket where the line is text: `\[Note]: TBC`. A line such as `[Note]: see the annex` is ordinary text, because what follows the colon is not a destination
 - **Images** (`![alt](path)`): valid. The path follows the file-reference rules of §2.3; the image is rendered where the output format supports images and replaced by its alt text where it does not. Existence checking of image paths is a Full-level capability (§17.4)
 
 ---
@@ -952,6 +955,7 @@ LegalDown supports GFM tables (§1.3) for pricing schedules, comparison matrices
 **Rules:**
 
 - Tables MUST include a header row
+- A row MUST NOT have more cells than the header row; a violation is an Error (`table-excess-cells`, §16.2). GFM leaves the excess cells out of the output, so their text would disappear without notice. The usual cause is an unescaped `|` in the text of a cell. A row MAY have fewer cells; the missing ones are empty
 - Alignment MAY be specified using colons in the separator row
 - A `|` inside a cell is written `\|`, also within a directive or a code span; an unescaped `|` always ends the cell (§11.4)
 - Renderers SHOULD format tables professionally in PDF and DOCX output
@@ -1305,7 +1309,8 @@ Directives are **not** recognized inside:
 - Fenced or indented code blocks
 - HTML comments (`<!-- -->`) — their content is stripped from output regardless (§8.6)
 - Other raw HTML (§8.7) — an HTML block, or an inline tag itself, such as the attribute in `<a title="...">`; the text between two inline tags is ordinary text, where directives are recognized
-- Autolinks, link and image destinations and titles, and link reference definitions
+- Link reference definitions, which are themselves an Error (§8.7)
+- Autolinks, and link and image destinations and titles
 
 In those contexts, directive-like text is literal text. In the contexts of the last item it would become part of a URL or title, so validators report it as `brace-stray` (§16.2), except that a `{{placeholder:}}` or `{{choose:}}` there is the `insertion-boundary` Error where §15.7.3 applies. The same exclusion applies to anchor and condition markers (`{#id}`, `{when=...}`, §5.2, §5.7, §15.3): such a marker appearing in one of these contexts is not an anchor or condition, does not enter the anchor namespace, and MUST NOT trigger the misplaced-anchor Warning of §16.2. Drafting notes (§15.6) are block quotes, so directives inside them are recognized.
 
@@ -1963,7 +1968,8 @@ No other byte of the template changes. Two conforming implementations therefore 
 - **Before it:** a letter or digit, a space or tab, the start of the line or of a list item's or block quote's content, the end of another directive (`}}`), or one of `(` `"` `'` `“` `‘` `„` `«` `/` `-` — but not a `(` that directly follows `]`
 - **Around it:** the template text from the preceding space (or line start) up to the insertion contains no `&`, `<`, or `\`, so that no character reference, autolink, or escape can span the boundary
 - **After it:** a letter or digit, a space or tab, the end of the line, the start of another directive (`{{`), or one of `.` `,` `;` `:` `)` `!` `?` `"` `'` `”` `’` `»` `/` `-`
-- **Not in a link or image destination:** it MUST NOT lie between `](` and the next `)` on its line, nor on a line that is a link reference definition (`[label]: destination`), where an answer could create a link, an image, a title, or a file path
+- **Not in a link or image destination:** it MUST NOT lie between `](` and the next `)` on its line, where an answer could create a link, an image, a title, or a file path
+- **Not where a link reference definition could form:** it MUST NOT lie in a paragraph that begins with a bracketed label and a colon (`[label]:`) once every insertion in the paragraph, and any space, tab, or line break then left at its start, is taken out. The label begins with an unescaped `[` and ends at the next unescaped `]`, with no other unescaped `[` between them. An answer there, or an empty phrase, could complete a definition, which is an Error and is not rendered (§8.7). Where the bracket is text, write `\[`
 
 These rules keep emphasis markers, brackets, and other Markdown punctuation away from insertions, so an insertion — including a `{{choose:}}` phrase that is empty — can never complete, break, or create an inline construct of the surrounding template; block constructs at the start of a line are handled by the line-start rule below.
 
@@ -2050,11 +2056,13 @@ Validators MUST categorize issues at three levels:
 | `directive-duplicate-param` | Directive contains the same named parameter more than once | Error |
 | `directive-unknown` | Directive name is defined by this specification (unknown names render as `[UNKNOWN DIRECTIVE: name]`; Warning instead under §11.5's permissive mode or a newer declared `legaldown` version) | Error |
 | `directive-unknown-param` | Named parameter not defined for the directive (ignored for rendering) | Warning |
-| `brace-stray` | Unescaped `{{` in body text that is not followed by a directive name and `:`, or a directive in an autolink, a link or image destination or title, or a link reference definition, where it is not recognized (§11.4) | Warning |
+| `brace-stray` | Unescaped `{{` in body text that is not followed by a directive name and `:`, or a directive in an autolink or a link or image destination or title, where it is not recognized (§11.4) | Warning |
 | `value-curly-quote` | Unquoted directive value begins with a typographic quotation mark (possible auto-curled quote) | Warning |
 | `path-not-relative` | File-reference paths are relative and carry no URI scheme (§2.3) | Error |
 | `path-outside-root` | File-reference paths resolve within the document root, when one is configured (§2.3) | Error |
 | `comment-malformed` | Every comment is closed, and an HTML block that begins with `<!--` holds only comments and whitespace (§8.6) | Error |
+| `link-definition` | No link reference definition (`[label]: destination`) is present (§8.7) | Error |
+| `table-excess-cells` | No table row has more cells than the header row (§9.1) | Error |
 | `raw-html` | Raw HTML other than comments present (§8.7 — fires whether or not an extension processes it) | Warning |
 
 ### 16.3 Reference Validation
@@ -2220,7 +2228,7 @@ Template checks (§15) — these rows are Core (§17.2) within the document itse
 | `drafting-note-invalid` | Each drafting note stands at the top level of its file, and every line of it begins with `>` (§15.6) | Error |
 | `drafting-note-def` | No `{{def:}}` appears inside a drafting note (§15.6) | Error |
 | `def-term-variable` | No `{{placeholder:}}` or `{{choose:}}` appears inside the quoted term a `{{def:}}` defines (§15.5) | Error |
-| `insertion-boundary` | Every `{{placeholder:}}` and `{{choose:}}` in the body of a document holding placeholders (a template, its fragments and LegalDown attachment files, or a draft) is separated from template text as §15.7.3 requires: permitted characters before and after, no `&`, `<`, or `\` in the run of text before it, and not inside a link or image destination or a link reference definition (Full where it reads a fragment or attachment file) | Error |
+| `insertion-boundary` | Every `{{placeholder:}}` and `{{choose:}}` in the body of a document holding placeholders (a template, its fragments and LegalDown attachment files, or a draft) is separated from template text as §15.7.3 requires: permitted characters before and after, no `&`, `<`, or `\` in the run of text before it, and not inside a link or image destination, or in a paragraph where a link reference definition could form (Full where it reads a fragment or attachment file) | Error |
 | `template-fragment-invalid` | In a template, `{{include:}}` appears only in the template's own body (not in a fragment, an attachment file, or a drafting note); each fragment is included at most once; each LegalDown attachment file is declared by at most one entry and is not also a fragment; and a fragment holds no conditions or drafting notes and gives every heading an explicit identifier (§15.3) — Full where it reads a fragment or attachment file | Error |
 | `drafting-note-unrecognized` | A block quote whose first line looks like an alert marker (`[!` letters `]`) but is not `[!DRAFTING]` (§15.6) | Warning |
 

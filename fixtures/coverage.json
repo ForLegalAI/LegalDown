@@ -1,5 +1,5 @@
 {
-  "total_rules": 118,
+  "total_rules": 120,
   "covered": [
     "amend-def-override",
     "amend-term-undefined",
@@ -70,6 +70,7 @@
     "insertion-boundary",
     "issuer-side-required",
     "language-code-invalid",
+    "link-definition",
     "metadata-date-invalid",
     "money-invalid-amount",
     "money-missing-currency",
@@ -103,6 +104,7 @@
     "sides-minimum",
     "supersedes-file-missing",
     "supersedes-title-empty",
+    "table-excess-cells",
     "template-construct-present",
     "template-fragment-invalid",
     "term-undefined",
