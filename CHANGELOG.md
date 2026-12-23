@@ -26,6 +26,54 @@ will be recorded here with a migration note.
 >
 > Rendered output changes for lists and headings inside block quotes: they are reproduced as written.
 > *Migration:* move a list that should be enumerated out of the block quote.
+>
+> A fractional number of months or years is now an Error (`duration-invalid-value`), and style
+> templates can no longer supply a default currency. *Migration:* write 1.5 years as
+> `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
+
+### Money, durations, and the language of values
+
+A currency code the renderer did not know replaced the whole amount: `{{money: 5000, currency=XBT}}`
+was printed as `[UNKNOWN CURRENCY: XBT]`, at Warning level. A style template could supply a missing
+currency, so the same source could state a debt in dollars at one firm and in euros at another.
+Nothing prohibited converting 30 days to a month, and nothing tied the words in a formatted value to
+the document's language, so an English contract could contain "30 Tage".
+
+#### Changed
+
+- **§10.1** Words in formatted values are in the document's `language`. The locale chooses only the
+  region and format. A renderer that lacks the language uses canonical forms and warns.
+- **§10.2** Styles should not default to numeric dates with an ambiguous order of day and month.
+- **§10.3, §13.5** An unknown currency is printed as written after the amount, still with a Warning.
+  An amount without a currency is printed alone.
+- **§10.5** Durations are never converted. `D` means calendar days. Months and years take whole
+  numbers.
+
+#### Removed
+
+- **§10.3** The default currency of a style template or renderer configuration.
+- **§13.5** The marker `[UNKNOWN CURRENCY: CODE]`, for amounts and for blanks.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `money-missing-currency` | Warning unless a default was configured | Warning always |
+| `duration-invalid-value` | Fractional months and years accepted | Error |
+
+#### For implementers
+
+The released renderer (0.9.0) already formats English, Czech, and German values in the document's
+language. It must drop `[UNKNOWN CURRENCY]`, stop using English for a language it does not support,
+and refuse a locale in another language. The validator (0.6.0) must reject fractional months and
+years, in directives and in assembly answers.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §10.1, §10.2, §10.3, §10.5, §13.5, §13.7, §16.5
+- `llm/legaldown-spec-llm.md`
+- `fixtures/invalid/duration-invalid-value/fractional-months`,
+  `fixtures/invalid/money-missing-currency`, `fixtures/valid/durations`
 
 ### Lists and quoted text
 

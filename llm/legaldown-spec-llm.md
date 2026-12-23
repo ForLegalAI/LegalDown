@@ -253,7 +253,7 @@ Value must be valid ISO 8601 (`YYYY-MM-DD`). Optional `note` provides an automat
 ```
 
 - Amount: non-negative numeric (period decimal separator), no grouping separators or symbols; renderers never round or alter the value (display separators/symbol/minor-unit padding come from the locale/style template)
-- `currency`: optional, ISO 4217 code
+- `currency`: ISO 4217 code; always give it. Without it a Warning is raised and the amount is printed alone (no style may add a currency); an unknown code is printed as written, with a Warning
 - `note`: optional plain-text explanation for automation
 
 ### Party
@@ -290,7 +290,8 @@ Value must be valid ISO 8601 (`YYYY-MM-DD`). Optional `note` provides an automat
 {{duration: 30, unit=D, note=Standard notice period}}
 ```
 
-- Value: positive numeric
+- Value: positive numeric; for `MO` and `Y` a whole number (write 1.5 years as `18, unit=MO`)
+- `D` means calendar days; write business days as text ("ten business days"). Renderers never convert units
 - `unit` (required): `S` | `MIN` | `H` | `D` | `W` | `MO` | `Y` — bare `M` is invalid (Error with a hint: `MIN` for minutes, `MO` for months)
 - `note`: optional plain-text explanation for automation
 
@@ -511,7 +512,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Invalid ISO 639-1 code in `language`, `authoritative`, or `translations` keys; `authoritative` not among the document's languages
 - Auto-generated identifiers in bilingual linked files when `authoritative` is absent (primary cannot be determined)
 - Declared `legaldown` spec version newer than the implementation supports (implementations must not fail on an unknown version)
-- Unknown currency on `{{placeholder: ..., type=money}}`
+- Unknown currency on `{{money:}}` or `{{placeholder: ..., type=money}}`
 - Amendment declares `{{def:}}` with same id as definition in original LegalDown source
 - Declared question never used; conditional unit that can never appear (its condition contradicts an enclosing one)
 - Assembly: answer for an id that is neither a question nor a placeholder

@@ -1,0 +1,7 @@
+{
+  "diagnostics": [],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "10.5",
+  "note": "A whole number of months, and a decimal number of hours, which is permitted."
+}

@@ -998,7 +998,9 @@ Standard Markdown tables do not support merged cells or complex formatting. For 
 
 Field specs are typed inline directives that represent structured values — including dates, monetary amounts, pass-through custom values, and fillable placeholders — within the document text. They enable renderers to format values consistently according to locale and style template settings, and validators to verify that values are well-formed.
 
-The **active locale** used for formatting (date order, decimal and grouping separators, etc.) is a render-time setting — part of the style template or renderer configuration (style templates list the locale among their settings, §13.7) — not a frontmatter field. LegalDown documents do not declare a formatting locale. Renderers MAY use the document `language` as a hint. The underlying value (ISO date, numeric amount) is stored canonically, so only its display varies by locale.
+The **active locale** used for formatting (date order, decimal and grouping separators, etc.) is a render-time setting — part of the style template or renderer configuration (style templates list the locale among their settings, §13.7) — not a frontmatter field. LegalDown documents do not declare a formatting locale. The underlying value (ISO date, numeric amount) is stored canonically, so only its display varies by locale.
+
+**Language of formatted values.** Month names, unit names, and every other word a renderer adds to a value MUST be in the document's `language`, when it is declared (§3.2). The locale chooses only the region and the format within that language, for example American or British date order in an English document. A renderer that is given a locale in another language MUST NOT use it: it warns the user and formats the value for the document's `language`. A renderer that does not support the document's `language` MUST NOT fall back to another language. It renders values in their canonical form — a date as `2026-06-01`, an amount as `10000 EUR`, a duration as `30 D` — and warns the user. These warnings concern the renderer and its settings, not the document, so they have no rule id.
 
 All field specs MAY include an optional `note` parameter to provide a plain-text explanation of the value for automation or machine-processing purposes. The `note` value MUST NOT affect rendered output. It follows the value rules in §11.3: unquoted, it MUST NOT contain commas or closing braces (`}}`); the quoted form MAY contain both.
 
@@ -1028,6 +1030,7 @@ Provider shall deliver the final report no later than {{date: 2027-03-31, note=F
 - The date value MUST be in ISO 8601 format (`YYYY-MM-DD`)
 - The date MUST be a valid calendar date (e.g., `2026-02-30` is invalid)
 - Renderers MUST format the date according to the active locale or style template settings (e.g., "June 1, 2026", "1 June 2026", "2026-06-01")
+- A style template SHOULD NOT by default use an all-numeric format in which readers of the document's language could confuse the day and the month, such as "02/03/2026" in English. Customary unambiguous formats, such as "1. 2. 2026" in Czech or German, are fine
 
 ### 10.3 Money Directive
 
@@ -1058,7 +1061,8 @@ The monthly fee is {{money: 500, currency=EUR, note=Base monthly service fee}}.
 - The amount MUST NOT include grouping separators, currency symbols, or whitespace
 - Renderers MUST NOT round, truncate, or otherwise alter the numeric value. Display formatting — separators, currency symbol, and padding to the currency's conventional minor units (e.g., "10000" → "$10,000.00") — follows the active locale and style template settings per the formatting rule below
 - The optional `currency` parameter specifies the currency using an ISO 4217 three-letter code (e.g., `USD`, `EUR`, `CZK`, `GBP`)
-- If `currency` is omitted, the renderer MAY apply a default currency configured in the style template or renderer configuration; if none is configured, it MUST emit a validation warning. LegalDown defines no document-level default currency — currency is specified per `{{money:}}` directive
+- If `currency` is omitted, validators MUST emit a Warning (`money-missing-currency`), and renderers MUST render the amount alone. A style template or renderer configuration MUST NOT supply a currency, because the same source would then state different debts under different styles. LegalDown defines no default currency: it is specified per `{{money:}}` directive
+- If `currency` is not a recognized ISO 4217 code, validators MUST emit a Warning (`money-unknown-currency`), and renderers MUST render the amount followed by the code as written (e.g., "5,000 XBT"), without padding to minor units. The amount is never replaced by a failure marker
 - Renderers MUST format the amount according to the active locale or style template settings (e.g., "$10,000.00", "USD 10,000.00", "€500.00")
 
 ### 10.4 Party Directive
@@ -1120,6 +1124,9 @@ The service level response time shall not exceed {{duration: 4, unit=H, note=Cri
 **Rules:**
 
 - The `value` MUST be a positive numeric value (integer or decimal, using period `.` as the decimal separator); zero and negative values are not allowed
+- With the units `MO` and `Y`, the value MUST be a whole number written without a decimal point. Months and years differ in length, so half a month is not a definite period. Write one and a half years as `{{duration: 18, unit=MO}}`
+- `D` means calendar days. For business days, write the period as text ("ten business days"), and define the term
+- Renderers MUST NOT convert a duration to another unit or change its value: 30 days is not 1 month, and 24 hours is not 1 day
 - The `unit` parameter is REQUIRED and MUST be one of: `S`, `MIN`, `H`, `D`, `W`, `MO`, `Y`. The bare unit `M` is deliberately not defined — in ISO 8601 it denotes months while earlier drafts used it for minutes; validators MUST reject it with a diagnostic suggesting `MIN` (minutes) or `MO` (months)
 - Renderers MUST format the duration according to the active locale or style template settings (e.g., "12 months", "30 days", "4 hours", "1 year")
 
@@ -1541,7 +1548,7 @@ For targets that are item or paragraph anchors (§5.7), render the containing se
 When rendering `{{date: value}}` or `{{date: value, note=text}}`:
 
 1. Validate the date value is a valid ISO 8601 date
-2. Format the date according to the active locale or style template
+2. Format the date according to the active locale or style template, in the document's language (§10.1)
 3. Ignore any `note` parameter for rendered output
 4. Replace the directive with the formatted date text
 5. If the date is invalid, insert `[INVALID DATE: value]` and emit a validation error
@@ -1549,12 +1556,12 @@ When rendering `{{date: value}}` or `{{date: value, note=text}}`:
 When rendering `{{money: amount}}`, `{{money: amount, note=text}}`, `{{money: amount, currency=CODE}}`, or `{{money: amount, currency=CODE, note=text}}`:
 
 1. Validate the amount is a valid, non-negative numeric value
-2. If a `currency` parameter is provided, validate it is a recognized ISO 4217 code
+2. If a `currency` parameter is provided, validate it is a recognized ISO 4217 code; if none is provided, emit a validation warning and render the amount alone
 3. Format the amount according to the active locale or style template, including the currency symbol or code
 4. Ignore any `note` parameter for rendered output
 5. Replace the directive with the formatted monetary value
 6. If the amount is invalid, insert `[INVALID AMOUNT: amount]` and emit a validation error
-7. If the currency code is unrecognized, insert `[UNKNOWN CURRENCY: CODE]` and emit a validation warning
+7. If the currency code is unrecognized, render the amount followed by the code as written, and emit a validation warning (§10.3)
 
 When rendering `{{party: party-name}}`, `{{party: party-name, note=text}}`, `{{party: party-name, label=text}}`, or `{{party: party-name, label=text, note=text}}`:
 
@@ -1578,9 +1585,9 @@ When rendering `{{side: side-name}}`, `{{side: side-name, note=text}}`, `{{side:
 
 When rendering `{{duration: value, unit=UNIT}}` or `{{duration: value, unit=UNIT, note=text}}`:
 
-1. Validate the value is a positive numeric value
+1. Validate the value is a positive numeric value, and a whole number for `MO` and `Y`
 2. Validate the `unit` parameter is one of: `S`, `MIN`, `H`, `D`, `W`, `MO`, `Y` (a bare `M` is rejected with a diagnostic suggesting `MIN` or `MO`, §10.5)
-3. Format the duration according to the active locale or style template (e.g., "12 months", "30 days", "1 year")
+3. Format the duration according to the active locale or style template, in the document's language (§10.1) and without converting the unit (e.g., "12 months", "30 days", "1 year")
 4. Ignore any `note` parameter for rendered output
 5. Replace the directive with the formatted duration text
 6. If the value is invalid, insert `[INVALID DURATION: value]` and emit a validation error
@@ -1604,7 +1611,7 @@ When rendering `{{placeholder: id}}` or `{{placeholder: id, ...}}`:
 5. Replace the directive with a visible blank marker according to renderer settings, such as `[_____]`
 6. If the renderer cannot emit a visual blank, it MUST fall back to `[TBD: id]`
 7. If a type-specific parameter name is not defined for the effective `type`, implementations MUST ignore that parameter for rendered output and emit a validation warning
-8. If a type-specific parameter value is invalid, unrecognized, or a required type-specific parameter is missing, implementations MUST apply the rendering fallback and validation severity defined for that type-specific rule when such a rule exists; for example, for `type=money`, an unrecognized `currency` MUST render as `[UNKNOWN CURRENCY: CURRENCY]` and emit a validation warning, consistent with `{{money: ...}}`; for `type=duration`, an unrecognized `unit` MUST render as `[INVALID DURATION UNIT: UNIT]` and emit a validation error, consistent with `{{duration: ...}}`
+8. If a type-specific parameter value is invalid, unrecognized, or a required type-specific parameter is missing, implementations MUST apply the rendering fallback and validation severity defined for that type-specific rule when such a rule exists; for example, for `type=money`, an unrecognized `currency` does not change the blank marker of step 5 and emits a validation warning, consistent with `{{money: ...}}`; for `type=duration`, an unrecognized `unit` MUST render as `[INVALID DURATION UNIT: UNIT]` and emit a validation error, consistent with `{{duration: ...}}`
 9. If no type-specific fallback is defined for an invalid, unrecognized, or missing required type-specific parameter, insert `[INVALID PLACEHOLDER]` or `[INVALID PLACEHOLDER: id]` when the `id` can be determined, and emit a validation error
 10. If the `id` is malformed, the `type` is unsupported, or repeated occurrences use inconsistent types, insert `[INVALID PLACEHOLDER]` or `[INVALID PLACEHOLDER: id]` when the `id` can be determined, and emit a validation error
 
@@ -1632,7 +1639,7 @@ Renderers SHOULD support external style templates specifying:
 - Paragraph spacing and indentation
 - Cover page format
 - Signature block layout (generation is implementation-defined, §2.2)
-- Locale for value formatting (date order, number and decimal separators, currency display)
+- Locale for value formatting (date order, number and decimal separators, currency display) — within the document's language, and never a default currency (§10.1, §10.3)
 - Labels for template views — drafting notes and conditional units (§15.6, §15.8) — so that they follow the document's language
 
 Style templates SHOULD be defined in a separate configuration file (e.g., YAML or JSON) completely independent of document content. The same LegalDown source SHOULD render correctly with any compatible style template.
@@ -2122,12 +2129,12 @@ Validators MUST categorize issues at three levels:
 | `date-invalid` | `{{date:}}` value is valid ISO 8601 date | Error |
 | `money-invalid-amount` | `{{money:}}` amount is a valid, non-negative numeric value | Error |
 | `money-unknown-currency` | `{{money:}}` `currency` parameter is a recognized ISO 4217 code | Warning |
-| `money-missing-currency` | `{{money:}}` used without `currency` parameter and no default configured | Warning |
+| `money-missing-currency` | `{{money:}}` has a `currency` parameter | Warning |
 | `party-name-malformed` | `{{party:}}` `party-name` value is non-empty and matches identifier format | Error |
 | `party-unknown` | `{{party:}}` `party-name` references a party declared in frontmatter `sides[].parties[]` | Error |
 | `side-name-malformed` | `{{side:}}` `side-name` value is non-empty and matches identifier format | Error |
 | `side-unknown` | `{{side:}}` `side-name` references a side declared in frontmatter `sides[]` | Error |
-| `duration-invalid-value` | `{{duration:}}` value is a positive numeric value | Error |
+| `duration-invalid-value` | `{{duration:}}` value is a positive numeric value, and a whole number for the units `MO` and `Y` (§10.5) | Error |
 | `duration-invalid-unit` | `{{duration:}}` `unit` parameter — and the `unit` parameter of a `type=duration` placeholder, when present — is one of `S`, `MIN`, `H`, `D`, `W`, `MO`, `Y` (bare `M` rejected with a `MIN`/`MO` hint) | Error |
 | `field-type-key-format` | `field_types` keys follow the identifier format `[a-z][a-z0-9-]*` | Error |
 | `field-type-key-reserved` | `field_types` keys do not collide with the reserved value-type names `date`, `money`, `duration`, `party`, `text` | Error |

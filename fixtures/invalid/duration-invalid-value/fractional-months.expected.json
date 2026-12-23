@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "duration-invalid-value",
+      "level": "error",
+      "line": 21
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "16.5",
+  "note": "A year has no definite half, so months and years take whole numbers. Written as 18 months it is valid."
+}
