@@ -1,0 +1,49 @@
+---
+title: Fixture
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Services {#services}
+
+The Provider shall:
+
+- advise the Client
+- train the staff
+
+<!-- -->
+
+- report every month
+- answer questions
+
+<!-- -->
+
+  The lists are exhaustive.
+
+# Fees {#fees}
+
+The fee covers:
+
+***
+
+The Client pays:
+
+1. the fee
+   - for the core services
+2. taxes
+
+# Term {#term}
+
+The agreement ends after one year.

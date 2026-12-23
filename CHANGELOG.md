@@ -31,6 +31,47 @@ will be recorded here with a migration note.
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
 > `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
 
+### What takes the place of removed text
+
+Deleting a drafting note or a conditional clause could change the text around it. A removed list item
+between a paragraph and a `---` line turned the paragraph into a heading. A removed paragraph between
+two numbered lists joined them, so the second list was numbered on from the first. Removing a marker
+could also bring the marker before it to life.
+
+#### Added
+
+- **§15.7.2** Step 2 says what takes the place of removed text: nothing between items of one list, a
+  `<!-- -->` line where two lists would join, and otherwise one empty line.
+- **§15.3** A unit has at most one marker. A marker after another marker, or without text before it, is
+  literal text.
+- **§2.1, §15.7.2** The byte order mark and line endings: a byte order mark is ignored, assembly keeps
+  existing line endings, and added lines end like the first line of the file.
+
+#### Changed
+
+- **§15.7.2** Step 3 deletes a line that held only a condition. The blank line it left behind changed
+  the spacing of a list.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `anchor-misplaced` | Did not cover a second marker | Also a marker after another marker, or without text before it |
+
+*Migration:* write `{#fee when=fixed}` instead of `{#fee} {when=fixed}`.
+
+#### For implementers
+
+The released assembler (0.6.0) leaves no separator and no empty line, so it does not produce the
+expected output of `fixtures/assembly/removal`. The released validator reports `{#fee}` in
+`{#fee} {when=fixed}` but still applies the condition; now both parts are literal text.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §2.1, §5.7, §15.3, §15.7.2
+- `llm/legaldown-spec-llm.md`
+- `fixtures/assembly/removal`, `fixtures/invalid/anchor-misplaced`, `fixtures/README.md`
+
 ### Where blanks and choices may stand
 
 The insertion rules listed the characters permitted next to a blank. The list rejected ordinary text,

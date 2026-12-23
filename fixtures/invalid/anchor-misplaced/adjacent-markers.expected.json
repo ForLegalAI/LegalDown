@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "anchor-misplaced",
+      "level": "warning",
+      "line": 25
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "15.3",
+  "note": "A unit has at most one marker. The second marker is literal text; otherwise, removing it on assembly would activate the first."
+}
