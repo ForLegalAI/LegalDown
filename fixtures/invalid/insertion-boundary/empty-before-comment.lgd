@@ -25,4 +25,4 @@ sides:
 
 # Notices {#notices}
 
-{{choose: by-courier, true="by courier", false=""}} <!-- partner: confirm --> Notices are sent to the registered office.
+{{choose: by-courier, true="by courier", false=""}} <!-- partner: confirm --> Notices are sent to the registered office of {{placeholder: client-short-name}}.

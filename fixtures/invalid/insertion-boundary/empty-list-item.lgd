@@ -28,4 +28,4 @@ sides:
 Notices are delivered:
 
 - {{choose: by-courier, true="by courier", false=""}}
-- by registered post
+- by registered post to {{placeholder: client-short-name}}

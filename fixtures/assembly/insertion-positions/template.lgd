@@ -17,6 +17,12 @@ questions:
   contact:
     type: text
     prompt: Contact person
+  remark:
+    type: text
+    prompt: Remark
+  date:
+    type: text
+    prompt: Last day, in words or figures
   second-line:
     type: boolean
     prompt: Is a department named in the address?
@@ -45,6 +51,12 @@ Notices are sent to „{{placeholder: company}}“ [{{placeholder: city}}] at th
 {{placeholder: city}}
 
 The reference is {{placeholder: code}}/{{placeholder: contact}}.
+
+**{{placeholder: street}}**, *no. {{placeholder: street}}*, are valid until
+{{placeholder: date}} at the latest.
+
+- {{placeholder: remark}}
+- by post
 
 The notice names the department {{choose: second-line, true="Legal Department", false=""}}
 and the reference.

@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
+      "line": 25
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "16.12",
+  "note": "The answer \"kg@example.com>\" would complete an e-mail autolink and remove the brackets."
+}

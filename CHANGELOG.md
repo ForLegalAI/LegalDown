@@ -42,14 +42,22 @@ blank could make the next blank invalid.
 #### Changed
 
 - **§15.7.3** lists what is forbidden instead of what is permitted. An insertion does not touch
-  emphasis marks or certain brackets, and does not follow an unfinished construct in its paragraph.
-  The rules apply to `{{choose:}}` and to `text` blanks only, because other blanks become directives.
-- **§15.7.3** adds rules for table rows and for lines that an empty phrase can leave empty.
+  certain brackets and does not follow an unfinished construct in its paragraph. It touches emphasis
+  marks only to begin or end a whole emphasis, as in `**{{placeholder: name}}**`. The rules apply to
+  `{{choose:}}` and to `text` blanks only, because other blanks become directives.
+- **§15.7.3** adds rules for table rows and for lines that an empty phrase can leave empty. A phrase
+  of spaces counts as empty, and such a line is never the first line of a paragraph.
+- **§15.7.3** The check of line starts is a table of patterns that looks at the filled line alone.
+  Before, it depended on whether the construct could begin there, and implementations could differ.
 - **§15.7.3** An `&` in an answer is escaped unless a space, a tab, or the end of the line follows it.
 - **§15.7.3** A filled line keeps exactly the spaces at its start and end that the template line had.
   Removing them could move text in or out of a list item, or lose a hard line break.
-- **§15.7.2** Step 5 also deletes a line of a block quote that is left with only `>`.
-- **§15.7.1** A `text` answer contains no control characters except tabs.
+- **§15.7.2** Step 5 also deletes a line of a block quote that a choice leaves with only `>`. The line
+  after a deleted line is no longer checked, because the new rules make that unnecessary.
+- **§15.7.1** A `text` answer contains no control characters except tabs, and no whitespace of any kind
+  at its start or end.
+- **§15.7.2, §15.8** The output check runs without the final option, and a renderer does not render the
+  output of a failed assembly as a document.
 
 #### Validation changes
 
@@ -57,21 +65,23 @@ blank could make the next blank invalid.
 |---|---|---|
 | `insertion-boundary` | A list of permitted neighboring characters | A list of forbidden positions (§15.7.3) |
 
-*Migration:* most templates need no change. To make a whole list item optional, give it a condition
-instead of an empty phrase. Begin and end a table row that holds a blank with `|`.
+*Migration:* most templates need no change. To make a whole paragraph or list item optional, give it a
+condition instead of an empty phrase. Begin and end a table row that holds a blank with `|`.
 
 #### For implementers
 
-The released validator and assembler (0.6.0) implement the previous list. They reject
-`fixtures/valid/insertion-positions` and the template of `fixtures/assembly/insertion-positions`, and
-do not report `table-row`, `unfinished-tag`, `empty-list-item`, and `empty-before-comment`.
+The released validator and assembler (0.6.0) implement the previous list and the previous line-start
+check. They reject `fixtures/valid/insertion-positions` and the template of
+`fixtures/assembly/insertion-positions`, and do not report the cases `table-row`, `unfinished-tag`,
+`empty-list-item`, `empty-first-line`, and `empty-before-comment` of `insertion-boundary`.
 
 #### Files touched
 
-- `spec/legaldown-spec.md` §11.4, §15.5, §15.7.1, §15.7.2, §15.7.3, §16.12
+- `spec/legaldown-spec.md` §11.4, §15.5, §15.7.1, §15.7.2, §15.7.3, §15.8, §16.12
 - `llm/legaldown-spec-llm.md`
 - `fixtures/invalid/insertion-boundary`, `fixtures/valid/insertion-positions`,
-  `fixtures/assembly/insertion-positions`, `fixtures/README.md`
+  `fixtures/assembly/insertion-positions`, `fixtures/assembly/draft-and-line-starts`,
+  `fixtures/README.md`
 
 ### A safety net for assembly
 

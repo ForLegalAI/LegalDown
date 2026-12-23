@@ -3,5 +3,5 @@
   "exhaustive": false,
   "requires_level": "core",
   "spec": "15.7.3",
-  "note": "Permitted positions of insertions: next to quotation marks of any kind, brackets, and symbols, next to escaped punctuation, next to one another, in a table cell, and alone on a middle line of a block quote."
+  "note": "Permitted positions of insertions: next to quotation marks of any kind, brackets, and symbols, next to escaped punctuation, at the beginning and end of an emphasis, next to one another, in a table cell, and alone on a middle line of a block quote."
 }
