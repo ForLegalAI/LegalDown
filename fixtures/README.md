@@ -22,7 +22,8 @@ fixtures/
   invalid/
     <rule-id>/                 one directory per §16 rule id
       <case>.lgd               single-file case
-      <case>.expected.json
+      <case>.expected.json     (may name another entry point in "entry")
+      <case>/                  supporting files of this case
     <rule-id>/                 multi-file case
       main.lgd                 entry point named by "entry"
       <supporting files>

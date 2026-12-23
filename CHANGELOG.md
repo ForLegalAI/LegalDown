@@ -19,7 +19,12 @@ will be recorded here with a migration note.
 > - a link reference definition, `[label]: destination` (`link-definition`)
 > - a table row with more cells than the header row (`table-excess-cells`)
 > - `{when=...}` that is not a condition, because of its position, a second marker, or a repeated
->   attribute (`condition-invalid`)
+>   attribute, or a typing error such as `{when = fixed}` (`condition-invalid`)
+> - an attachment file whose headings do not start at `##` (`heading-skip`), or whose content breaks
+>   any other rule for the body of a document
+> - linked translations whose attachment ids or attachment files do not match
+>   (`translation-anchor-mismatch`, `translation-hierarchy-mismatch`, `translation-def-mismatch`,
+>   `translation-implicit-id`)
 > - a blank or choice after an unfinished construct, in a table row without outer `|`, or alone on the
 >   first line of a paragraph with an empty phrase (`insertion-boundary`)
 >
@@ -30,7 +35,9 @@ will be recorded here with a migration note.
 > longer makes the clause conditional. Give an optional paragraph a condition, not an empty phrase.
 >
 > Rendered output changes for lists and headings inside block quotes: they are reproduced as written.
-> *Migration:* move a list that should be enumerated out of the block quote.
+> *Migration:* move a list that should be enumerated out of the block quote. Numbering restarts in every
+> attachment, and a reference into one reads "Section 2 (Schedule A: Services)" instead of
+> "Schedule A: Services, Section 2". *Migration:* do not write the title next to such a reference.
 >
 > A fractional number of months or years is now an Error (`duration-invalid-value`), and style
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
@@ -53,7 +60,12 @@ had written. A PDF attachment could be missing from the output without any notic
   title: "Section 2 (Schedule A: Service Description)". No word is generated.
 - **§12.4, §13.8** A renderer inserts a slip sheet with the title and file name for each attachment
   that is not a LegalDown file, or its content. When a style template turns slip sheets off, the
-  renderer emits a Warning that names each attachment left out.
+  renderer emits a Warning that names each attachment left out. Below Full, LegalDown attachments
+  always get a slip sheet and a Warning.
+- **§13.8** A reference to a place before the first heading of an attachment prints the item path alone,
+  or the attachment's title when the place has no number.
+- **§14.2** Linked translations declare the same attachment ids in the same order, and their LegalDown
+  attachment files match like the documents themselves.
 
 #### Validation changes
 
@@ -61,20 +73,23 @@ had written. A PDF attachment could be missing from the output without any notic
 |---|---|---|
 | `heading-skip` | Did not apply to attachment files | Also a `###` before the first `##` in an attachment file |
 | All other checks of body content | Not stated for attachment files | Apply to them |
+| `translation-anchor-mismatch`, `translation-hierarchy-mismatch`, `translation-def-mismatch`, `translation-implicit-id` | Attachments not mentioned | Also cover attachment ids, their order, and LegalDown attachment files |
 
 *Migration:* begin the headings of an attachment file with `##`.
 
 #### For implementers
 
 The released validator and renderer (0.6.0 and 0.9.0) do not read attachment files. A renderer that
-does needs the numbering and the reference form above. The released renderer already prints the title
-and file name of every attachment.
+does needs the numbering and the reference form above. The released renderer prints a slip sheet for
+every attachment, but adds the heading "Attachments" and the word "File:", which are no longer allowed.
 
 #### Files touched
 
-- `spec/legaldown-spec.md` §4.1, §5.7, §6.3, §12.4, §13.3, §13.8, §16.2, §16.10, §17.4
+- `spec/legaldown-spec.md` §3.9, §4.1, §5.7, §6.3, §12.3, §12.4, §13.3, §13.8, §14.2, §14.3, §16.2,
+  §16.7, §16.10, §17.3, §17.4
 - `llm/legaldown-spec-llm.md`
-- `fixtures/invalid/heading-skip`, `fixtures/valid/attachment-content`, `fixtures/README.md`
+- `fixtures/invalid/heading-skip`, `fixtures/invalid/translation-implicit-id`,
+  `fixtures/valid/attachment-content`, `fixtures/README.md`
 
 ### Stable identifiers and matching definitions
 
@@ -128,8 +143,8 @@ could also bring the marker before it to life.
   literal text.
 - **§15.3** A `{when=...}` that is not a condition is an Error. Before, it drew a Warning, the clause was
   present for every answer, and the marker was printed.
-- **§15.3** A text that begins with `[label]:` takes no condition, because deleting the marker could
-  leave a link reference definition.
+- **§15.3** The same Error covers mistyped markers such as `{when = fixed}` and `{#fee, when=fixed}`, and
+  a condition on a text that becomes a link reference definition when the marker is deleted.
 - **§2.1, §15.7.2** The byte order mark and line endings: a byte order mark is ignored, assembly keeps
   existing line endings, and added lines end like the first line of the file.
 
@@ -143,7 +158,7 @@ could also bring the marker before it to life.
 | Rule | Before | After |
 |---|---|---|
 | `anchor-misplaced` | Did not cover a second marker; covered `{when=...}` | Also a marker after another marker, or without text before it; no longer a marker that holds `when=` |
-| `condition-invalid` | Only the question and value named | Also `{when=...}` that is not a condition, or stands on a text that begins with `[label]:` |
+| `condition-invalid` | Only the question and value named | Also `{when=...}` that is not a condition, mistyped markers, and a text that becomes a link reference definition without its marker |
 
 #### For implementers
 

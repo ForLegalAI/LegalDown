@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "rule": "condition-invalid",
+      "level": "error",
+      "line": 25
+    },
+    {
+      "rule": "condition-invalid",
+      "level": "error",
+      "line": 27
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "16.12",
+  "note": "A mistyped condition would leave the clause present for every answer, with the marker printed."
+}

@@ -1,0 +1,15 @@
+{
+  "entry": "attachment-en.lgd",
+  "diagnostics": [
+    {
+      "rule": "translation-implicit-id",
+      "level": "error",
+      "file": "attachment/schedule-fr.lgd",
+      "line": 1
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "full",
+  "spec": "16.7",
+  "note": "A heading in the attachment file of a translation needs an explicit identifier too (§14.2)."
+}

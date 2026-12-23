@@ -1,10 +1,9 @@
 {
-  "entry": "attachment-main.lgd",
   "diagnostics": [
     {
       "rule": "heading-skip",
       "level": "error",
-      "file": "attachment-schedule.lgd",
+      "file": "attachment/schedule.lgd",
       "line": 3
     }
   ],

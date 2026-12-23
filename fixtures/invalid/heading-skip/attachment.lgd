@@ -3,7 +3,7 @@ title: Fixture
 attachments:
   - id: schedule-a
     title: "Schedule A: Services"
-    file: attachment-schedule.lgd
+    file: attachment/schedule.lgd
 ---
 
 # Scope {#scope}

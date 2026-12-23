@@ -392,7 +392,7 @@ Each attachment object has the following fields:
 | File type | Rendered inline | Content validated | Keeps order position |
 |---|---|---|---|
 | `.lgd` / `.legaldown` / `.legal.md` | Yes | Yes | Yes |
-| Any other (`.pdf`, `.docx`, etc.) | No | No | Yes |
+| Any other (`.pdf`, `.docx`, etc.) | Its content or a slip sheet (§13.8) | No | Yes |
 
 **Example:**
 
@@ -618,7 +618,7 @@ Provider may suspend the Services if:
 - They are **never auto-generated** — automatic generation (§5.3) applies to headings only; anchors below heading level are always explicit and opt-in
 - The anchor marker is source-only and MUST NOT appear in rendered output
 - The rendered designation of an anchored item or paragraph is produced by the renderer under the active style template (§6.3, §13.2, §13.3) — the source never contains item letters or paragraph numbers
-- A `{#id}`-like marker — or a marker holding a condition, `{when=...}` (§15.3) — in any other position (mid-paragraph, after another marker, in a table cell, on a block quote, before the first heading — except a marker holding only `when=` at the end of a preamble paragraph in a template, §15.3, and the marker of a top-level or preamble paragraph holding only an `{{include:}}`, §12.2) is not an anchor and is treated as literal text; validators SHOULD emit a Warning, since it usually indicates a misplaced anchor. One that holds `when=` is an Error instead (§15.3). This Warning does **not** apply inside code spans, code blocks, HTML comments, or the other contexts of §11.4, where anchor markers are not recognized at all
+- A `{#id}`-like marker — or a marker holding a condition, `{when=...}` (§15.3) — in any other position (mid-paragraph, after another marker, in a table cell, on a block quote, before the first heading — except a marker holding only `when=` at the end of a preamble paragraph in a template, §15.3, and the marker of a top-level or preamble paragraph holding only an `{{include:}}`, §12.2) is not an anchor and is treated as literal text; validators SHOULD emit a Warning, since it usually indicates a misplaced anchor. One that holds `when=` is an Error instead (§15.3). Neither applies inside code spans, code blocks, HTML comments, or the other contexts of §11.4, where anchor markers are not recognized at all
 
 ---
 
@@ -660,7 +660,7 @@ Renderers MUST:
 4. Create a hyperlink to the target section in formats that support hyperlinking (HTML, PDF, DOCX)
 5. If the target identifier does not exist, insert `[BROKEN REF: identifier]` in output and emit a validation error
 
-When the target is an **item or paragraph anchor** (§5.7), the rendered designation is the containing section's number followed by the item's enumeration path or the paragraph's number under the active style template (e.g., "3.1(a)", "3.1(b)(ii)", "5.2" — §13.2). If the active style template does not enumerate the containing list or does not number paragraphs, the renderer MUST fall back to the containing section's number alone and emit a validation Warning.
+When the target is an **item or paragraph anchor** (§5.7), the rendered designation is the containing section's number followed by the item's enumeration path or the paragraph's number under the active style template (e.g., "3.1(a)", "3.1(b)(ii)", "5.2" — §13.2). If the active style template does not enumerate the containing list or does not number paragraphs, the renderer MUST fall back to the containing section's number alone and emit a validation Warning. Before the first heading of an attachment there is no such number; §13.8 says what is rendered there.
 
 Rendering under the "None" numbering scheme and between the main body and attachments is defined in §13.3.
 
@@ -1411,15 +1411,15 @@ Include targets use the same file model as LegalDown attachment files (§12.4): 
 | Metadata | None | `id`, `title`, `file` in frontmatter |
 | File model | Body-only fragment — no frontmatter, no `#` (§12.2) | Body-only fragment — no frontmatter, no `#` (§12.4) |
 | Referenceable by | Section ids and item/paragraph anchors (§5.7) | `{{attach: id}}` directive |
-| Non-LegalDown files | Not supported | Supported (tracked but not rendered) |
+| Non-LegalDown files | Not supported | Supported (content or slip sheet, §13.8) |
 
 ### 12.4 Attachment Files
 
-LegalDown attachment files are body-only LegalDown content fragments included by a parent LegalDown document. They MUST NOT contain frontmatter. They MUST NOT contain a level 1 heading (`#`). They inherit the parent document's context — definitions, field types, metadata. An attachment file is not a standalone document, but its content is held to the same rules as the main body:
+LegalDown attachment files are body-only LegalDown content fragments included by a parent LegalDown document. They MUST NOT contain frontmatter. They MUST NOT contain a level 1 heading (`#`), because the renderer prints the `title` from frontmatter as the attachment's heading. They inherit the parent document's context — definitions, field types, metadata. An attachment file is not a standalone document, but its content is held to the same rules as the main body:
 
-- The attachment's `title` counts as its level 1 heading. Headings in the file therefore start at `##`, and a `###` before the first `##` skips a level (`heading-skip`, §16.2)
+- For the heading hierarchy (§4.1), the attachment's `title` counts as its level 1 heading. In every other respect it is not a heading: the attachment `id` identifies it, it takes no part in auto-generated identifiers (§5.5), and the rules for heading text do not apply to it. Headings in the file therefore start at `##`, and a `###` before the first `##` skips a level (`heading-skip`, §16.2)
 - Everything in the file lies in a section, so an attachment has no preamble (§4.4): items and top-level paragraphs before the first `##` MAY carry anchors (§5.7)
-- Every check of §16 that concerns body content applies to the file, and its diagnostics name the file and the line in it. Checks of frontmatter do not apply. Reading the file is a Full capability (§17.4)
+- Every check of §16 that concerns body content applies to the file, and its diagnostics name the file and the line in it. Checks that compare identifiers or count uses work on the combined document. A level skipped because of an included fragment is `include-heading-skip` (§16.11), as in the main body. Reading the file is a Full capability (§17.4)
 - Its sections are numbered on their own (§13.8)
 
 **What attachment files can use:**
@@ -1430,11 +1430,6 @@ LegalDown attachment files are body-only LegalDown content fragments included by
 - `{{attach:}}` referencing other attachments
 - All field spec directives (`{{date:}}`, `{{money:}}`, `{{duration:}}`, `{{field:}}`, etc.)
 - Their own section identifiers (validated for uniqueness across the entire combined document)
-
-**What attachment files MUST NOT contain:**
-
-- YAML frontmatter (delimited by `---`)
-- Level 1 heading (`#`) — the renderer generates the attachment heading from the `title` in frontmatter
 
 **Example attachment file (attachments/service-description.lgd):**
 
@@ -1536,11 +1531,11 @@ When rendering `{{ref: id}}`:
 4. Create hyperlink to target section in formats supporting links
 5. If target not found, insert `[BROKEN REF: id]` and emit validation error
 
-For targets that are item or paragraph anchors (§5.7), render the containing section's number plus the item enumeration path or paragraph number under the active style template (e.g., "3.1(a)", "5.2"); when the style template does not enumerate the containing list or number paragraphs, fall back to the containing section's number and emit a validation Warning (§6.3).
+For targets that are item or paragraph anchors (§5.7), render the containing section's number plus the item enumeration path or paragraph number under the active style template (e.g., "3.1(a)", "5.2"); when the style template does not enumerate the containing list or number paragraphs, fall back to the containing section's number and emit a validation Warning (§6.3). Before the first heading of an attachment, §13.8 applies instead.
 
 **Numbering scheme "None":** under the None scheme (§13.1) there is no section number; `{{ref:}}` MUST instead render the target's heading text, hyperlinked as usual. When the target is an item or paragraph anchor (§5.7), render the containing section's heading text followed by the item enumeration path or paragraph number — e.g., "Termination (a)"; if the style template does not enumerate the containing list or number paragraphs, fall back to the heading text alone with the §6.3 Warning.
 
-**References between the main body and attachments:** the main body and each attachment number their sections separately (§13.8), so a number alone would be ambiguous. When a reference and its target lie in different ones, the renderer MUST add the target's scope in parentheses after the designation: the attachment's `title` when the target lies in an attachment, or the document's `title` when it lies in the main body. The number comes first, so that it follows the author's own word, and no word is generated:
+**References between the main body and attachments:** the main body and each attachment number their sections separately (§13.8), so a number alone would be ambiguous. When a reference and its target lie in different scopes, the renderer MUST add the target's scope in parentheses after the designation: the attachment's `title` when the target lies in an attachment, or the document's `title` when it lies in the main body. The number comes first, so that it follows the author's own word, and no word is generated:
 
 | Source | Target | Rendered |
 |---|---|---|
@@ -1548,7 +1543,7 @@ For targets that are item or paragraph anchors (§5.7), render the containing se
 | `item {{ref: hosting}}` | An item before the first heading of an attachment | item (a) (Schedule A: Service Description) |
 | `Section {{ref: payment}}`, in an attachment | Section 5 of the main body | Section 5 (Master Service Agreement) |
 
-Within the same scope, the plain designation is used.
+Within the same scope, the plain designation is used. Because the title is added, authors SHOULD NOT write it after the reference as well.
 
 ### 13.4 Definition Resolution
 
@@ -1664,9 +1659,12 @@ Attachments are rendered after the main document body, in the order declared in 
 - The renderer outputs the attachment `title` as the attachment heading — verbatim, with no generated labels
 - A separator (e.g., horizontal rule, page break) SHOULD be inserted before each attachment
 - **Numbering restarts in every attachment.** The `title` is not numbered. The `##` headings of an attachment are numbered as the level 1 headings of the main body are (1, 2, 3, …), its `###` headings as level 2 headings (1.1, 1.2, …), and so on. The main body and other attachments have no effect on these numbers
-- For text before the first heading of an attachment there is no section number. A list item there is designated by its enumeration path alone, such as "(a)". Section-qualified items and numbered paragraphs (§13.2) take plain numbers (1, 2, …) in an attachment without headings; in one with headings they stay unnumbered before the first heading, because their numbers would repeat those of the sections
-- **A non-LegalDown attachment is part of the document, so its absence MUST NOT go unnoticed.** In its declared position, the renderer inserts the file's content, if it can, or a slip sheet that shows the attachment's `title` and `file` name and nothing else, so that no generated text appears in a wrong language. A style template MAY turn slip sheets off; the renderer MUST then emit a Warning that names each attachment left out of the output
-- Below Full, the same applies to LegalDown attachments, whose content is not read (§17.5)
+- Text before the first heading of an attachment has no section number and, under the None scheme, no heading text. An item or paragraph there is designated by its enumeration path or paragraph number alone, such as "(a)". Whether an attachment has headings is decided after its includes are spliced in:
+  - In an attachment without headings, section-qualified items and numbered paragraphs (§13.2) take plain numbers (1, 2, …)
+  - In an attachment with headings, those would repeat the section numbers. Before the first heading, paragraphs are therefore not numbered, and items take the default list enumeration of §13.2, (a), (b), …
+- Where an item or paragraph before the first heading has no designation, because its list is not enumerated or its paragraph is not numbered, a `{{ref:}}` to it renders the attachment's `title` alone, with the Warning of §6.3
+- **A non-LegalDown attachment is part of the document, so its absence MUST NOT go unnoticed.** In its declared position, the renderer inserts the file's content, if it can, or a **slip sheet**: the attachment's `title` and the last component of its `file` path, and no generated words, which could be in the wrong language. A style template MAY turn slip sheets off; the renderer MUST then emit a Warning that names each attachment left out of the output
+- Below Full, the content of a LegalDown attachment is not read. The renderer inserts the slip sheet in its place, which no style template can turn off, and emits the Warning of §17.5 for each such attachment
 
 ---
 
@@ -1717,7 +1715,8 @@ authoritative: en
 - Linked translation files MUST have identical heading hierarchy
 - Linked translation files MUST use identical section identifiers
 - Validators MUST check structural consistency between linked files
-- Linked templates (§15) MUST match in everything assembly depends on, so that one answers set assembles every language version to the same state, draft or final:
+- These rules cover attachments too. Linked files MUST declare the same attachment ids in the same order. Where the attachments under one id are LegalDown files in both languages, they are compared like the documents themselves. Titles and file paths differ by language
+- Linked templates (§15) MUST match in the following, so that one answers set assembles every language version to the same state, draft or final:
   - They declare the same question ids, types, choice value ids, and `default` values. A `text` question's default is translated, so they need only agree on whether it has one
   - They use the same placeholder ids, with the same effective types and fixed `currency` or `unit`
   - They carry the same conditions on the same units. For every identifier (section identifier, item or paragraph anchor, attachment id), the set of conditions on the units that carry it is identical, which covers alternatives sharing an identifier (§15.4). Every conditional list item and ordinary top-level paragraph MUST therefore carry an explicit anchor. Units that cannot carry one are compared in order: conditional preamble paragraphs (§4.4) within the preamble, and conditional `{{include:}}` paragraphs (§12.2) within their section
@@ -1731,7 +1730,7 @@ authoritative: en
 
 - The **primary** document is the linked file whose `language` equals the declared `authoritative` language. Declaring `authoritative` is RECOMMENDED whenever `translations` is present
 - Identifiers originate in the primary — including any auto-generated there (§5.3 is deterministic, so tooling can compute them) — and are mirrored into each translation **explicitly**. Updating a translation means mirroring the primary's structural change under the same identifier and translating the text
-- In a translation file, every heading and every `{{def:}}` MUST therefore carry an explicit identifier (its counterpart's identifier from the primary). Auto-generation MUST NOT be relied upon in translation files — translated text would produce different identifiers and break the matching rules above
+- In a translation file and its LegalDown attachment files, every heading and every `{{def:}}` MUST therefore carry an explicit identifier (its counterpart's identifier from the primary). Auto-generation MUST NOT be relied upon in translation files — translated text would produce different identifiers and break the matching rules above
 - When `authoritative` is absent, implementations cannot distinguish the primary from its translations; validators check the linked files symmetrically and SHOULD warn about auto-generated identifiers in any linked file
 
 ### 14.3 Bilingual Validation
@@ -1739,7 +1738,7 @@ authoritative: en
 Bilingual synchronization validation — a Full-level capability (§17.4) — MUST check:
 
 - Linked files have identical heading hierarchy
-- All section identifiers match between the linked files
+- All section identifiers match between the linked files, and all attachment ids, in the same order
 - All `{{def:}}` identifiers exist in both files
 - The linked files declare the same set of languages (each file's `language` plus its `translations` keys)
 - Linked templates declare the same questions, defaults (for `text` questions, only whether one is present), placeholders, and conditions — every conditional item and ordinary paragraph carrying an explicit anchor to match by — declare each definition under the same conditions, and use the same parameter names in corresponding `{{choose:}}` directives (§14.2)
@@ -1844,9 +1843,10 @@ attribute ::= "#" identifier | "when=" condition
 condition ::= [ "!" ] identifier [ ":" identifier ]
 ```
 
-- Each attribute appears at most once in a marker; writing `#id` first is RECOMMENDED. A marker that repeats an attribute, or that carries `#id` at the end of a preamble paragraph (other than a preamble paragraph holding only an `{{include:}}`, where the `#id` is ignored, §12.2), is not a marker: it is literal text and draws `anchor-misplaced` (§16.2)
-- A unit has at most one marker. A marker is likewise literal text, and draws `anchor-misplaced`, when only spaces, tabs, or a line break separate it from marker syntax before it, or when it has no text before it in its heading, paragraph, or list item. In `The fee is fixed. {#fee} {when=fixed}`, neither part is a marker; write `{#fee when=fixed}`
-- A condition that does not take effect is an Error (`condition-invalid`, §16.12), not a Warning: the text would be present for every answer, with `{when=...}` printed in it. This covers marker syntax holding `when=` that is not a marker under the rules above, that stands outside the positions listed below, or that belongs to a list item beginning on the same line as the item around it (`- - text`). It also covers a condition on a paragraph or list item whose text begins with a bracketed label and a colon (`[label]:`, §15.7.3), because deleting the marker could leave a link reference definition; write `\[`
+- Each attribute appears at most once in a marker; writing `#id` first is RECOMMENDED. A marker that repeats an attribute, or that carries `#id` at the end of a preamble paragraph (other than a preamble paragraph holding only an `{{include:}}`, where the `#id` is ignored, §12.2), is not a marker: it is literal text and draws `anchor-misplaced` (§16.2), or `condition-invalid` instead when it holds `when=`
+- A unit has at most one marker. A marker is likewise literal text, with the same diagnostics, when only spaces, tabs, or a line break separate it from marker syntax before it, or when it has no text before it in its heading, paragraph, or list item. In `The fee is fixed. {#fee} {when=fixed}`, neither part is a marker; write `{#fee when=fixed}`
+- A condition that does not take effect is an Error (`condition-invalid`, §16.12), not a Warning: the text would be present for every answer, with `{when=...}` printed in it. This covers marker syntax holding `when=` that is not a marker under the rules above, that stands outside the positions listed below, or that belongs to a list item beginning on the same line as the item around it (`- - text`). It also covers a condition on a paragraph or list item that would begin with a link reference definition (§8.7) once the marker is deleted, as `[Note]: TBC {when=draft}` would; write `\[`
+- For that rule, text from a `{` to the next `}` in the same block holds `when=` if it begins with `#` or `when` and contains `when` followed by `=`, with or without spaces before the `=`. A mistyped marker is therefore reported: `{when = fixed}`, `{#fee, when=fixed}`, `{when=forum: courts}`. Directives (`{{...}}`) and the contexts of §11.4 are excluded
 - `{#id}` alone is the anchor marker of §5.2 and §5.7, unchanged
 - A marker holding only `when=` makes the unit conditional without creating an anchor; on a heading, the section identifier is then auto-generated as usual (§5.3)
 - A condition contains no whitespace, quoting, or words, so it reads identically in every document language
@@ -1983,7 +1983,7 @@ effective-date: 2026-10-01
 
 | Type | Answer |
 |---|---|
-| `text` | A non-empty string without line breaks or other control characters except tabs, and without leading or trailing whitespace. Here and in §15.7.3, **whitespace** is a space, a tab, a line ending, or any other character of Unicode category Zs, such as the no-break space U+00A0 |
+| `text` | A non-empty string without line breaks or other control characters except tabs, and without leading or trailing whitespace (as defined in §15.7.3) |
 | `date` | An ISO 8601 calendar date (`YYYY-MM-DD`), as a string or a YAML date |
 | `money` | A map `{amount, currency}` — `amount` a string in §10.3 format, `currency` an ISO 4217 code — or the `amount` string alone when every placeholder for the question fixes the same `currency`. Amounts are strings so that no floating-point conversion can alter them |
 | `duration` | A map `{value, unit}` — `value` per §10.5, written as an integer or a string, `unit` per §10.5 — or the `value` alone when every placeholder for the question fixes the same `unit` |
@@ -2003,8 +2003,8 @@ Two terms are used below. A **blank line** is a line that is empty or holds only
 
    A **run** is a longest sequence of deleted drafting notes and removed units with nothing but blank lines between them; those blank lines are deleted with it. Let *A* be the last non-blank line before the run and *B* the first non-blank line after it, both read as they stand in the template. The first case that applies decides what takes the place of the run:
 
-   - **Nothing**, where *B* begins an item of a list that *A* belongs to
-   - **A separator**, where *B* could otherwise become part of what stands before the run: *A* belongs to an indented code block, or to a list that *B* does not belong to; and *B* begins with a space, a tab, or one of the two list-item patterns of §15.7.3. An empty line, the line `<!-- -->`, and an empty line are inserted. The comment is indented like the first line of the least indented unit in the run (in columns, as CommonMark counts them). It is not rendered (§8.6), and it keeps two lists apart, so that the items of the second are not numbered on from the first
+   - **Nothing**, where *B* begins an item of a list that *A* belongs to, directly or through a nested list
+   - **A separator**, where *B* could otherwise become part of what stands before the run: *A* belongs to an indented code block, or to a list that *B* does not belong to; and *B* begins with a space, a tab, or one of the two list-item patterns of §15.7.3. An empty line, the line `<!-- -->`, and an empty line are inserted. The comment is indented like the first line of the least indented note or unit in the run (in columns, as CommonMark counts them). It is not rendered (§8.6), and it keeps two lists apart, so that the items of the second are not numbered on from the first
    - **One empty line**, in every other case. Without it, a `---` that follows a removed item could turn the text before the item into a heading
 
    A fragment may end or begin with a list, which its `{{include:}}` line does not show. An `{{include:}}` paragraph that stands at *A* therefore counts as belonging to a list that *B* does not belong to, and one that stands at *B* counts as beginning with a list item.
@@ -2026,15 +2026,15 @@ No other byte of the template changes. Two conforming implementations therefore 
 
 #### 15.7.3 Escaping Inserted Text
 
-In this section, an **insertion** is a `{{choose:}}`, or a `{{placeholder:}}` whose effective type is `text`, in the body of any document holding placeholders: a template, its include fragments and LegalDown attachment files, or a draft. Placeholders of other types are replaced by directives, which cannot combine with the text around them. An insertion **can be empty** when it is a `{{choose:}}` that lists a phrase that is empty or holds only spaces and tabs. A character of the template text is **active** unless it is part of a backslash escape, a directive, or a complete code span, autolink, HTML tag, or comment, or of a complete link or image from its `](` to its closing `)`.
+In this section, an **insertion** is a `{{choose:}}`, or a `{{placeholder:}}` whose effective type is `text`, in the body of any document holding placeholders: a template, its include fragments and LegalDown attachment files, or a draft. Placeholders of other types are replaced by directives, which cannot combine with the text around them. An insertion **can be empty** when it is a `{{choose:}}` that lists a phrase that is empty or holds only spaces and tabs. A character of the template text is **active** unless it is part of a backslash escape, a directive, or a complete code span, autolink, HTML tag, or comment, or of a complete link or image from its `](` to its closing `)`. **Whitespace** is a space, a tab, a line ending, or any other character of Unicode category Zs, such as the no-break space U+00A0.
 
 **Where an insertion may stand.** Escaping works on the inserted text alone, so a template must keep every insertion apart from Markdown that it could complete, break, or create. Ordinary punctuation does no harm: `„{{placeholder: name}}“`, `{{placeholder: rate}}%`, and `[{{placeholder: city}}]` are all permitted. Each insertion MUST satisfy all of the following; a violation is an Error (`insertion-boundary`, §16.12):
 
 - **Neighbors.** The character directly before it is not an active `]`, and the character directly after it is not an active `[` or `|`, nor any `` ` ``, even one that begins a complete code span: with an empty phrase between them, two code spans would become one
-- **Emphasis.** It touches an active `*` or `_` only where it begins or ends an emphasis, as in `**{{placeholder: name}}**` or `**No. {{placeholder: number}}**`. The emphasis is a longest run of `*` or of `_`, text, and the same run again, with no other active `*`, `_`, `[`, or `]` between the two runs and no whitespace directly inside them. The insertion stands directly after the first run, directly before the second, or both. After the second run stands whitespace, a punctuation mark (Unicode category P), or the end of the line or table cell. Before the first stands whitespace or the start of the line or table cell; or a punctuation mark, as in `„**{{placeholder: name}}**“`, if every active `*` and `_` before it in the paragraph or table cell belongs to an emphasis that ends before it. An insertion that touches a run cannot be empty, and none of its phrases begins or ends with whitespace
+- **Emphasis.** It touches an active `*` or `_` only where it begins or ends an emphasis, as in `**{{placeholder: name}}**` or `**No. {{placeholder: number}}**`. The emphasis is a longest run of `*` or of `_`, text, and the same run again, with no other active `*`, `_`, `[`, or `]` between the two runs and no whitespace directly inside them. The insertion stands directly after the first run, directly before the second, or both. After the second run stands whitespace, a punctuation mark (Unicode category P), or the end of the line or table cell. Before the first stands whitespace or the start of the line or table cell; or a punctuation mark, as in `„**{{placeholder: name}}**“`, if every active `*` and `_` before it in the paragraph or table cell is read by CommonMark as part of an emphasis that is closed before it. An insertion that touches a run cannot be empty, and none of its phrases begins or ends with whitespace
 - **Nothing unfinished before it.** No active `{`, `` ` ``, or `](` stands before it in its paragraph or table cell, and no active `<` that is directly followed by anything other than a space, a tab, or the end of the line. Nor does it directly follow an active `&`, or an active `&` and then only ASCII letters, digits, and `#`, as in `AT&{{placeholder: x}}`. An answer could otherwise finish the construct and hide or change text: in `<b {{placeholder: x}} >`, the answer `y` would create an HTML tag. Where the character is text, write it with a backslash
 - **Not where a link reference definition could form.** It does not lie in a paragraph that begins with a bracketed label and a colon (`[label]:`) once every insertion in the paragraph, and any space, tab, or line break then left at its start, is taken out. The label begins with an unescaped `[` and ends at the next unescaped `]`, with no other unescaped `[` between them. An answer there, or an empty phrase, could complete a definition, which is an Error and is not rendered (§8.7). Where the bracket is text, write `\[`
-- **Table rows.** A table row that holds an insertion begins and ends with an unescaped `|`; spaces and tabs may surround the row. A line that holds a `|` counts as a table row when the next line consists only of `|`, `-`, `:`, spaces, and tabs
+- **Table rows.** A table row that holds an insertion begins and ends with an unescaped `|`; spaces and tabs may surround the row. A line that holds a `|` counts as a table row when the next line holds a `-` and consists only of `|`, `-`, `:`, spaces, and tabs
 - **Lines that can become empty.** A line whose content holds nothing but insertions that can be empty, spaces, and tabs, with or without a marker (§5.7, §15.3), carries no marker and is not the first line of its paragraph. The line before it does not end with an active `\`, and the next line of the paragraph does not consist only of `|`, `-`, `:`, spaces, and tabs. If the content of any other line would begin with an unescaped `<` once the insertions that can be empty, and the spaces and tabs then left at its start, are taken out, the line holds no such insertion. At the end of a line, an insertion that can be empty does not follow an active `\`, even with spaces, tabs, or other such insertions between them. To make a whole paragraph or list item optional, use a condition (§15.3)
 
 An insertion is not recognized inside a link or image destination, a title, or an autolink (§11.4), so it could never be filled. A `{{choose:}}`, or a `{{placeholder:}}` of any type, that is written there is an `insertion-boundary` Error as well.
@@ -2244,12 +2244,12 @@ Where §3.10 permits a placeholder in a value field, a placeholder value satisfi
 | ID | Check | Level |
 |---|---|---|
 | `translation-file-missing` | Translation files exist at declared paths | Error |
-| `translation-hierarchy-mismatch` | Heading hierarchy matches between translations | Error |
-| `translation-anchor-mismatch` | Section identifiers match between translations | Error |
+| `translation-hierarchy-mismatch` | Heading hierarchy matches between translations, in the document and in each LegalDown attachment file | Error |
+| `translation-anchor-mismatch` | Section identifiers match between translations, and so do attachment ids and their order (§14.2) | Error |
 | `translation-def-mismatch` | Definition IDs match between translations | Error |
 | `translation-language-set-mismatch` | Linked files declare the same set of languages (`language` + `translations` keys) | Error |
 | `translation-template-mismatch` | Linked templates declare the same question ids, types, choice value ids, and defaults (for `text` questions, the same presence of a default), the same placeholder ids with the same effective types and fixed currency or unit, the same set of conditions for every identifier — sections, item and paragraph anchors, attachment ids, alternatives included — with every conditional item and ordinary top-level paragraph carrying an explicit anchor (preamble and `{{include:}}` paragraphs compared in order), the same presence conditions for every definition identifier, and the same `{{choose:}}` parameter names (§14.2) | Error |
-| `translation-implicit-id` | Every heading and `{{def:}}` in a translation file (a linked file whose `language` differs from `authoritative`) carries an explicit identifier | Error |
+| `translation-implicit-id` | Every heading and `{{def:}}` in a translation file (a linked file whose `language` differs from `authoritative`) and in its LegalDown attachment files carries an explicit identifier | Error |
 | `translation-authoritative-absent` | Auto-generated identifiers used in linked files when `authoritative` is absent (primary cannot be determined) | Warning |
 
 ### 16.8 Amendment Validation (when amends metadata present)
@@ -2280,7 +2280,7 @@ Validators MUST produce structured output indicating file, line number, identifi
 | `attachment-unreferenced` | Attachment declared but never referenced via `{{attach:}}` | Warning |
 | `attach-undeclared` | `{{attach:}}` references undeclared attachment id | Error |
 
-The checks of §16.2–§16.6 and §16.12 that concern body content also apply to the content of LegalDown attachment files (§12.4). Non-LegalDown attachments: only file existence is checked.
+All other checks of body content in §16 apply to LegalDown attachment files as §12.4 states. Non-LegalDown attachments: only file existence is checked.
 
 ### 16.11 Include Validation
 
@@ -2379,14 +2379,14 @@ Everything in Core, plus rendering (Section 13) of a single document. A Renderin
 - Comment stripping (§8.6)
 - The template view (§15.8) when rendering a template without answers
 
-List enumeration (§13.2), style templates (§13.7), and signature block generation (§2.2) remain SHOULD. Rendering the content of attachment files (§13.8) is a Full capability; a Rendering implementation resolves `{{attach:}}` to the declared `title` (§6.4) without reading the attachment file.
+List enumeration (§13.2), style templates (§13.7), and signature block generation (§2.2) remain SHOULD. Rendering the content of attachment files (§13.8) is a Full capability; a Rendering implementation resolves `{{attach:}}` to the declared `title` (§6.4) without reading the attachment file, and prints a slip sheet for every attachment whose content it does not insert (§13.8).
 
 ### 17.4 Level 3 — Full
 
 Everything in Rendering, plus all processing that reads files beyond the document itself. A Full implementation MUST additionally support:
 
 - File inclusion (§12.1–§12.3) and the remaining §16.11 checks (target exists, circular chains, fragment content rules, combined-document validation)
-- Attachment file processing: content rules (§12.4), attachment rendering (§13.8), and the remaining §16.10 checks (attachment file exists, contains no frontmatter and no level 1 heading, identifier uniqueness across the combined document), and every other §16 check of body content in the attachment file (§12.4)
+- Attachment file processing: content rules (§12.4), attachment rendering (§13.8), and the remaining §16.10 checks (attachment file exists, contains no frontmatter and no level 1 heading, identifier uniqueness across the combined document), and all other checks of its content (§12.4)
 - Amendment processing: loading a LegalDown original and importing its definitions (§7.5), and the remaining §16.8 checks (`amends.file` exists, `{{term:}}` resolution against the imported original)
 - Bilingual documents: Section 14 and the remaining §16.7 checks (cross-file structure, identifier, and language-set matching)
 - Existence checks for every path declared in frontmatter (`attachments[].file`, `amends.file`, `supersedes.file`, `translations`) and for image paths (§8.7)
