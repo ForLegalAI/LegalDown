@@ -18,8 +18,10 @@ will be recorded here with a migration note.
 >   with `>` (`drafting-note-invalid`)
 > - a link reference definition, `[label]: destination` (`link-definition`)
 > - a table row with more cells than the header row (`table-excess-cells`)
-> - `{when=...}` that is not a condition, because of its position, a second marker, or a repeated
+> - `{when=...}` that is not a condition, because of its position, a second marker, a repeated
 >   attribute, or a typing error such as `{when = fixed}` or `{when: fixed}` (`condition-invalid`)
+> - an `{{include:}}` that is not alone in its paragraph (`include-not-alone`)
+> - a document whose first heading is not level 1 (`heading-skip`)
 > - an attachment file whose headings do not start at `##` (`heading-skip`), or whose content breaks
 >   any other rule for the body of a document
 > - linked translations whose attachment ids or attachment files do not match
@@ -46,6 +48,55 @@ will be recorded here with a migration note.
 > A fractional number of months or years is now an Error (`duration-invalid-value`), and style
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
 > `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
+
+### Included files and headings
+
+The specification did not say what an `{{include:}}` does in the middle of a sentence or in a list item, or
+which folder a path in an included file starts from. A document could begin with a level 2 heading, whose
+number was undefined. One rule allowed a condition on a list item before the first heading, and another
+called it literal text.
+
+#### Added
+
+- **§12.2** An `{{include:}}` stands alone in a top-level or preamble paragraph.
+- **§12.2** Every file is read on its own, so a list or code block never continues from one file into the
+  next. Assembly therefore needs no special rule for lists next to an `{{include:}}`.
+- **§2.3** A path starts from the folder of the file it is written in.
+- **§4.1** The first heading is level 1. A heading inside a list item opens no section.
+
+#### Changed
+
+- **§4.4, §15.3** List items before the first heading may be conditional, but take no anchor, because they
+  have no number.
+- **§15.3** An `{{include:}}` in a drafting note is reported as `include-not-alone`, as in any block quote,
+  and no longer as `template-fragment-invalid`.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `include-not-alone` | — | New Error: an `{{include:}}` with other content in its paragraph, or outside a top-level or preamble paragraph |
+| `heading-skip` | Only levels between headings | Also a first heading that is not level 1 |
+| `list-suspicious` | — | Also a list item that contains a heading |
+| `template-fragment-invalid` | Also an include in a drafting note | Not for drafting notes |
+| `condition-invalid` | Covered list items before the first heading | Does not cover them |
+
+*Migration:* give every `{{include:}}` a paragraph of its own, with blank lines around it.
+
+#### For implementers
+
+The released tools do not expand includes. The released validator (0.6.0) already reports a first heading
+below level 1; it needs `include-not-alone`, the new case of `list-suspicious`, and conditions on list items
+before the first heading.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §2.3, §4.1, §4.4, §5.7, §8.2, §12.2, §14.2, §15.3, §15.7.2, §16.2, §16.7, §16.11,
+  §16.12, §17.2, §17.4
+- `llm/legaldown-spec-llm.md`
+- `fixtures/invalid/{include-not-alone,heading-skip,list-suspicious,anchor-misplaced}`,
+  `fixtures/valid/{include-paths,preamble-conditions}`, `fixtures/assembly/removal`,
+  `fixtures/coverage.json`, `fixtures/README.md`
 
 ### References to list items and paragraphs
 
@@ -193,8 +244,7 @@ could also bring the marker before it to life.
 #### Added
 
 - **§15.7.2** Step 2 says what takes the place of removed text: nothing between items of one list, a
-  `<!-- -->` line where two lists would join, and otherwise one empty line. An `{{include:}}` line
-  counts as a possible list, because its fragment may end or begin with one.
+  `<!-- -->` line where two lists would join, and otherwise one empty line.
 - **§15.3** A unit has at most one marker. A marker after another marker, or without text before it, is
   literal text.
 - **§15.3** A `{when=...}` that is not a condition is an Error. Before, it drew a Warning, the clause was

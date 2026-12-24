@@ -1,5 +1,5 @@
 {
-  "total_rules": 122,
+  "total_rules": 123,
   "covered": [
     "amend-def-override",
     "amend-term-undefined",
@@ -66,6 +66,7 @@
     "include-has-frontmatter",
     "include-has-h1",
     "include-heading-skip",
+    "include-not-alone",
     "include-not-legaldown",
     "insertion-boundary",
     "issuer-side-required",

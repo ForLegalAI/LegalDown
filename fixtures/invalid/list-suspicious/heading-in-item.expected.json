@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "list-suspicious",
+      "level": "warning",
+      "line": 22
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "16.2",
+  "note": "A heading inside a list item opens no section and has no number."
+}

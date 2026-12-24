@@ -1,0 +1,7 @@
+{
+  "diagnostics": [],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "15.3",
+  "note": "Paragraphs and list items before the first heading take conditions, but no anchors."
+}

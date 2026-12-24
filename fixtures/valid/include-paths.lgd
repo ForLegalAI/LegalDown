@@ -1,0 +1,29 @@
+---
+title: Fixture
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+The Provider and the Client agree as follows.
+
+{{include: include-paths/recitals.lgd}}
+
+# Services {#services}
+
+- the Provider hosts the platform
+
+{{include: include-paths/parts/services.lgd}}
+
+- the Client provides access

@@ -20,6 +20,12 @@ sides:
         legal_name: Beta Industries Inc.
 ---
 
+This agreement consists of:
+
+- the terms below
+- the list of extended services {when=extended}
+- the price list {when=!extended}
+
 # Services {#services}
 
 The Provider shall:

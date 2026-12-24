@@ -1,0 +1,32 @@
+---
+title: Fixture
+document_type: contract
+questions:
+  fixed-fee:
+    type: boolean
+    prompt: Is the fee fixed?
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+This agreement consists of:
+
+- the terms below
+- the price list {when=fixed-fee}
+
+The fee is fixed. {when=fixed-fee}
+
+# Fees {#fees}
+
+The Client pays the fee.
