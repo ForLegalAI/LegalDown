@@ -51,13 +51,13 @@ sides:                                  # RECOMMENDED
       - name: john-novak
         type: natural_person
         legal_name: John Novak
-        date_of_birth: 1985-03-15       # RECOMMENDED for natural_person
+        date_of_birth: 1985-03-15       # OPTIONAL; may be printed
         address: Full Address
 governing_law: Jurisdiction             # OPTIONAL
 language: en                            # RECOMMENDED, ISO 639-1
 translations:                           # OPTIONAL
   fr: document-fr.lgd
-authoritative: en                       # OPTIONAL, ISO 639-1; marks the primary of a translation group (recommended with translations)
+authoritative: en                       # OPTIONAL, ISO 639-1; the version that prevails, as the body says; leave out if all are equally authentic
 adopted_by: Board of Directors          # OPTIONAL
 adoption_date: 2026-03-15               # OPTIONAL, ISO 8601
 supersedes: Prior policy v1             # OPTIONAL: string, or {title, file} object (file existence checked at Full; never loaded)
@@ -88,6 +88,8 @@ Frontmatter is optional as a block but recommended: without it the document is v
 
 Every value is read as the text you write: `01234567`, `1.10`, and `no` stay as they are, with or without quotes. A field with nothing after the colon, or with an unquoted `null` or `~`, has no value. A field must have its form (Error otherwise): `sides`, `parties`, `representatives`, `attachments`, and `tags` are lists, `amends`, `translations`, `field_types`, and `questions` are maps, `supersedes` is a text or a map, and all others are texts. Put a text in quotation marks when it begins with a punctuation mark or symbol (such as `[`, `{`, `!`, `&`, `*`, `"`, `@`, `%`, `-`), contains `: ` or ` #`, or is the word `null`. Never begin a fragment, an attachment file, or a body without frontmatter with a `---` line; write `***`.
 
+Frontmatter describes the document and may stay unprinted. Terms that bind the parties belong in the body: governing law, effective date, replacement of an earlier document, prevailing language. The fields then repeat them for tools.
+
 ### Sides and Parties
 
 - `sides` is an array of side objects
@@ -95,7 +97,10 @@ Every value is read as the text you write: `01234567`, `1.10`, and `no` stay as 
 - Custom field type names use the same lowercase identifier format as side and party names and must not be `date`, `money`, `duration`, `party`, or `text` (reserved value-type names)
 - Each side has a unique ASCII `name` (lowercase letter, then lowercase letters/digits/hyphens), optional `label`, and non-empty `parties` array
 - Each party has a unique document-wide ASCII `name` (lowercase letter, then lowercase letters/digits/hyphens), optional `label`, `type`, and `legal_name`
-- Party `type` is explicit: `legal_entity` or `natural_person`
+- Party `type` is explicit: `natural_person` for an individual (also a trader), `legal_entity` for every other party (company, public body, partnership, trust, …)
+- A side is only a grouping: write in the body whether its parties are liable jointly
+- A representative may be an entity; `title` can then say who signs for it
+- Renderers should print a parties block (full names, numbers, addresses, representatives) before the preamble; a style template may leave it out where the preamble gives these details. Include no more personal data than identification needs
 - Unknown party fields are allowed and must be ignored by implementations
 - Display fallback: side `label` → `name` with hyphens replaced by spaces and each word capitalized (`disclosing-parties` → "Disclosing Parties"; no pluralization — provide a `label`); party `label` → `legal_name`
 - `identification_number` is the reserved field for a registration/national ID — RECOMMENDED for `legal_entity`, OPTIONAL for `natural_person` (not every individual has one); prefer it over a custom field when present
@@ -107,6 +112,8 @@ When `amends` is present in frontmatter, the document is an amendment to an exis
 
 - `amends.title` (required): non-empty title of the original agreement, also in a second or later amendment
 - `amends.file` (optional): relative path to the agreement or, if it was amended before, to its latest earlier amendment (`.lgd`, `.legaldown`, `.pdf`, `.docx`, etc.)
+- If the latest earlier amendment is only a PDF or other format, `amends.file` may name the latest earlier LegalDown document instead. Then declare again every term that the skipped amendment introduced or changed (`"Fees" {{def: fees}} has the meaning given in the First Amendment.`)
+- Name every earlier amendment in the text
 - The amendment follows the same structure rules as any other LegalDown document
 - An amendment MAY declare its own `{{def:}}` definitions for new terms
 
@@ -235,7 +242,7 @@ The Provider performs marketing services (the "Services" {{def: services}}).
 {{term: term-id, label=Alternative Display Text}}
 ```
 
-- `label` is optional; when present, displays that text instead of the defined term (used for inflected forms; authoring tools may generate the `label` automatically)
+- `label` is optional; when present, displays that text instead of the defined term (only for grammatical forms of the term; authoring tools may generate the `label` automatically)
 - Unquoted `label` values must not contain commas or `}}`; use the quoted form to include them (`label="Services, as amended"`)
 - Undefined references render as `[UNDEFINED: id]`
 
@@ -369,7 +376,7 @@ Standard CommonMark:
 
 Separate files per language with identical heading structure and section identifiers. Linked via `translations` and `authoritative` in frontmatter. Linked files must declare the same set of languages (each file's `language` + `translations` keys); structural or language-set mismatches are Errors. Attachments follow the same rules: same attachment ids in the same order, and the same headings and identifiers in LegalDown attachment files.
 
-A translation is a **secondary** document: the **primary** is the linked file whose `language` equals `authoritative` (declaring it is recommended). Identifiers originate in the primary and are mirrored **explicitly** into translations — every heading and `{{def:}}` in a translation file must carry an explicit id (its counterpart's id from the primary); auto-generation is never relied on in translation files. Updating a translation = mirror the primary's change under the same id + translate the text. Without `authoritative`, validators check symmetrically and warn on auto-generated ids in linked files.
+A translation is a **secondary** document: the **primary** is the linked file whose `language` equals `authoritative`. Without it, no version is declared to prevail. Identifiers originate in the primary and are mirrored **explicitly** into translations — every heading and `{{def:}}` in a translation file must carry an explicit id (its counterpart's id from the primary); auto-generation is never relied on in translation files. Updating a translation = mirror the primary's change under the same id + translate the text. Without `authoritative`, validators check symmetrically and warn on auto-generated ids in linked files.
 
 ## Templates
 

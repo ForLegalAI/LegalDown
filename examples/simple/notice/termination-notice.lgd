@@ -18,7 +18,7 @@ sides:
 language: en
 ---
 
-This notice is issued by {{party: acme}}.
+This notice is issued by {{party: acme}} on {{date: 2026-05-01}}.
 
 # Definitions {#definitions}
 

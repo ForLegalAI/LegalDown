@@ -51,7 +51,6 @@ sides:
         type: natural_person
         legal_name: John Novak
         date_of_birth: 1985-03-15
-        identification_number: 850315/1234
         address: 12 Maple Lane, Austin, TX 78701
 governing_law: Delaware
 language: en
@@ -166,7 +165,8 @@ Neither side excludes liability for fraud or for death or personal injury caused
 # Term and Termination {#term-and-termination}
 
 The {{term: agreement}} commences on the {{term: effective-date}} and continues for
-{{duration: 24, unit=MO}} unless terminated earlier under this Article.
+{{duration: 24, unit=MO}} unless terminated earlier under this Article. On the {{term: effective-date}}, it
+replaces the Master Service Agreement (2024) between the parties.
 
 ## Termination for Convenience {#termination-convenience}
 

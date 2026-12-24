@@ -60,6 +60,10 @@ payable within {{duration: 30, unit=D}}.
 This Agreement continues for {{duration: 12, unit=MO}} from the {{term: effective-date}} and
 renews automatically unless either party gives {{duration: 60, unit=D}} written notice.
 
+# Governing Law {#governing-law}
+
+This Agreement is governed by the laws of France.
+
 # Governing Language {#governing-language}
 
 This Agreement is executed in English and French. In the event of any discrepancy, the English

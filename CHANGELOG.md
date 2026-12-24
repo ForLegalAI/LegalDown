@@ -80,6 +80,42 @@ will be recorded here with a migration note.
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
 > `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
 
+### Legal meaning of metadata
+
+A lawyer could read `governing_law: Delaware` as a choice of law, although nothing says that the field is
+printed. The specification also asked for more personal data than identifying a person needs, and did not say
+what a side or a legal entity is.
+
+#### Added
+
+- **§3.2** Frontmatter describes the document. Terms that bind the parties belong in the body.
+- **§3.3** A side is only a grouping, and says nothing about joint rights or duties.
+- **§3.4** `legal_entity` is every party other than an individual, whether or not it is a legal person.
+- **§3.5** A representative may be an entity.
+- **§3.6** Renderers should print a parties block; a style template may leave it out.
+- **§3.8** Where the latest earlier amendment exists only as a PDF, `amends.file` may name the latest earlier
+  LegalDown document. Terms that the PDF introduced or changed are then declared again.
+- **§14.2** Without `authoritative`, no version prevails.
+
+#### Changed
+
+- **§3.4** `date_of_birth` is OPTIONAL instead of RECOMMENDED.
+- **§3.2** `authoritative` is no longer RECOMMENDED for every document with `translations`.
+- **§7.3** A `label` should be a grammatical form of the defined term. The example with "Hosted Services",
+  which is another term, is replaced.
+
+#### Validation changes
+
+None.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §3.2–§3.6, §3.8, §7.3, §7.5, §10.4, §13.7, §14.1, §14.2, §18, §19
+- `llm/legaldown-spec-llm.md`
+- `examples/`: the body now states what only the frontmatter said, such as the governing law, the effective
+  date, and replaced documents; a national identification number is removed
+- `fixtures/valid/` (`party-details`, `equally-authentic`, `amendment-after-pdf`)
+
 ### Corrections from reading the whole specification
 
 The specification was read from start to finish after the changes below. A blank written `<Client name>`,

@@ -1,0 +1,8 @@
+{
+  "entry": "main.lgd",
+  "diagnostics": [],
+  "exhaustive": true,
+  "requires_level": "full",
+  "spec": "14.2",
+  "note": "No version is declared to prevail. Every heading and definition has an explicit identifier, so nothing is reported."
+}

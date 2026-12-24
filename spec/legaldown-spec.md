@@ -173,6 +173,8 @@ tags:
 
 Frontmatter is OPTIONAL as a block (§2.2) but RECOMMENDED (§3.1). The Status column below applies **when frontmatter is present**: a document without frontmatter is valid, but has no title, parties, or other metadata, and validators MUST emit a Warning (§16.6).
 
+**Frontmatter describes the document; it does not state its terms.** Renderers need not print most of its fields, so the parties may never see them. A term that is to bind them belongs in the body: the governing law, the date on which the document takes effect, the replacement of an earlier document, or the language version that prevails. The fields `governing_law`, `effective_date`, `supersedes`, and `authoritative` then repeat that term for tools, and SHOULD agree with the body. No rule compares the two.
+
 | Field | Status | Description |
 |---|---|---|
 | `title` | REQUIRED | Document title |
@@ -180,13 +182,13 @@ Frontmatter is OPTIONAL as a block (§2.2) but RECOMMENDED (§3.1). The Status c
 | `version` | OPTIONAL | Document version identifier |
 | `legaldown` | OPTIONAL | LegalDown specification version the document targets (e.g., `"0.2"`) |
 | `document_type` | OPTIONAL | Document type. Valid values: `contract`, `unilateral_act`, `collective_act`. Default: `contract` |
-| `effective_date` | OPTIONAL | Document effective date (`YYYY-MM-DD`) |
+| `effective_date` | OPTIONAL | Date on which the document takes effect, as stated in the body (`YYYY-MM-DD`) |
 | `field_types` | OPTIONAL | Map of custom field type declarations for `{{field:}}` (type name → description) |
 | `sides` | RECOMMENDED | Array of sides, each containing a non-empty `parties` array (see Section 3.3) |
-| `governing_law` | OPTIONAL | Applicable law |
+| `governing_law` | OPTIONAL | Applicable law, as stated in the body |
 | `language` | RECOMMENDED | Primary language (ISO 639-1) |
 | `translations` | OPTIONAL | Map of translation files (see Section 14) |
-| `authoritative` | OPTIONAL | Authoritative language for disputes (ISO 639-1); also identifies the primary document of a translation group (§14.2). RECOMMENDED when `translations` is present |
+| `authoritative` | OPTIONAL | Language of the version that prevails, as stated in the body (ISO 639-1); this version is also the primary document of a translation group (§14.2) |
 | `adopted_by` | OPTIONAL | Body or authority that adopted the document |
 | `adoption_date` | OPTIONAL | Adoption date (`YYYY-MM-DD`) |
 | `supersedes` | OPTIONAL | Prior document or version superseded by this document — a plain string, or an object with the same fields as `amends` (§3.8) |
@@ -209,6 +211,8 @@ If `field_types` is present, it MUST be a YAML map where each entry is `type-nam
 ### 3.3 Sides and Parties
 
 Parties to a document are organized under **sides**. Each side is a named grouping that contains one or more parties acting together in the document. A contract has at least two sides (for example, "Providers" and "Clients"), and a unilateral or collective act has a side named `issuer` (§16.6).
+
+A side is only a grouping, for display and for `{{side:}}` (§10.6). It does not say that its parties hold their rights or owe their duties jointly, or that one of them acts for the others. Where that is intended, the body says so.
 
 **Side object:**
 
@@ -265,7 +269,7 @@ Each party object describes an individual or organization that appears in the do
 |---|---|---|
 | `name` | REQUIRED | ASCII identifier (`[a-z][a-z0-9-]*`), starting with a lowercase ASCII letter and then containing only lowercase ASCII letters, digits, or hyphens; unique across ALL parties in the document |
 | `label` | OPTIONAL | Display name (free-form Unicode) |
-| `type` | REQUIRED | `legal_entity` or `natural_person` |
+| `type` | REQUIRED | `natural_person` for an individual, also one who acts as a trader; `legal_entity` for every other party |
 | `legal_name` | REQUIRED | Full legal name as it appears on official documents |
 | `address` | RECOMMENDED | Address |
 
@@ -280,15 +284,19 @@ Each party object describes an individual or organization that appears in the do
 
 | Field | Status | Description |
 |---|---|---|
-| `date_of_birth` | RECOMMENDED | Date of birth (`YYYY-MM-DD`) |
+| `date_of_birth` | OPTIONAL | Date of birth (`YYYY-MM-DD`) |
+
+`legal_entity` covers companies, public bodies, associations, and also partnerships, trusts, and funds, whether or not the law that governs them treats them as legal persons.
 
 A `natural_person` MAY also include `identification_number` (OPTIONAL) when the individual has a registration or national identification number (national ID, birth number, passport, etc.). `identification_number` is the reserved field name for this value across **all** party types — prefer it over a custom field so tooling can locate the identifier consistently. It is never required for a natural person, since not every individual has such a number.
+
+Include only the personal data that is needed to identify an individual. In many countries that is the date of birth, and in others the address is enough. What the frontmatter holds may be printed (§3.6), and it stays in the file and its version history.
 
 Additional custom fields MAY be included on any party object. Implementations MUST ignore unknown party fields rather than failing. This allows organizations to include jurisdiction-specific information, tax identifiers, or any other relevant party metadata.
 
 ### 3.5 Representatives
 
-Representatives are the individuals authorized to act on behalf of a party. The `representatives` field is an array of representative objects, allowing multiple representatives per party. It is RECOMMENDED for `legal_entity` parties and MAY be used for any party where such information is relevant.
+Representatives are those who act on behalf of a party, such as its directors or the holder of a power of attorney. The `representatives` field is an array of representative objects, allowing multiple representatives per party. It is RECOMMENDED for `legal_entity` parties and MAY be used for any party where such information is relevant.
 
 ```yaml
 representatives:
@@ -305,12 +313,27 @@ representatives:
 | `name` | REQUIRED | Full name of the representative |
 | `title` | OPTIONAL | Title or role of the representative |
 
+A representative may be an entity, as where a company is the director of another company. Its `name` is then the name of that entity, and `title` can say who signs for it: `title: "Director, represented by Jane Doe"`.
+
 ### 3.6 Rendering Rules
 
 - Side `label` is used for display; if absent, renderers MUST derive a fallback from the `name` by replacing hyphens with spaces and capitalizing each word (`disclosing-parties` → "Disclosing Parties") — no pluralization or other language-dependent transformation is applied, so providing a `label` is RECOMMENDED
 - Party `label` is used for display; if absent, renderers MUST fall back to `legal_name`
+- Renderers SHOULD print a **parties block** between the title and the preamble. It gives, for each side, the display name of the side and, for each party, the `legal_name` and those of the fields `identification_number`, `date_of_birth`, `address`, and `representatives` that are present. A style template MAY arrange the block differently or leave it out (§13.7)
 - Where an implementation generates signature blocks (§2.2), party `legal_name` MUST appear on them
 - `{{party: <party-name>}}` resolves against party `name` and renders `label`, falling back to `legal_name`
+
+A parties block may look like this:
+
+```
+Providers
+    Acme Corporation
+    Identification No.: DE-12345678
+    Address: 123 Main Street, Dover, DE 19901
+    Represented by: John Smith, Chief Executive Officer
+```
+
+`{{party:}}` prints only the short display name, so a document needs another place that identifies each party in full. Many contracts do that in the preamble. An author who writes the full details there SHOULD use a style template that leaves the block out, so that they are not printed twice; an author who relies on the block SHOULD make sure that the style template prints it.
 
 ### 3.7 Metadata Extensions
 
@@ -325,12 +348,14 @@ The `amends` object has the following fields:
 | Field | Status | Description |
 |---|---|---|
 | `title` | REQUIRED | Title of the agreement being amended |
-| `file` | OPTIONAL | Relative path to the file of the agreement or, if it was amended before, of its latest earlier amendment |
+| `file` | OPTIONAL | Relative path to the file of the agreement or, if it was amended before, of its latest earlier amendment (for one that is not a LegalDown file, see below) |
 
 **Rules:**
 
 - The `amends.title` field MUST be a non-empty string
 - Amendments form a chain: the second amendment names the first in `amends.file`, and the first names the original agreement. `amends.title` is the title of the original agreement in each of them. Each document of the chain contributes its definitions (§7.5)
+- Where the latest earlier amendment is not a LegalDown file, for example because only the signed PDF exists, `amends.file` MAY name the latest earlier document that is one. Tools then know the terms of that document, but not what the documents after it changed. For a term that one of those introduced or changed, the amendment MUST declare it again, as in `"Fees" {{def: fees}} has the meaning given in the First Amendment.`, or write it as ordinary text. For a changed term, the Warning `amend-def-override` (§16.8) is then expected
+- The amendment SHOULD name every earlier amendment in its text, as in "the Agreement, as amended by the First Amendment dated 1 June 2026". The chain in the frontmatter does not replace this
 - The file MAY be a LegalDown file (`.lgd`, `.legaldown`, `.legal.md`) or a non-LegalDown file (`.pdf`, `.docx`, etc.)
 - The amendment document itself follows the same structure rules as any other LegalDown document — all existing features (headings, section identifiers, cross-references, definitions, field specs, etc.) work unchanged
 - An amendment MAY declare its own definitions using `{{def:}}` for new terms introduced by the amendment
@@ -788,10 +813,10 @@ Each party shall protect the {{term: confidential-info}} from unauthorized discl
 
 Provider shall deliver the {{term: services}} in accordance with the agreed specifications.
 
-Client may use the {{term: services, label=Hosted Services}} solely for its internal business operations.
+Client may suspend any single {{term: services, label=Service}} on ten days' notice.
 ```
 
-In the last example, the defined term is "Services" but the label `Hosted Services` is displayed in the rendered output, allowing the text to use a context-appropriate English label.
+In the last example, the defined term is "Services", and the label prints its singular. A label SHOULD be a grammatical form of the defined term. Other words, such as `label=Hosted Services`, look like a different term that the document does not define.
 
 **Rules:**
 
@@ -820,7 +845,7 @@ Implementations MAY support automatic recognition of defined terms without expli
 
 ### 7.5 Definition Resolution in Amendments
 
-An amendment uses the terms of the agreement it amends without declaring them again. Its **earlier documents** are the file named in its `amends.file`, the file which that document names in its own `amends.file`, and so on. Together with the amendment they form the **chain**.
+An amendment uses the terms of the agreement it amends without declaring them again. Its **earlier documents** are the file named in its `amends.file`, the file which that document names in its own `amends.file`, and so on. Together with the amendment they form the **chain**. A document that `amends.file` passes over (§3.8) is not part of it.
 
 - The definitions of every earlier LegalDown document (`.lgd`, `.legaldown`, `.legal.md`) are **imported**, including those in its include fragments and LegalDown attachment files. Where several documents declare the same identifier, the latest document applies, and the amendment itself comes first. Within one earlier document, the first declaration applies
 - Only definitions are imported. An earlier document is not validated again, its other identifiers do not join those of the amendment, and it is not rendered. A `{{term:}}` that resolves to an imported definition displays its term or the `label` as usual (§7.3), without a hyperlink. To introduce it in quotation marks, write them around the directive: `(the "{{term: agreement}}")`. They are ordinary text, which a style template does not remove
@@ -1095,7 +1120,7 @@ Notices under this Agreement shall be delivered to {{party: beta-industries}}.
 
 - The `party-name` value MUST be a non-empty string matching the identifier format `[a-z][a-z0-9-]*` (a lowercase ASCII letter followed by zero or more lowercase ASCII letters, digits, or hyphens)
 - The directive MUST resolve against a party `name` in the frontmatter `sides[].parties[]` arrays
-- The optional `label` parameter specifies display text for rendering; if omitted, the renderer MUST use the party's `label` and fall back to `legal_name`
+- The optional `label` parameter specifies display text for rendering; if omitted, the renderer MUST use the party's `label` and fall back to `legal_name`. It SHOULD be a name or a role of the same party, because no rule notices a label that names another one
 - The `label` value is plain text and follows §11.3 (e.g., `label="Smith, Jones & Co."`)
 - Renderers MUST format the resolved party reference according to the active locale or style template settings
 
@@ -1660,6 +1685,7 @@ Renderers SHOULD support external style templates specifying:
 - Table formatting
 - Paragraph spacing and indentation
 - Cover page format
+- Parties block: its layout, and whether it is printed (§3.6)
 - Signature block layout (generation is implementation-defined, §2.2)
 - Locale for value formatting (date order, number and decimal separators, currency display) — within the document's language, and never a default currency (§10.1, §10.3)
 - Labels for template views — drafting notes and conditional units (§15.6, §15.8) — so that they follow the document's language
@@ -1687,7 +1713,7 @@ Attachments are rendered after the main document body, in the order declared in 
 
 LegalDown supports bilingual and multilingual contracts via **separate files** — one document per language, with metadata linking them.
 
-A translation is a **secondary document** derived from a **primary document**: structure and identifiers originate in the primary and are mirrored into each translation; only the text is translated (§14.2).
+A translation is a **secondary document** derived from a **primary document**, unless all versions are equally authentic (§14.2): structure and identifiers originate in the primary and are mirrored into each translation; only the text is translated (§14.2).
 
 ### 14.2 Separate File Approach
 
@@ -1742,7 +1768,8 @@ authoritative: en
 
 **Primary and translations:**
 
-- The **primary** document is the linked file whose `language` equals the declared `authoritative` language. Declaring `authoritative` is RECOMMENDED whenever `translations` is present
+- The **primary** document is the linked file whose `language` equals the declared `authoritative` language. `authoritative` therefore names the version that prevails, and the body says so too (§3.2)
+- Without `authoritative`, no version is declared to prevail, and implementations MUST NOT treat one as if it did. This is right where all versions are equally authentic. In that case every heading and `{{def:}}` in every version SHOULD carry an explicit identifier, because there is no primary to take it from
 - Identifiers originate in the primary — including any auto-generated there (§5.3 is deterministic, so tooling can compute them) — and are mirrored into each translation **explicitly**. Updating a translation means mirroring the primary's structural change under the same identifier and translating the text
 - In a translation file and its LegalDown attachment files, every heading and every `{{def:}}` MUST therefore carry an explicit identifier (its counterpart's identifier from the primary). Auto-generation MUST NOT be relied upon in translation files — translated text would produce different identifiers and break the matching rules above
 - When `authoritative` is absent, implementations cannot distinguish the primary from its translations; validators check the linked files symmetrically and MUST emit a Warning about auto-generated identifiers in any linked file
@@ -2569,7 +2596,7 @@ sides:
 language: en
 ---
 
-This notice is issued by {{party: acme}}.
+This notice is issued by {{party: acme}} on {{date: 2026-05-01}}.
 
 # Definitions {#definitions}
 
@@ -2610,7 +2637,8 @@ language: en
 ---
 
 This Policy is adopted by the Board of Directors of {{party: acme}} and takes
-effect on {{date: 2026-04-01}}.
+effect on {{date: 2026-04-01}}. It replaces the Remote Work Policy adopted on
+{{date: 2025-01-10}}.
 
 # Definitions {#definitions}
 
@@ -2671,7 +2699,8 @@ language: en
 
 The parties hereby agree to amend the Mutual Non-Disclosure Agreement
 dated {{date: 2026-02-01}} (the "{{term: agreement}}") as follows. Terms
-not defined in this amendment have the meaning given in the {{term: agreement}}.
+not defined in this amendment have the meaning given in the {{term: agreement}}. This amendment takes effect
+on {{date: 2026-06-01}}.
 
 # Term of Confidentiality {#amend-term}
 
@@ -2705,6 +2734,7 @@ Candidates considered during the v0.1 and v0.2 drafts and deliberately deferred.
 - **`{{meta:}}` field insertion** — rendering frontmatter values (e.g., `effective_date`) in body text, removing the duplication between frontmatter and `{{date:}}` directives
 - **Structured `adopted_by` / an organ party type** — so collective acts can reference their adopting body through a directive rather than plain text
 - **Style-template-generated attachment labels** — so attachment titles need not hardcode ordinals ("Schedule A", "Schedule B") that require manual renaming on reorder
+- **A primary document without a prevailing language** — `authoritative` names both the version that prevails in law and the file from which tools take identifiers. Equally authentic versions cannot name such a file
 - **A structured signature model** — per-representative signing lines, date and place, signing capacities; signature block generation is implementation-defined in this version (§2.2)
 - **Style-template-supplied reference label words** — e.g., `{{ref: id, style=full}}` rendering "Article I.A" with the label word chosen by the style template (§6.2 note)
 - **Machine-readable export** — a JSON document model as a companion specification; the source file remains the canonical machine-readable representation (§10.1)

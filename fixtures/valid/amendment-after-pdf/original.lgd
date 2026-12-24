@@ -1,0 +1,24 @@
+---
+title: Service Agreement
+sides:
+  - name: providers
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+        representatives:
+          - name: Alpha Holding Ltd.
+            title: "Director, represented by Jane Doe"
+  - name: clients
+    parties:
+      - name: john
+        type: natural_person
+        legal_name: John Novak
+        address: 12 Maple Lane, Austin
+---
+
+This Service Agreement (this "Agreement" {{def: agreement}}) is between {{party: acme}} and {{party: john}}.
+
+# Scope {#scope}
+
+The {{term: agreement}} covers hosting.
