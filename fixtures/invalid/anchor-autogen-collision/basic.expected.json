@@ -3,16 +3,16 @@
     {
       "rule": "anchor-autogen-collision",
       "level": "warning",
-      "line": 23
+      "line": 19
     },
     {
       "rule": "anchor-autogen-collision",
       "level": "warning",
-      "line": 27
+      "line": 23
     }
   ],
   "exhaustive": true,
   "requires_level": "core",
   "spec": "5.5",
-  "note": "The second and third headings receive fees-2 and fees-2-2, and the references to them resolve."
+  "note": "Neither of the two headings Fees receives an automatic identifier. The third receives fees-2, so the reference to it resolves."
 }

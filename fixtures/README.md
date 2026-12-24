@@ -94,24 +94,23 @@ runner must:
    — or, for a case with an `expected/` tree, that the set of output files is exactly the files in
    that tree (a file absent there must not be written; an empty file there is written as zero
    bytes) and each is byte-identical. Validate the output and assert no Error-level diagnostics
-   (§15.7.2 step 9). These cases need the Assembly capability (§17.6), and the level
+   (§15.7.2 step 8). These cases need the Assembly capability (§17.6), and the level
    named in the case's `case.json` (`core` when there is none).
 4. Skip any case whose `requires_level` (in its expectation file, or an assembly case's
    `case.json`) exceeds the implementation's claimed conformance level, or that needs a capability
    or configuration the implementation lacks, and report it as skipped
    rather than passed — §17.5 forbids reporting checks that were not run.
 
-The thirteen `assembly/` cases:
+The twelve `assembly/` cases:
 
 | Case | Exercises |
 |---|---|
 | `consulting` | Removing conditional sections, an alternative, an item, and a paragraph; stripping `when=` from anchors; `{{choose:}}` for a boolean and a choice; `text`, `date`, and `money` blanks (with `note`) in body and double-quoted frontmatter; decision defaults; removing drafting notes and `questions`; an unanswered blank left in place; blank-line collapse |
 | `answers-as-written` | Values without quotation marks in an answers set and a default: `007`, `1200.00`, `500.10`; a quoted `"false"`; a `null`, which is no answer (§15.7.1) |
-| `identifier-preservation` | A heading whose auto-generated identifier would change is given it explicitly (step 7) |
+| `same-headings` | Headings with the same text: two that can appear together, of which neither has an automatic identifier, and two alternatives that share one, with a reference to it (§5.5, §15.4) |
 | `escaping` | §15.7.3 escaping: `{`, emphasis and link characters, `&` before a letter, a heading marker at the start of a list item, and an ordered-list number completed by template text |
 | `frontmatter-and-defaults` | Removing an attachment and a remaining attachment's `when` entry; deleting an empty `{when=}` marker; a `duration` blank filled from a `default`; single- and double-quoted YAML escaping; escaped `{{choose:}}` phrases; deleting a line left blank by an empty phrase |
 | `draft-and-line-starts` | An unanswered declared blank keeps its type inline (a draft); an empty `{{choose:}}` at a line start leaves `2.` that is escaped; a line whose only phrase is a space is deleted; trailing spaces of a phrase that ends a line are trimmed |
-| `identifier-chain` | Two headings keep their identifiers; the second needs one only after the first has been written, so step 7 runs twice |
 | `insertion-positions` | Blanks next to quotation marks, brackets, emphasis marks, and each other in a draft (`&` escaped so that a later answer cannot complete a character reference); a backtick; hard line breaks kept, and an empty line removed, in an address; trailing spaces before an empty phrase; an empty line in a block quote; leading spaces kept; an answer that would begin a nested list; a date at the start of a continuation line, escaped although it could not begin a list there |
 | `removal` | What takes the place of removed text: nothing between items of a list; an empty line where the first item of a list is removed, and before a line that would turn text into a heading; and `<!-- -->` where two lists, or a list and an indented paragraph, would join; a marker on its own line; conditional items before the first heading |
 | `removal-beside-files` | Removed notes and paragraphs before and after an `{{include:}}` and at the start of an attachment file; a list after an `{{include:}}` whose fragment ends with a list; a heading inside a list item, which does not end a removed section |

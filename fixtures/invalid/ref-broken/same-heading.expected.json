@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "rule": "anchor-autogen-collision",
+      "level": "warning",
+      "line": 19
+    },
+    {
+      "rule": "anchor-autogen-collision",
+      "level": "warning",
+      "line": 23
+    },
+    {
+      "rule": "ref-broken",
+      "level": "error",
+      "line": 29
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "5.5",
+  "note": "Two headings have the same text, so neither receives an automatic identifier. The reference must not choose one of them."
+}

@@ -1,10 +1,6 @@
 ---
 title: Fixture
 document_type: contract
-questions:
-  extended-support:
-    type: boolean
-    prompt: Include extended support?
 sides:
   - name: providers
     label: Provider
@@ -20,8 +16,14 @@ sides:
         legal_name: Beta Industries Inc.
 ---
 
-# Support {#support}
+# Fees
 
-The Provider shall provide standard support during business hours.
+The fee for the first year is fixed.
 
-{{include: extended-support.lgd}} {when=extended-support}
+# Fees
+
+The fee for later years is agreed each year.
+
+# Payment
+
+The fees of Section {{ref: fees}} are paid in advance.

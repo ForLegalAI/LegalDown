@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "anchor-autogen-collision",
+      "level": "warning",
+      "line": 19
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "5.5",
+  "note": "The heading receives no automatic identifier, because an item has it as an explicit one. The reference means the item."
+}

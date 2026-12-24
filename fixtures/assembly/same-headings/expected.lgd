@@ -1,10 +1,6 @@
 ---
 title: Fixture
 document_type: contract
-questions:
-  extended-scope:
-    type: boolean
-    prompt: Include the extended scope?
 sides:
   - name: providers
     label: Provider
@@ -20,18 +16,10 @@ sides:
         legal_name: Beta Industries Inc.
 ---
 
-# Fees {when=extended-scope}
+# Services
 
-The extended services have their own fee.
+The Provider shall provide the core services. Section {{ref: disputes}} applies to them.
 
-# Fees
+# Disputes
 
-The fee is fixed.
-
-# Fees 2
-
-The fee for later services is fixed separately.
-
-# Charges {#fees}
-
-Charges are paid in advance.
+Disputes are resolved by a sole arbitrator.

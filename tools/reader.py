@@ -241,14 +241,12 @@ class Document:
             if identifier in taken and identifier not in attached:
                 self.report('anchor-duplicate', line)
             taken.add(identifier)
-        for _, identifier, text, line in self.headings:
-            if not identifier:
-                name, number = slug(text), 2
-                while name in taken:
-                    if number == 2:
-                        self.report('anchor-autogen-collision', line, 'warning')
-                    name, number = f'{slug(text)}-{number}', number + 1
-                taken.add(name)
+        automatic = [(slug(text), line) for _, identifier, text, line in self.headings if not identifier]
+        names = [name for name, _ in automatic]
+        for name, line in automatic:
+            if name in taken or names.count(name) > 1:
+                self.report('anchor-autogen-collision', line, 'warning')
+        taken |= {name for name in names if names.count(name) == 1}
         terms = {d.value for d, _ in self.directives if d.name == 'def' and d.value}
         for d, line in self.directives:
             if d.name == 'ref' and d.value in attached:

@@ -16,14 +16,13 @@ sides:
         legal_name: Beta Industries Inc.
 ---
 
-# Fees {#fees-3}
+# Fees
 
 The fee is fixed.
 
-# Fees 2 {#fees-2-2}
+# Payment
 
-The fee for later services is fixed separately.
+- by bank transfer {#fees}
+- in cash
 
-# Charges {#fees}
-
-Charges are paid in advance.
+Payment as in {{ref: fees}} is preferred.

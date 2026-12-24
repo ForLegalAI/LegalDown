@@ -1,0 +1,43 @@
+---
+title: Fixture
+document_type: contract
+questions:
+  extended-scope:
+    type: boolean
+    prompt: Include the extended scope?
+  forum:
+    type: choice
+    prompt: How are disputes resolved?
+    choices:
+      courts: State courts
+      arbitration: Arbitration
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Services {when=extended-scope}
+
+The Provider shall provide the extended services.
+
+# Services
+
+The Provider shall provide the core services. Section {{ref: disputes}} applies to them.
+
+# Disputes {when=forum:courts}
+
+Disputes are resolved by the courts.
+
+# Disputes {when=forum:arbitration}
+
+Disputes are resolved by a sole arbitrator.

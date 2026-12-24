@@ -80,6 +80,40 @@ will be recorded here with a migration note.
 > A fractional number of months or years is now an Error (`duration-invalid-value`), and style
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
 > `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
+>
+> Headings with the same text no longer receive the automatic identifiers `fees`, `fees-2`, and so on. A
+> reference to one of them is an Error (`ref-broken`). *Migration:* write the identifier at the heading,
+> `# Fees {#fees-2}`.
+
+### Automatic identifiers: references follow their target
+
+A heading or term without an identifier receives one from its text. When the text changed, the references
+broke. Worse, of two headings `Fees` the first received `fees` and the second `fees-2`, so when the first was
+deleted, a reference to it silently meant the other one.
+
+#### Added
+
+- **§5.8** A tool that edits a document updates every reference when an automatic identifier changes: in the
+  document, its fragments and attachment files, and linked translations. A reference stays with the section or
+  definition it pointed to. A reference that was missed when editing by hand is an Error.
+
+#### Changed
+
+- **§5.5** Headings with the same automatic identifier receive none, instead of `-2`, `-3`. The same applies to
+  a heading whose automatic identifier is written elsewhere as an explicit one.
+- **§15.3** Headings in the include fragments of a template need no explicit identifier.
+
+#### Removed
+
+- **§15.7.2** Assembly no longer writes identifiers into headings (old step 7). No reference needs it now.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `anchor-autogen-collision` | Warning at each heading that receives a suffix | Warning at each heading that receives no identifier |
+| `ref-broken` | A reference to `fees` or `fees-2` meant the first or second heading `Fees` | Error |
+| `template-fragment-invalid` | Error also for a heading without an explicit identifier | No longer for that |
 
 ### Shorter specification: repetition removed
 

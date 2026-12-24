@@ -509,7 +509,7 @@ If no explicit identifier is provided, implementations MUST auto-generate one us
 10. Truncate to a maximum of 64 characters
 11. Remove any trailing hyphen left by truncation
 12. If the result is empty, use `section` as the identifier
-13. If the result does not start with a lowercase ASCII letter (e.g., starts with a digit), prefix with `section-`; like the §5.5 collision suffixes, the prefix is exempt from the step 10 maximum — implementations MUST NOT re-truncate after prefixing
+13. If the result does not start with a lowercase ASCII letter (e.g., starts with a digit), prefix with `section-`. The prefix is exempt from the step 10 maximum — implementations MUST NOT re-truncate after prefixing
 
 **Transliteration table.** This table is exhaustive: implementations MUST apply exactly these mappings and MUST NOT apply additional ones. It covers the Latin-script letters that NFKD normalization cannot reduce to an ASCII base.
 
@@ -526,7 +526,7 @@ If no explicit identifier is provided, implementations MUST auto-generate one us
 | `ħ`, `Ħ` | `h` |
 | `ı` | `i` |
 
-**Warning rule:** If step 4 removes at least one **letter or digit** (Unicode general categories `L*` or `N*`), validators MUST emit a Warning recommending an explicit identifier — the auto-generated identifier has lost information and may be empty or collide (§5.5). Removed punctuation and symbols (em dashes, typographic apostrophes and quotation marks, etc.) do not trigger the warning, and accented Latin text transliterates deterministically without triggering it — so ordinary professionally typeset Latin-script headings stay silent.
+**Warning rule:** If step 4 removes at least one **letter or digit** (Unicode general categories `L*` or `N*`), validators MUST emit a Warning recommending an explicit identifier — the auto-generated identifier has lost information and may be that of another heading too (§5.5). Removed punctuation and symbols (em dashes, typographic apostrophes and quotation marks, etc.) do not trigger the warning, and accented Latin text transliterates deterministically without triggering it — so ordinary professionally typeset Latin-script headings stay silent.
 
 **Examples:**
 
@@ -542,16 +542,18 @@ Section identifiers are document-global.
 
 Implementations MUST resolve cross-references by matching the referenced identifier directly. Implementations MUST NOT construct, require, or interpret hierarchical dot-separated paths based on heading nesting.
 
-### 5.5 Duplicate Identifier Handling
+### 5.5 Headings with the Same Automatic Identifier
 
-An auto-generated identifier (§5.3) may already be **taken**: by an explicit anchor anywhere in the document — a section identifier, an item or paragraph anchor, or an attachment id — or by an earlier heading. Implementations MUST then:
+An automatic identifier names one section, or none. A heading receives none if §5.3 gives it an identifier that is also:
 
-1. Emit a validation Warning recommending that the author add an explicit identifier (`anchor-autogen-collision`, §16.2)
-2. Append the lowest numeric suffix, starting with `-2`, that makes an identifier not yet taken
+- that of another heading without an explicit identifier, or
+- an explicit identifier anywhere in the document: a section identifier, an item or paragraph anchor, or an attachment id
 
-Headings without an explicit identifier are handled in document order: the body with its include fragments spliced in, then the attachment files in declared order. Suffixes are appended after the §5.3 algorithm completes and are exempt from the 64-character maximum. For example, the headings `Fees`, `Fees`, and `Fees 2` receive `fees`, `fees-2`, and `fees-2-2`.
+Validators MUST emit a Warning at each such heading, recommending an explicit identifier (`anchor-autogen-collision`, §16.2). Without one, no reference can point to the heading. Where a document has two headings `Fees`, `{{ref: fees}}` is therefore an Error (`ref-broken`), and neither heading is preferred: otherwise, a reference would move to the other section unnoticed when one of them is deleted.
 
-In a template, an identifier does not count as taken when everything that carries it is mutually exclusive with the heading (§15.4).
+In a template, only headings and identifiers that can appear together with the heading count (§15.4).
+
+**Document order**, in which this specification compares places in the combined document, is the body with its include fragments spliced in, then the attachment files in declared order.
 
 ### 5.6 Identifier Namespaces
 
@@ -595,6 +597,21 @@ Provider may suspend the Services if:
 - Item and paragraph anchors follow the identifier format and uniqueness rules of §5.2 and join the anchor namespace (§5.6); `{{ref:}}` resolves them like any other anchor
 - The anchor marker is source-only and MUST NOT appear in rendered output
 - A `{#id}`-like marker (text from an unescaped `{#` to the next `}` in the same block) — or a marker holding a condition, `{when=...}` (§15.3) — in any other position (mid-paragraph, after another marker, in a table cell, on a block quote, before the first heading — except a marker holding only `when=` on a preamble paragraph or list item in a template, §15.3) is not an anchor and is treated as literal text; validators MUST emit a Warning, since it usually indicates a misplaced anchor. One that holds `when=` is an Error instead (§15.3). Neither applies inside code spans, code blocks, HTML comments, or the other contexts of §11.4, where anchor markers are not recognized at all
+
+### 5.8 Changing Headings and Terms
+
+An automatic identifier follows the text it is made from. When the text of a heading or of a defined term changes, its identifier can change, and the references to it MUST then be updated in the same change. A reference always stays with the section or definition it pointed to, whatever the text is now.
+
+This is a duty of every tool that edits LegalDown documents, such as an editor, a script, or an AI assistant, whether or not it claims a conformance level (§17). When its change alters or takes away the automatic identifier of a section or definition that is referred to, the tool MUST:
+
+1. Replace the old identifier by the new one in every `{{ref:}}` or `{{term:}}` that pointed to that section or definition, in the document, its include fragments, and its LegalDown attachment files
+2. Where the section or definition would no longer have an automatic identifier of its own (§5.5, §7.2), write its old identifier explicitly there instead, or a new one if the old one is taken. This includes a section whose heading did not change, as when a second heading `Fees` is added
+3. Do the same in linked translations, where the identifier is written explicitly and MUST stay that of the primary (§14.2)
+4. Name every file that it could not read or write, so that the references there can be checked
+
+When several identifiers change at once, as when two headings exchange their texts, all references are updated together. When a section or definition is deleted, its references are left as they are, and so become Errors; the tool MUST NOT point them to another section or definition. A tool SHOULD list the `{{term:}}` directives with a `label` that refer to a changed term, because the label still holds the old wording.
+
+**Changes by hand.** A person who edits the text without such a tool updates the references themselves. A reference that was missed is an Error (`ref-broken`, `term-undefined`), and the diagnostic SHOULD name a similar identifier that exists. No validator can see that a heading or term has taken over the text, and so the identifier, that another one had before. An explicit identifier avoids both: it does not change with the text.
 
 ---
 
@@ -715,7 +732,7 @@ A quoted span is delimited by one of the pairs below. The set is fixed: it does 
 
 - Definition identifiers follow the same format rules as section identifiers (§5.2) and MUST be unique among definitions (§5.6). A definition identifier MAY equal a section identifier, as with a section "Services" and the term "Services"
 - The identifier MAY be omitted; when omitted, implementations MUST auto-generate it from the defined term, as it would be printed, using the algorithm in §5.3 (e.g., `"Services" {{def:}}` → `services`)
-- Explicit identifiers are RECOMMENDED for stability, and are REQUIRED to disambiguate when two different terms would auto-generate the same identifier
+- When the term changes, an automatic identifier changes with it, and the references MUST be updated (§5.8). Explicit identifiers are RECOMMENDED for stability, and are REQUIRED to disambiguate when two different terms would auto-generate the same identifier
 
 Authors MAY collect stipulative definitions under a "Definitions" heading, but none is required.
 
@@ -1318,7 +1335,7 @@ Include targets use the same file model as LegalDown attachment files (§12.4): 
 - Every file is read on its own, as a complete Markdown text. The content of the fragment then takes the place of the paragraph, and the result is the **combined document**, on which sections, anchors, and numbering are based. A list, a code block, or any other construct therefore never continues from one file into the next: a list at the end of a fragment and a list after the `{{include:}}` are two lists
 - Heading levels are **not** re-based. The combined document MUST satisfy the heading hierarchy rules (§4.1) — a fragment whose headings would skip a level at its insertion point is invalid, and so is one with headings in the preamble. Text after an `{{include:}}` belongs to the last section that the fragment opened
 - A fragment MAY itself contain `{{include:}}` directives; circular includes MUST be detected across the entire include chain and rejected with an error — except in a template, where `{{include:}}` appears only in the template's own body (§15.3)
-- The paragraph of an `{{include:}}` is replaced by its fragment, so it takes no anchor: a marker holding `#id` there is literal text, and the `{{include:}}` does not stand alone. In a template, the paragraph MAY carry a condition that includes or omits the whole fragment (§15.3); a template's fragments are further restricted by §15.3 (included once, no nested includes, conditions, or drafting notes, explicit heading identifiers)
+- The paragraph of an `{{include:}}` is replaced by its fragment, so it takes no anchor: a marker holding `#id` there is literal text, and the `{{include:}}` does not stand alone. In a template, the paragraph MAY carry a condition that includes or omits the whole fragment (§15.3); a template's fragments are further restricted by §15.3 (included once, no nested includes, conditions, or drafting notes)
 - A `{{def:}}` inside an included fragment registers a document-wide term, exactly as in attachment files (§12.4)
 
 ### 12.4 Attachment Files
@@ -1580,7 +1597,7 @@ authoritative: en
 
 - The **primary** document is the linked file whose `language` equals the declared `authoritative` language. `authoritative` therefore names the version that prevails, and the body says so too (§3.2)
 - Without `authoritative`, no version is declared to prevail, and implementations MUST NOT treat one as if it did. This is right where all versions are equally authentic. In that case every heading and `{{def:}}` in every version SHOULD carry an explicit identifier, because there is no primary to take it from
-- Identifiers originate in the primary — including any auto-generated there (§5.3 is deterministic, so tooling can compute them) — and are mirrored into each translation **explicitly**. Updating a translation means mirroring the primary's structural change under the same identifier and translating the text
+- Identifiers originate in the primary — including any auto-generated there (§5.3 is deterministic, so tooling can compute them) — and are mirrored into each translation **explicitly**. A heading of the primary that receives no automatic identifier (§5.5) therefore needs an explicit one. Updating a translation means mirroring the primary's structural change under the same identifier and translating the text
 - In a translation file and its LegalDown attachment files, every heading and every `{{def:}}` MUST therefore carry an explicit identifier (its counterpart's identifier from the primary). Auto-generation MUST NOT be relied upon in translation files — translated text would produce different identifiers and break the matching rules above
 - When `authoritative` is absent, there is no primary: validators check the linked files symmetrically and MUST emit a Warning about auto-generated identifiers in any linked file
 
@@ -1720,7 +1737,7 @@ In the preamble (§4.4) and on an `{{include:}}`, the marker holds only `when=`,
 - `{{include:}}` MAY appear only in the template's own body — not inside an include fragment or a LegalDown attachment file
 - Each fragment file MUST be included at most once
 - Each LegalDown attachment file MUST be declared by at most one `attachments` entry, and MUST NOT also be included as a fragment
-- A fragment MAY contain placeholders and `{{choose:}}` directives, but MUST NOT contain conditions or drafting notes, and every heading in it MUST carry an explicit identifier (§5.2), so that assembly never has to change a fragment's structure or headings
+- A fragment MAY contain placeholders and `{{choose:}}` directives, but MUST NOT contain conditions or drafting notes, so that assembly never has to change a fragment's structure
 
 To make a fragment conditional, put the condition on its `{{include:}}` paragraph, or on a section that contains that paragraph; to make an attachment conditional, use its `when` field. Violations are reported as `template-fragment-invalid` (§16.12).
 
@@ -1854,9 +1871,8 @@ Two terms are used below. A **blank line** is a line that is empty or holds only
 
    Placeholders without an answer stay, and the output is a draft (§15.1); because step 6 deletes `questions`, each one whose type came from its declaration gets that type written inline — `, type=TYPE` inserted directly after its id, unless a `type` is already written — so that it keeps its type, and with it any `currency` or `unit` parameter, in the draft. A body line that held a `{{choose:}}` before step 4 and, after steps 4 and 5, holds nothing but `>` markers, spaces, and tabs is deleted — for example a `{{choose:}}` on its own line whose phrase is `""`. Every other blank line is left to step 8.
 6. **Questions.** Delete the `questions` entry.
-7. **Identifiers.** Section identifiers do not change during assembly. Compute the auto-generated identifier (§5.3, §5.5) of every heading over the combined document produced by step 6 — the body with every remaining fragment spliced in at its directive, followed by the remaining LegalDown attachment files in declared order — before any change in this step; then, for every heading without an explicit identifier whose computed identifier differs from the one it had in the template's combined document, append ` {#id}` with the template's identifier to the line on which the heading's text ends, after deleting a closing sequence of `#` with the spaces and tabs before it. An identifier written this way can change those of other headings (§5.5), so repeat the computation and the additions until every heading has the identifier it had in the template. Fragment headings always carry explicit identifiers (§15.3), so only headings in the template and its attachment files change.
-8. **Blank lines.** In each output file, outside fenced and indented code blocks, replace each longest sequence of blank lines in the body with a single empty line that has the line ending of the first of them, and end the file with exactly one line break. An output file left with no non-blank line is written as an empty file (zero bytes).
-9. **Output check.** Validate the assembled document, with every output file, at the conformance level the implementation claims (§17), without the final option (§15.9), and report the diagnostics under their normal rule ids. Files that assembly leaves unchanged, such as non-LegalDown attachments and images, are resolved from the template's location. If the output has an Error, assembly has failed: the implementation MUST report the failure and MUST NOT present the output as an assembled document. It MAY make the output available for diagnosis, clearly marked as failed. For a translation group, an Error in one language version fails the whole group. This step changes nothing in the output.
+7. **Blank lines.** In each output file, outside fenced and indented code blocks, replace each longest sequence of blank lines in the body with a single empty line that has the line ending of the first of them, and end the file with exactly one line break. An output file left with no non-blank line is written as an empty file (zero bytes).
+8. **Output check.** Validate the assembled document, with every output file, at the conformance level the implementation claims (§17), without the final option (§15.9), and report the diagnostics under their normal rule ids. Files that assembly leaves unchanged, such as non-LegalDown attachments and images, are resolved from the template's location. If the output has an Error, assembly has failed: the implementation MUST report the failure and MUST NOT present the output as an assembled document. It MAY make the output available for diagnosis, clearly marked as failed. For a translation group, an Error in one language version fails the whole group. This step changes nothing in the output.
 
 No other byte of the template changes. Two conforming implementations therefore produce byte-identical output from the same template and answers set.
 
@@ -1907,20 +1923,20 @@ If a template has no Errors at a given conformance level, every document assembl
 | Skipped heading levels (§4.1) | Conditional sections always take their subsections with them; conditional includes are checked under every combination of answers that decides them (§15.3) |
 | Broken `{{ref:}}`, `{{term:}}`, `{{attach:}}` | Reference safety (§15.4) |
 | Duplicate identifiers | Uniqueness between non-exclusive declarations (§15.4) |
-| Changed auto-generated identifiers | Identifier preservation (§15.7.2 step 7) |
+| Changed automatic identifiers | No heading changes its text, and a heading that shares its automatic identifier with another that can appear together with it has none (§5.5) |
 | Text joined with its neighbors by a removal, such as a heading formed by a following `---` | What takes the place of a removed unit (§15.7.2 step 2) |
 | Invalid dates, amounts, durations | Answer validation (§15.7.2 step 1) |
 | A missing phrase | `{{choose:}}` lists every answer (§15.5) |
 | Inserted text read as Markdown or directives | Escaping and insertion boundaries (§15.7.3) |
 | A defined term or its identifier changed by an answer | `def-term-variable` (§15.5) |
 
-The output check (§15.7.2 step 9) is the safety net behind this guarantee. If it finds an Error, the implementation has a defect or this specification has a gap, and the case should be reported to its maintainers. It cannot find a fault that is not an Error in the output, such as text that became a heading by accident; preventing those is the task of the rules above.
+The output check (§15.7.2 step 8) is the safety net behind this guarantee. If it finds an Error, the implementation has a defect or this specification has a gap, and the case should be reported to its maintainers. It cannot find a fault that is not an Error in the output, such as text that became a heading by accident; preventing those is the task of the rules above.
 
 Warnings may still appear — for example `def-unreferenced` when a term was used only in a removed section — because a Warning asks for review rather than signalling a broken document.
 
 ### 15.8 Rendering Templates
 
-A renderer asked to render a template **with** an answers set assembles it first (§15.7), including the output check (§15.7.2 step 9), and renders the result. If the assembly fails, it reports the failure and does not render the output as a document. A renderer asked to render a template **without** answers produces a template view, in which:
+A renderer asked to render a template **with** an answers set assembles it first (§15.7), including the output check (§15.7.2 step 8), and renders the result. If the assembly fails, it reports the failure and does not render the output as a document. A renderer asked to render a template **without** answers produces a template view, in which:
 
 - Every conditional unit MUST be marked visibly, together with its condition. The label and layout are implementation-defined and SHOULD come from the style template (§13.7) rather than fixed text, so that they follow the document's language
 - Every `{{choose:}}` MUST show all of its phrases, in the order written. The RECOMMENDED form uses symbols only: `[a competent court / a competent court or an emergency arbitrator]`
@@ -1968,7 +1984,7 @@ Validators MUST categorize issues at three levels:
 | `heading-depth` | Heading depth does not exceed level 5 | Error |
 | `anchor-duplicate` | Section identifiers and item and paragraph anchors are unique within the combined document: the main file, its include fragments, and its LegalDown attachment files (§5.6, §15.4). Reported at the later one in document order (§5.5) | Error |
 | `anchor-misplaced` | No `{#id}`-like marker stands where it is not an anchor (§5.7), or without text before it | Warning |
-| `anchor-autogen-collision` | Auto-generated section identifiers would collide (implementations append numeric suffixes) | Warning |
+| `anchor-autogen-collision` | No heading without an explicit identifier shares its automatic identifier with another heading or an explicit identifier (§5.5). Reported at each heading that receives none for this reason | Warning |
 | `anchor-lossy-slug` | Auto-generated identifier lost non-transliterable letters or digits (§5.3 — explicit identifier recommended) | Warning |
 | `anchor-format` | Section identifiers, item and paragraph anchors, definition identifiers, and attachment ids follow the identifier format (§5.2) | Error |
 | `heading-hardcoded-number` | Headings do not contain hardcoded numbering | Warning |
@@ -2198,6 +2214,7 @@ LegalDown defines three cumulative conformance levels. Each level includes every
 
 - Conformance levels describe **implementation** obligations only. They impose nothing on documents or authors: no construct is ever mandatory in a document, and a document MAY use any LegalDown construct regardless of the conformance level of the implementation that will process it.
 - A claimed level is a floor, not a ceiling. An implementation MAY support individual capabilities from a higher level (for example, a Core validator that also performs bilingual validation per §16.7) without claiming that level.
+- The duty of editing tools to update references (§5.8) does not depend on a level.
 - Within a level's scope, the conformance keywords keep their §1.5 meanings — SHOULD and MAY features (for example, automatic term recognition, §7.4) remain non-mandatory at every level.
 
 ### 17.2 Level 1 — Core
@@ -2241,14 +2258,14 @@ An Error that the document alone proves, such as a duplicate identifier within i
 - For an include, `[NOT PROCESSED: include schedules/pricing.lgd]`; for a LegalDown attachment, its title (§13.8) and below it `[NOT PROCESSED: attachment schedules/pricing.lgd]`
 - For a `{{ref:}}` or `{{term:}}` whose identifier was not found while an unread file may declare it, `[NOT PROCESSED: ref service-levels]` or `[NOT PROCESSED: term services]`, not a failure marker such as `[BROKEN REF: service-levels]`. Such a file is an include fragment or a LegalDown attachment file and, for a `{{term:}}`, an earlier LegalDown document of an amendment (§7.5). A `label` does not replace this marker (§11.5)
 
-Numbers in and after the section of an unread include, and the targets of references to automatic identifiers (§5.5), can differ from those of the whole document.
+Numbers in and after the section of an unread include, and whether a heading receives an automatic identifier (§5.5), can differ from those of the whole document.
 
 ### 17.6 Assembly Capability
 
 Assembly (§15.7) reads an answers set, so it lies outside the three levels. It is a named **capability** that an implementation MAY claim together with any level — for example "Core + Assembly" for a document-generation service handling single-file templates, or "Rendering + Assembly" for an editor with a live preview of an answered template. Assembling a template with include fragments, LegalDown attachment files, or `translations` also reads those files, which is Full (§17.4): below Full, an implementation claiming Assembly MUST refuse such a template (§17.5) rather than assemble it partially. An implementation claiming Assembly MUST:
 
 - Perform assembly exactly as §15.7 defines, producing byte-identical output for the same template and answers set
-- Refuse a template that has Errors, and report as failed an assembly whose output has Errors (§15.7.2 step 9)
+- Refuse a template that has Errors, and report as failed an assembly whose output has Errors (§15.7.2 step 8)
 - Report the assembly rows of §16.12
 
 An implementation that does not claim Assembly MUST NOT resolve conditions or `{{choose:}}` directives; it validates templates and renders them in the template view (§15.8). The final check (§15.9) is available at every level.
