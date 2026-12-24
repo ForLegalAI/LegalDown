@@ -33,4 +33,7 @@ The Provider shall:
 The fee covers the insurance.\
 {when=insured}
 
+The insurance ends with this Agreement.\
+{when=insured} <!-- check the date -->
+
 The fee is due in advance.

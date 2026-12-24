@@ -114,8 +114,8 @@ copied. Under CC BY, a contract based on an example would have needed an attribu
   it replaces. The numbers of the amendment can then not be taken for those of the new provision.
 - **§8.2** A list with one item, such as `- 5 % on signature`, draws `list-suspicious` also when it is not
   ordered. The minus sign would be lost.
-- **§8.6** `<!-->` and `<!--->` count as comments that are not closed. A comment on a line between list items
-  or table rows divides them, so it does not stand there.
+- **§8.6** `<!-->` and `<!--->` count as comments that are not closed. A comment on an unindented line between
+  list items or table rows divides them, so it does not stand there.
 - **§8.7, §9.2** Raw HTML is printed as text by every renderer. The exception for HTML tables is gone.
 - **§7.2** "Whitespace" has one meaning in the whole section, so a no-break space may stand before a
   quotation mark. In directive values, only spaces and tabs are trimmed (§11.3).

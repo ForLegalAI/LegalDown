@@ -971,12 +971,12 @@ HTML-style comments are valid in LegalDown and MUST be stripped from all rendere
 Close every comment, and write no text after a comment on a line that begins with it. CommonMark treats a line that begins with `<!--` (after at most three spaces) as the start of an HTML block, which runs to the end of the line holding the next `-->`, or, when there is none, to the end of the document or of the enclosing list item or block quote. Markdown and directives in that block are not read (§8.7), so a mistake in a comment can spoil a clause, or print a private note. Each of the following is a validation Error (`comment-malformed`, §16.2):
 
 - An HTML block that begins with `<!--` holds anything other than comments and whitespace. In `<!-- reviewed --> The fee is due under {{ref: fees}}.`, the reference would not be resolved. This Error replaces the `raw-html` Warning (§8.7) for that block
-- An HTML block that begins with `<!--` holds a comment that is not closed within the block. An unclosed `<!-- TODO` would take in everything after it. `<!-->` and `<!--->` count as not closed
+- An HTML block that begins with `<!--` holds a comment that is not closed within the block. An unclosed `<!-- TODO` would take in everything after it
 - A heading, paragraph, or table cell holds an unescaped `<!--`, outside a code span or directive, that no `-->` closes within that heading, paragraph, or cell. In `The cap is five million. <!-- too low?`, the note would be printed
 
-Renderers MUST print a comment that is not closed, like other raw HTML, so that no clause is lost.
+`<!-->` and `<!--->` count as comments that are not closed. Renderers MUST print a comment that is not closed, like other raw HTML, so that no clause is lost.
 
-Write a comment on lines of its own between paragraphs, or after the text it concerns, but never on a line between the items of a list or the rows of a table, which it would divide: `The fee is due in advance. <!-- reviewed -->`. A literal `<!--` is written `\<!--`.
+Write a comment on lines of its own between paragraphs, or after the text it concerns, but never on an unindented line between the items of a list or the rows of a table, which it would divide: `The fee is due in advance. <!-- reviewed -->`. A literal `<!--` is written `\<!--`.
 
 ### 8.7 Inherited CommonMark Features
 
@@ -1194,7 +1194,7 @@ Invoice {{field: INV-2026-0042, type=invoice-id}} remains unpaid.
 - The `value` is REQUIRED
 - The `value` is the first positional parameter of the directive
 - Because commas separate directive parameters and `}}` terminates the directive, an unquoted `value` MUST NOT contain a comma (`,`) or the sequence `}}`. A quoted `value` (§11.3) MAY contain both: `{{field: "Smith, Jones & Co. v. Doe", type=case-name}}`
-- Optional whitespace immediately after `{{field:` and optional whitespace surrounding parameter separators is directive syntax and is not part of the `value`; so is the quoting of a quoted `value`
+- Optional spaces and tabs immediately after `{{field:` and optional spaces and tabs surrounding parameter separators are directive syntax and are not part of the `value`; so is the quoting of a quoted `value`
 - After parsing (including removal of value quoting and application of the §11.3 escape sequences), implementations MUST preserve the resulting `value` exactly, with no further trimming, normalization, character escaping/unescaping, or locale-aware formatting
 - The `type` parameter is REQUIRED and MUST follow the identifier format `[a-z][a-z0-9-]*`
 - If frontmatter `field_types` is present, the `type` SHOULD match a declaration in `field_types`
@@ -1325,10 +1325,10 @@ digit            ::= "0" ... "9"
 
 **Rules:**
 
-- No whitespace is permitted between `{{` and the name, or between the name and `:`. Whitespace after the `:`, around commas, and before `}}` is optional directive syntax and never part of a value
+- No space or tab is permitted between `{{` and the name, or between the name and `:`. Spaces and tabs after the `:`, around commas, and before `}}` are optional directive syntax and never part of a value
 - The entire directive MUST appear on a single line (§11.5)
 - A directive takes **at most one positional value**, which MUST precede all named parameters
-- An argument is a **named parameter** if and only if it begins with a `parameter-name` immediately followed by `=` (no intervening whitespace); every other argument is positional. An unquoted positional value whose text would match that pattern MUST be written as a quoted value (§11.3) to avoid misinterpretation
+- An argument is a **named parameter** if and only if it begins with a `parameter-name` immediately followed by `=` (no intervening spaces or tabs); every other argument is positional. An unquoted positional value whose text would match that pattern MUST be written as a quoted value (§11.3) to avoid misinterpretation
 - Named parameters are **order-insensitive**. The examples in this specification show a conventional order (type-specific parameters first, `note` last), which is RECOMMENDED for readability but not required
 - A directive MUST NOT contain the same named parameter more than once — validators MUST report a duplicate as an Error
 - A named parameter whose name is not defined for the directive MUST be ignored for rendering and reported as a validation Warning (consistent with §13.5, placeholder rule 7)
@@ -1349,10 +1349,10 @@ Quoting exists to carry characters that are otherwise directive syntax:
 **Rules:**
 
 - An **unquoted** value MUST NOT contain a comma (`,`), the sequence `}}`, or a line break, and MUST NOT begin with `"`; its leading and trailing spaces and tabs are trimmed
-- A value whose first non-whitespace character is `"` MUST be parsed as a quoted value. If its closing quote is missing, the directive is malformed (§16.2) — it never falls back to an unquoted parse
+- A value whose first character other than a space or tab is `"` MUST be parsed as a quoted value. If its closing quote is missing, the directive is malformed (§16.2) — it never falls back to an unquoted parse
 - A **quoted** value MAY contain commas, the sequence `}}`, `=`, and leading or trailing spaces (all preserved exactly); it MUST NOT contain a line break
 - Within a quoted value, `\"` denotes a literal double quote and `\\` denotes a literal backslash; the `escape` alternative is matched preferentially over `quoted-char`. A backslash followed by any other character is not an escape sequence — it is an ordinary `quoted-char` and is preserved as written (e.g., `{{field: "C:\Users\doe", type=path}}` is valid, and the value is `C:\Users\doe`)
-- A quoted value MUST be terminated by a closing `"` on the same line, followed only by optional whitespace and then `,` or `}}`; anything else makes the directive malformed (§16.2)
+- A quoted value MUST be terminated by a closing `"` on the same line, followed only by optional spaces and tabs and then `,` or `}}`; anything else makes the directive malformed (§16.2)
 - A `label` or `note` is plain text: renderers print a `label` character for character, and `*` or `_` in it is not formatting. Neither may contain a directive; `{{` followed by a name and `:` in it is an Error (`note-invalid`, §16.5)
 - Only the straight double quote (U+0022) delimits quoted values. Typographic quotation marks (`“ ” „ « »` etc.) are ordinary value characters — validators MUST emit a Warning when an unquoted value begins with one, since it usually means an editor auto-curled an intended quote
 
@@ -2048,7 +2048,7 @@ Two terms are used below. A **blank line** is a line that is empty or holds only
    - **One empty line**, in every other case. Without it, a `---` that follows a removed item could turn the text before the item into a heading
 
    When some but not all items of an ordered list are removed, the remaining items are renumbered in source: the first remaining item is given the number of the first item of the list, with the digits written in the template, the second remaining item that of the second item, and so on. A list numbered 1, 2, 3 that loses its first item becomes 1, 2; a list numbered 1, 1, 1 becomes 1, 1. A number with fewer digits than the one it replaces is filled with leading zeros to the same width (`10.` becomes `09.`), so that the item's content keeps its column; where the number would have more digits, the item keeps its own. Without this step, a list could begin with `2.` or skip a number, and draw `list-suspicious` (§8.2). Each nested list is treated separately.
-3. **Markers.** In every remaining marker, delete the `when=` attribute together with the whitespace that separated it from the other attribute. A marker left empty (`{}`) is deleted together with the spaces and tabs between it and the text before it; at the start of a line, the indentation stays. If that leaves the line blank, the line is deleted, together with an active `\` that ends the line before it; otherwise its start is checked as in §15.7.3 (**Line starts**). On every remaining attachment, delete its `when` entry.
+3. **Markers.** In every remaining marker, delete the `when=` attribute together with the whitespace that separated it from the other attribute. A marker left empty (`{}`) is deleted together with the spaces and tabs between it and the text before it; at the start of a line, the indentation stays. If that leaves the line blank or holding only comments, an active `\` that ends the line before it is deleted, and so is the line itself if it is blank; otherwise its start is checked as in §15.7.3 (**Line starts**). On every remaining attachment, delete its `when` entry.
 4. **Choices.** Replace each remaining `{{choose:}}` with the phrase listed for the answer, escaped as in §15.7.3.
 5. **Blanks.** Replace each remaining `{{placeholder:}}` whose question has an answer (step 1):
    - in the body — `text` by the answer, escaped as in §15.7.3; `date` by `{{date: YYYY-MM-DD}}`; `money` by `{{money: AMOUNT, currency=CODE}}`; `duration` by `{{duration: VALUE, unit=UNIT}}`, taking the currency or unit from the placeholder's parameter or else from the answer. A `note` parameter on the placeholder is appended to the new directive: `, ` and the parameter as written, from `note` to the end of its value; on a `text` placeholder it is dropped
@@ -2188,7 +2188,7 @@ Validators MUST categorize issues at three levels:
 | `link-address-invalid` | The address of every link begins with `https:`, `http:`, `mailto:`, or `tel:`, or is the e-mail address of an autolink (§8.7) | Warning |
 | `link-definition` | No link reference definition (`[label]: destination`) is present (§8.7) | Error |
 | `table-excess-cells` | No table row has more cells than the header row (§9.1) | Error |
-| `raw-html` | Raw HTML other than comments present (§8.7 — fires whether or not an extension processes it) | Warning |
+| `raw-html` | Raw HTML other than comments present (§8.7) | Warning |
 
 ### 16.3 Reference Validation
 
