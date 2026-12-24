@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "rule": "anchor-autogen-collision",
+      "level": "warning",
+      "line": 23
+    },
+    {
+      "rule": "anchor-autogen-collision",
+      "level": "warning",
+      "line": 27
+    },
+    {
+      "rule": "ref-broken",
+      "level": "error",
+      "line": 33
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "5.5",
+  "note": "The two headings can appear together, so neither receives an automatic identifier, for any answer."
+}

@@ -88,14 +88,14 @@ will be recorded here with a migration note.
 ### Automatic identifiers: references follow their target
 
 A heading or term without an identifier receives one from its text. When the text changed, the references
-broke. Worse, of two headings `Fees` the first received `fees` and the second `fees-2`, so when the first was
-deleted, a reference to it silently meant the other one.
+broke. Of two headings `Fees`, the first received `fees` and the second `fees-2`, so when the first was deleted, a
+reference to it silently meant the other one.
 
 #### Added
 
-- **§5.8** A tool that edits a document updates every reference when an automatic identifier changes: in the
-  document, its fragments and attachment files, and linked translations. A reference stays with the section or
-  definition it pointed to. A reference that was missed when editing by hand is an Error.
+- **§5.8** An editing tool updates the references in the same change, so that each still points to the same section
+  or definition: in the document, its fragments and attachment files, linked translations, and amendments. After
+  changes by hand, a reference to an identifier that no longer exists is an Error.
 
 #### Changed
 

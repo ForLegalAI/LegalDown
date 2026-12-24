@@ -1,0 +1,7 @@
+{
+  "diagnostics": [],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "5.5",
+  "note": "An explicit and an automatic identifier can be the same where the headings cannot appear together. A tool that renames the first heading keeps its identifier in this way (5.8)."
+}
