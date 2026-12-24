@@ -19,7 +19,7 @@ will be recorded here with a migration note.
 > - a link reference definition, `[label]: destination` (`link-definition`)
 > - a table row with more cells than the header row (`table-excess-cells`)
 > - `{when=...}` that is not a condition, because of its position, a second marker, or a repeated
->   attribute, or a typing error such as `{when = fixed}` (`condition-invalid`)
+>   attribute, or a typing error such as `{when = fixed}` or `{when: fixed}` (`condition-invalid`)
 > - an attachment file whose headings do not start at `##` (`heading-skip`), or whose content breaks
 >   any other rule for the body of a document
 > - linked translations whose attachment ids or attachment files do not match
@@ -58,6 +58,8 @@ instead, which changes what the contract says.
 
 - **§13.3** A table defines what a reference prints for a section, a paragraph, and a list item.
 - **§13.3** A reference that fits two places draws a Warning.
+- **§13.3, §13.7** The style template sets how a reference prints paragraph numbers and items, so a Czech
+  style can print "5 odst. 2 písm. a)".
 - **§13.1, §13.2** All five heading levels of each numbering scheme, list levels 4 and 5, and what
   follows (z).
 
@@ -85,15 +87,16 @@ instead, which changes what the contract says.
 The released renderer (0.9.0) needs `ref-ambiguous`, the Error for paragraphs, and the paragraph number in
 item references. It repeats the list sequence after three levels instead of five. Its built-in
 `continental` style gives list items numbers of the form 1.1 in sections that have subsections, and
-begins again at 1.1 in every list of a section; both are no longer allowed. The released validator
-(0.6.0) needs `ref-ambiguous`.
+begins again at 1.1 in every list of a section; both are no longer allowed. A validator without a style
+template reports neither rule, because it cannot know how paragraphs are numbered.
 
 #### Files touched
 
-- `spec/legaldown-spec.md` §6.3, §13.1, §13.2, §13.3, §13.8, §16.3, §17.2, §17.3
+- `spec/legaldown-spec.md` §6.3, §13.1, §13.2, §13.3, §13.7, §13.8, §16.3, §17.2, §17.3
 - `llm/legaldown-spec-llm.md`
 - `fixtures/invalid/ref-ambiguous`, `fixtures/invalid/ref-not-enumerated`,
   `fixtures/valid/anchors-and-refs`, `fixtures/coverage.json`, `fixtures/README.md`
+- `examples/README.md`
 
 ### Attachments follow the rules of the main body
 
@@ -114,8 +117,8 @@ had written. A PDF attachment could be missing from the output without any notic
   that is not a LegalDown file, or its content. When a style template turns slip sheets off, the
   renderer emits a Warning that names each attachment left out. Below Full, LegalDown attachments
   always get a slip sheet and a Warning.
-- **§13.8** A reference to a place before the first heading of an attachment prints the item path alone,
-  or the attachment's title when the place has no number.
+- **§13.8** A reference to a place before the first heading of an attachment prints the item path or
+  paragraph number alone.
 - **§14.2** Linked translations declare the same attachment ids in the same order, and their LegalDown
   attachment files match like the documents themselves.
 
@@ -141,6 +144,7 @@ every attachment, but adds the heading "Attachments" and the word "File:", which
   §16.7, §16.10, §17.3, §17.4
 - `llm/legaldown-spec-llm.md`
 - `fixtures/invalid/heading-skip`, `fixtures/invalid/translation-implicit-id`,
+  `fixtures/invalid/translation-anchor-mismatch`, `fixtures/invalid/translation-hierarchy-mismatch`,
   `fixtures/valid/attachment-content`, `fixtures/README.md`
 
 ### Stable identifiers and matching definitions
@@ -195,8 +199,8 @@ could also bring the marker before it to life.
   literal text.
 - **§15.3** A `{when=...}` that is not a condition is an Error. Before, it drew a Warning, the clause was
   present for every answer, and the marker was printed.
-- **§15.3** The same Error covers mistyped markers such as `{when = fixed}` and `{#fee, when=fixed}`, and
-  a condition on a text that becomes a link reference definition when the marker is deleted.
+- **§15.3** The same Error covers mistyped markers such as `{when = fixed}`, `{when: fixed}`, and
+  `{#fee, when=fixed}`, and a condition on a text that becomes a link reference definition when the marker is deleted.
 - **§2.1, §15.7.2** The byte order mark and line endings: a byte order mark is ignored, assembly keeps
   existing line endings, and added lines end like the first line of the file.
 

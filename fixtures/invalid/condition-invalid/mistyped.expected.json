@@ -9,6 +9,16 @@
       "rule": "condition-invalid",
       "level": "error",
       "line": 27
+    },
+    {
+      "rule": "condition-invalid",
+      "level": "error",
+      "line": 31
+    },
+    {
+      "rule": "condition-invalid",
+      "level": "error",
+      "line": 33
     }
   ],
   "exhaustive": false,

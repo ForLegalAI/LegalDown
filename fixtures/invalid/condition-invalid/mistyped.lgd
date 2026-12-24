@@ -27,3 +27,7 @@ The fee is fixed. {when = fixed-fee}
 The fee is due in advance. {#fee-due, when=fixed-fee}
 
 The fee is not refundable. {when=fixed-fee}
+
+The fee includes travel. { when=fixed-fee }
+
+The fee includes materials. {when: fixed-fee}

@@ -1,7 +1,7 @@
 # LegalDown Specification
 ## Version 0.2 DRAFT
 
-**Revision:** 2026-12-23 — change history in [CHANGELOG.md](../CHANGELOG.md)
+**Revision:** 2026-12-24 — change history in [CHANGELOG.md](../CHANGELOG.md)
 
 ---
 
@@ -652,15 +652,7 @@ The payment schedule in Article {{ref: payment-schedule}} applies from the Effec
 
 ### 6.3 Reference Rendering
 
-Renderers MUST:
-
-1. Locate the target section by identifier
-2. Determine the rendered section number based on the active numbering scheme
-3. Replace the reference with the section number (e.g., "3.2")
-4. Create a hyperlink to the target section in formats that support hyperlinking (HTML, PDF, DOCX)
-5. If the target identifier does not exist, insert `[BROKEN REF: identifier]` in output and emit a validation error
-
-When the target is an **item or paragraph anchor** (§5.7), the designation continues with the item's enumeration path or the paragraph's number, such as "3.1(a)", "3.1(b)(ii)", or "5.2". §13.3 defines all designations, including those under the "None" numbering scheme and between the main body and attachments. A reference to a paragraph that the active style template does not number is an Error, and one whose designation fits two places draws a Warning.
+Renderers MUST replace the reference with the designation of its target, such as "3.2" for a section, and link it to the target in formats that support links. For an **item or paragraph anchor** (§5.7), the designation continues with the item's path or the paragraph's number: "3.1(a)", "3.1(b)(ii)", "5.2". §13.3 defines all designations, including those between the main body and attachments, and what is rendered when a target is missing or has no number.
 
 ### 6.4 Attachment References
 
@@ -1415,7 +1407,7 @@ Include targets use the same file model as LegalDown attachment files (§12.4): 
 
 LegalDown attachment files are body-only LegalDown content fragments included by a parent LegalDown document. They MUST NOT contain frontmatter. They MUST NOT contain a level 1 heading (`#`), because the renderer prints the `title` from frontmatter as the attachment's heading. They inherit the parent document's context — definitions, field types, metadata. An attachment file is not a standalone document, but its content is held to the same rules as the main body:
 
-- For the heading hierarchy (§4.1), the attachment's `title` counts as its level 1 heading. In every other respect it is not a heading: the attachment `id` identifies it, it takes no part in auto-generated identifiers (§5.5), and the rules for heading text do not apply to it. Headings in the file therefore start at `##`, and a `###` before the first `##` skips a level (`heading-skip`, §16.2)
+- For the heading hierarchy (§4.1), the attachment's `title` counts as its level 1 heading. It has no section identifier, because the attachment `id` identifies it; it takes no part in auto-generated identifiers (§5.5); and the rules for heading text do not apply to it. Headings in the file therefore start at `##`, and a `###` before the first `##` skips a level (`heading-skip`, §16.2)
 - Everything in the file lies in a section, so an attachment has no preamble (§4.4): items and top-level paragraphs before the first `##` MAY carry anchors (§5.7)
 - Every check of §16 that concerns body content applies to the file, and its diagnostics name the file and the line in it. Checks that compare identifiers or count uses work on the combined document. A level skipped because of an included fragment is `include-heading-skip` (§16.11), as in the main body. Reading the file is a Full capability (§17.4)
 - Its sections are numbered on their own (§13.8)
@@ -1489,9 +1481,9 @@ Renderers SHOULD convert Markdown lists to legal enumeration based on nesting le
 | 4th level | (1), (2), (3) |
 | 5th level | (I), (II), (III) |
 
-Deeper levels begin again with (a). After (z) come (aa), (ab), and so on. Under the mixed scheme (§13.1), whose headings use the same sequence, a list continues where the heading of its section stops: in a section numbered 1(a), the first list level is (i).
+Deeper levels begin again with (a). After (z) come (aa), (ab), and so on, and headings with letters continue in the same way. Under the mixed scheme (§13.1), whose headings use the same sequence, a list continues where the heading of its section stops: in a section numbered 1(a), the first list level is (i). A list and the subsections of the same section then share their numbers, so a reference to one of them draws `ref-ambiguous` (§16.3).
 
-Style templates MAY define different sequences per level (§13.7). This behavior MUST be configurable and MAY be disabled to preserve plain bullet points. A list that holds the target of a `{{ref:}}`, directly or in a nested list, MUST be enumerated even then, because the reference needs a designation.
+Style templates MAY define different sequences per level (§13.7). This behavior MUST be configurable and MAY be disabled to preserve plain bullet points. A list that holds the target of a `{{ref:}}`, directly or in a nested list, MUST be enumerated even then, with the default enumeration, because the reference needs a designation.
 
 This section does not apply to lists inside block quotes, which are reproduced as written (§8.4).
 
@@ -1502,7 +1494,7 @@ This section does not apply to lists inside block quotes, which are reproduced a
 **Section-qualified numbers.** Numbers of the form 5.1, 5.2, … consist of the section number, a period, and a count. A style template MAY use this form for top-level paragraphs or for first-level list items, but not for both. The count runs through the whole section, so a second list continues the numbers of the first; the list levels below start with (a). Two rules keep these numbers unique:
 
 - In a section that has subsections, the numbers 5.1, 5.2, … belong to the subsections. There, paragraphs are numbered (1), (2), … instead, and first-level list items take the default enumeration above
-- Where there is no section number, because the scheme is None or the text stands before the first heading of an attachment (§13.8), the count stands alone: 1, 2, …
+- Where there is no section number, because the scheme is None or the text stands in an attachment without headings (§13.8), the count stands alone: 1, 2, …
 
 ### 13.3 Reference Resolution
 
@@ -1524,12 +1516,12 @@ When rendering `{{ref: id}}`:
 
 - A list belongs to the last numbered paragraph before it that stands directly in the same section. Where paragraphs are not numbered, or none stands before the list, it belongs to the section
 - The number of a section-qualified item is complete in itself: 5.2 for the item, 5.2(a) for an item nested in it
-- The form of a marker in a reference is a style template setting. By default it is the number or letter in parentheses, for ordered lists too: item 2 of an ordered list in Section 3 is 3(2)
-- After the heading text of the None scheme stands a space
+- How a reference prints a paragraph number and an item marker is a style template setting, so that a Czech style can print "5 odst. 2 písm. a)" and a German one "5 Abs. 2 lit. a". By default each stands in parentheses as in the table, for ordered lists too: item 2 of an ordered list in Section 3 is 3(2)
+- Under the None scheme, the heading text and a space stand before everything else, including a count that stands alone (§13.2): Termination 2, Termination (2), Termination 2(a), Termination (a)
 
 **A paragraph without a number has no designation.** When the active style template does not number paragraphs, a `{{ref:}}` to a paragraph is an Error (`ref-not-enumerated`). Rendering the section number instead would extend the reference from one paragraph to the whole section, and so change what the document says. Number the paragraphs, turn the paragraph into a subsection or a list item, or refer to the section.
 
-**Ambiguous references.** Two lists in one section both begin with (a), so "Section 3(a)" can mean two items. Implementations MUST emit a Warning (`ref-ambiguous`, §16.3) for a `{{ref:}}` whose rendered designation is also that of another section, numbered paragraph, or enumerated list item, whether or not that place has an anchor. The designation includes the title added to a reference between the main body and an attachment (below); without a title, only places in the same scope are compared. To resolve the ambiguity, join the lists, give one of them a subsection of its own, or number the paragraphs.
+**Ambiguous references.** Two lists in one section both begin with (a), so "Section 3(a)" can mean two items. Implementations MUST emit a Warning (`ref-ambiguous`, §16.3) for a `{{ref:}}` whose rendered designation is also that of another section, numbered paragraph, or list item, whether or not that place has an anchor. The answer depends on the style template: where paragraphs are numbered, the two items are 3.1(a) and 3.2(a), and nothing is ambiguous. The designation includes the title added to a reference between the main body and an attachment (below); without a title, only places in the same scope are compared. To resolve the ambiguity, join the lists, give one of them a subsection of its own, or number the paragraphs.
 
 **References between the main body and attachments:** the main body and each attachment number their sections separately (§13.8), so a number alone would be ambiguous. When a reference and its target lie in different scopes, the renderer MUST add the target's scope in parentheses after the designation: the attachment's `title` when the target lies in an attachment, or the document's `title` when it lies in the main body. The number comes first, so that it follows the author's own word, and no word is generated:
 
@@ -1637,6 +1629,7 @@ Renderers SHOULD support external style templates specifying:
 - Section numbering scheme
 - List enumeration scheme
 - Paragraph numbering within sections (off by default)
+- How a reference prints paragraph numbers and item markers (§13.3)
 - Table formatting
 - Paragraph spacing and indentation
 - Cover page format
@@ -1656,7 +1649,7 @@ Attachments are rendered after the main document body, in the order declared in 
 - A separator (e.g., horizontal rule, page break) SHOULD be inserted before each attachment
 - **Numbering restarts in every attachment.** The `title` is not numbered. The `##` headings of an attachment are numbered as the level 1 headings of the main body are (1, 2, 3, …), its `###` headings as level 2 headings (1.1, 1.2, …), and so on. The main body and other attachments have no effect on these numbers
 - Text before the first heading of an attachment has no section number, so the designation of an item or paragraph there is its path or number alone, such as "(a)". For §13.2, the attachment counts there as a section, and its `##` headings as the subsections, once its includes are spliced in
-- **A non-LegalDown attachment is part of the document, so its absence MUST NOT go unnoticed.** In its declared position, the renderer inserts the file's content, if it can, or a **slip sheet**: the attachment's `title` and the last component of its `file` path, and no generated words, which could be in the wrong language. A style template MAY turn slip sheets off; the renderer MUST then emit a Warning that names each attachment left out of the output
+- **A non-LegalDown attachment is part of the document, so its absence MUST NOT go unnoticed.** In its declared position, the renderer inserts the file's content, if it can, or a **slip sheet**: a page that shows, below the title, the last component of the `file` path, and no generated words, which could be in the wrong language. A style template MAY turn slip sheets off; the renderer MUST then emit a Warning that names each attachment left out of the output
 - Below Full, the content of a LegalDown attachment is not read. The renderer inserts the slip sheet in its place, which no style template can turn off, and emits the Warning of §17.5 for each such attachment
 
 ---
@@ -1708,7 +1701,7 @@ authoritative: en
 - Linked translation files MUST have identical heading hierarchy
 - Linked translation files MUST use identical section identifiers
 - Validators MUST check structural consistency between linked files
-- These rules cover attachments too. Linked files MUST declare the same attachment ids in the same order. Where the attachments under one id are LegalDown files in both languages, they are compared like the documents themselves. Titles and file paths differ by language
+- These rules cover attachments too. Linked files MUST declare the same attachment ids in the same order. Where the attachments under one id are LegalDown files in both languages, they are compared like the documents themselves. Titles and file paths may differ by language
 - Linked templates (§15) MUST match in the following, so that one answers set assembles every language version to the same state, draft or final:
   - They declare the same question ids, types, choice value ids, and `default` values. A `text` question's default is translated, so they need only agree on whether it has one
   - They use the same placeholder ids, with the same effective types and fixed `currency` or `unit`
@@ -1838,8 +1831,8 @@ condition ::= [ "!" ] identifier [ ":" identifier ]
 
 - Each attribute appears at most once in a marker; writing `#id` first is RECOMMENDED. A marker that repeats an attribute, or that carries `#id` at the end of a preamble paragraph (other than a preamble paragraph holding only an `{{include:}}`, where the `#id` is ignored, §12.2), is not a marker: it is literal text and draws `anchor-misplaced` (§16.2), or `condition-invalid` instead when it holds `when=`
 - A unit has at most one marker. A marker is likewise literal text, with the same diagnostics, when only spaces, tabs, or a line break separate it from marker syntax before it, or when it has no text before it in its heading, paragraph, or list item. In `The fee is fixed. {#fee} {when=fixed}`, neither part is a marker; write `{#fee when=fixed}`
-- A condition that does not take effect is an Error (`condition-invalid`, §16.12), not a Warning: the text would be present for every answer, with `{when=...}` printed in it. This covers marker syntax holding `when=` that is not a marker under the rules above, that stands outside the positions listed below, or that belongs to a list item beginning on the same line as the item around it (`- - text`). It also covers a condition on a paragraph or list item that would begin with a link reference definition (§8.7) once the marker is deleted, as `[Note]: TBC {when=draft}` would; write `\[`
-- For that rule, text from a `{` to the next `}` in the same block holds `when=` if it begins with `#` or `when` and contains `when` followed by `=`, with or without spaces before the `=`. A mistyped marker is therefore reported: `{when = fixed}`, `{#fee, when=fixed}`, `{when=forum: courts}`. Directives (`{{...}}`) and the contexts of §11.4 are excluded
+- A condition that does not take effect is an Error (`condition-invalid`, §16.12), not a Warning: the text would be present for every answer, with `{when=...}` printed in it. This covers marker syntax holding `when=` that is not a marker under the rules above, that stands outside the positions listed below, or that belongs to a list item beginning on the same line as the item around it (`- - text`). It also covers a condition on a paragraph or list item that would begin with a link reference definition (§8.7) once its `when=` is deleted (§15.7.2 step 3), as `[Note]: TBC {when=draft}` would; write `\[`
+- For that rule, text from an unescaped `{` to the next `}` in the same block, or to the end of the block where none follows, holds `when=` if, after any spaces, it begins with `#` or with `when` in any letter case, and contains `when` followed, after any spaces, by `=` or `:`. A mistyped marker is therefore reported: `{when = fixed}`, `{ when=fixed }`, `{when: fixed}`, `{#fee, when=fixed}`. Directives (`{{...}}`), a brace escaped as `\{`, and the contexts of §11.4 are excluded
 - `{#id}` alone is the anchor marker of §5.2 and §5.7, unchanged
 - A marker holding only `when=` makes the unit conditional without creating an anchor; on a heading, the section identifier is then auto-generated as usual (§5.3)
 - A condition contains no whitespace, quoting, or words, so it reads identically in every document language
@@ -2149,7 +2142,7 @@ Validators MUST categorize issues at three levels:
 | `ref-broken` | All `{{ref: id}}` point to existing sections | Error |
 | `ref-targets-attachment` | `{{ref: id}}` targets an attachment id — attachments are referenced with `{{attach:}}` (§5.6) | Error |
 | `ref-not-enumerated` | `{{ref: id}}` targets a paragraph that the active style template does not number (§13.3; depends on the style template, so it is evaluated from the Rendering level, §17.3) | Error |
-| `ref-ambiguous` | The rendered designation of a `{{ref: id}}` is also that of another section, numbered paragraph, or enumerated list item (§13.3). A renderer checks this under the active style template, a validator without one under the defaults of §13. In a template, it is checked after assembly | Warning |
+| `ref-ambiguous` | The rendered designation of a `{{ref: id}}` is also that of another section, numbered paragraph, or list item (§13.3; depends on the style template, so it is evaluated from the Rendering level, §17.3). In a template, it is checked after assembly | Warning |
 | `term-undefined` | All `{{term: id}}` point to declared definitions | Error |
 | `definition-circular` | Circular definitions detected (scoped to each definition's containing paragraph, see §7.2) | Warning |
 | `definition-used-before-declaration` | Definitions used before declaration | Info |
@@ -2299,7 +2292,7 @@ Template checks (§15) — these rows are Core (§17.2) within the document itse
 | `question-invalid` | Each `questions` entry is well-formed: the id follows the identifier format, `type` is one of the six types, `choices` is present with at least two identifier-format value ids and non-empty labels for `choice` and absent otherwise, `default` meets every requirement assembly places on an answer (form, currency/unit agreement with the question's placeholders, no `{{` in a `text` default used in frontmatter), question ids, choice value ids, and undeclared placeholder ids are not YAML boolean or null words, and `questions` and a template's `attachments` are in YAML block style (§15.2) | Error |
 | `question-unused` | Each declared question is used by a `{{placeholder:}}`, a condition, or a `{{choose:}}` | Warning |
 | `placeholder-question-mismatch` | A placeholder's inline `type` equals the type of its declared question, and no placeholder uses a decision question's id (§15.2) | Error |
-| `condition-invalid` | Each condition — in a marker or in `attachments[].when` — names a declared decision question, uses the form its type requires, and names a declared value; and no marker syntax holding `when=` fails to be a condition, because of its position, a second marker, or a repeated attribute (§15.3; not in the contexts of §11.4) | Error |
+| `condition-invalid` | Each condition — in a marker or in `attachments[].when` — names a declared decision question, uses the form its type requires, and names a declared value; and no marker syntax holding `when=` fails to be a condition, because of its position, a second marker, a repeated attribute, or a typing error; and no conditional paragraph or list item would begin with a link reference definition once its `when=` is deleted (§15.3; not in the contexts of §11.4) | Error |
 | `condition-never-true` | Each conditional unit's presence condition is satisfiable (§15.4); otherwise the unit can never appear | Warning |
 | `condition-reference-unsafe` | Each `{{ref:}}`, `{{term:}}`, and `{{attach:}}` outside drafting notes resolves under every combination of answers in which it is present (§15.4) | Error |
 | `choose-invalid` | Each `{{choose:}}` names a declared decision question, lists exactly its possible answers, each once, and appears outside headings and frontmatter (§15.5) | Error |
@@ -2354,7 +2347,7 @@ Scope: everything that can be determined from the document file alone. A Core im
 - Recognition and validation of all directives in §11.1: cross-references (§6), definitions and term references (§7), field specs (§10), attachment references (§6.4), and inline choices (§15.5)
 - Template constructs (§15.2–§15.6): questions, conditions, alternatives and reference safety, and drafting notes
 - Standard text formatting (§8) and tables (§9)
-- Validation (§16): §16.1–§16.6, §16.9, and the template rows of §16.12 in full except where they read include fragments or attachment files (plus the final-check rows when the implementation offers the final option, §15.9), with two rows excluded — the §16.3 row `ref-not-enumerated`, which depends on the active style template and is therefore evaluated from the Rendering level (§17.3), and the §16.6 `supersedes.file` existence row, which requires opening another file and is therefore Full (§17.4) — plus the rows of §16.7, §16.8, §16.10, and §16.11 that need only the document itself:
+- Validation (§16): §16.1–§16.6, §16.9, and the template rows of §16.12 in full except where they read include fragments or attachment files (plus the final-check rows when the implementation offers the final option, §15.9), with three rows excluded — the §16.3 rows `ref-not-enumerated` and `ref-ambiguous`, which depend on the active style template and are therefore evaluated from the Rendering level (§17.3), and the §16.6 `supersedes.file` existence row, which requires opening another file and is therefore Full (§17.4) — plus the rows of §16.7, §16.8, §16.10, and §16.11 that need only the document itself:
   - §16.7 — the single-file translation rows: every heading and `{{def:}}` carries an explicit identifier when the document itself is a translation (its `language` differs from its declared `authoritative`), and the auto-generated-identifier Warning when the document declares `translations` without `authoritative`
   - §16.8 — `amends.title` is non-empty; unresolved `{{term:}}` references are handled per §7.5's "original not available" rules (a Core implementation never loads the original, so that branch always applies)
   - §16.10 — attachment `id` uniqueness, attachment `id` collisions with other anchors (§5.6), attachment `title` is non-empty, `{{attach:}}` references a declared id, attachment declared but never referenced
@@ -2373,7 +2366,7 @@ Everything in Core, plus rendering (Section 13) of a single document. A Renderin
 - Comment stripping (§8.6)
 - The template view (§15.8) when rendering a template without answers
 
-List enumeration (§13.2), style templates (§13.7), and signature block generation (§2.2) remain SHOULD, except that a list holding the target of a `{{ref:}}` is always enumerated (§13.2). Rendering the content of attachment files (§13.8) is a Full capability; a Rendering implementation resolves `{{attach:}}` to the declared `title` (§6.4) without reading the attachment file, and prints a slip sheet for every attachment whose content it does not insert (§13.8).
+List enumeration (§13.2), style templates (§13.7), and signature block generation (§2.2) remain SHOULD, except that a list holding the target of a `{{ref:}}` is always enumerated (§13.2). Rendering the content of attachment files (§13.8) is a Full capability; a Rendering implementation resolves `{{attach:}}` to the declared `title` (§6.4) without reading the attachment file, and prints slip sheets as §13.8 defines.
 
 ### 17.4 Level 3 — Full
 
