@@ -1,0 +1,42 @@
+---
+title: "Lease of flat {{placeholder: flat}}"
+questions:
+  flat:
+    type: text
+    prompt: Number of the flat
+  rent:
+    type: money
+    prompt: Monthly rent
+  deposit:
+    type: money
+    prompt: Deposit
+    default:
+      amount: 500.10
+      currency: EUR
+  pets:
+    type: boolean
+    prompt: Are pets allowed?
+  access:
+    type: text
+    prompt: Access code
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Lease {#lease}
+
+The flat is number {{placeholder: flat}}. The rent is {{placeholder: rent}} and the deposit {{placeholder: deposit}}.
+
+Pets are {{choose: pets, true=allowed, false="not allowed"}}. The access code is {{placeholder: access}}.

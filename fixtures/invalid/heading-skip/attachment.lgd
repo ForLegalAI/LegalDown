@@ -1,0 +1,11 @@
+---
+title: Fixture
+attachments:
+  - id: schedule-a
+    title: "Schedule A: Services"
+    file: attachment/schedule.lgd
+---
+
+# Scope {#scope}
+
+The services are described in {{attach: schedule-a}}.

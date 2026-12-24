@@ -1,0 +1,17 @@
+{
+  "diagnostics": [
+    {
+      "rule": "placeholder-unfilled",
+      "level": "error",
+      "file": "attachment/prices.lgd",
+      "line": 1
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "full",
+  "requires_config": {
+    "final": true
+  },
+  "spec": "16.12",
+  "note": "The final check covers attachment files."
+}

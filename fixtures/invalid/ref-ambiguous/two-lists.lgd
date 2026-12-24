@@ -1,0 +1,36 @@
+---
+title: Fixture
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Termination {#termination}
+
+The Client may terminate if the Provider:
+
+- is in delay by more than thirty days {#client-delay}
+- becomes insolvent
+
+The Provider may terminate if the Client:
+
+- does not pay an invoice {#provider-non-payment}
+- becomes insolvent:
+  - by a court decision {#provider-court}
+
+Termination under Section {{ref: client-delay}} takes effect at once.
+
+Termination under Section {{ref: provider-non-payment}} takes effect after a month.
+
+Termination under Section {{ref: provider-court}} takes effect on the day of the decision.

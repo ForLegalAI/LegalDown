@@ -8,7 +8,7 @@
       "line": 21
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.10",
   "note": "Attachment reference names an id that frontmatter never declares."

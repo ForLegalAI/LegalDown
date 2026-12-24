@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
+      "line": 25
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "16.12",
+  "note": "With the answer \"Beta\", the text from < to > would become an HTML tag and would not be rendered."
+}

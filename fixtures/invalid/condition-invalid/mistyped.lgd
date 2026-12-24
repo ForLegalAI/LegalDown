@@ -1,0 +1,35 @@
+---
+title: Fixture
+document_type: contract
+questions:
+  fixed-fee:
+    type: boolean
+    prompt: Is the fee fixed?
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Fees {#fees}
+
+The fee is fixed. {when = fixed-fee}
+
+The fee is due in advance. {#fee-due, when=fixed-fee}
+
+The fee is not refundable. {when=fixed-fee}
+
+The fee includes travel. { when=fixed-fee }
+
+The fee includes materials. {when: fixed-fee}
+
+The fee includes taxes. {fee when=fixed-fee}

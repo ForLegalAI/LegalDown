@@ -31,7 +31,7 @@ sides:
         address: 15 Rue de la Paix, 75002 Paris
         representatives:
           - name: Camille Laurent
-            title: Directrice Générale
+            title: Gérante
 governing_law: France
 language_note: La version anglaise fait foi en cas de litige
 ---
@@ -48,7 +48,7 @@ contrat.
 
 # Obligations du prestataire {#provider-obligations}
 
-{{party: acme, label=le Prestataire}} exécute les {{term: services}} à compter de la
+{{party: acme, label=Le Prestataire}} exécute les {{term: services}} à compter de la
 {{term: effective-date}} avec le soin et la compétence raisonnables.
 
 # Rémunération {#fees}
@@ -61,6 +61,10 @@ payables sous {{duration: 30, unit=D}}.
 Le présent contrat est conclu pour une durée de {{duration: 12, unit=MO}} à compter de la
 {{term: effective-date}} et se renouvelle par tacite reconduction sauf préavis écrit de
 {{duration: 60, unit=D}} donné par l'une des parties.
+
+# Droit applicable {#governing-law}
+
+Le présent contrat est régi par le droit français.
 
 # Langue du contrat {#governing-language}
 

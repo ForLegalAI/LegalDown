@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "legaldown-version-newer",
+      "level": "warning",
+      "line": 2
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "3.2",
+  "note": "No implementation supports version 99.0."
+}

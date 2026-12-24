@@ -6,7 +6,7 @@
       "line": 21
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.2",
   "note": "Unknown directive name; renders as [UNKNOWN DIRECTIVE: trem]."

@@ -6,7 +6,7 @@
       "line": 21
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.4",
   "note": "Defined term carries emphasis markers in source."

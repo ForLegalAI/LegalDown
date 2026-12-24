@@ -1,0 +1,15 @@
+{
+  "entry": "attachment-en.lgd",
+  "diagnostics": [
+    {
+      "rule": "translation-hierarchy-mismatch",
+      "level": "error",
+      "file": "attachment/schedule-fr.lgd",
+      "line": 5
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "full",
+  "spec": "16.7",
+  "note": "The heading \"support\" is at level 3 in one language and level 2 in the other (§14.2)."
+}

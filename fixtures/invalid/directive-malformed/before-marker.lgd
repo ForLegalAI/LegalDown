@@ -1,0 +1,26 @@
+---
+title: Fixture
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Fees {#fees}
+
+The fee is {{money: 100 {#fee}
+
+- a deposit of {{money: 20, currency=EUR {#deposit}
+- the bank charges
+
+See {{ref: fees}} and {{ref: deposit}}.

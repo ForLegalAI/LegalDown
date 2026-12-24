@@ -6,7 +6,7 @@
       "line": 1
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.6",
   "note": "Document has no frontmatter block."

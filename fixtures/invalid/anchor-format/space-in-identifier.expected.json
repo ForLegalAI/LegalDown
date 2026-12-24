@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "anchor-format",
+      "level": "error",
+      "line": 19
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "5.2",
+  "note": "A mistyped marker at the end of a heading is reported, not printed as text."
+}

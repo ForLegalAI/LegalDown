@@ -1,0 +1,14 @@
+{
+  "diagnostics": [
+    {
+      "rule": "anchor-duplicate",
+      "level": "error",
+      "file": "include/part.lgd",
+      "line": 3
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "full",
+  "spec": "16.2",
+  "note": "Identifiers must be unique across the combined document after inclusion."
+}

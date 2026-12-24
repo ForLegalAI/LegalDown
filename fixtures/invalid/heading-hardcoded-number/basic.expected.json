@@ -6,7 +6,7 @@
       "line": 19
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.2",
   "note": "Numbering is generated at render time."

@@ -51,7 +51,6 @@ sides:
         type: natural_person
         legal_name: John Novak
         date_of_birth: 1985-03-15
-        identification_number: 850315/1234
         address: 12 Maple Lane, Austin, TX 78701
 governing_law: Delaware
 language: en
@@ -89,7 +88,7 @@ This Master Service Agreement (this "Agreement" {{def: agreement}}) is entered i
 "Services" {{def: services}} means the software development, hosting, and support services
 described in {{attach: schedule-a, label=Schedule A}}.
 
-"Business Hours" {{def: business-hours}} means 09:00 to 17:00 Central Time on any day that is not
+"Business Hours" {{def: business-hours}} means 09:00 to 17:00 Eastern Time on any day that is not
 a Saturday, Sunday, or public holiday in the State of Delaware.
 
 "Effective Date" {{def: effective-date}} means {{date: 2026-03-01}}.
@@ -118,7 +117,8 @@ The Provider shall assign a technical account manager to each Client within
 
 ## Change Requests {#scope-changes}
 
-Either side may request a change to the {{term: services}}. A change becomes binding only when:
+Either side may request a change to the {{term: services}}. A change becomes binding only when all
+of these conditions are met:
 
 - the request is submitted in writing {#change-written}
 - the Provider confirms the schedule and price impact {#change-impact}
@@ -136,8 +136,8 @@ from the date stated in the approval.
 
 # Service Levels {#service-levels}
 
-The Provider shall acknowledge critical incidents within {{duration: 30, unit=MIN}} of receipt and
-shall restore service within the targets set out below, measured during {{term: business-hours}}.
+As part of the support under item {{ref: support}}, the Provider shall acknowledge critical
+incidents within {{duration: 30, unit=MIN}} of receipt and shall restore service within the targets set out below, measured during {{term: business-hours}}.
 
 | Severity | Response target | Restoration target |
 |---|---|---|
@@ -146,6 +146,8 @@ shall restore service within the targets set out below, measured during {{term: 
 | Minor | Next business day | {{duration: 2, unit=W}} |
 
 Incidents are tracked by ticket reference, for example {{field: TCK-2026-0417, type=ticket-id}}.
+
+The availability of the production environment is governed by Section {{ref: service-availability}}.
 
 # Intellectual Property {#intellectual-property}
 
@@ -166,7 +168,8 @@ Neither side excludes liability for fraud or for death or personal injury caused
 # Term and Termination {#term-and-termination}
 
 The {{term: agreement}} commences on the {{term: effective-date}} and continues for
-{{duration: 24, unit=MO}} unless terminated earlier under this Article.
+{{duration: 24, unit=MO}} unless terminated earlier under this Article. On the {{term: effective-date}}, it
+replaces the Master Service Agreement (2024) between the parties.
 
 ## Termination for Convenience {#termination-convenience}
 
@@ -176,7 +179,7 @@ Either side may terminate the {{term: agreement}} on {{duration: 90, unit=D}} wr
 
 A party may terminate immediately if the other party:
 
-- commits a material breach that remains uncured after {{duration: 30, unit=D}} {#cause-breach}
+- commits a material breach that remains uncured after {{duration: 30, unit=D}}, or {#cause-breach}
 - becomes insolvent or enters liquidation {#cause-insolvency}
 
 Termination under Section {{ref: cause-breach}} does not affect any accrued right to payment.
@@ -184,7 +187,7 @@ Termination under Section {{ref: cause-breach}} does not affect any accrued righ
 # Governing Law and Jurisdiction {#governing-law}
 
 The {{term: agreement}} is governed by the laws of the State of Delaware. The parties submit to
-the exclusive jurisdiction of the courts of {{placeholder: forum-city}}.
+the exclusive jurisdiction of the state and federal courts located in Wilmington, Delaware.
 
 # Notices {#notices}
 

@@ -2,7 +2,7 @@ The Provider shall deliver the following {{term: services}} to each Client:
 
 - Platform hosting, monitoring, and capacity management
 - Application development against an agreed backlog
-- Technical support during {{term: business-hours}}
+- Technical support during {{term: business-hours}} {#support}
 - Monthly performance reporting, delivered within {{duration: 5, unit=D}} of month end
 
 ## Environments {#service-environments}

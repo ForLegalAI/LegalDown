@@ -39,9 +39,8 @@ The Client shall pay {{placeholder: fee, currency=EUR}} for the services.
 {{choose: cite, full="Clause", short=""}} 2. of Schedule A applies to every invoice.
 
 Payment works as follows.
-
-{{choose: detailed, true="The steps are:", false=""}}
-2. The Client pays within thirty days.
+{{choose: detailed, true="The steps are:", false=" "}}
+The Client pays within thirty days.
 
 The fee is {{choose: vat, true="net  ", false="gross"}}
 of VAT.

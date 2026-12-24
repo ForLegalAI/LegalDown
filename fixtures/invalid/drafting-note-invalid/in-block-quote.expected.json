@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "drafting-note-invalid",
+      "level": "error",
+      "line": 23
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "16.12",
+  "note": "A drafting note stands at the top level, not inside another block quote."
+}

@@ -27,6 +27,22 @@ spacing, whose extracted term is "Guillemets" without the spaces.
 
 „Low-high“ {{def: low-high}} means a term in low-high double quotes.
 
+„Umowa” {{def: polish}} means a term in the marks of Polish, Hungarian, and Romanian.
+
+”Avtal” {{def: swedish}} means a term in the marks of Swedish and Finnish.
+
+The terms „Fees” or ”Costs” {{def:}} mean the same, and only the second is defined here.
+
+« Contrat “Alpha” » {{def: nested}} means a term that holds quotation marks of its own.
+
+‘Notice’ {{def: notice}} means a term in single marks, which draws no Warning without an apostrophe.
+
+“19\" Rack” {{def: rack}} means a term with an inch mark, written with a backslash.
+
+V "Příloze" {{def: priloha}} is a Czech example: a no-break space stands before the opening mark.
+
 # Usage {#usage}
 
-See {{term: straight}}, {{term: curly}}, {{term: guillemets}}, and {{term: low-high}}.
+See {{term: straight}}, {{term: curly}}, {{term: guillemets}}, {{term: low-high}},
+{{term: polish}}, {{term: swedish}}, {{term: costs}}, {{term: nested}},
+{{term: notice}}, {{term: rack}}, and {{term: priloha}}.

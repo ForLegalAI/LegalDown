@@ -6,8 +6,8 @@
       "line": 21
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.5",
-  "note": "No currency given and none configured."
+  "note": "No currency given. A style template or renderer setting cannot supply one (§10.3)."
 }

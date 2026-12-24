@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "brace-stray",
+      "level": "warning",
+      "line": 21
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "16.2",
+  "note": "A destination in angle brackets may hold a space, so this is a link and the directive in it is not recognized (§11.4)."
+}

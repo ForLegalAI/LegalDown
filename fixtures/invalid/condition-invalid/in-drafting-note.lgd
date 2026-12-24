@@ -1,0 +1,28 @@
+---
+title: Fixture
+document_type: contract
+questions:
+  extended:
+    type: boolean
+    prompt: Is extended support included?
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+> [!DRAFTING]
+> Write {when=extended} after the heading to make it optional.
+
+# Support {#support when=extended}
+
+Text.

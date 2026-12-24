@@ -1,0 +1,23 @@
+---
+title: Fixture
+language: en
+language: cs
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Scope {#scope}
+
+The services are provided by {{party: acme}}.

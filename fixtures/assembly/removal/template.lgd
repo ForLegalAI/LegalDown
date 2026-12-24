@@ -1,0 +1,71 @@
+---
+title: Fixture
+document_type: contract
+questions:
+  extended:
+    type: boolean
+    prompt: Include extended services?
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+This agreement consists of:
+
+- the terms below
+- the list of extended services {when=extended}
+- the price list {when=!extended}
+
+# Services {#services}
+
+The Provider shall:
+
+- advise the Client
+- prepare the documents {when=extended}
+- train the staff
+  {when=!extended}
+
+The extended services are listed next. {when=extended}
+
+- report every month
+- answer questions
+
+> [!DRAFTING]
+> Keep the two lists apart.
+
+  The lists are exhaustive.
+
+# Fees {#fees}
+
+The fee covers:
+- travel {when=extended}
+***
+
+The Client pays:
+
+1. the fee
+   - for the core services
+   - for the extended services {when=extended}
+2. expenses {when=extended}
+   - for travel
+3. taxes, namely:
+   - income tax {when=extended}
+   - value added tax
+
+# Training {#training when=extended}
+
+The Provider trains the staff.
+
+# Term {#term}
+
+The agreement ends after one year.

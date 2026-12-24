@@ -6,7 +6,7 @@
       "line": 21
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.2",
   "note": "Parameter not defined for the date directive; ignored for rendering."

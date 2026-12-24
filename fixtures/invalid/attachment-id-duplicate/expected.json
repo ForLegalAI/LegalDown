@@ -5,7 +5,7 @@
       "rule": "attachment-id-duplicate",
       "level": "error",
       "file": "main.lgd",
-      "line": 8
+      "line": 7
     }
   ],
   "exhaustive": false,

@@ -1,0 +1,15 @@
+---
+title: Contrat
+language: fr
+authoritative: en
+translations:
+  en: attachment-en.lgd
+attachments:
+  - id: schedule-a
+    title: "Annexe A : Services"
+    file: attachment/schedule-fr.lgd
+---
+
+# Services {#services}
+
+Voir {{attach: schedule-a}}.

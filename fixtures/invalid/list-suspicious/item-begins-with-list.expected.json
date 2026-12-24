@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "list-suspicious",
+      "level": "warning",
+      "line": 23
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "16.2",
+  "note": "The numeric date is read as a list inside the item and another list inside that. A diagnostic is also permitted for the inner lists."
+}

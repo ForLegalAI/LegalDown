@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "table-excess-cells",
+      "level": "error",
+      "line": 24
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "16.2",
+  "note": "The third cell of the second row has no column, so GFM would drop the exclusion of travel costs."
+}

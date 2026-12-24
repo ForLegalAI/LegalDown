@@ -19,8 +19,8 @@ Two tiers:
 
 | Example | Document type | Shows |
 |---|---|---|
-| [`nda/mutual-nda.lgd`](simple/nda/mutual-nda.lgd) | `contract` | Two sides, definitions (sectioned and inline), `{{term:}}`, `{{party:}}` with `label`, `{{date:}}`, attachments (LegalDown + PDF), `{{attach:}}` |
-| [`notice/termination-notice.lgd`](simple/notice/termination-notice.lgd) | `unilateral_act` | `issuer` side, a definition whose body is a `{{date:}}` |
+| [`nda/mutual-nda.lgd`](simple/nda/mutual-nda.lgd) | `contract` | Two sides, definitions (sectioned and inline), `{{term:}}`, `{{party:}}`, `{{date:}}`, attachments (LegalDown + PDF), `{{attach:}}` |
+| [`notice/termination-notice.lgd`](simple/notice/termination-notice.lgd) | `unilateral_act` | `issuer` and `addressee` sides, a definition whose body is a `{{date:}}`, `{{party:}}` with `label` |
 | [`policy/remote-work-policy.lgd`](simple/policy/remote-work-policy.lgd) | `collective_act` | `adopted_by`, `adoption_date`, `supersedes` (string form) |
 | [`amendment/first-amendment.lgd`](simple/amendment/first-amendment.lgd) | `contract` (an amendment) | `amends` metadata; definitions imported from the amended NDA (§7.5) — `{{term: agreement}}` and `{{term: confidential-info}}` resolve without redeclaration |
 
@@ -31,6 +31,7 @@ Two tiers:
 | [`msa/`](advanced/msa) | The flagship contract: multi-party sides, a `natural_person` party, `field_types` + `{{field:}}`, `{{side:}}`, item and paragraph anchors, `{{include:}}`, two LegalDown attachments + one PDF, recitals, tables, `supersedes` object form |
 | [`amendment/`](advanced/amendment) | Amends the MSA above; declares its own definitions while using imported ones |
 | [`bilingual/`](advanced/bilingual) | An en/fr pair: `translations`, `authoritative`, explicit identifiers throughout, French guillemet term delimiters (§7.2) |
+| [`czech/`](advanced/czech) | A services agreement in Czech with numbered paragraphs, so that references read "čl. 2 odst. 2", a reference into the attachment, and `style.yaml`, the style for [`legaldown-render`](https://github.com/ForLegalAI/legaldown-render) that prints it this way (the specification does not define a style format, §13.7) |
 | [`template/`](advanced/template) | A template (§15): `questions`, optional and alternative sections, a conditional item, paragraph, and attachment, `{{choose:}}`, drafting notes, and `{{placeholder:}}` in frontmatter and body — with an answers set (`consulting-agreement.answers.yaml`) to assemble it with |
 
 ---
@@ -58,13 +59,15 @@ Where to find a live example of each feature. Section numbers refer to the speci
 | Auto-generated identifiers | 5.3 | `advanced/msa` attachment `pricing` (`## Currency and Taxes` → `currency-and-taxes`) |
 | Item and paragraph anchors | 5.7 | `advanced/msa`, its include fragment |
 | `{{ref:}}` to a section | 6.2 | `advanced/msa` attachment `pricing` → `scope-changes` |
+| `{{ref:}}` into an attachment | 13.3 | `advanced/msa` (`service-availability`, and `support`, an item before the attachment's first heading), `advanced/czech` |
+| `{{ref:}}` to a numbered paragraph | 5.7, 13.3 | `advanced/czech` (`odmena-splatnost`), with a style that numbers paragraphs |
 | `{{ref:}}` to an item anchor | 5.7, 6.3 | `advanced/msa` (`change-approval`, `cause-breach`) |
 | `{{attach:}}`, with and without `label` | 6.4 | `simple/nda`, `advanced/msa` |
 | Definitions — sectioned, inline, auto-derived id | 7.2 | `advanced/msa` (`acceptance-criteria` omits its id) |
 | Definitions introduced in an amendment | 7.5 | `advanced/amendment` (`personal-data`) |
 | Definition import from an amended original | 7.5 | `simple/amendment`, `advanced/amendment` — both use the original's terms without redeclaring them |
 | `{{term:}}` with `label` (inflected form) | 7.3 | `advanced/msa` (`Deliverables`) |
-| Guillemet term delimiters | 7.2 | `advanced/bilingual` (fr) |
+| Guillemets and Czech quotation marks around terms | 7.2 | `advanced/bilingual` (fr), `advanced/czech` |
 | Emphasis, code spans | 8.1 | `advanced/msa` (§ Interpretation) |
 | Lists — unordered, nested, ordered | 8.2–8.3 | `advanced/msa`, attachment `service-description` |
 | Block quotes (recitals) | 8.4 | `advanced/msa` |
@@ -74,10 +77,10 @@ Where to find a live example of each feature. Section numbers refer to the speci
 | Tables | 9.1 | `advanced/msa`, attachment `pricing` |
 | `{{date:}}` | 10.2 | every example except `advanced/template`, which uses `{{placeholder: …, type=date}}` instead |
 | `{{money:}}` with `currency` and `note` | 10.3 | `advanced/msa` fragments: `includes/payment-terms.lgd`, `attachments/pricing.lgd` |
-| `{{party:}}` with `label` | 10.4 | `simple/nda`, `advanced/msa` |
+| `{{party:}}` with `label` | 10.4 | `simple/notice`, `advanced/msa` |
 | `{{duration:}}` — all seven units | 10.5 | `advanced/msa` and its fragments cover `S`, `MIN`, `H`, `D`, `W`, `MO`; `simple/amendment` covers `Y` |
 | `{{field:}}` custom typed values | 10.6 | `advanced/msa` (`ticket-id`), include (`invoice-id`) |
-| `{{placeholder:}}` — text, date, money, duration | 10.7 | `advanced/template`, `advanced/msa` |
+| `{{placeholder:}}` — text, date, money, duration | 10.7 | `advanced/template` |
 | `{{side:}}` collective reference | 10.8 | `advanced/msa` |
 | `{{include:}}` body-only fragment | 12.1–12.2 | `advanced/msa` (`includes/payment-terms.lgd`) |
 | Attachment files (body-only, no `#`) | 12.4 | `simple/nda`, `advanced/msa` |
@@ -92,6 +95,13 @@ Where to find a live example of each feature. Section numbers refer to the speci
 
 ---
 
+## License
+
+The examples are released under CC0 1.0 (see [LICENSE](../LICENSE)): copy them into your own documents
+without attribution. They illustrate the format and are not legal advice. The parties are invented.
+
+---
+
 ## Notes for implementers
 
 - **Attachment and include fragments** carry no frontmatter and no level 1 heading — the parent
@@ -101,14 +111,17 @@ Where to find a live example of each feature. Section numbers refer to the speci
   gets a parseable one-page document rather than a parse error. They exist so file-existence checks
   (§16.10, §17.4) have something to resolve; their visible content is irrelevant.
 - **Expected diagnostics.** These documents validate with **no Errors** under any conforming
-  implementation. Warnings and Info notes depend on render-time configuration and are expected in
-  some setups — for example, §16.3's Warning for a `{{ref:}}` to an item anchor fires under a
-  style template that disables list enumeration (§13.2), and a definition used before its declaration
-  point is an Info note. "No Errors" is the portable bar; the rest is configuration-dependent.
+  implementation (`advanced/czech` with its style, see below). Warnings and Info notes depend on render-time configuration and are expected in
+  some setups — for example, `ref-ambiguous` (§16.3) depends on how the style template numbers
+  paragraphs, and a definition used before its declaration point is an Info note. "No Errors" is the portable bar; the rest is configuration-dependent.
+  A tool that does not read attachment files cannot resolve a reference into one, as in `advanced/msa`
+  and `advanced/czech`: a validator reports `check-not-performed` for it (§17.5). The released renderer (0.9.0) does not read
+  them yet and prints `[BROKEN REF: …]` there.
 - **The template** (`advanced/template/`) validates with no Errors as a template (§15). Assembling
   it with `consulting-agreement.answers.yaml` answers every blank, so the result is a final
   document; no assembled copy is kept here, since the byte-exact assembly cases live in
   [`fixtures/assembly/`](../fixtures/assembly). Rendered without answers, it shows the template
   view (§15.8): conditions marked, both `{{choose:}}` phrases, and the drafting notes.
-- **Rendering** these documents requires choosing a numbering scheme and style template (§13); none
-  is included here, since presentation is deliberately outside the document.
+- **Rendering** these documents requires choosing a numbering scheme and style template (§13). They
+  are not part of the documents. `advanced/czech` comes with a style, because its references to
+  paragraphs are Errors (`ref-not-enumerated`) under a style that does not number paragraphs.

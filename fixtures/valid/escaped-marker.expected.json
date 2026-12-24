@@ -1,0 +1,7 @@
+{
+  "diagnostics": [],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "15.3",
+  "note": "An escaped brace or a code span shows marker syntax as text."
+}

@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "check-not-performed",
+      "level": "warning",
+      "line": 5
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "full",
+  "spec": "17.5",
+  "note": "A fragment of the original agreement does not exist, so whether services is defined there cannot be decided. The term platform is found."
+}

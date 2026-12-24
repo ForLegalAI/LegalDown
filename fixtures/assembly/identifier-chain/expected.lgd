@@ -1,0 +1,29 @@
+---
+title: Fixture
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Fees {#fees-3}
+
+The fee is fixed.
+
+# Fees 2 {#fees-2-2}
+
+The fee for later services is fixed separately.
+
+# Charges {#fees}
+
+Charges are paid in advance.

@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "directive-malformed",
+      "level": "error",
+      "line": 23
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "11.4",
+  "note": "The label has an unquoted comma, so the directive has a second positional value."
+}

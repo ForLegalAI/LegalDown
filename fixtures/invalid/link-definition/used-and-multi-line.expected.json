@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "link-definition",
+      "level": "error",
+      "line": 23
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "16.2",
+  "note": "A definition is an Error also when a link uses it and when it is spread over two lines. The diagnostic is on the line where it begins."
+}

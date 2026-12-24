@@ -1,0 +1,23 @@
+---
+title: "Lease of flat 007"
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Lease {#lease}
+
+The flat is number 007. The rent is {{money: 1200.00, currency=EUR}} and the deposit {{money: 500.10, currency=EUR}}.
+
+Pets are not allowed. The access code is {{placeholder: access, type=text}}.

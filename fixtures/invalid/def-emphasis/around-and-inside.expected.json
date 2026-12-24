@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "rule": "def-emphasis",
+      "level": "warning",
+      "line": 21
+    },
+    {
+      "rule": "def-emphasis",
+      "level": "warning",
+      "line": 23
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "7.2",
+  "note": "Emphasis markers around the quotation marks and inside them. The terms are still defined."
+}

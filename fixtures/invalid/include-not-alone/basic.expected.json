@@ -1,0 +1,33 @@
+{
+  "diagnostics": [
+    {
+      "rule": "include-not-alone",
+      "level": "error",
+      "line": 21
+    },
+    {
+      "rule": "include-not-alone",
+      "level": "error",
+      "line": 23
+    },
+    {
+      "rule": "include-not-alone",
+      "level": "error",
+      "line": 25
+    },
+    {
+      "rule": "include-not-alone",
+      "level": "error",
+      "line": 28
+    },
+    {
+      "rule": "include-not-alone",
+      "level": "error",
+      "line": 30
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "16.11",
+  "note": "In a sentence, in a list item, two in one paragraph (reported at the first line of the paragraph), in a block quote, and with an anchor."
+}

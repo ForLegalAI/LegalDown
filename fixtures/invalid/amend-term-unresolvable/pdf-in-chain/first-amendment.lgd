@@ -1,0 +1,24 @@
+---
+title: First Amendment
+amends:
+  title: Hosting Agreement
+  file: agreement.pdf
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Change {#change}
+
+The fees are doubled.

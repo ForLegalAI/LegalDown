@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "heading-skip",
+      "level": "error",
+      "line": 27
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "full",
+  "spec": "15.3",
+  "note": "Without extended support, the level 3 heading follows a level 1 heading directly."
+}

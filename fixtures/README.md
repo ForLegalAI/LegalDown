@@ -6,8 +6,7 @@ diagnostic a conforming validator must produce.
 
 This corpus is part of the **specification**, not of any implementation: it is the operational
 definition of what the §16 rules mean, so every implementation can verify against neutral ground.
-It is licensed under [CC BY 4.0](../LICENSE) like the rest of this repository, and may be used by
-implementations under any license.
+It is licensed under [CC BY 4.0](../LICENSE), and may be used by implementations under any license.
 
 ---
 
@@ -18,10 +17,13 @@ fixtures/
   valid/                       documents that MUST produce no Errors
     <case>.lgd
     <case>.expected.json
+    <case>/                    supporting files of a multi-file case, or the whole case with
+                               expected.json, as under invalid/
   invalid/
     <rule-id>/                 one directory per §16 rule id
       <case>.lgd               single-file case
-      <case>.expected.json
+      <case>.expected.json     (may name another entry point in "entry")
+      <case>/                  supporting files of this case
     <rule-id>/                 multi-file case
       main.lgd                 entry point named by "entry"
       <supporting files>
@@ -59,7 +61,7 @@ renumbering.
 | Field | Meaning |
 |---|---|
 | `entry` | File the validator is pointed at. Optional for single-file cases (defaults to the sibling `.lgd`) |
-| `diagnostics` | Diagnostics that MUST appear. Matching is on `rule` + `level` (+ `line` when given) |
+| `diagnostics` | Diagnostics that MUST appear. Matching is on `rule` + `level` (+ `line` when given, + `file` when given). `file` is the path, relative to the case directory, of the file the diagnostic is reported in; without it, the diagnostic is in the entry file |
 | `exhaustive` | When `true`, the listed diagnostics are the **only** ones permitted. Default `false` |
 | `requires_level` | Lowest conformance level (§17) that can evaluate the case: `core`, `rendering`, or `full` |
 | `requires_capability` | Optional. A named capability the case needs beyond its level — currently only `assembly` (§17.6) |
@@ -67,7 +69,7 @@ renumbering.
 | `spec` | Section the rule is defined in — informational |
 | `note` | Why the case trips the rule — informational |
 
-**Message text is never asserted.** §16.9 leaves diagnostic wording to implementations; a fixture
+**Message text is never asserted.** §16.1 leaves diagnostic wording to implementations; a fixture
 that pinned message strings would fail conformant validators. Only rule id, severity, and location
 are normative.
 
@@ -80,7 +82,10 @@ genuinely isolated set it to `true`.
 Implementations supply their own runner; this repository defines the data, not the harness. A
 runner must:
 
-1. For each `valid/` case — validate and assert **no Error-level diagnostics**.
+1. For each `valid/` case — validate and assert **no Error-level diagnostics**, and with
+   `exhaustive: true` no diagnostics at all beyond those listed. A case with
+   `requires_level: core` may refer to other files: an implementation that does not read them must not
+   report Errors because of that (§17.5).
 2. For each `invalid/` case — validate `entry` and assert every listed diagnostic is present,
    matching on rule id and level (and line, where given). With `exhaustive: true`, assert nothing
    else is reported.
@@ -88,35 +93,41 @@ runner must:
    assemble it with `answers.yaml` and assert the output is **byte-identical** to `expected.lgd`
    — or, for a case with an `expected/` tree, that the set of output files is exactly the files in
    that tree (a file absent there must not be written; an empty file there is written as zero
-   bytes) and each is byte-identical. These cases need the Assembly capability (§17.6), and the level
+   bytes) and each is byte-identical. Validate the output and assert no Error-level diagnostics
+   (§15.7.2 step 9). These cases need the Assembly capability (§17.6), and the level
    named in the case's `case.json` (`core` when there is none).
 4. Skip any case whose `requires_level` (in its expectation file, or an assembly case's
    `case.json`) exceeds the implementation's claimed conformance level, or that needs a capability
    or configuration the implementation lacks, and report it as skipped
    rather than passed — §17.5 forbids reporting checks that were not run.
 
-The six `assembly/` cases:
+The thirteen `assembly/` cases:
 
 | Case | Exercises |
 |---|---|
 | `consulting` | Removing conditional sections, an alternative, an item, and a paragraph; stripping `when=` from anchors; `{{choose:}}` for a boolean and a choice; `text`, `date`, and `money` blanks (with `note`) in body and double-quoted frontmatter; decision defaults; removing drafting notes and `questions`; an unanswered blank left in place; blank-line collapse |
+| `answers-as-written` | Values without quotation marks in an answers set and a default: `007`, `1200.00`, `500.10`; a quoted `"false"`; a `null`, which is no answer (§15.7.1) |
 | `identifier-preservation` | A heading whose auto-generated identifier would change is given it explicitly (step 7) |
 | `escaping` | §15.7.3 escaping: `{`, emphasis and link characters, `&` before a letter, a heading marker at the start of a list item, and an ordered-list number completed by template text |
 | `frontmatter-and-defaults` | Removing an attachment and a remaining attachment's `when` entry; deleting an empty `{when=}` marker; a `duration` blank filled from a `default`; single- and double-quoted YAML escaping; escaped `{{choose:}}` phrases; deleting a line left blank by an empty phrase |
-| `draft-and-line-starts` | An unanswered declared blank keeps its type inline (a draft); an empty `{{choose:}}` at a line start leaves `2.` that is escaped; a deleted choice line makes the next line a list start, which is escaped; trailing spaces of a phrase that ends a line are trimmed |
+| `draft-and-line-starts` | An unanswered declared blank keeps its type inline (a draft); an empty `{{choose:}}` at a line start leaves `2.` that is escaped; a line whose only phrase is a space is deleted; trailing spaces of a phrase that ends a line are trimmed |
+| `identifier-chain` | Two headings keep their identifiers; the second needs one only after the first has been written, so step 7 runs twice |
+| `insertion-positions` | Blanks next to quotation marks, brackets, emphasis marks, and each other in a draft (`&` escaped so that a later answer cannot complete a character reference); a backtick; hard line breaks kept, and an empty line removed, in an address; trailing spaces before an empty phrase; an empty line in a block quote; leading spaces kept; an answer that would begin a nested list; a date at the start of a continuation line, escaped although it could not begin a list there |
+| `removal` | What takes the place of removed text: nothing between items of a list; an empty line where the first item of a list is removed, and before a line that would turn text into a heading; and `<!-- -->` where two lists, or a list and an indented paragraph, would join; a marker on its own line; conditional items before the first heading |
+| `removal-beside-files` | Removed notes and paragraphs before and after an `{{include:}}` and at the start of an attachment file; a list after an `{{include:}}` whose fragment ends with a list; a heading inside a list item, which does not end a removed section |
+| `ordered-lists` | Renumbering the remaining items of ordered lists that lose some: a first item directly after paragraph text, `10.` becoming `09.` with its nested list kept, a list numbered all 1, and a quoted list left alone |
+| `marker-lines` | A deleted marker at the start of a line: the indentation stays before a comment, so the nested list stays nested; a line left blank is deleted, with the `\` that ended the line before it |
 | `multi-file` | A kept fragment filled with a blank and a `{{choose:}}`; a removed conditional include (its fragment not written); a conditional attachment file emptied by a removed section (written as zero bytes); a non-LegalDown attachment left out of the output |
 
 ## Coverage
 
-**113 of the 116 rules in §16 have fixtures.** The remaining three are recorded in
+**126 of the 127 rules in §16 have fixtures.** The remaining one is recorded in
 [`coverage.json`](coverage.json) with a reason, so the corpus never implies coverage it does not
 have:
 
 | Rule | Why there is no fixture |
 |---|---|
-| `ref-not-enumerated` | Depends on the active style template rather than the document; evaluated from the Rendering level (§17.3) |
-| `anchor-autogen-collision` | Implementations resolve it silently by appending numeric suffixes, so it is observable through generated identifiers rather than a diagnostic on a document |
-| `legaldown-version-newer` | Depends on which specification version the implementation supports, not on the document |
+| `content-not-rendered` | Depends on the conformance level and the style template of a renderer, not on the document |
 
 `coverage.json` is the machine-readable form, and every rule id in §16 appears in exactly one of its
 three lists.

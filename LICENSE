@@ -5,8 +5,9 @@
 Copyright (c) 2026 ForLegalAI s.r.o.
 Created by Daniel Vejsada
 
-The LegalDown specification (this repository) is licensed under the
-Creative Commons Attribution 4.0 International License (CC BY 4.0).
+The LegalDown specification (this repository, except the examples; see below)
+is licensed under the Creative Commons Attribution 4.0 International License
+(CC BY 4.0).
 
 You are free to:
 
@@ -25,15 +26,23 @@ Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
 
 ---
 
-## Scope of This License
+## Scope of These Licenses
 
-This license applies to the LegalDown specification document and all
-content in this repository, including examples, templates, and schemas.
+CC BY 4.0 applies to the LegalDown specification document and all
+content in this repository, with one exception.
 
-This license does NOT apply to software implementations of the LegalDown
+**Examples.** ForLegalAI s.r.o. has dedicated the files in `examples/`, and
+their copies in §18 of the specification, to the public domain under CC0 1.0
+Universal: to the extent possible under law, it has waived all copyright and
+related or neighboring rights to them. You may copy them into your own
+documents without attribution.
+
+Full CC0 text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+These licenses do NOT apply to software implementations of the LegalDown
 specification. Parsers, renderers, editors, validators, and any other
 tools that implement the LegalDown specification may be released under
-any license their authors choose, independently of this license.
+any license their authors choose, independently of these licenses.
 
 ---
 

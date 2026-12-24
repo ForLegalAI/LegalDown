@@ -1,0 +1,43 @@
+---
+title: Hosting Agreement
+document_type: contract
+questions:
+  support:
+    type: boolean
+    prompt: Is support included?
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+attachments:
+  - id: schedule-levels
+    title: Schedule of Service Levels
+    file: unread-files/levels.lgd
+  - id: schedule-prices
+    title: Schedule of Prices
+    file: unread-files/prices.lgd
+---
+
+# Services {#services}
+
+The Provider hosts the {{term: platform}} at the levels in Section {{ref: availability}}. The
+"Client Data" {{def: client-data}} stay with the Client.
+
+{{include: unread-files/hosting.lgd}}
+
+### Maintenance {#maintenance}
+
+The Provider announces maintenance as agreed in Section {{ref: hosting}}.
+
+# Prices {#prices}
+
+The prices are in {{attach: schedule-prices}}.

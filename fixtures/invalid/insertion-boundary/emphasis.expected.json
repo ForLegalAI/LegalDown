@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
+      "line": 25
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "16.12",
+  "note": "The closing asterisks depend on the character after them: with the answer \"Beta\" they would no longer end the emphasis."
+}

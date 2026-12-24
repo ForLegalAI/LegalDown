@@ -1,0 +1,21 @@
+---
+title: Agreement
+language: en
+authoritative: en
+translations:
+  fr: definitions-fr.lgd
+questions:
+  non-solicit:
+    type: boolean
+    prompt: Include a non-solicitation covenant?
+---
+
+# Non-Solicitation {#non-solicit when=non-solicit}
+
+"Restricted Period" {{def: restricted-period}} means one year after the agreement ends.
+
+Neither party shall solicit employees during the {{term: restricted-period}}.
+
+# Term {#term}
+
+The agreement ends after one year.

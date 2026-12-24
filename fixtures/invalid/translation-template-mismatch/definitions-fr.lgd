@@ -1,0 +1,21 @@
+---
+title: Contrat
+language: fr
+authoritative: en
+translations:
+  en: definitions-en.lgd
+questions:
+  non-solicit:
+    type: boolean
+    prompt: Inclure une clause de non-sollicitation ?
+---
+
+# Non-sollicitation {#non-solicit when=non-solicit}
+
+Aucune partie ne sollicite les salariés pendant la {{term: restricted-period}}.
+
+# Durée {#term}
+
+Le contrat prend fin après un an.
+
+« Période de restriction » {{def: restricted-period}} désigne un an après la fin du contrat.

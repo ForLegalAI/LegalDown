@@ -1,0 +1,34 @@
+---
+title: Fixture
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Duties {#duties}
+
+The Provider shall:
+
+- hold professional insurance
+   <!-- check with the broker -->
+  - for damage to property
+  - for loss of data
+- report progress every month
+
+The fee covers the insurance.
+
+The insurance ends with this Agreement.
+ <!-- check the date -->
+
+The fee is due in advance.

@@ -1,0 +1,28 @@
+---
+title: Fixture
+language: fr
+authoritative: en
+translations:
+  en: doc-en.lgd
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Termination {#termination}
+
+Le Prestataire peut résilier si :
+
+- le Client est insolvable {#insolvent}
+- le prix est en retard {#overdue}

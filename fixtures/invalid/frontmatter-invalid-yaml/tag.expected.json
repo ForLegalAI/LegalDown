@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "frontmatter-invalid-yaml",
+      "level": "error",
+      "line": 2
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "3.1",
+  "note": "A YAML tag. A text that begins with an exclamation mark needs quotation marks."
+}

@@ -1,0 +1,21 @@
+{
+  "entry": "main.lgd",
+  "diagnostics": [
+    {
+      "rule": "include-file-missing",
+      "level": "error",
+      "file": "main.lgd",
+      "line": 23
+    },
+    {
+      "rule": "check-not-performed",
+      "level": "warning",
+      "file": "main.lgd",
+      "line": 23
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "full",
+  "spec": "17.5",
+  "note": "The missing fragment may declare the section that is referenced and open the level that seems to be skipped, so neither ref-broken nor heading-skip is reported."
+}

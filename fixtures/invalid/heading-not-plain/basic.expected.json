@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "rule": "heading-not-plain",
+      "level": "error",
+      "line": 23
+    },
+    {
+      "rule": "heading-not-plain",
+      "level": "error",
+      "line": 27
+    },
+    {
+      "rule": "heading-not-plain",
+      "level": "error",
+      "line": 31
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "4.2",
+  "note": "Formatting, a directive, and a code span in headings. The escaped ampersand and the comment in the first heading are allowed."
+}

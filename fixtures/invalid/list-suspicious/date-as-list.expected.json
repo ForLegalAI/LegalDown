@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "list-suspicious",
+      "level": "warning",
+      "line": 21
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "16.2",
+  "note": "The date is an ordered list with one item, so it would be rendered with the number 1 or the letter (a)."
+}

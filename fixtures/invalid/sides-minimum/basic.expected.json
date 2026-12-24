@@ -6,8 +6,8 @@
       "line": 4
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.6",
-  "note": "A contract requires at least two distinct sides."
+  "note": "A contract requires at least two sides."
 }

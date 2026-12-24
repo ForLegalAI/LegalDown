@@ -6,7 +6,7 @@
       "line": 29
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.12",
   "note": "The reference is unconditional but its target exists only when non-solicit is true."

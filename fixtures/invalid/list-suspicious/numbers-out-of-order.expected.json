@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "list-suspicious",
+      "level": "warning",
+      "line": 21
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "16.2",
+  "note": "The numbers written in source are 1, 3, 4, which suggests a missing item. The renderer would print 1, 2, 3."
+}

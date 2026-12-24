@@ -1,0 +1,33 @@
+---
+title: Fixture
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Fees {#fees}
+
+\[Note]: TBC
+
+[Note]: see the annex.
+
+The rate stated in [Annex 1] applies.
+[Note]: TBC
+
+    [Note]: TBC
+
+| Service | Fee | Remark |
+|---|---|---|
+| Advice | 200 EUR per hour |
+| Representation | 300 EUR per hour | in court \| before authorities |

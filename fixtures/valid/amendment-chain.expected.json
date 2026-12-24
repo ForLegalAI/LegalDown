@@ -1,0 +1,7 @@
+{
+  "diagnostics": [],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "7.5",
+  "note": "The terms come from the original agreement, its fragment, its attachment, and the first amendment. An implementation that does not read these files reports check-not-performed, not term-undefined (§17.5)."
+}

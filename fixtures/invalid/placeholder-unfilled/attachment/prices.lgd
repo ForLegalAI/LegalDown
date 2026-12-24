@@ -1,0 +1,1 @@
+The monthly fee is {{placeholder: fee, type=money, currency=EUR}}.

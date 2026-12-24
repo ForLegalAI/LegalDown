@@ -31,7 +31,7 @@ sides:
         address: 15 Rue de la Paix, 75002 Paris
         representatives:
           - name: Camille Laurent
-            title: Directrice Générale
+            title: Gérante
 governing_law: France
 language_note: English is the authoritative version for disputes
 ---
@@ -41,13 +41,13 @@ This Service Agreement is entered into on {{date: 2026-07-01}} between {{party: 
 
 # Definitions {#definitions}
 
-"Services" {{def: services}} means the software maintenance services described in this Agreement.
+"Services" {{def: services}} means the software maintenance services described in this agreement.
 
 "Effective Date" {{def: effective-date}} means {{date: 2026-07-01}}.
 
 # Obligations of the Provider {#provider-obligations}
 
-{{party: acme, label=the Provider}} shall perform the {{term: services}} from the
+{{party: acme, label=The Provider}} shall perform the {{term: services}} from the
 {{term: effective-date}} with reasonable skill and care.
 
 # Fees {#fees}
@@ -57,10 +57,14 @@ payable within {{duration: 30, unit=D}}.
 
 # Term {#term}
 
-This Agreement continues for {{duration: 12, unit=MO}} from the {{term: effective-date}} and
+This agreement continues for {{duration: 12, unit=MO}} from the {{term: effective-date}} and
 renews automatically unless either party gives {{duration: 60, unit=D}} written notice.
+
+# Governing Law {#governing-law}
+
+This agreement is governed by the laws of France.
 
 # Governing Language {#governing-language}
 
-This Agreement is executed in English and French. In the event of any discrepancy, the English
+This agreement is executed in English and French. In the event of any discrepancy, the English
 version prevails.

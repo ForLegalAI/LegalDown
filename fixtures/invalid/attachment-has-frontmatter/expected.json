@@ -4,8 +4,7 @@
     {
       "rule": "attachment-has-frontmatter",
       "level": "error",
-      "file": "a.lgd",
-      "line": 2
+      "file": "a.lgd"
     }
   ],
   "exhaustive": false,

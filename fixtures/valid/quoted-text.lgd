@@ -1,0 +1,30 @@
+---
+title: Fixture
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Amendment {#amendment}
+
+The Original Agreement contains these provisions:
+
+> ### 9. Termination
+>
+> 2. The Client may terminate the Agreement on thirty days' notice.
+> 5. Notice is given in writing.
+
+The statute reads:
+
+> 3) The period begins on the day after delivery.

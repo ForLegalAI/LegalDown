@@ -1,0 +1,7 @@
+{
+  "diagnostics": [],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "11.4",
+  "note": "The processing order of §11.4: whichever inline construct starts first wins, and table cells are divided before directives are read. Reading any line in another order produces a broken reference or a malformed directive."
+}

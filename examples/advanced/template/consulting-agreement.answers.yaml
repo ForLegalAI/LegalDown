@@ -2,7 +2,7 @@
 # Omitted decisions take their defaults: non-solicit is true, personal-data is false.
 client-short-name: Northwind
 client-legal-name: Northwind Trading s.r.o.
-client-id: CZ-27082440
+client-id: CZ-12345678
 client-address: Na Příkopě 12, 110 00 Prague 1, Czech Republic
 client-signatory: Jana Nováková
 client-signatory-title: Managing Director

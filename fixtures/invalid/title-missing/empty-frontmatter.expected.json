@@ -1,0 +1,16 @@
+{
+  "diagnostics": [
+    {
+      "rule": "title-missing",
+      "level": "error"
+    },
+    {
+      "rule": "sides-absent",
+      "level": "warning"
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "3.1",
+  "note": "Frontmatter that holds only a comment is an empty map, not a YAML error."
+}

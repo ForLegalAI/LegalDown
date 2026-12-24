@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "anchor-misplaced",
+      "level": "warning",
+      "line": 21
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "16.2",
+  "note": "A list item before the first heading has no number, so it takes no anchor (§4.4)."
+}

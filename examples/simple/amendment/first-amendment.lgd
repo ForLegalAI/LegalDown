@@ -6,8 +6,8 @@ amends:
   file: ../nda/mutual-nda.lgd
 effective_date: 2026-06-01
 sides:
-  - name: disclosers
-    label: Disclosing Parties
+  - name: first-party
+    label: First Party
     parties:
       - name: acme
         label: Acme
@@ -18,8 +18,8 @@ sides:
         representatives:
           - name: John Smith
             title: Chief Executive Officer
-  - name: recipients
-    label: Receiving Parties
+  - name: second-party
+    label: Second Party
     parties:
       - name: beta
         label: Beta
@@ -30,28 +30,30 @@ sides:
         representatives:
           - name: Jane Doe
             title: General Counsel
-governing_law: Delaware
 language: en
 ---
 
 The parties hereby agree to amend the Mutual Non-Disclosure Agreement
-dated {{date: 2026-02-01}} (the {{term: agreement}}) as follows.
+dated {{date: 2026-02-01}} (the "{{term: agreement}}") as follows. Terms
+not defined in this amendment have the meaning given in the {{term: agreement}}. This amendment takes effect
+on {{date: 2026-06-01}}.
 
 # Term of Confidentiality {#amend-term}
 
 Section 2 (Confidentiality Obligations) of the {{term: agreement}} is
 amended to read as follows:
 
-> Each party shall protect the {{term: confidential-info}} using at least
-> reasonable care for {{duration: 5, unit=Y}} from the date of disclosure.
+> Each party shall protect the {{term: confidential-info}} of the other party
+> using at least reasonable care for {{duration: 5, unit=Y}} from the date of disclosure.
 
 # Permitted Disclosures {#amend-permitted}
 
-The following new Article is added after Section 3 of the {{term: agreement}}:
+The following new Section 3a (Permitted Disclosures) is added after Section 3 of
+the {{term: agreement}}:
 
-A party may disclose {{term: confidential-info}} where required by law,
-provided it gives the other party {{duration: 10, unit=D}} prior written
-notice where lawful to do so.
+> A party may disclose {{term: confidential-info}} where required by law,
+> provided it gives the other party {{duration: 10, unit=D}} prior written
+> notice where lawful to do so.
 
 # Unchanged Provisions {#amend-unchanged}
 

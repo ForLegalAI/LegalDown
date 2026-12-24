@@ -1,0 +1,30 @@
+---
+title: Fixture
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Fees {#fees}
+
+The fees are as follows: {{include: basic/fees.lgd}}
+
+- {{include: basic/fees.lgd}}
+
+{{include: basic/fees.lgd}}
+{{include: basic/terms.lgd}}
+
+> {{include: basic/terms.lgd}}
+
+{{include: basic/terms.lgd}} {#terms}

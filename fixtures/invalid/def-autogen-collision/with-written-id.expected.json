@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "def-autogen-collision",
+      "level": "error",
+      "line": 23
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "7.2",
+  "note": "The automatic identifier of the second definition equals the written one of the first."
+}

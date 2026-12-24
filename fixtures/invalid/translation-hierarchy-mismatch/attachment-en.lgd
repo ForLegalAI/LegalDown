@@ -1,0 +1,15 @@
+---
+title: Agreement
+language: en
+authoritative: en
+translations:
+  fr: attachment-fr.lgd
+attachments:
+  - id: schedule-a
+    title: Schedule A
+    file: attachment/schedule-en.lgd
+---
+
+# Services {#services}
+
+See {{attach: schedule-a}}.

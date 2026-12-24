@@ -32,6 +32,7 @@ argument:
 
 - **No hardcoded numbers in source.** Section numbers, list markers, and cross-reference text are
   generated at render time (§1.2). Anything that puts them back into the document is a regression.
+  The one exception is text quoted in a block quote, which is reproduced as written (§8.4).
 - **Content and presentation stay separate.** How something *looks* belongs to the style template
   (§13.7), not the document.
 - **Determinism.** Two conformant implementations must produce the same result for the same input.
@@ -45,8 +46,9 @@ argument:
   (§17). Roughly: a check needing only the document file is **Core**; one needing the active style
   template or rendered output is **Rendering**; one needing another file is **Full**; one needing
   an answers set belongs to the **Assembly** capability (§17.6). Where a rule sits in a §16 table
-  whose level differs, §17.2 carves it out by name — as it does for the style-template-dependent §16.3
-  row and the `supersedes.file` existence row.
+  whose level differs, §17.2 carves it out by name — as it does for the two §16.3 rows that
+  depend on the style template, the rows that check whether a
+  file exists, and `content-not-rendered`.
 
 ---
 
@@ -104,7 +106,7 @@ When you **add or change a validation rule**:
 
 - Give it a **rule id** in the §16 table (§16.1) — stable, lowercase, never renamed or reused
 - Add `fixtures/invalid/<rule-id>/` with a case that trips it, and an expectation file recording
-  rule id, level, and line — **never message text**, which §16.9 leaves to implementations
+  rule id, level, and line — **never message text**, which §16.1 leaves to implementations
 - If the rule cannot be exercised by a document — because it depends on a style template or on the
   implementation rather than the input — record it in `fixtures/coverage.json` under
   `not_mechanically_testable` with a reason, rather than writing a fixture that does not test it
@@ -138,8 +140,10 @@ specified to be byte-identical across implementations, so these cases are compar
 ## Licensing
 
 The specification is licensed under [CC BY 4.0](LICENSE). By contributing, you agree that your
-contribution is licensed under the same terms.
+contribution is licensed under the same terms. Examples, in [`examples/`](examples) and §18 of the
+specification, are released under CC0 1.0, so that anyone can copy them into a contract; by
+contributing one, you agree to that.
 
-The license covers the specification document and this repository's contents. It does **not** cover
+These licenses cover this repository's contents. They do **not** cover
 software that implements LegalDown — parsers, validators, renderers, and editors may be released
 under any license their authors choose.

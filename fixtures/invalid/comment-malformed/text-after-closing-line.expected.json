@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "comment-malformed",
+      "level": "error",
+      "line": 21
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "16.2",
+  "note": "The HTML block runs to the end of the line that closes the comment, so the clause on that line would not be read as ordinary text. The diagnostic is on the line where the block begins."
+}

@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "rule": "anchor-format",
+      "level": "error",
+      "line": 23
+    },
+    {
+      "rule": "anchor-format",
+      "level": "error",
+      "line": 26
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "16.2",
+  "note": "The rule covers item anchors and definition identifiers too."
+}

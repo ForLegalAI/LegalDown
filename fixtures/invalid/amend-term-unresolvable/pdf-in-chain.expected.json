@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "amend-term-unresolvable",
+      "level": "info",
+      "line": 24
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "full",
+  "spec": "7.5",
+  "note": "The first amendment was read, but it amends a PDF."
+}
