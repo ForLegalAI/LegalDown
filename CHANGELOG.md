@@ -27,7 +27,8 @@ will be recorded here with a migration note.
 > - Markdown formatting, or any directive, in a heading (`heading-not-plain`)
 > - a side without `parties`, a party without `legal_name`, or another required field that is missing
 >   (`metadata-field-missing`), and a missing image file (`image-file-missing`)
-> - a badly formed item anchor, definition id, or attachment id (`anchor-format`)
+> - a badly formed item anchor, definition id, or attachment id, and text such as `{#Late Fees}` at the end
+>   of a heading, list item, or paragraph, which used to be printed (`anchor-format`)
 > - Markdown formatting or a directive in a `label` (`note-invalid`)
 > - in an amendment of a PDF, or of a document named only by title, a `{{term:}}` without a `label` that
 >   the amendment does not define (`term-undefined`); it used to be Info
@@ -105,7 +106,7 @@ its terms; it needs the marker of §17.5, or the `label` where the document is n
 
 #### Files touched
 
-- `spec/legaldown-spec.md` §3.8, §7.3, §7.5, §15.9, §16.3, §16.8, §16.9, §17.2, §17.4, §17.5, §18.4
+- `spec/legaldown-spec.md` §3.8, §7.3, §7.5, §11.5, §13.4, §15.7.2, §15.9, §16.3, §16.8, §16.9, §17.2, §17.4, §17.5, §18.4
 - `llm/legaldown-spec-llm.md`, `examples/simple/amendment/first-amendment.lgd`
 - `fixtures/valid/amendment-chain`,
   `fixtures/invalid/{amends-cycle,term-undefined,amend-term-unresolvable}`, `fixtures/coverage.json`
@@ -165,7 +166,8 @@ without `parties` only as `parties-minimum`, when there are too few parties in a
 `type` it reports `party-type-invalid`, and for an attachment without `id` or `file` it reports
 `anchor-format` and `attachment-file-missing`; these become `metadata-field-missing`.
 
-The released renderer (0.9.0) resolves directives in headings and must stop doing so.
+The released renderer (0.9.0) resolves directives in headings and prints `{#Late Fees}`. It must stop doing
+both.
 
 #### Files touched
 

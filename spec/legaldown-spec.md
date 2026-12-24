@@ -72,7 +72,7 @@ Implementations claiming LegalDown conformance MUST support all MUST requirement
 
 LegalDown documents:
 
-- MUST be encoded in UTF-8. Implementations MUST refuse a file with any other encoding. A byte order mark at the start of a file SHOULD NOT be written; implementations MUST ignore one that is present, so that the frontmatter after it is recognized
+- MUST be encoded in UTF-8. Implementations MUST refuse a document with any other encoding, and treat another file with it as unread (§17.5). A byte order mark at the start of a file SHOULD NOT be written; implementations MUST ignore one that is present, so that the frontmatter after it is recognized
 - MUST use the file extension `.lgd`, `.legaldown`, or, for compatibility with Markdown tooling, `.legal.md`
 - SHOULD use Unix-style line endings (LF) but MAY use CRLF. A line ending is never part of the line's content, so both read the same
 
@@ -516,7 +516,7 @@ Any heading MAY include an explicit identifier:
 - MUST start with a lowercase ASCII letter
 - MUST NOT contain characters outside `a-z`, `0-9`, and `-`
 
-Where an anchor is allowed, text from `{#` to the next `}` at the end of the heading, list item, or paragraph is read as a marker even if its identifier breaks these rules, as in `{#Late Fees}`. It draws `anchor-format` (§16.2), is not printed, and is not part of an automatic identifier (§5.3). Where it holds `when=`, §15.3 applies instead.
+A marker with a badly formed identifier, such as `{#Late Fees}`, is still a marker. This holds for text from an unescaped `{#` to the next `}` wherever a marker with a valid identifier would be recognized (§11.4, §15.3), unless the text holds `when=` or a second `#`, for which §15.3 applies. The marker draws `anchor-format` (§16.2) and is not printed. It gives no identifier, so a heading receives an automatic one (§5.3), made without the marker.
 
 ### 5.3 Automatic Identifier Generation
 
@@ -810,22 +810,22 @@ Implementations MAY support automatic recognition of defined terms without expli
 
 ### 7.5 Definition Resolution in Amendments
 
-An amendment uses the terms of the agreement it amends without declaring them again. Its **earlier documents** are the file named in `amends.file`, the file that this document names in its own `amends.file`, and so on to the original agreement.
+An amendment uses the terms of the agreement it amends without declaring them again. Its **earlier documents** are the file named in its `amends.file`, the file which that document names in its own `amends.file`, and so on. Together with the amendment they form the **chain**.
 
-- The definitions of every earlier LegalDown document (`.lgd`, `.legaldown`, `.legal.md`) are **imported**, including those in its include fragments and LegalDown attachment files. Where several documents declare the same identifier, the latest document applies, and the amendment itself comes first
+- The definitions of every earlier LegalDown document (`.lgd`, `.legaldown`, `.legal.md`) are **imported**, including those in its include fragments and LegalDown attachment files. Where several documents declare the same identifier, the latest document applies, and the amendment itself comes first. Within one earlier document, the first declaration applies
 - Only definitions are imported. An earlier document is not validated again, its other identifiers do not join those of the amendment, and it is not rendered. A `{{term:}}` that resolves to an imported definition displays its term or the `label` as usual (§7.3), without a hyperlink
 - A `{{def:}}` with the identifier of an imported definition replaces it. Validators MUST emit a Warning (`amend-def-override`, §16.8), so that this does not happen by accident
 - A chain that returns to a document already in it is an Error (`amends-cycle`, §16.8)
 - In a template, an imported definition counts as present under every combination of answers (§15.4)
+
+**Files that were not read.** Where an earlier LegalDown document, or one of its include fragments or LegalDown attachment files, was not read, §17.5 applies to every `{{term:}}` whose identifier is not found, and the following paragraph does not. A document whose frontmatter cannot be parsed counts as not read.
 
 **Terms that cannot be looked up.** The chain can end at a document whose definitions no tool can read: one in another format, such as PDF, or one that `amends` names only by `title`. A `{{term:}}` whose identifier is not found then depends on its `label`:
 
 - With a `label`, the text to display is known. The renderer displays the label, and validators report `amend-term-unresolvable` (Info, §16.8) instead of `term-undefined`
 - Without a `label`, there is nothing to display, so §7.3 applies: an Error (`term-undefined`) and `[UNDEFINED: id]`. Add a `label`, or write the term as ordinary text
 
-Where the chain holds a LegalDown file that was not read, §17.5 applies.
-
-Importing a definition lets tools check and display the term. Whether the term has the same meaning in the amendment is a legal question, which the amendment SHOULD answer in its text, as in "Terms defined in the Agreement have the same meaning in this Amendment".
+Importing a definition lets tools check and display the term. Whether the term has the same meaning in the amendment is a legal question, which the amendment SHOULD answer in its text, as in "Terms not defined in this Amendment have the meaning given in the Agreement, as amended".
 
 ---
 
@@ -949,7 +949,7 @@ Because LegalDown is based on CommonMark (§1.3), documents may contain construc
 - **Raw HTML** (inline or block), other than comments (§8.6): ignored for rendered output by default — renderers MUST NOT emit it into output — and a validation Warning is emitted. An HTML block is ignored as a whole, including any text in it: a clause on the lines directly between `<div>` and `</div>` is not rendered. Of inline HTML only the tags are ignored, and the text between them is rendered. Implementations MAY support the extended-table exception of §9.2 as a documented extension. The Warning fires whenever raw HTML is present, whether or not an extension processes it: it reports that the construct does not render portably, which remains true for every implementation that lacks the extension
 - **Links** (`[text](url)` and autolinks, `<https://example.com>`): valid. Renderers MUST render them as hyperlinks in formats that support linking; in print-oriented output, style templates MAY additionally render the URL visibly (e.g., in parentheses or a note). A bare URL without angle brackets is plain text, as in CommonMark.
 - **Link reference definitions** (`[label]: destination`, possibly spread over several lines): an Error (`link-definition`, §16.2). CommonMark leaves a definition out of the output, so a line such as `[Note]: TBC`, meant as text, would disappear without notice. Write links inline, as `[text](url)`, and escape the bracket where the line is text: `\[Note]: TBC`. A line such as `[Note]: see the annex` is ordinary text, because what follows the colon is not a destination
-- **Images** (`![alt](path)`): valid. The path follows the file-reference rules of §2.3; the image is rendered where the output format supports images and replaced by its alt text where it does not. A renderer that cannot load the file prints the alt text and emits the Warning `content-not-rendered` (§16.9). A missing image file is an Error (`image-file-missing`, §16.2), checked at the Full level (§17.4)
+- **Images** (`![alt](path)`): valid. The path follows the file-reference rules of §2.3; the image is rendered where the output format supports images and replaced by its alt text where it does not. A renderer that cannot load the file prints the alt text, or `[NOT PROCESSED: image path]` where there is none, and emits the Warning `content-not-rendered` (§16.9). A missing image file is an Error (`image-file-missing`, §16.2), checked at the Full level (§17.4)
 
 ---
 
@@ -1323,7 +1323,7 @@ Quoting exists to carry characters that are otherwise directive syntax:
 
 ### 11.4 Recognition Contexts and Escaping
 
-Directives are recognized in body text — paragraphs, list items, table cells, and block quotes — and in frontmatter only as specified in §3.10. In a heading (§4.2), an unescaped `{{` followed by a directive name and `:` is the Error `heading-not-plain` (§16.2), whether or not the directive is complete or known. It has no effect: it declares or uses nothing, and no other rule about directives applies to it. A renderer shows `[INVALID DIRECTIVE: name]` in its place.
+Directives are recognized in body text — paragraphs, list items, table cells, and block quotes — and in frontmatter only as specified in §3.10. In a heading (§4.2), an unescaped `{{` followed by a directive name and `:` is the Error `heading-not-plain` (§16.2), whether or not the directive is complete or known. It has no effect: it declares or uses nothing, and no other rule about directives applies to it. A renderer shows `[INVALID DIRECTIVE: name]` in its place. An incomplete directive ends before the marker of the heading, which is recognized as usual, or else at the end of the heading.
 
 Directives are **not** recognized inside:
 
@@ -1355,7 +1355,7 @@ A character reference never forms part of a directive or marker: `&#123;&#123;` 
 
 - Directives are case-sensitive — always lowercase
 - Directives MUST NOT span multiple lines
-- A `label` parameter (or any other display override) never suppresses a failure marker: when a directive's target cannot be resolved, the applicable bracketed marker and its validation diagnostic take precedence over the override, so a broken reference can never render as though it resolved
+- A `label` parameter (or any other display override) never suppresses a failure marker: when a directive's target cannot be resolved, the applicable bracketed marker and its validation diagnostic take precedence over the override, so a broken reference can never render as though it resolved. The one exception is a `{{term:}}` in an amendment whose earlier documents end at one that no tool can read, such as a PDF: there the label is displayed (§7.5)
 - An unknown directive (well-formed per §11.2, but with a name this specification does not define) is a validation **Error**. Renderers MUST replace it with `[UNKNOWN DIRECTIVE: name]` — consistent with the other bracketed failure markers — and MUST NOT print the directive source verbatim into rendered output (a typo like `{{trem: services}}` must never leak into an executed document)
 - Implementations MAY offer an explicit, non-default permissive mode that instead emits a Warning and passes unknown directives through as-is (forward compatibility with future directive names)
 - When the document declares a `legaldown` version newer than the implementation supports (§3.2), validators SHOULD report unknown directives as Warnings rather than Errors — they may be constructs introduced by the newer version, and §3.2 promises processing does not fail solely on an unknown version; the `[UNKNOWN DIRECTIVE: name]` rendering marker still applies
@@ -1541,7 +1541,7 @@ Within the same scope, the plain designation is used. Because the title is added
 
 ### 13.4 Definition Resolution
 
-`{{term: id}}` and `{{term: id, label=text}}` render according to the algorithm in §7.3, which is normative: locate the definition, use the `label` when present and otherwise the defined term itself, hyperlink the result to the `{{def:}}` anchor, and insert `[UNDEFINED: id]` with a validation Error when the definition is not found. Failure markers take precedence over any `label` (§11.5).
+`{{term: id}}` and `{{term: id, label=text}}` render as §7.3 defines, with the exceptions of §7.5 (amendments) and §17.5 (files not read).
 
 ### 13.5 Field Spec Resolution
 
@@ -1706,7 +1706,7 @@ authoritative: en
 
 - Linked translation files MUST have identical heading hierarchy
 - Linked translation files MUST use identical section identifiers
-- An item or paragraph anchor used in several linked files SHOULD stand in the same place in each, since a party may cite "Section 3(b)" from any language version. The place of a list item is its position in its list and in every list around it; the place of a paragraph is its position among the top-level paragraphs of its section. Validators MUST emit a Warning (`translation-position-mismatch`, §16.7) where the places differ. In a template, they are compared before assembly, and alternatives that share an anchor (§15.4) in the order in which they stand
+- An item or paragraph anchor used in several linked files SHOULD stand in the same place in each, since a party may cite "Section 3(b)" from any language version. The place of a paragraph is its section and its position among the top-level paragraphs there. The place of a list item is its section, the position of its list among the lists there, and its position in that list and in every list around it. Validators MUST emit a Warning (`translation-position-mismatch`, §16.7) where the places differ. In a template, they are compared before assembly, and alternatives that share an anchor (§15.4) are compared where they carry the same condition
 - Validators MUST check structural consistency between linked files
 - These rules cover attachments too. Linked files MUST declare the same attachment ids in the same order. Where the attachments under one id are LegalDown files in both languages, they are compared like the documents themselves. Titles and file paths may differ by language
 - Linked templates (§15) MUST match in the following, so that one answers set assembles every language version to the same state, draft or final:
@@ -1987,7 +1987,7 @@ A `default` in a question declaration takes the same form. Answers keyed by an i
 
 #### 15.7.2 Procedure
 
-An implementation MUST refuse to assemble a template that has Errors (§16). Given a template with no Errors and an answers set, it MUST produce its output by applying the following steps to the template and, with the same answers set, to each of its include fragments (§12.2) and LegalDown attachment files (§12.4). Steps 2–6 work file by file, using the extents and presence conditions of §15.3; only step 7 looks at the combined document. Each fragment whose `{{include:}}` paragraph remains after step 2, and each LegalDown attachment file whose entry remains, is written to an output file at the same relative path; the others produce no output, and where the output is written is implementation-defined. Non-LegalDown attachment files (§3.9) are not assembly output: they are referenced unchanged. Output keeps the template's relative layout, so that every relative path in it — to non-LegalDown attachments, images, and linked translations — resolves as it did from the template; an implementation that writes the output away from the template SHOULD place copies of those files at the same relative paths. A translation group (§14) is assembled together: every linked template, with the same answers set, into the same output location. Frontmatter steps apply to the template's frontmatter. Assembling a template that has include fragments, LegalDown attachment files, or `translations` (whose linked templates are assembled with it) reads other files and therefore needs Full (§17.4, §17.6).
+An implementation MUST refuse to assemble a template that has Errors (§16). Given a template with no Errors and an answers set, it MUST produce its output by applying the following steps to the template and, with the same answers set, to each of its include fragments (§12.2) and LegalDown attachment files (§12.4). Steps 2–6 work file by file, using the extents and presence conditions of §15.3; only step 7 looks at the combined document. Each fragment whose `{{include:}}` paragraph remains after step 2, and each LegalDown attachment file whose entry remains, is written to an output file at the same relative path; the others produce no output, and where the output is written is implementation-defined. Non-LegalDown attachment files (§3.9) are not assembly output: they are referenced unchanged. Output keeps the template's relative layout, so that every relative path in it — to non-LegalDown attachments, images, amended documents, and linked translations — resolves as it did from the template; an implementation that writes the output away from the template SHOULD place copies of those files at the same relative paths. A translation group (§14) is assembled together: every linked template, with the same answers set, into the same output location. Frontmatter steps apply to the template's frontmatter. Assembling a template that has include fragments, LegalDown attachment files, or `translations` (whose linked templates are assembled with it) reads other files and therefore needs Full (§17.4, §17.6).
 
 Two terms are used below. A **blank line** is a line that is empty or holds only spaces and tabs. An **empty line** is one that holds nothing but its line ending. Assembly keeps a byte order mark and the ending of every line it keeps; a line it adds ends like the first line of the same file. A frontmatter **entry** is a line together with every following line that is blank, a YAML comment line (its first non-space character is `#`), or indented more deeply than it, excluding blank and comment lines at its end — for example, the `questions:` line with the whole map beneath it, or one `- id:` item of `attachments` with its fields. Frontmatter edits are made entry by entry, which is why §15.2 requires `questions` and `attachments` in YAML block style.
 
@@ -2093,7 +2093,7 @@ A document still holding a blank or a drafting note is valid LegalDown, yet not 
 - no `{{placeholder:}}` remains, in the body or in frontmatter (`placeholder-unfilled`)
 - no template construct remains — a `questions` key, a `when=` condition, a `{{choose:}}` directive, or a drafting note (`template-construct-present`)
 
-Both are Errors under the final option and are not reported without it (§16.12). A document with an unread include fragment or LegalDown attachment file (§17.5) cannot pass the final check, since the file may hold a blank. Neither can an amendment with a `{{term:}}` that only an unread earlier document may define (§7.5). Under the final option, `check-not-performed` is an Error for both (§16.9), and a renderer MUST refuse to render. Attachments of other formats, such as PDF, are not searched for blanks. Whether a document is final is a property of the render or validation job, not of the document, so no frontmatter field declares it.
+Both are Errors under the final option and are not reported without it (§16.12). A document with an unread include fragment or LegalDown attachment file (§17.5) cannot pass the final check, since the file may hold a blank. Neither can an amendment with a `{{term:}}` that only an unread file of an earlier document may define (§7.5). Under the final option, `check-not-performed` is an Error for both (§16.9), and a renderer MUST refuse to render. Attachments of other formats, such as PDF, are not searched for blanks. Whether a document is final is a property of the render or validation job, not of the document, so no frontmatter field declares it.
 
 ---
 
@@ -2201,7 +2201,7 @@ If `document_type` is omitted, validators MUST treat it as `contract` when apply
 | `issuer-side-required` | Side named `issuer` required | No | Yes | Yes |
 | `document-type-invalid` | `document_type` is valid value | Error if not | Error if not | Error if not |
 
-**Severities for the table above:** an invalid `document_type` value is always an **Error**. When `sides` is present, violations of the minimum-sides and `issuer`-side rows are **Errors**. They count the sides that are written, even one with a field missing (`metadata-field-missing`, below). No row counts parties, because every side has at least one. When frontmatter is present but `sides` is absent, has no value, or is an empty list, those structural rows cannot be verified: validators MUST NOT report them as violated and MUST instead emit a single **Warning** stating that the `document_type` constraints cannot be verified without `sides` — keeping `sides` genuinely RECOMMENDED (§3.2) rather than effectively required. A document with no frontmatter at all draws only the no-frontmatter Warning (see the general metadata checks below), not this one.
+**Severities for the table above:** an invalid `document_type` value is always an **Error**. When `sides` is present, violations of the minimum-sides and `issuer`-side rows are **Errors**. They count the sides that are written, even one with a field missing (`metadata-field-missing`, below). When frontmatter is present but `sides` is absent, has no value, or is an empty list, those structural rows cannot be verified: validators MUST NOT report them as violated and MUST instead emit a single **Warning** stating that the `document_type` constraints cannot be verified without `sides` — keeping `sides` genuinely RECOMMENDED (§3.2) rather than effectively required. A document with no frontmatter at all draws only the no-frontmatter Warning (see the general metadata checks below), not this one.
 
 The Warning raised when `sides` is absent has the rule id `sides-absent`.
 
@@ -2256,7 +2256,7 @@ Where §3.10 permits a placeholder in a value field, a placeholder value satisfi
 | `amends-title-empty` | `amends.title` is non-empty when `amends` is present | Error |
 | `amends-file-missing` | `amends.file` path exists when specified | Error |
 | `amends-cycle` | The chain of amended documents does not return to a document already in it (§7.5) | Error |
-| `amend-term-unresolvable` | Every `{{term:}}` with a `label` can be looked up; reported where the chain of amended documents ends at one that is not LegalDown or has no `file` (§7.5) | Info |
+| `amend-term-unresolvable` | A `{{term:}}` with a `label` is not found, and the chain ends at a document that is not LegalDown or has no `file`, so the label is displayed unchecked (§7.5) | Info |
 | `amend-def-override` | No `{{def:}}` of the amendment has the identifier of an imported definition (§7.5) | Warning |
 
 ### 16.9 Validation Output
@@ -2399,7 +2399,7 @@ Everything in Rendering, plus all processing that reads files beyond the documen
 
 A document can extend over several files (§2.3). A file is **unread** when an implementation does not read it, whatever the reason: reading it lies beyond the claimed level, the file does not exist, or a rule forbids opening it. No implementation may present a document with unread files, or with any other construct it does not process, as if it had processed the whole.
 
-**Validators** follow one principle: a check fails only where it fails whatever the unread files contain. Where their content could change the result, the check is **not performed**: the validator MUST NOT report it as failed, and MUST emit the Warning `check-not-performed` (§16.9), which names the unread files or the construct, and the checks concerned. There is exactly one such Warning per document, reported at the line that names the first unread file or holds the first construct not processed. Where all that was not checked is whether files exist (an image, a PDF attachment, an `amends.file` that is not LegalDown, `supersedes.file`), its level is Info. With an unread include fragment or LegalDown attachment file, this concerns in particular:
+**Validators** follow one principle: a check fails only where it fails whatever the unread files contain. Where their content could change the result, the check is **not performed**: the validator MUST NOT report it as failed, and MUST emit the Warning `check-not-performed` (§16.9), which names the unread files or the construct, and the checks concerned. There is exactly one such diagnostic per document. Where all that was not checked is whether files exist (an image, a PDF attachment, an `amends.file` that is not LegalDown, `supersedes.file`), its level is Info; under the final option it can be an Error (§15.9). It is reported at the first line that names an unread file, or holds a construct not processed, of the kind that gives it its level. With an unread include fragment or LegalDown attachment file, this concerns in particular:
 
 | Not decided | Because an unread file may |
 |---|---|
@@ -2408,7 +2408,7 @@ A document can extend over several files (§2.3). A file is **unread** when an i
 | `heading-skip`, for the first heading after an unread `{{include:}}` in the same section | open the level that seems to be missing |
 | `ref-ambiguous`, in the section of an unread `{{include:}}` and after it | change the numbers there |
 
-An unread earlier document of an amendment (§7.5), or an unread fragment or attachment of one, leaves only `term-undefined`, `condition-reference-unsafe` for a `{{term:}}`, `amend-term-unresolvable`, `amend-def-override`, and `amends-cycle` open.
+An unread earlier document of an amendment (§7.5), or an unread fragment or attachment of one, leaves only the checks on `{{term:}}` and those of §16.8 open.
 
 An Error that the document alone proves, such as a duplicate identifier within it, is reported as usual.
 

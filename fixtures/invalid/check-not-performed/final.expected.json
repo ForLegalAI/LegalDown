@@ -1,0 +1,21 @@
+{
+  "diagnostics": [
+    {
+      "rule": "include-file-missing",
+      "level": "error",
+      "line": 23
+    },
+    {
+      "rule": "check-not-performed",
+      "level": "error",
+      "line": 23
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "full",
+  "requires_config": {
+    "final": true
+  },
+  "spec": "15.9",
+  "note": "Under the final option, a fragment that was not read makes the final check fail."
+}

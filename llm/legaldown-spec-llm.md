@@ -192,7 +192,7 @@ All directives use `{{directive: argument}}` syntax. Case-sensitive, always lowe
 - In a table, write `|` as `\|`, also inside a directive or code span; an unescaped `|` always ends the cell. A row with more cells than the header is an Error, because the excess text would not be rendered
 - Literal `{{` in text: escape the first brace — `\{{ref: x}}` renders as literal `{{ref: x}}` (CommonMark backslash escape)
 - A `{{` followed by a name and `:` that cannot be completed as a directive on the same line is malformed (Error); a stray `{{` not followed by `name:` is literal text (Warning)
-- A `label` never suppresses a failure marker — an unresolved target renders its bracketed marker (`[UNKNOWN PARTY:]`, `[UNKNOWN SIDE:]`, `[UNDEFINED:]`, …) even when a `label` was supplied
+- A `label` never suppresses a failure marker — an unresolved target renders its bracketed marker (`[UNKNOWN PARTY:]`, `[UNKNOWN SIDE:]`, `[UNDEFINED:]`, …) even when a `label` was supplied (exception: a `{{term:}}` in an amendment of a PDF, or of a document without `file`)
 - An unknown directive name is an Error and renders as `[UNKNOWN DIRECTIVE: name]` — it is never printed verbatim into output (pass-through exists only as an explicit non-default permissive mode). If the document declares a `legaldown` version newer than the implementation supports, validators downgrade the Error to a Warning (the directive may come from the newer version)
 
 ### Cross-References
@@ -498,7 +498,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Linked templates with different questions, non-text defaults, a `text` default present in one language but not another, placeholder types/currencies/units, conditions, or `{{choose:}}` parameter names — or a conditional item or ordinary paragraph without an explicit anchor to match it by (units of the preamble and include lines excepted: they match in order)
 - In a template: `{{include:}}` outside the template's own body, a fragment included twice, an attachment file used by two entries or also as a fragment, or a fragment holding a condition, a drafting note, or a heading without an explicit id
 - Assembly: a needed decision with no answer and no default; an answer of the wrong form, disagreeing with a currency/unit fixed by its placeholder, or a text answer with `{{` used in frontmatter
-- Under the final option: a remaining placeholder, `questions` key, condition, `{{choose:}}`, or drafting note, also in include fragments and LegalDown attachment files
+- Under the final option: a remaining placeholder, `questions` key, condition, `{{choose:}}`, or drafting note, also in include fragments and LegalDown attachment files; or such a file that the tool did not read (`check-not-performed`)
 
 **Warnings** (should fix):
 - Hardcoded numbering in headings

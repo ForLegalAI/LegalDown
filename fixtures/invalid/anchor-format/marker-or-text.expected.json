@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "rule": "anchor-format",
+      "level": "error",
+      "line": 21
+    },
+    {
+      "rule": "anchor-misplaced",
+      "level": "warning",
+      "line": 23
+    },
+    {
+      "rule": "anchor-misplaced",
+      "level": "warning",
+      "line": 25
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "5.2",
+  "note": "A badly formed identifier leaves a marker; a second # or a second marker leaves ordinary text."
+}
