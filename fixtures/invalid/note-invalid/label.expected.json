@@ -9,5 +9,5 @@
   "exhaustive": false,
   "requires_level": "core",
   "spec": "16.5",
-  "note": "A label is plain text, like a note."
+  "note": "A label holds plain text, so the directive in it would be printed as written."
 }

@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "condition-invalid",
+      "level": "error",
+      "line": 24
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "15.3",
+  "note": "A marker mentioned in a note is read like any other; write it as code."
+}

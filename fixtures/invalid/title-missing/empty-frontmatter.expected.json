@@ -2,13 +2,11 @@
   "diagnostics": [
     {
       "rule": "title-missing",
-      "level": "error",
-      "line": 1
+      "level": "error"
     },
     {
       "rule": "sides-absent",
-      "level": "warning",
-      "line": 1
+      "level": "warning"
     }
   ],
   "exhaustive": true,

@@ -23,7 +23,12 @@
     {
       "rule": "def-no-quoted-span",
       "level": "error",
-      "line": 31
+      "line": 29
+    },
+    {
+      "rule": "def-no-quoted-span",
+      "level": "error",
+      "line": 33
     }
   ],
   "exhaustive": true,

@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "rule": "directive-duplicate-param",
+      "level": "error",
+      "line": 21
+    },
+    {
+      "rule": "term-undefined",
+      "level": "error",
+      "line": 23
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "11.4",
+  "note": "A directive that repeats a parameter has no effect, so the term is not defined."
+}

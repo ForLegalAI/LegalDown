@@ -194,7 +194,7 @@ All directives use `{{directive: argument}}` syntax. Case-sensitive, always lowe
 - Text is read left to right, and whichever construct starts first wins: a backtick inside a directive value does not open a code span, and a directive inside a code span is literal
 - In a table, write `|` as `\|`, also inside a directive or code span; an unescaped `|` always ends the cell. A row with more cells than the header is an Error, because the excess text would not be rendered
 - Literal `{{` in text: escape the first brace — `\{{ref: x}}` renders as literal `{{ref: x}}` (CommonMark backslash escape)
-- A `{{` followed by a name and `:` that cannot be completed as a directive on the same line is malformed (Error); a stray `{{` not followed by `name:` is literal text (Warning)
+- A `{{` followed by a name and `:` that cannot be completed as a directive on the same line is malformed (Error), and so is a directive with an unquoted comma in a `label` or `note`, or with a repeated parameter. It has no effect and renders as `[INVALID DIRECTIVE: name]`; a stray `{{` not followed by `name:` is literal text (Warning)
 - A `label` never suppresses a failure marker — an unresolved target renders its bracketed marker (`[UNKNOWN PARTY:]`, `[UNKNOWN SIDE:]`, `[UNDEFINED:]`, …) even when a `label` was supplied (exception: a `{{term:}}` in an amendment of a PDF, or of a document without `file`)
 - An unknown directive name is an Error and renders as `[UNKNOWN DIRECTIVE: name]` — it is never printed verbatim into output (pass-through exists only as an explicit non-default permissive mode). If the document declares a `legaldown` version newer than the implementation supports, validators downgrade the Error to a Warning (the directive may come from the newer version)
 
@@ -221,7 +221,7 @@ The Provider performs marketing services (the "Services" {{def: services}}).
 
 - `{{def:}}` MUST be on the same line as, and immediately preceded by, a quoted span (only optional spaces/tabs — no line break — in between); the term is the text inside the quotation marks
 - Defined terms carry NO emphasis markers in source (`**bold**`); styling is applied by the renderer. The quotation marks are printed where the term is defined (a style template may leave them out), and not at a `{{term:}}` reference
-- Accepted quotation pairs (a fixed set; double quotes recommended): `"…"` (U+0022), `“…”` (U+201C/D), `„…”`, `”…”`, `„…“`, `«…»`, `»…«`, `‘…’`, `‚…‘`, `‹…›`. The opening mark is the nearest valid one before the closing mark. Do not mix kinds (`„Services"` is an Error). Inside a term, use another pair, as in `« Contrat “Alpha” »`: `"Company "Alpha" Ltd."` is an Error. Write a single one with a backslash (`\"`). Single-quote forms are accepted but ambiguous with apostrophes — validators warn
+- Accepted quotation pairs (a fixed set; double quotes recommended): `"…"` (U+0022), `“…”` (U+201C/D), `„…”`, `”…”`, `„…“`, `«…»`, `»…«`, `‘…’`, `‚…‘`, `‹…›`. The opening mark is the nearest valid one before the closing mark. Do not mix kinds (`„Services"` is an Error). Inside a term, use another pair, as in `« Contrat “Alpha” »`: `"Company "Alpha" Ltd."` is an Error. Write a single one with a backslash (`\"`). Single-quote forms are accepted; a term in them that holds an apostrophe draws a Warning
 - Whitespace inside the marks is typographic, not part of the term: `« Services »` and `"Services"` both define the term `Services`. "Whitespace" means any Unicode `White_Space` character — including U+00A0 and U+202F, which French typography uses inside guillemets — not just ASCII space and tab
 - The `id` follows section-identifier format rules and MUST be unique **among definitions** (definitions are their own namespace — a def id may equal a section id without conflict); it MAY be omitted and is then auto-derived from the term via the §5.3 slug algorithm (`"Services" {{def:}}` → `services`). Explicit ids are recommended and required to break slug collisions
 - A `{{def:}}` MAY appear anywhere in the body — there is no required, single, or first-positioned Definitions section. A top "Definitions" heading is a recommended convention only
@@ -360,7 +360,7 @@ Standard CommonMark:
 - Block quotes (used for recitals/WHEREAS clauses and quoted text): reproduced as written, so list numbers inside them are kept and headings inside them are not sections; a block quote whose first line is `[!DRAFTING]` is a template drafting note (see Templates)
 - HTML comments `<!-- ... -->` — stripped from rendered output. Put a comment on lines of its own or **after** the text it concerns, and always close it: text following a comment that begins a line, and everything after an unclosed comment, would not be rendered (Error)
 - Horizontal rules `---` — for major document divisions
-- Raw HTML other than comments: ignored for output + Warning (an HTML block such as `<div>…</div>` loses its text too)
+- Raw HTML other than comments: no effect, printed as written + Warning. Do not write blanks as `<Client name>`; use `{{placeholder:}}`, and write a literal `<` as `\<`
 - Links `[text](url)` and autolinks `<https://…>` (a bare URL is plain text): rendered as hyperlinks (print style templates may show the URL visibly). The address must begin with `https:`, `http:`, `mailto:`, or `tel:`; otherwise only the text is printed (Warning)
 - Link reference definitions (`[label]: url`): Error, because they are not rendered. Write links inline; where the line is text, escape the bracket: `\[Note]: TBC`
 - Images `![alt](path)`: allowed; relative path under the document-root rule; alt text where the format has no images
@@ -507,7 +507,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 **Warnings** (should fix):
 - Hardcoded numbering in headings
 - Circular definitions (scoped to each definition's containing paragraph)
-- Raw HTML other than comments in body (ignored for output; the warning fires even when an extension processes it, since it does not render portably)
+- Raw HTML other than comments in body (printed as plain text)
 - Named parameter not defined for the directive (ignored for rendering)
 - Stray `{{` in body text that is not followed by a directive name and `:`, or a directive inside a link or image destination or title, or an autolink
 - Link address that does not begin with `https:`, `http:`, `mailto:`, or `tel:`

@@ -29,9 +29,9 @@ will be recorded here with a migration note.
 >   (`metadata-field-missing`), and a missing image file (`image-file-missing`)
 > - a badly formed item anchor, definition id, or attachment id, and text such as `{#Late Fees}` at the end
 >   of a heading, list item, or paragraph, which used to be printed (`anchor-format`)
-> - Markdown formatting or a directive in a `label` (`note-invalid`)
-> - a file that begins with a `---` line but has no closing one, or no YAML fields between the two, as where a
->   rule was meant; frontmatter with repeated keys, tags, anchors, or aliases
+> - a directive in a `label` (`note-invalid`)
+> - a file that begins with a `---` line but has no closing one, or has text between the two that is not a YAML
+>   map, as where a rule was meant; frontmatter with repeated keys, tags, anchors, or aliases
 >   (`frontmatter-invalid-yaml`), and a field of the wrong form, such as `title: [Name]`
 >   (`metadata-form-invalid`)
 > - a frontmatter placeholder in a value without quotation marks (`placeholder-in-structural-field`)
@@ -56,6 +56,8 @@ will be recorded here with a migration note.
 > text. Write one marker, `{#fee when=fixed}`, instead of `{#fee} {when=fixed}`; the second form no longer
 > makes the clause conditional. Give an optional paragraph a condition, not an empty phrase.
 >
+> Raw HTML, such as a blank written `<Client name>`, is now printed as written instead of being left out.
+>
 > The quotation marks around a term are now printed where it is defined. *Migration:* to leave them out, set
 > it in the style template.
 >
@@ -77,6 +79,53 @@ will be recorded here with a migration note.
 > A fractional number of months or years is now an Error (`duration-invalid-value`), and style
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
 > `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
+
+### Corrections from reading the whole specification
+
+The specification was read from start to finish after the changes below. A blank written `<Client name>`,
+which Markdown reads as an HTML tag, disappeared from the printed contract. Nothing said what a renderer
+shows for an unfinished directive, or whether an unquoted comma in a `label` is a mistake.
+
+#### Added
+
+- **§11.4** A malformed directive has no effect and is shown as `[INVALID DIRECTIVE: name]`. This includes a
+  directive that repeats a parameter or has a second positional value, usually after an unquoted comma. The
+  text says how far a malformed directive extends.
+- **§8.7** Raw HTML is printed as plain text.
+- **§15.7.1** A `text` answer goes unchanged into every language version.
+
+#### Changed
+
+- **§11.3** A `label` is printed character for character, so `*` and `_` in it are ordinary characters.
+- **§11.4** A marker needs no space before it, on a heading either.
+- **§13.2** The items of every ordered list are numbered from 1.
+- **§8.2** How far a nested list is indented.
+- **§10.3** How an amount and a currency code are written. **§3.6** Renderers must derive the fallback for a
+  missing side `label`.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `note-invalid` | Error for Markdown formatting and directives | Error for directives only |
+| `directive-malformed` | The grammar of §11.2 | Also its rules on positional values |
+| `anchor-misplaced` | Also a marker on a heading without a space before it | No longer |
+| `ref-broken` | Also a reference to an attachment id | Only `ref-targets-attachment` reports it |
+
+#### For implementers
+
+The released validator (0.6.0) reports `note-invalid` for Markdown in a `note`, does not accept `{#fees}`
+directly after the text of a heading, and still applies other rules to a malformed directive. The released
+renderer (0.9.0) leaves raw HTML out, shows a marker of the directive's own for a malformed directive, such
+as `[BROKEN REF]`, and prints a directive that repeats a parameter as if it were correct.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §2.3, §3, §5.2, §5.6, §6.2, §7.2, §7.3, §8, §10, §11.2–§11.4, §13.2, §15,
+  §16.2–§16.6
+- `llm/legaldown-spec-llm.md`, `fixtures/README.md`, `fixtures/coverage.json`
+- `fixtures/valid/` (`labels-as-text`, `marker-without-space`, `markers-and-comments`),
+  `fixtures/assembly/removal-beside-files`, and new cases under `fixtures/invalid/`
 
 ### Reading of frontmatter and safe files and links
 
@@ -112,7 +161,7 @@ document root, and renderers had to turn every address into a link, even `javasc
 | `frontmatter-invalid-yaml` | Any valid YAML | Also a missing closing line, content that is not a map, repeated keys, tags, anchors, aliases |
 | `placeholder-in-structural-field` | Structural and format-checked fields | Also values without quotation marks |
 | `path-not-relative` | Absolute paths and URI schemes | Also backslashes and drive letters |
-| `path-outside-root` | The path as written | At Full, also after symbolic links are followed |
+| `path-outside-root` | The path as written | Where a file is read or looked for, also after symbolic links are followed |
 | `answer-invalid` | The form of an answer | Also an answers set that cannot be read or repeats a key |
 
 #### For implementers
@@ -157,8 +206,6 @@ could change the accepted set, so that one document was valid in one tool and no
 - **§7.2** The marks are printed where the term is defined, unless the style template leaves them out. A
   `{{term:}}` still displays the term without them.
 - **§7.2** The set of accepted marks is fixed. The nearest valid opening mark before the closing mark counts.
-- **§11.4** A malformed directive extends to the end of its line, but not over a marker. It has no effect, and
-  renderers show `[INVALID DIRECTIVE: name]` in its place, also for a directive that repeats a parameter.
 
 #### Validation changes
 
@@ -174,9 +221,7 @@ The released validator (0.6.0) and renderer (0.9.0) need the two new pairs. In `
 {{def: services}}` both take `and the „Services` as the term, without a diagnostic. For
 `"Company "Alpha" Ltd."` they take `Ltd.`. The validator warns of emphasis markers around the quotation marks
 but not inside them, warns of every term in single marks, and counts a mark written as `\"`. The renderer
-leaves the marks out where a term is defined and must print them by default. For a malformed directive it
-shows a marker of the directive's own, such as `[BROKEN REF]`, and it prints a directive that repeats a
-parameter as if it were correct.
+leaves the marks out where a term is defined and must print them by default.
 
 #### Files touched
 

@@ -1,0 +1,14 @@
+{
+  "diagnostics": [
+    {
+      "rule": "template-fragment-invalid",
+      "level": "error",
+      "file": "nested-include/part.lgd",
+      "line": 1
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "full",
+  "spec": "15.3",
+  "note": "In a template, a fragment includes no other fragment."
+}

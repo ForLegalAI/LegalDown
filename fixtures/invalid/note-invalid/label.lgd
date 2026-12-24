@@ -18,4 +18,4 @@ sides:
 
 # Scope {#scope}
 
-The "Services" {{def: services}} are agreed. {{term: services, label="**services**"}} may change.
+The "Services" {{def: services}} are agreed. {{term: services, label="{{placeholder: services}}"}} may change.

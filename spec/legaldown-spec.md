@@ -43,7 +43,7 @@ LegalDown is based on [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/), 
 LegalDown also restricts CommonMark, so not every CommonMark document is a valid LegalDown document, or renders in full:
 
 - Headings have at most five levels and do not skip levels (§4.1), and heading text is plain text (§4.2)
-- Raw HTML other than comments is not rendered (§8.7)
+- Raw HTML other than comments has no effect and is printed as written (§8.7)
 - Link reference definitions are not allowed (§8.7)
 - A table row has no more cells than the header row (§9.1)
 - Image paths are relative file references, never URLs (§2.3)
@@ -90,8 +90,8 @@ A LegalDown document consists of two parts in order:
 LegalDown documents reference external files in several places: `{{include:}}` (§12), `attachments[].file` (§3.9), `amends.file` (§3.8), `supersedes.file` (§3.2), `translations` (§14), and image paths (§8.7). Each path is resolved from the folder of the file it is written in: a path in an include fragment or an attachment file starts from the folder of that fragment or attachment, not from that of the main document. Two paths name the same file when, each resolved from its folder, they are the same path, as `terms.lgd` and `parts/../terms.lgd` are. For the rules about cycles (`include-cycle`, `amends-cycle`), two paths also name the same file when they lead to the same file on disk, for example through a symbolic link. All such paths:
 
 - MUST be relative paths. An absolute path, or any path beginning with a URI scheme (`https://`, `file://`, etc. — a scheme makes the target absolute regardless of filesystem syntax), is a validation Error. Remote resources are therefore never fetched while processing a document
-- MUST separate folders with `/`. A path that contains a backslash or begins with a drive letter (`C:`) is the same Error (`path-not-relative`, §16.2), because it works on one operating system only. In an image path, every backslash in the source counts, even one that Markdown reads as an escape
-- Are used as written: `%20` is not read as a space. An image path with spaces is written in angle brackets, `![Plan](<site plan.png>)`
+- MUST separate folders with `/`. A path that contains a backslash or begins with a drive letter (`C:`) is the same Error (`path-not-relative`, §16.2), because it works on one operating system only. An image path is first read as Markdown reads it, so that `https&#58;//` is `https://`; but any backslash in its source is this Error, even one that Markdown reads as an escape
+- Are otherwise used as written: `%20` is not read as a space. An image path with spaces is written in angle brackets, `![Plan](<site plan.png>)`
 - MUST resolve to a location within the **document root** when one is configured. The document root is a boundary directory outside which no referenced file may be read; a path that escapes it (e.g., via `../` traversal) is a validation Error
 - This specification defines **no default document root**: when none is configured, the containment check does not run, and paths such as `../shared/definitions.lgd` are valid. Implementations that process documents they do not control — hosted validators, renderers, and services — MUST support configuring a document root and SHOULD require one
 - At Core (§17.2), these checks are made on the path as written, without opening anything. File **existence** checks remain Full-level (§17.4) per each feature's validation table
@@ -166,7 +166,7 @@ tags:
 - A file whose first line is `---` begins with frontmatter, which ends at the next line that is `---`. Spaces and tabs after the dashes are ignored. This holds for every LegalDown file, so an include fragment or attachment file that begins with `---` breaks `include-has-frontmatter` or `attachment-has-frontmatter`. A file that is to begin with a thematic break writes it as `***`
 - The content is a YAML 1.2 map; content that is empty or holds only comments is an empty map. Every value in it is a text, a list, or a map, and a text is read as it is written, after YAML's own quoting and line folding: `01234567` keeps its zero, `1.10` is not `1.1`, `no` is the language code for Norwegian, and quotation marks around such values are not needed. A field with nothing after the colon, or with an unquoted `null` or `~`, has no value. This is YAML's failsafe schema, with "no value" added
 - Keys are texts, and MUST NOT be repeated within a map. Tags (`!name`), anchors (`&name`), and aliases (`*name`) MUST NOT be used
-- Frontmatter that breaks any of these rules is an Error (`frontmatter-invalid-yaml`, §16.6), reported once, at the first line that breaks one; for a repeated key, that is the later key. The file then has no readable metadata: validators MUST NOT report `frontmatter-absent` or any rule that needs a value from the frontmatter, such as `title-missing` or `party-unknown`. An earlier document (§7.5) or a linked translation (§14) with this Error counts as not read (§17.5)
+- Frontmatter that breaks any of these rules is an Error (`frontmatter-invalid-yaml`, §16.6), reported once, at the first line that breaks one; for a repeated key, that is the later key, and for a missing closing line, line 1. The file then has no readable metadata: validators MUST NOT report `frontmatter-absent` or any rule that needs a value from the frontmatter, such as `title-missing`, `party-unknown`, or a reference into an attachment file or an earlier document. An earlier document (§7.5) or a linked translation (§14) with this Error counts as not read (§17.5)
 - A field defined in §3 takes a text, except that `sides`, `parties`, `representatives`, `attachments`, and `tags` are lists, `amends`, `translations`, `field_types`, and `questions` are maps, and `supersedes` is a text or a map. The entries of `tags` and the values of `translations` and `field_types` are texts, and the entries of the other lists are maps. Any other form, such as `title: [Name]`, is an Error (`metadata-form-invalid`, §16.6). The field then counts neither as present nor as missing: validators MUST NOT report a rule that needs its value, such as `party-unknown` where `sides` has the wrong form
 
 ### 3.2 Standard Metadata Fields
@@ -180,7 +180,7 @@ Frontmatter is OPTIONAL as a block (§2.2) but RECOMMENDED (§3.1). The Status c
 | `version` | OPTIONAL | Document version identifier |
 | `legaldown` | OPTIONAL | LegalDown specification version the document targets (e.g., `"0.2"`) |
 | `document_type` | OPTIONAL | Document type. Valid values: `contract`, `unilateral_act`, `collective_act`. Default: `contract` |
-| `effective_date` | OPTIONAL | Document effective date (ISO 8601) |
+| `effective_date` | OPTIONAL | Document effective date (`YYYY-MM-DD`) |
 | `field_types` | OPTIONAL | Map of custom field type declarations for `{{field:}}` (type name → description) |
 | `sides` | RECOMMENDED | Array of sides, each containing a non-empty `parties` array (see Section 3.3) |
 | `governing_law` | OPTIONAL | Applicable law |
@@ -188,7 +188,7 @@ Frontmatter is OPTIONAL as a block (§2.2) but RECOMMENDED (§3.1). The Status c
 | `translations` | OPTIONAL | Map of translation files (see Section 14) |
 | `authoritative` | OPTIONAL | Authoritative language for disputes (ISO 639-1); also identifies the primary document of a translation group (§14.2). RECOMMENDED when `translations` is present |
 | `adopted_by` | OPTIONAL | Body or authority that adopted the document |
-| `adoption_date` | OPTIONAL | Adoption date (ISO 8601) |
+| `adoption_date` | OPTIONAL | Adoption date (`YYYY-MM-DD`) |
 | `supersedes` | OPTIONAL | Prior document or version superseded by this document — a plain string, or an object with the same fields as `amends` (§3.8) |
 | `amends` | OPTIONAL | Object identifying the original document this document amends (see Section 3.8) |
 | `attachments` | OPTIONAL | Array of attachment objects declaring documents attached to this document (see Section 3.9) |
@@ -208,7 +208,7 @@ If `field_types` is present, it MUST be a YAML map where each entry is `type-nam
 
 ### 3.3 Sides and Parties
 
-Parties to a document are organized under **sides**. Each side is a named grouping that contains one or more parties acting together in the document. Contracts typically have multiple sides (for example, "Providers" and "Clients"). Unilateral acts and collective acts typically include a side named `issuer`.
+Parties to a document are organized under **sides**. Each side is a named grouping that contains one or more parties acting together in the document. A contract has at least two sides (for example, "Providers" and "Clients"), and a unilateral or collective act has a side named `issuer` (§16.6).
 
 **Side object:**
 
@@ -280,7 +280,7 @@ Each party object describes an individual or organization that appears in the do
 
 | Field | Status | Description |
 |---|---|---|
-| `date_of_birth` | RECOMMENDED | Date of birth in ISO 8601 format |
+| `date_of_birth` | RECOMMENDED | Date of birth (`YYYY-MM-DD`) |
 
 A `natural_person` MAY also include `identification_number` (OPTIONAL) when the individual has a registration or national identification number (national ID, birth number, passport, etc.). `identification_number` is the reserved field name for this value across **all** party types — prefer it over a custom field so tooling can locate the identifier consistently. It is never required for a natural person, since not every individual has such a number.
 
@@ -307,7 +307,7 @@ representatives:
 
 ### 3.6 Rendering Rules
 
-- Side `label` is used for display; if absent, renderers SHOULD derive a fallback from the `name` by replacing hyphens with spaces and capitalizing each word (`disclosing-parties` → "Disclosing Parties") — no pluralization or other language-dependent transformation is applied, so providing a `label` is RECOMMENDED
+- Side `label` is used for display; if absent, renderers MUST derive a fallback from the `name` by replacing hyphens with spaces and capitalizing each word (`disclosing-parties` → "Disclosing Parties") — no pluralization or other language-dependent transformation is applied, so providing a `label` is RECOMMENDED
 - Party `label` is used for display; if absent, renderers MUST fall back to `legal_name`
 - Where an implementation generates signature blocks (§2.2), party `legal_name` MUST appear on them
 - `{{party: <party-name>}}` resolves against party `name` and renders `label`, falling back to `legal_name`
@@ -424,7 +424,7 @@ attachments:
 
 ### 3.10 Placeholders in Frontmatter
 
-Frontmatter value fields MAY use the `{{placeholder:}}` directive (§10.7) to mark unfilled values in template and draft documents. This reuses the placeholder mechanism unchanged — same identifiers, types, and rendering — rather than introducing a separate "draft" concept.
+Frontmatter value fields MAY use the `{{placeholder:}}` directive (§10.7) to mark unfilled values. The document is then a draft (§15.1).
 
 ```yaml
 sides:
@@ -440,12 +440,12 @@ effective_date: "{{placeholder: effective-date, type=date}}"
 
 **Rules:**
 
-- A placeholder in frontmatter MUST stand in a value in single or double quotation marks, because YAML gives `{` and `: ` a meaning of their own. In any other value it is an Error (`placeholder-in-structural-field`, §16.5)
+- A placeholder in frontmatter MUST stand in a value in single or double quotation marks, because YAML gives `{` and `: ` a meaning of their own. Without them, the frontmatter usually cannot be read, and `frontmatter-invalid-yaml` is the only Error (§3.1). Where it can still be read, as in a block text (`|`), the Error is `placeholder-in-structural-field` (§16.5)
 - Placeholders MAY appear in **value** fields (for example `title`, `legal_name`, `address`, `identification_number`, `effective_date`, `governing_law`). A representative's `name` and `title` (§3.5) are display values, not identifiers, and MAY hold placeholders
 - Placeholders MUST NOT appear in **identifier** or **structural** fields — any side or party `name` (these must satisfy the identifier format; a party `name` is additionally referenced by `{{party:}}`), party `type`, `document_type`, `legaldown`, the `sides`/`parties` array structure, or anywhere inside `questions` (§15.2) — nor in fields with a format of their own that a filled-in value could break: file paths (`attachments[].file`, `amends.file`, `supersedes.file`, `translations` values), attachment `id` and `when`, language codes (`language`, `authoritative`, `translations` keys), and `field_types`
 - Type-specific placeholders follow §10.7 (for example `"{{placeholder: effective-date, type=date}}"`)
 - In a date field (`effective_date`, `adoption_date`, a party's `date_of_birth`), a placeholder MUST be the field's entire value and MUST have effective type `date` — written inline, or declared as a `date` question (§15.2) — so that whatever fills it is a valid date
-- A required field whose value is a placeholder satisfies that field's presence requirement; the document is treated as a template or draft with unfilled values
+- A required field whose value is a placeholder satisfies that field's presence requirement
 - A placeholder id used in both frontmatter and body refers to the same logical blank (§10.7)
 - Renderers render frontmatter placeholders as a visible blank, consistent with §13.5 (for example `[_____]`, or `[TBD: id]` when no visual blank is available)
 
@@ -481,7 +481,7 @@ LegalDown uses Markdown heading syntax to define legal document hierarchy:
 Heading text MUST be plain text. Backslash escapes, character references such as `&amp;`, and comments (§8.6) are allowed. Heading text MUST NOT contain:
 
 - Hardcoded numbering ("1.", "1.1", "Article I"), which draws the Warning `heading-hardcoded-number` (§16.2)
-- Directives of any kind (`{{ref:}}`, `{{placeholder:}}`, etc.), or Markdown formatting: emphasis, code spans, links, images, or raw HTML. Each such heading is an Error (`heading-not-plain`, §16.2), which for raw HTML replaces the `raw-html` Warning
+- Directives of any kind (`{{ref:}}`, `{{placeholder:}}`, etc.), or Markdown formatting: emphasis, code spans, links, images, or raw HTML. Each such heading is an Error (`heading-not-plain`, §16.2), which for raw HTML replaces the Warning `raw-html`
 
 A line break in a Setext heading (§4.1) is rendered as a space.
 
@@ -520,12 +520,11 @@ Any heading MAY include an explicit identifier:
 
 **Rules for identifiers:**
 
-- Specified using `{#identifier}` syntax placed immediately after heading text, separated by one or more spaces or tabs
+- Specified using `{#identifier}` syntax placed at the end of the heading text, usually after a space
 - In a template, the marker MAY also carry a condition — `{#identifier when=...}`, or `{when=...}` alone — per the marker grammar of §15.3
 - MUST be unique within the document, except between alternatives in a template (§15.4)
 - MUST contain only lowercase ASCII letters (`a-z`), ASCII digits (`0-9`), and hyphens (`-`)
 - MUST start with a lowercase ASCII letter
-- MUST NOT contain characters outside `a-z`, `0-9`, and `-`
 
 A marker with a badly formed identifier, such as `{#Late Fees}`, is still a marker. This holds for text from an unescaped `{#` to the next `}` wherever a marker with a valid identifier would be recognized (§11.4, §15.3), unless the text holds `when=` or a second `#`, for which §15.3 applies. The marker draws `anchor-format` (§16.2) and is not printed. It gives no identifier, so a heading receives an automatic one (§5.3), made without the marker.
 
@@ -604,7 +603,7 @@ All LegalDown identifiers share one format (§5.2) but live in separate **namesp
 
 **Rules:**
 
-- Section identifiers, item and paragraph anchors (§5.7), and attachment ids share the anchor namespace because all are link targets in rendered output; collisions are Errors (§16.2, §16.10). In a template, uniqueness in the anchor and definition namespaces applies only between declarations that can appear together (§15.4). Within the shared namespace, the directives remain type-specific: `{{ref:}}` MUST resolve only against section identifiers and item/paragraph anchors, and `{{attach:}}` only against attachment ids. A `{{ref:}}` whose target is an attachment id is a broken reference (§13.3); the validator SHOULD suggest `{{attach:}}` in its diagnostic message
+- Section identifiers, item and paragraph anchors (§5.7), and attachment ids share the anchor namespace because all are link targets in rendered output; collisions are Errors (§16.2, §16.10). In a template, uniqueness in the anchor and definition namespaces applies only between declarations that can appear together (§15.4). Within the shared namespace, the directives remain type-specific: `{{ref:}}` MUST resolve only against section identifiers and item/paragraph anchors, and `{{attach:}}` only against attachment ids. A `{{ref:}}` whose target is an attachment id is an Error (`ref-targets-attachment`, §16.3) and renders as `[BROKEN REF: id]`
 - Definition identifiers are unique **among definitions only**. A definition identifier MAY equal a section identifier — this is common and benign (a "Services" section and a defined term "Services" both auto-generate `services`) and is not a collision
 - Placeholder ids form their own namespace; a placeholder id MAY coincide with any other identifier without relation. Repeated use of the same placeholder id denotes the same logical blank (§10.7)
 - Side names, party names, and field type names are frontmatter namespaces with their own uniqueness rules (§3.3, §3.4, §3.2); they are unrelated to body identifiers
@@ -663,7 +662,7 @@ The payment schedule in Article {{ref: payment-schedule}} applies from the Effec
 
 **Rules:**
 
-- The identifier MUST be a section identifier or an item/paragraph anchor (§5.7). `{{ref:}}` resolves against those members of the anchor namespace (§5.6); attachments are referenced with `{{attach:}}` (§6.4). A `{{ref:}}` targeting an attachment id is a broken reference, and validators SHOULD suggest `{{attach:}}` in the diagnostic message
+- The identifier MUST be a section identifier or an item/paragraph anchor (§5.7). `{{ref:}}` resolves against those members of the anchor namespace (§5.6); attachments are referenced with `{{attach:}}` (§6.4).
 
 > **Note:** The word before a reference ("Section", "Article", "Clause") is ordinary body text chosen by the author, while the number comes from the render-time numbering scheme (§13.1). Changing the scheme can make the author's word read unconventionally — e.g., "Section I.A" under the legal outline scheme, where "Article I.A" is customary. Authors SHOULD choose wording compatible with the schemes the document will render under; a style-template-supplied reference label is a Roadmap candidate (§19).
 
@@ -695,7 +694,7 @@ Technical requirements per {{attach: schedule-c}} shall apply.
 - Resolves to the attachment `title` from frontmatter; the optional `label` parameter (plain text, §11.3 value rules) overrides the displayed text — useful mid-sentence, where the full title reads awkwardly
 - Creates a hyperlink to the attachment in formats that support linking
 - For LegalDown attachments — links to the rendered attachment section
-- For non-LegalDown attachments — links to the external file
+- For non-LegalDown attachments — links to the place of the attachment in the output (§13.8), or to the file
 - If the id is not found, insert `[UNKNOWN ATTACHMENT: id]` in output and emit a validation error
 
 ---
@@ -753,7 +752,7 @@ A quoted span is delimited by one of the pairs below. The set is fixed: it does 
 
 - The closing mark is the mark that the directive follows. The opening mark is the nearest one before it, on the same line and in the same table cell, that the table allows for this closing mark. In `„Fees” or ”Costs” {{def:}}`, the term is `Costs`
 - A mark counts only in text that phase 4 of §11.4 leaves as ordinary text: not in a directive, code span, comment, HTML tag, autolink, or link destination or title, and not when written with a backslash (`\"`) or as a character reference (`&quot;`)
-- The directive has no quoted span (`def-no-quoted-span`, §16.4) if there is no opening mark, if only whitespace stands between the marks, if the opening mark is `"` or `”` and directly follows a letter, a digit, or one of `.`, `,`, `!`, `?`, `)`, or if the text between them holds an odd number of the double marks `"`, `“`, `”`, `„`, `«`, `»`. The last two show that marks were nested or mixed, so that the term would be wrong: `"Company "Alpha" Ltd." {{def: company}}` would define `Ltd.`, and in `the "Fees" and the „Services" {{def: services}}`, the nearest `"` belongs to `"Fees"`. For quotation marks inside a term, use another pair, as in `« Contrat “Alpha” »`; write a single mark, such as an inch mark, with a backslash. The diagnostic SHOULD name nested or mixed marks as a likely cause
+- The directive has no quoted span (`def-no-quoted-span`, §16.4) if there is no opening mark, if only whitespace stands between the marks, if the opening mark is `"` or `”` and directly follows any character other than whitespace, `(`, `[`, `/`, `-`, `–`, `—`, `'`, `’`, `*`, or `_`, or if the text between them holds an odd number of the double marks `"`, `“`, `”`, `„`, `«`, `»`. The last two show that marks were nested or mixed, so that the term would be wrong: `"Company "Alpha" Ltd." {{def: company}}` would define `Ltd.`, and in `the "Fees" and the „Services" {{def: services}}`, the nearest `"` belongs to `"Fees"`. For quotation marks inside a term, use another pair, as in `« Contrat “Alpha” »`; write a single `"`, such as an inch mark, as `\"`. The diagnostic SHOULD name nested or mixed marks as a likely cause
 - Double-quote forms are RECOMMENDED. Single-quote forms are accepted, but because the right single quotation mark (U+2019) also serves as an apostrophe, the wrong mark may be taken, as in `‘Fees’ and clients’ {{def:}}`; validators MUST emit a Warning (`def-single-quote-ambiguous`, §16.4) for a term in single marks that holds `‘` or `’`.
 
 **Identifiers:**
@@ -798,8 +797,7 @@ In the last example, the defined term is "Services" but the label `Hosted Servic
 
 - The `label` parameter is OPTIONAL
 - When `label` is present, renderers MUST display the label text instead of the defined term
-- The label value follows the value rules in §11.3: unquoted, it MUST NOT contain commas or closing braces (`}}`); the quoted form MAY contain both (e.g., `label="Services, as amended"`)
-- The `label` value is plain text — it MUST NOT contain Markdown formatting or nested directives
+- The `label` value is plain text and follows §11.3 (e.g., `label="Services, as amended"`)
 
 **Rendering:**
 
@@ -878,7 +876,7 @@ Termination shall proceed as follows:
 **Rules:**
 
 - Lists SHOULD have a blank line before and after
-- Nested lists are supported with consistent indentation (2 or 4 spaces)
+- A nested list is indented to the start of the text of the item around it: two spaces under `- `, three under `1. `, four under `10. `
 - Renderers SHOULD convert unordered lists to legal enumeration — (a), (b), (c); (i), (ii), (iii) — and MAY apply the same enumeration to ordered lists, per §13.2; ordered-list numbers in source are never authoritative (items are renumbered at render time). Lists inside block quotes are an exception to both: they are reproduced as written (§8.4)
 
 **Accidental lists.** CommonMark reads a line that begins with a number and `.` or `)`, or with `-`, `+`, or `*`, followed by a space, as a list item. A paragraph that begins with a date written as `31. prosince 2026` is therefore a list, and because its number is replaced at render time, the date changes. Write such a date as a directive (`{{date: 2026-12-31}}`, §10.2), or escape the character that makes the line a list item: `31\. prosince 2026`, `\- 5 %`. Validators MUST emit a Warning (`list-suspicious`, §16.2) for a list outside block quotes in each of these cases:
@@ -907,7 +905,7 @@ Renderers SHOULD apply appropriate legal enumeration at each nesting level based
 
 ### 8.4 Block Quotes
 
-Block quotes are used for recitals, WHEREAS clauses, preambles, and quoted text. In templates, a block quote whose first line is `[!DRAFTING]` is a drafting note (§15.6).
+Block quotes are used for recitals, WHEREAS clauses, preambles, and quoted text. In a template or draft, a block quote whose first line is `[!DRAFTING]` is a drafting note (§15.6).
 
 ```markdown
 > WHEREAS, Provider possesses expertise in software development services; and
@@ -934,7 +932,7 @@ Section 9 of the Original Agreement reads:
 
 ### 8.5 Horizontal Rules
 
-Horizontal rules (`---`) MAY be used to visually separate major document divisions such as between the main agreement and schedules.
+Horizontal rules (`---`, with a blank line before them, since directly under text they turn it into a heading) MAY be used to visually separate major document divisions such as between the main agreement and schedules.
 
 ### 8.6 Comments
 
@@ -952,13 +950,13 @@ Close every comment, and write no text after a comment on a line that begins wit
 - An HTML block that begins with `<!--` holds a comment that is not closed within the block. An unclosed `<!-- TODO` would remove everything after it
 - A heading, paragraph, or table cell holds an unescaped `<!--`, outside a code span or directive, that no `-->` closes within that heading, paragraph, or cell. In `The cap is five million. <!-- too low?`, the note would be printed
 
-Write a comment on lines of its own, or after the text it concerns: `The fee is due in advance. <!-- reviewed -->`. A literal `<!--` is written `\<!--`.
+Write a comment on lines of its own between paragraphs, or after the text it concerns: `The fee is due in advance. <!-- reviewed -->`. A literal `<!--` is written `\<!--`.
 
 ### 8.7 Inherited CommonMark Features
 
 Because LegalDown is based on CommonMark (§1.3), documents may contain constructs to which this specification assigns no legal-drafting semantics. They are handled as follows:
 
-- **Raw HTML** (inline or block), other than comments (§8.6): ignored for rendered output by default — renderers MUST NOT emit it into output — and a validation Warning is emitted. An HTML block is ignored as a whole, including any text in it: a clause on the lines directly between `<div>` and `</div>` is not rendered. Of inline HTML only the tags are ignored, and the text between them is rendered. Implementations MAY support the extended-table exception of §9.2 as a documented extension. The Warning fires whenever raw HTML is present, whether or not an extension processes it: it reports that the construct does not render portably, which remains true for every implementation that lacks the extension
+- **Raw HTML** (inline or block), other than comments (§8.6): has no effect. Renderers MUST print it as plain text, exactly as written but without comments, and validators MUST emit a Warning (`raw-html`, §16.2). So nothing is lost where a drafter writes a blank as `<Client name>`, which Markdown reads as a tag; the tag itself is probably a mistake, and a literal `<` is best written `\<`. An HTML block, such as the lines from `<div>` to the next blank line, is printed as one piece of text, and neither Markdown nor directives in it are recognized. Text between two inline tags is ordinary text. An implementation that supports the extended tables of §9.2 renders those elements instead; the Warning remains, because other implementations do not
 - **Links** (`[text](url)` and autolinks, `<https://example.com>`): the address MUST begin with `https:`, `http:`, `mailto:`, or `tel:`, in any letter case; an autolink MAY also be an e-mail address. The address is read as CommonMark does, after backslash escapes and character references. Renderers MUST render such links as hyperlinks in formats that support linking. For any other address, such as `javascript:…`, `//host/page`, or `terms.html`, they MUST print only the text, and validators MUST emit a Warning (`link-address-invalid`, §16.2); refer to other parts of the document with `{{ref:}}` and `{{attach:}}`. This keeps a document from running code or opening files on the reader's computer. In print-oriented output, style templates MAY additionally print the address of a hyperlink (e.g., in parentheses or a note). A bare URL without angle brackets is plain text, as in CommonMark.
 - **Link reference definitions** (`[label]: destination`, possibly spread over several lines): an Error (`link-definition`, §16.2). CommonMark leaves a definition out of the output, so a line such as `[Note]: TBC`, meant as text, would disappear without notice. Write links inline, as `[text](url)`, and escape the bracket where the line is text: `\[Note]: TBC`. A line such as `[Note]: see the annex` is ordinary text, because what follows the colon is not a destination
 - **Images** (`![alt](path)`): valid. The path follows the file-reference rules of §2.3; the image is rendered where the output format supports images and replaced by its alt text where it does not, or by `[NOT PROCESSED: image path]` where there is no alt text. A renderer that cannot load the file prints the same and emits the Warning `content-not-rendered` (§16.9). A missing image file is an Error (`image-file-missing`, §16.2), checked at the Full level (§17.4)
@@ -992,7 +990,7 @@ LegalDown supports GFM tables (§1.3) for pricing schedules, comparison matrices
 Standard Markdown tables do not support merged cells or complex formatting. For complex tables, implementations MAY:
 
 - Support extended table syntax as a documented extension
-- Allow raw HTML `<table>` elements within LegalDown
+- Render raw HTML `<table>` elements (§8.7)
 - Support inclusion of tables from external files via `{{include:}}`
 
 ---
@@ -1007,7 +1005,7 @@ The **active locale** used for formatting (date order, decimal and grouping sepa
 
 **Language of formatted values.** Month names, unit names, and every other word a renderer adds to a value MUST be in the document's `language`, when it is declared (§3.2). The locale chooses only the region and the format within that language, for example American or British date order in an English document. A renderer that is given a locale in another language MUST NOT use it: it warns the user and formats the value for the document's `language`. A renderer that does not support the document's `language` MUST NOT fall back to another language. It renders values in their canonical form — a date as `2026-06-01`, an amount as `10000 EUR`, a duration as `30 D` — and warns the user. These warnings concern the renderer and its settings, not the document, so they have no rule id.
 
-All field specs MAY include an optional `note` parameter to provide a plain-text explanation of the value for automation or machine-processing purposes. The `note` value MUST NOT affect rendered output. It follows the value rules in §11.3: unquoted, it MUST NOT contain commas or closing braces (`}}`); the quoted form MAY contain both.
+All field specs MAY include an optional `note` parameter to provide a plain-text explanation of the value for automation or machine-processing purposes. The `note` value MUST NOT affect rendered output. It is plain text and follows §11.3.
 
 The LegalDown source file is itself the canonical machine-readable representation of a document — the raw values of all field specs (and their `note` annotations) are always available by parsing the source. LegalDown defines no export or interchange format.
 
@@ -1062,10 +1060,10 @@ The monthly fee is {{money: 500, currency=EUR, note=Base monthly service fee}}.
 
 **Rules:**
 
-- The amount MUST be a non-negative numeric value (integer or decimal, using period `.` as the decimal separator); negative amounts are invalid — express reductions, credits, or deductions in the surrounding prose
+- The amount MUST be a non-negative number, written as digits, optionally followed by `.` and more digits (`10000`, `10000.50`); negative amounts are invalid — express reductions, credits, or deductions in the surrounding prose
 - The amount MUST NOT include grouping separators, currency symbols, or whitespace
 - Renderers MUST NOT round, truncate, or otherwise alter the numeric value. Display formatting — separators, currency symbol, and padding to the currency's conventional minor units (e.g., "10000" → "$10,000.00") — follows the active locale and style template settings per the formatting rule below
-- The optional `currency` parameter specifies the currency using an ISO 4217 three-letter code (e.g., `USD`, `EUR`, `CZK`, `GBP`)
+- The optional `currency` parameter specifies the currency using an ISO 4217 three-letter code in capitals (e.g., `USD`, `EUR`, `CZK`, `GBP`)
 - If `currency` is omitted, validators MUST emit a Warning (`money-missing-currency`), and renderers MUST render the amount alone. A style template or renderer configuration MUST NOT supply a currency, because the same source would then state different debts under different styles. LegalDown defines no default currency: it is specified per `{{money:}}` directive
 - If `currency` is not a recognized ISO 4217 code, validators MUST emit a Warning (`money-unknown-currency`), and renderers MUST render the amount followed by the code as written (e.g., "5,000 XBT"), without padding to minor units. The amount is never replaced by a failure marker
 - Renderers MUST format the amount according to the active locale or style template settings (e.g., "$10,000.00", "USD 10,000.00", "€500.00")
@@ -1098,7 +1096,7 @@ Notices under this Agreement shall be delivered to {{party: beta-industries}}.
 - The `party-name` value MUST be a non-empty string matching the identifier format `[a-z][a-z0-9-]*` (a lowercase ASCII letter followed by zero or more lowercase ASCII letters, digits, or hyphens)
 - The directive MUST resolve against a party `name` in the frontmatter `sides[].parties[]` arrays
 - The optional `label` parameter specifies display text for rendering; if omitted, the renderer MUST use the party's `label` and fall back to `legal_name`
-- The `label` value is plain text — it MUST NOT contain Markdown formatting or nested directives; per §11.3, the unquoted form MUST NOT contain commas or closing braces (`}}`), while the quoted form MAY (e.g., `label="Smith, Jones & Co."`)
+- The `label` value is plain text and follows §11.3 (e.g., `label="Smith, Jones & Co."`)
 - Renderers MUST format the resolved party reference according to the active locale or style template settings
 
 ### 10.5 Duration Directive
@@ -1128,11 +1126,11 @@ The service level response time shall not exceed {{duration: 4, unit=H, note=Cri
 
 **Rules:**
 
-- The `value` MUST be a positive numeric value (integer or decimal, using period `.` as the decimal separator); zero and negative values are not allowed
+- The `value` MUST be a positive number in the form of an amount (§10.3); zero and negative values are not allowed
 - With the units `MO` and `Y`, the value MUST be a whole number written without a decimal point. Months and years differ in length, so half a month is not a definite period. Write one and a half years as `{{duration: 18, unit=MO}}`
 - `D` means calendar days. For business days, write the period as text ("ten business days"), and define the term
 - Renderers MUST NOT convert a duration to another unit or change its value: 30 days is not 1 month, and 24 hours is not 1 day
-- The `unit` parameter is REQUIRED and MUST be one of: `S`, `MIN`, `H`, `D`, `W`, `MO`, `Y`. The bare unit `M` is deliberately not defined — in ISO 8601 it denotes months while earlier drafts used it for minutes; validators MUST reject it with a diagnostic suggesting `MIN` (minutes) or `MO` (months)
+- The `unit` parameter is REQUIRED and MUST be one of: `S`, `MIN`, `H`, `D`, `W`, `MO`, `Y`. The bare unit `M` is deliberately not defined — in ISO 8601 it can denote months or minutes; validators MUST reject it with a diagnostic suggesting `MIN` (minutes) or `MO` (months)
 - Renderers MUST format the duration according to the active locale or style template settings (e.g., "12 months", "30 days", "4 hours", "1 year")
 
 ### 10.6 Custom Field Directive
@@ -1214,7 +1212,7 @@ Governed by the laws of {{placeholder: governing-jurisdiction}}.
 - Multiple occurrences using the same `placeholder-id` refer to the same logical blank
 - Placeholder ids form their own namespace (§5.6) — a `placeholder-id` MAY coincide with a section, attachment, or definition identifier without any relation between them
 - All occurrences of the same `placeholder-id` MUST use the same effective `type`
-- When the same `placeholder-id` appears multiple times with type-specific parameters, those parameters SHOULD remain consistent across occurrences; validators MAY emit a warning when they differ. The occurrences that fix a `currency` (for `type=money`) or a `unit` (for `type=duration`) MUST all fix the same one — the same logical blank cannot hold two currencies or units — and a conflict is an Error (`placeholder-type-inconsistent`)
+- The occurrences of a `placeholder-id` that fix a `currency` (for `type=money`) or a `unit` (for `type=duration`) MUST all fix the same one, because one blank cannot hold two currencies or units; a conflict is an Error (`placeholder-type-inconsistent`)
 
 ### 10.8 Side Directive
 
@@ -1331,11 +1329,12 @@ Quoting exists to carry characters that are otherwise directive syntax:
 - A **quoted** value MAY contain commas, the sequence `}}`, `=`, and leading or trailing spaces (all preserved exactly); it MUST NOT contain a line break
 - Within a quoted value, `\"` denotes a literal double quote and `\\` denotes a literal backslash; the `escape` alternative is matched preferentially over `quoted-char`. A backslash followed by any other character is not an escape sequence — it is an ordinary `quoted-char` and is preserved as written (e.g., `{{field: "C:\Users\doe", type=path}}` is valid, and the value is `C:\Users\doe`)
 - A quoted value MUST be terminated by a closing `"` on the same line, followed only by optional whitespace and then `,` or `}}`; anything else makes the directive malformed (§16.2)
+- A `label` or `note` is plain text: renderers print a `label` character for character, and `*` or `_` in it is not formatting. Neither may contain a directive; `{{` followed by a name and `:` in it is an Error (`note-invalid`, §16.5)
 - Only the straight double quote (U+0022) delimits quoted values. Typographic quotation marks (`“ ” „ « »` etc.) are ordinary value characters — validators MUST emit a Warning when an unquoted value begins with one, since it usually means an editor auto-curled an intended quote
 
 ### 11.4 Recognition Contexts and Escaping
 
-Directives are recognized in body text — paragraphs, list items, table cells, and block quotes — and in frontmatter only as specified in §3.10. In a heading (§4.2), an unescaped `{{` followed by a directive name and `:` is the Error `heading-not-plain` (§16.2), whether or not the directive is complete or known. No other rule about directives applies to it, and like a malformed directive (below) it has no effect and is shown as `[INVALID DIRECTIVE: name]`.
+Directives are recognized in body text — paragraphs, list items, table cells, and block quotes — and in frontmatter only as specified in §3.10. In a heading (§4.2), an unescaped `{{` followed by a directive name and `:` is the Error `heading-not-plain` (§16.2), whether or not the directive is complete or known. No other rule about directives applies to it, and it has the effect and the extent of a malformed directive (below).
 
 Directives are **not** recognized inside:
 
@@ -1354,14 +1353,21 @@ In those contexts, directive-like text is literal text. In the contexts of the l
 2. **Blocks.** The body is divided into blocks — headings, paragraphs, lists, block quotes, tables, code blocks, HTML blocks — as CommonMark and the GFM table extension define. Directives and markers are ordinary text in this phase: they never change which block a line belongs to.
 3. **Table cells.** A table row is divided into cells at every `|` that is not directly preceded by a backslash, even inside a directive or a code span. In each resulting cell, every `\|` is then replaced by `|` before anything else in the cell is read, so in a table `{{field: "a\|b", type=code}}` has the value `a|b`. A backslash directly before a `|` always escapes it, however many backslashes precede it: `\\|` does not end a cell.
 4. **Inline scan.** The text of each heading, paragraph, and table cell is read from left to right as CommonMark defines, with one addition: an unescaped `{{` followed by a directive name and `:` begins a directive. Among backslash escapes, code spans, HTML comments and tags, autolinks, and directives, **whichever starts first wins**, and the text it covers is not read again, so it can neither open nor close another construct. In ``{{field: a`b, type=code}} and `c` ``, the first backtick belongs to the directive and only `c` is a code span; in `` `{{ref: x}}` `` there is no directive. A backtick that opens no code span, because no matching backtick follows, is ordinary text. The destination and title of a link or image are found where CommonMark finds them, directly after the `]` that closes the link text, and directive-like text there counts as the characters it is written with. So `[rules](<https://example.com/{{ref: scope}}>)` is a link whose destination holds no directive, while `[rules](https://example.com/{{ref: scope}})` is not a link at all, because a destination without angle brackets cannot hold a space; its directive is recognized.
-5. **Markers.** An anchor or condition marker (§5.2, §5.7, §15.3) is recognized at the end of its heading, list item, or paragraph, in text that phase 4 left as ordinary text. Comments after it are ignored, as in `The fee is fixed. {#fee} <!-- agreed -->`.
+5. **Markers.** An anchor or condition marker (§5.2, §5.7, §15.3) is recognized at the end of its heading or paragraph (in a list item, of the item's first paragraph, §5.7), with or without a space before it, in text that phase 4 left as ordinary text. Comments after it are ignored, as in `The fee is fixed. {#fee} <!-- agreed -->`.
 6. **Remaining inline constructs** — emphasis and character references — are resolved as CommonMark defines. For the emphasis rules, a directive counts as the characters it is written with, so it begins with the punctuation character `{` and ends with `}`.
 
 A character reference never forms part of a directive or marker: `&#123;&#123;` is literal text.
 
 **Escaping a literal `{{`:** LegalDown inherits CommonMark backslash escapes for punctuation, so escaping the first brace (`\{`) prevents the sequence from forming a directive opener — `\{{ref: x}}` renders as the literal text `{{ref: x}}`.
 
-**Opener commitment:** In a recognized context, an unescaped `{{` immediately followed by a `name` and `:` begins a directive; if the directive cannot be completed according to the grammar on the same line (in a table, within the same cell), or its quoted value is not terminated, it is malformed — a validation Error (§16.2). A malformed directive extends to the end of its line (in a table, of its cell), but not over a marker (§5.2, §5.7, §15.3) that ends its heading, paragraph, or list item. It has no effect: it declares or uses nothing. A renderer shows `[INVALID DIRECTIVE: name]` in place of the whole extent. The same holds for a directive that repeats a parameter (`directive-duplicate-param`, §16.2). An unescaped `{{` **not** followed by a `name` and `:` is literal text; validators MUST emit a Warning, since stray double braces usually indicate a typo.
+**Opener commitment:** In a recognized context, an unescaped `{{` immediately followed by a `name` and `:` begins a directive. The directive is **malformed**, which is an Error (`directive-malformed`, §16.2), if either:
+
+- it cannot be completed according to the grammar (§11.2) on the same line (in a table, within the same cell), for example because a quoted value is not terminated. It then extends to the end of the line or cell, but not over a marker (§5.2, §5.7, §15.3) that ends its heading, paragraph, or list item; or
+- it is complete, but has a positional value after another value or parameter, usually because of an unquoted comma, as in `{{term: services, label=Services, as amended}}`; or it repeats a parameter, for which the Error is `directive-duplicate-param`. It then ends at its `}}`.
+
+A malformed directive has no effect. It declares and uses nothing, no other rule about directives applies to it, and renderers MUST show `[INVALID DIRECTIVE: name]` in place of its whole extent. The rest of the document is checked as if the directive were not there: a term that it was to define is undefined.
+
+An unescaped `{{` **not** followed by a `name` and `:` is literal text; validators MUST emit a Warning, since stray double braces usually indicate a typo.
 
 ### 11.5 General Directive Rules
 
@@ -1503,7 +1509,7 @@ Style templates MAY define different sequences per level (§13.7). This behavior
 
 This section does not apply to lists inside block quotes, which are reproduced as written (§8.4).
 
-**Ordered lists.** Renderers MUST renumber ordered list items sequentially at render time — the numbers written in source are not authoritative, consistent with §1.2. By default they keep Arabic numbers (1., 2., 3.); a style template MAY apply the enumeration of unordered lists to them.
+**Ordered lists.** Renderers MUST number the items of every ordered list 1, 2, 3, … at render time, whatever numbers the source holds (§1.2): a list written `3.`, `4.` is printed 1., 2. By default they keep Arabic numbers (1., 2., 3.); a style template MAY apply the enumeration of unordered lists to them.
 
 **Paragraph numbering.** A style template MAY number the top-level paragraphs within each section, either as 5.1, 5.2, … or as (1), (2), …. Paragraph numbering is off by default. Together with item and paragraph anchors (§5.7), it lets `{{ref:}}` target untitled numbered provisions ("čl. 5 odst. 2" style) without fake headings.
 
@@ -1758,7 +1764,7 @@ Other violations are Errors; the per-rule severities are defined in §16.7.
 
 ### 15.1 Overview
 
-A **template** is a LegalDown document that is filled in and tailored to produce other documents. v0.1 templates could hold fillable blanks (`{{placeholder:}}`, §10.7). This section adds the rest of what templates need:
+A **template** is a LegalDown document that is filled in and tailored to produce other documents. Besides fillable blanks (`{{placeholder:}}`, §10.7), templates use:
 
 - **Questions** (§15.2) — frontmatter declarations of what the person filling the template is asked
 - **Conditions** (§15.3–§15.4) — sections, list items, paragraphs, included fragments, and attachments that are present only for certain answers
@@ -1876,7 +1882,7 @@ The identifier MUST be a declared decision question (§15.2). The `:v` form MUST
 | Unit | Marker position | Included or removed together |
 |---|---|---|
 | Section | After the heading text (§5.2) | The heading and the whole section — all content and subsections up to the next heading of the same or a higher level in the same file, or the end of that file (see Presence below) |
-| List item | End of the item's first paragraph (§5.7) | The item, including its nested blocks |
+| List item | End of the item's first paragraph (§5.7), also in the preamble | The item, including its nested blocks |
 | Paragraph | End of a top-level paragraph (§5.7) or a preamble paragraph | The paragraph |
 | Include | End of the paragraph of an `{{include:}}` (§12.2) | The whole included fragment |
 | Attachment | A `when` field on the entry in `attachments` (§3.9), holding a condition as a YAML string — quoted when it begins with `!`, which YAML otherwise reads as a tag: `when: "!schedule"` | The attachment |
@@ -1979,7 +1985,7 @@ HTML comments (§8.6) keep their role: notes to whoever edits the source, never 
 
 #### 15.7.1 Answers Set
 
-An answers set is a YAML or JSON map from question id to answer. It is read like frontmatter (§3.1), and the `---` lines MAY be left out: values are used as written, a question without a value has no answer, and tags, anchors, aliases, and repeated keys are not allowed. JSON is read in the same way, so that the number `48000.00` keeps its zeros. A file that breaks these rules is an Error (`answer-invalid`, §16.12), and nothing is assembled.
+An answers set is a YAML or JSON map from question id to answer. It is read like the content of frontmatter (§3.1), and a first line `---` and a last line `---` or `...` are ignored: values are used as written, a question without a value has no answer, and tags, anchors, aliases, and repeated keys are not allowed. JSON is read in the same way, so that the number `48000.00` keeps its zeros. A file that breaks these rules is an Error (`answer-invalid`, §16.12), and nothing is assembled.
 
 ```yaml
 fee: "48000.00"
@@ -1998,7 +2004,7 @@ effective-date: 2026-10-01
 | `boolean` | `true` or `false`, in lower case |
 | `choice` | One of the question's declared value ids |
 
-A `default` in a question declaration takes the same form. Answers keyed by an id that is neither a declared question nor a placeholder id in the template, its include fragments, or its attachment files are reported (`answer-unknown`, §16.12) and ignored. Apart from `text`, every answer is language-neutral, so one answers set serves every language version of a template (§14).
+A `default` in a question declaration takes the same form. Answers keyed by an id that is neither a declared question nor a placeholder id in the template, its include fragments, or its attachment files are reported (`answer-unknown`, §16.12) and ignored. One answers set serves every language version of a template (§14). A `text` answer is inserted as given into each of them, so it suits names, addresses, and numbers, and not text that has to be translated.
 
 #### 15.7.2 Procedure
 
@@ -2097,7 +2103,7 @@ A renderer asked to render a template **with** an answers set assembles it first
 - Drafting notes SHOULD be rendered in a visually distinct style (§15.6)
 - Placeholders render as defined in §13.5; renderers MAY display the question's `prompt`
 - Numbering is implementation-defined; alternatives that share an identifier SHOULD share a number
-- A `{{choose:}}` that violates §15.5 renders as `[INVALID CHOICE: question-id]`, or `[INVALID CHOICE]` when the question id cannot be determined, and the validation Error is reported
+- A `{{choose:}}` that is not malformed (§11.4) but violates §15.5 renders as `[INVALID CHOICE: question-id]`, or `[INVALID CHOICE]` when the question id cannot be determined, and the validation Error is reported
 
 A renderer MUST NOT resolve conditions or `{{choose:}}` without an answers set, and MUST NOT silently omit conditional content (§17.5).
 
@@ -2142,8 +2148,8 @@ Validators MUST categorize issues at three levels:
 | `anchor-lossy-slug` | Auto-generated identifier lost non-transliterable letters or digits (§5.3 — explicit identifier recommended) | Warning |
 | `anchor-format` | Section identifiers, item and paragraph anchors, definition identifiers, and attachment ids follow the identifier format (§5.2) | Error |
 | `heading-hardcoded-number` | Headings do not contain hardcoded numbering | Warning |
-| `directive-malformed` | Directives are well-formed per the §11.2 grammar (including quoted-value termination and escapes, §11.3) | Error |
-| `directive-duplicate-param` | Directive contains the same named parameter more than once | Error |
+| `directive-malformed` | Directives follow the grammar and the rules on positional values of §11.2, including quoted-value termination and escapes (§11.3); others render as `[INVALID DIRECTIVE: name]` (§11.4) | Error |
+| `directive-duplicate-param` | No directive contains the same named parameter more than once; such a directive renders as `[INVALID DIRECTIVE: name]` (§11.4) | Error |
 | `directive-unknown` | Directive name is defined by this specification (unknown names render as `[UNKNOWN DIRECTIVE: name]`; Warning instead under §11.5's permissive mode or a newer declared `legaldown` version) | Error |
 | `directive-unknown-param` | Named parameter not defined for the directive (ignored for rendering) | Warning |
 | `brace-stray` | Unescaped `{{` in body or heading text that is not followed by a directive name and `:`, or a directive in an autolink or a link or image destination or title, where it is not recognized (§11.4) | Warning |
@@ -2162,7 +2168,7 @@ Validators MUST categorize issues at three levels:
 
 | ID | Check | Level |
 |---|---|---|
-| `ref-broken` | All `{{ref: id}}` point to existing sections | Error |
+| `ref-broken` | Every `{{ref: id}}` names a section, item, or paragraph anchor that exists; an attachment id is reported by `ref-targets-attachment` only | Error |
 | `ref-targets-attachment` | `{{ref: id}}` targets an attachment id — attachments are referenced with `{{attach:}}` (§5.6) | Error |
 | `ref-not-enumerated` | `{{ref: id}}` targets a paragraph that the active style template does not number (§13.3; depends on the style template, so it is evaluated from the Rendering level, §17.3) | Error |
 | `ref-ambiguous` | The rendered designation of a `{{ref: id}}` is also that of another section, numbered paragraph, or list item (§13.3; depends on the style template, so it is evaluated from the Rendering level, §17.3). In a template, it is checked after assembly | Warning |
@@ -2205,7 +2211,7 @@ Validators MUST categorize issues at three levels:
 | `placeholder-type-inconsistent` | Repeated `{{placeholder:}}` occurrences with the same `placeholder-id` use the same effective `type`, and those that fix a `currency` or `unit` fix the same one (§10.7) | Error |
 | `placeholder-unknown-currency` | `{{placeholder:}}` `currency` parameter for `type=money` is a recognized ISO 4217 code | Warning |
 | `placeholder-in-structural-field` | `{{placeholder:}}` in frontmatter appears in an identifier or structural field (any side or party `name`, party `type`, `document_type`, `legaldown`, `sides`/`parties` structure, `questions`) or a format-checked field (file paths, attachment `id` and `when`, language codes, `field_types`), or in a value without quotation marks (§3.10) | Error |
-| `note-invalid` | A `note` or `label` parameter is plain text, without Markdown formatting or directives, and satisfies the value rules in §11.3 (unquoted: no commas or closing braces) | Error |
+| `note-invalid` | No `note` or `label` contains the beginning of a directive: `{{`, a name, and `:` (§11.3) | Error |
 
 ### 16.6 Document Metadata Validation
 
@@ -2239,8 +2245,8 @@ The Warning raised when `sides` is absent has the rule id `sides-absent`.
 | `frontmatter-absent` | Document includes frontmatter (§3.1) | Warning |
 | `title-missing` | `title` is present and non-empty when frontmatter is present | Error |
 | `metadata-field-missing` | Every side has `name` and `parties`, every party has `name`, `type`, and `legal_name`, and every attachment has `id` and `file`, none of them empty (§3.3, §3.4, §3.9) | Error |
-| `metadata-date-invalid` | `effective_date` and `adoption_date`, when present, are valid ISO 8601 dates | Error |
-| `date-of-birth-invalid` | Party `date_of_birth`, when present, is a valid ISO 8601 date | Error |
+| `metadata-date-invalid` | `effective_date` and `adoption_date`, when present, are valid dates in the form `YYYY-MM-DD` (§10.2) | Error |
+| `date-of-birth-invalid` | Party `date_of_birth`, when present, is a valid date in the form `YYYY-MM-DD` (§10.2) | Error |
 | `language-code-invalid` | `language`, `authoritative`, and `translations` keys, when present, are valid ISO 639-1 codes | Warning |
 | `authoritative-not-declared` | `authoritative`, when present, equals the document `language` or a `translations` key | Warning |
 | `legaldown-version-newer` | `legaldown`, when present, does not declare a version newer than the implementation supports | Warning |
@@ -2695,11 +2701,11 @@ force and effect.
 
 Candidates considered during the v0.1 and v0.2 drafts and deliberately deferred. Their absence from this version is a decision, not an oversight:
 
-- **Qualified cross-document references for amendments** — a `{{ref: id, doc=amends}}` form resolving against the imported original (§3.8, §7.5); v0.1 instead provides authoring guidance in §3.8
+- **Qualified cross-document references for amendments** — a `{{ref: id, doc=amends}}` form resolving against the imported original (§3.8, §7.5); this version instead provides authoring guidance in §3.8
 - **`{{meta:}}` field insertion** — rendering frontmatter values (e.g., `effective_date`) in body text, removing the duplication between frontmatter and `{{date:}}` directives
 - **Structured `adopted_by` / an organ party type** — so collective acts can reference their adopting body through a directive rather than plain text
 - **Style-template-generated attachment labels** — so attachment titles need not hardcode ordinals ("Schedule A", "Schedule B") that require manual renaming on reorder
-- **A structured signature model** — per-representative signing lines, date and place, signing capacities; signature block generation is implementation-defined in v0.1 (§2.2)
+- **A structured signature model** — per-representative signing lines, date and place, signing capacities; signature block generation is implementation-defined in this version (§2.2)
 - **Style-template-supplied reference label words** — e.g., `{{ref: id, style=full}}` rendering "Article I.A" with the label word chosen by the style template (§6.2 note)
 - **Machine-readable export** — a JSON document model as a companion specification; the source file remains the canonical machine-readable representation (§10.1)
 - **Richer template logic** — combined conditions (`and`/`or`), conditions on `text`, `money`, or `date` answers, repetition over collections (one clause per property), computed values, conditional parties and table rows; v0.2 keeps conditions to a single test on whole structural units (§15.1)
