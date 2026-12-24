@@ -98,8 +98,8 @@ amendment, let `amends.file` name the first.
 
 #### For implementers
 
-The released validator (0.6.0) imports definitions from one file only, without its attachments, and must
-follow the chain. It reports an unknown term as Info when the amended document is a PDF, with or without a
+The released validator (0.6.0) imports definitions from one file only, without its include fragments and
+attachments, and must follow the chain. It reports an unknown term as Info when the amended document is a PDF, with or without a
 `label`. The released renderer (0.9.0) does not read the amended document and prints `[UNDEFINED: ...]` for
 its terms; it needs the marker of §17.5, or the `label` where the document is not LegalDown.
 
