@@ -6,7 +6,7 @@
       "line": 29
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.2",
   "note": "Level 6 heading; the maximum depth is 5."

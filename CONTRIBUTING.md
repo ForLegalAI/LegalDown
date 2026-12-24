@@ -106,7 +106,7 @@ When you **add or change a validation rule**:
 
 - Give it a **rule id** in the §16 table (§16.1) — stable, lowercase, never renamed or reused
 - Add `fixtures/invalid/<rule-id>/` with a case that trips it, and an expectation file recording
-  rule id, level, and line — **never message text**, which §16.9 leaves to implementations
+  rule id, level, and line — **never message text**, which §16.1 leaves to implementations
 - If the rule cannot be exercised by a document — because it depends on a style template or on the
   implementation rather than the input — record it in `fixtures/coverage.json` under
   `not_mechanically_testable` with a reason, rather than writing a fixture that does not test it
@@ -140,8 +140,10 @@ specified to be byte-identical across implementations, so these cases are compar
 ## Licensing
 
 The specification is licensed under [CC BY 4.0](LICENSE). By contributing, you agree that your
-contribution is licensed under the same terms.
+contribution is licensed under the same terms. Examples, in [`examples/`](examples) and §18 of the
+specification, are released under CC0 1.0, so that anyone can copy them into a contract; by
+contributing one, you agree to that.
 
-The license covers the specification document and this repository's contents. It does **not** cover
+These licenses cover this repository's contents. They do **not** cover
 software that implements LegalDown — parsers, validators, renderers, and editors may be released
 under any license their authors choose.

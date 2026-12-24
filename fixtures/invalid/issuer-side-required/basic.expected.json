@@ -6,7 +6,7 @@
       "line": 5
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.6",
   "note": "A unilateral act requires a side named issuer."

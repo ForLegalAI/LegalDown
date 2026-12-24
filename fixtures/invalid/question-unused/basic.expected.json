@@ -6,7 +6,7 @@
       "line": 18
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.12",
   "note": "The question is declared but no placeholder, condition, or choose directive uses it."

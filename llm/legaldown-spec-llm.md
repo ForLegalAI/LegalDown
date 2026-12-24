@@ -73,6 +73,9 @@ attachments:                             # OPTIONAL: array of attachment objects
     file: attachments/prior-agreements.pdf
     when: personal-data                  # OPTIONAL, templates only: condition (see Templates); quote it when it starts with ! — when: "!schedule"
 questions:                               # OPTIONAL, templates only: block style required (see Templates)
+  personal-data:
+    type: boolean
+    prompt: Will personal data be processed?
   forum:
     type: choice                         # text | date | money | duration | boolean | choice
     prompt: How are disputes resolved?   # RECOMMENDED, in the document's language
@@ -139,6 +142,8 @@ When `attachments` is present in frontmatter, the document has attached files (s
 - In a template, `when: <condition>` on an attachment entry makes the whole attachment conditional (see Templates)
 
 ## Heading Hierarchy
+
+The text after `←` is an explanation, not syntax:
 
 ```
 # Top-level Provision          ← Articles / Sections (level 1)
@@ -211,7 +216,7 @@ All directives use `{{directive: argument}}` syntax. Case-sensitive, always lowe
 {{ref: identifier}}
 ```
 
-Resolves to the section number (e.g., "3.2"). Links to the target section.
+Prints the section number only (e.g., "3.2"), linked to the target. The word before it is yours: `Section {{ref: identifier}}`.
 Broken references render as `[BROKEN REF: identifier]`. Only section identifiers and item/paragraph anchors are valid targets — referencing an attachment id with `{{ref:}}` is an Error (use `{{attach:}}`). Under a style template with no section numbering ("None" scheme), refs render the target's heading text (for item/paragraph anchors: heading text + enumeration path, "Termination (a)"); a ref between the main body and an attachment, or between two attachments, adds the **target's** title in parentheses after the number — "Section {{ref: service-levels}}" renders as "Section 2 (Schedule A: Service Description)", and "Section 5 (Master Service Agreement)" when the target is in the main body. Do not write the title after such a ref yourself.
 
 ### Definitions
@@ -387,11 +392,16 @@ A **template** is a document that declares `questions`, uses `when=`, or contain
 **Conditions** — `when=` on the anchor marker, one marker per unit (`{#id when=q}`, never `{#id} {when=q}`), one test per marker, no spaces or words; a `{when=...}` that is not a condition (wrong position, second marker, repeated attribute) is an Error, because the clause would always be present:
 
 ```markdown
-# Non-Solicitation {#non-solicit when=non-solicit}        ← boolean is true
-# Dispute Resolution {#disputes when=forum:arbitration}    ← choice equals value
-- data processing item {#scope-data when=personal-data}    ← list item
-A conditional paragraph. {when=!fixed-term}                 ← boolean is false (!q:v = choice is not v)
+# Non-Solicitation {#non-solicit when=non-solicit}
+
+# Dispute Resolution {#disputes when=forum:arbitration}
+
+- data processing item {#scope-data when=personal-data}
+
+A conditional paragraph. {when=!fixed-term}
 ```
+
+In this order: a section present when a boolean is true; a section present when a choice has that value; a list item; a paragraph present when a boolean is false. `!q:v` means that the choice is not `v`. Nothing but a comment may follow the marker on its line.
 
 - Only whole units are conditional: a section (with all its subsections), a list item, a top-level paragraph (in the preamble both take `when=` only, no `#id`), a paragraph holding only `{{include:}}`, and an attachment (`attachments[].when`)
 - Nested conditional units need **both** conditions — there is no `and`/`or`. Nesting is read in the file where a unit is written; fragment content inherits the condition of its `{{include:}}` paragraph
@@ -480,6 +490,9 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Invalid `effective_date`, `adoption_date`, or `date_of_birth` (not a valid `YYYY-MM-DD` date; placeholders exempt)
 - Missing or empty required field: side `name` or `parties`; party `name`, `type`, or `legal_name`; attachment `id`, `title`, or `file`; representative `name`
 - Missing image file
+- A directive (`{{name:`) inside a `label` or `note`
+- Two sides or two parties with the same `name`
+- Translation file that does not exist at its declared path
 - `{{include:}}` that is not alone in a top-level or preamble paragraph
 - Include target missing, not a LegalDown file, or part of a circular include chain
 - Included fragment contains frontmatter or a level 1 heading
@@ -552,7 +565,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 
 ```markdown
 ---
-title: Mutual Non-Disclosure Agreement
+title: Non-Disclosure Agreement
 document_type: contract
 sides:
   - name: disclosers
@@ -584,13 +597,13 @@ governing_law: Delaware
 language: en
 ---
 
-This Mutual Non-Disclosure Agreement (this "Agreement" {{def: agreement}}) is entered into
+This Non-Disclosure Agreement (this "Agreement" {{def: agreement}}) is entered into
 between {{party: acme}} and {{party: beta}}. It is governed by the laws of Delaware.
 
 # Definitions {#definitions}
 
 "Confidential Information" {{def: confidential-info}} means any non-public information disclosed
-by one side to the other, whether orally or in writing, that is designated as confidential.
+by {{party: acme}} to {{party: beta}}, whether orally or in writing, that is designated as confidential.
 
 "Effective Date" {{def: effective-date}} means {{date: 2026-02-01}}.
 

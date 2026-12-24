@@ -1,0 +1,15 @@
+# A style for legaldown-render. The specification does not define this format (§13.7).
+# Articles are numbered 1., 2.; their paragraphs (1), (2); list items a), b).
+version: 1
+name: czech
+extends: default
+locale: cs-CZ
+numbering:
+  scheme: decimal
+enumeration:
+  levels:
+    - { counter: lower-alpha, label: "{n})", ref: " písm. {n})" }
+    - { counter: lower-roman, label: "{n})", ref: " bod {n})" }
+paragraphs:
+  numbered: true
+  format: { counter: decimal, label: "({n})", ref: " odst. {n}" }

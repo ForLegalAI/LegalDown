@@ -135,8 +135,8 @@ from the date stated in the approval.
 
 # Service Levels {#service-levels}
 
-The Provider shall acknowledge critical incidents within {{duration: 30, unit=MIN}} of receipt and
-shall restore service within the targets set out below, measured during {{term: business-hours}}.
+As part of the support under item {{ref: support}}, the Provider shall acknowledge critical
+incidents within {{duration: 30, unit=MIN}} of receipt and shall restore service within the targets set out below, measured during {{term: business-hours}}.
 
 | Severity | Response target | Restoration target |
 |---|---|---|
@@ -145,6 +145,8 @@ shall restore service within the targets set out below, measured during {{term: 
 | Minor | Next business day | {{duration: 2, unit=W}} |
 
 Incidents are tracked by ticket reference, for example {{field: TCK-2026-0417, type=ticket-id}}.
+
+The availability of the production environment is governed by Section {{ref: service-availability}}.
 
 # Intellectual Property {#intellectual-property}
 
@@ -184,7 +186,7 @@ Termination under Section {{ref: cause-breach}} does not affect any accrued righ
 # Governing Law and Jurisdiction {#governing-law}
 
 The {{term: agreement}} is governed by the laws of the State of Delaware. The parties submit to
-the exclusive jurisdiction of the courts of {{placeholder: forum-city}}.
+the exclusive jurisdiction of the state and federal courts located in Wilmington, Delaware.
 
 # Notices {#notices}
 

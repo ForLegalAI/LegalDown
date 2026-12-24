@@ -6,7 +6,7 @@
       "line": 3
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.6",
   "note": "Frontmatter present but no sides, so document_type constraints cannot be verified."

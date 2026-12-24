@@ -6,7 +6,7 @@
       "line": 21
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.5",
   "note": "Supported placeholder types are text, date, money, and duration."

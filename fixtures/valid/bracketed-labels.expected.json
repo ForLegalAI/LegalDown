@@ -1,6 +1,6 @@
 {
   "diagnostics": [],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "15.3",
   "note": "A label in brackets at the start of a clause is ordinary text, because several words follow the colon (§8.7)."

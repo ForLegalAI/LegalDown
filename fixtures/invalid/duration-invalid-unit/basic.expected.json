@@ -6,7 +6,7 @@
       "line": 21
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.5",
   "note": "Bare M is rejected; MIN denotes minutes and MO denotes months."

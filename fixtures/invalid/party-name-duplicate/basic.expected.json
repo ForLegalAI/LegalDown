@@ -6,7 +6,7 @@
       "line": 12
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.6",
   "note": "Party names must be unique across the entire document, not per side."

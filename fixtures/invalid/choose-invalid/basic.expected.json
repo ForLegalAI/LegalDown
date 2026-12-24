@@ -6,7 +6,7 @@
       "line": 37
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.12",
   "note": "The choose directive does not list a phrase for the arbitration answer."

@@ -2480,7 +2480,7 @@ An implementation that does not claim Assembly MUST NOT resolve conditions or `{
 
 ## 18. Complete Examples
 
-These examples exist as real files in the repository's `examples/simple/` directory, one per subsection: `nda/mutual-nda.lgd` (§18.1) with `attachments/confidential-categories.lgd`, `notice/termination-notice.lgd` (§18.2), `policy/remote-work-policy.lgd` (§18.3), and `amendment/first-amendment.lgd` (§18.4). Relative paths shown in the frontmatter below — such as the amendment's `amends.file` — resolve against that layout. Further examples covering the full feature surface are in `examples/advanced/`.
+These examples exist as real files in the repository's `examples/simple/` directory, one per subsection: `nda/mutual-nda.lgd` (§18.1) with `attachments/confidential-categories.lgd`, `notice/termination-notice.lgd` (§18.2), `policy/remote-work-policy.lgd` (§18.3), and `amendment/first-amendment.lgd` (§18.4). Relative paths shown in the frontmatter below — such as the amendment's `amends.file` — resolve against that layout. Further examples covering the full feature surface are in `examples/advanced/`. The examples may be copied into other documents without attribution (CC0 1.0, see `LICENSE`).
 
 ### 18.1 Contract Example
 
@@ -2490,8 +2490,8 @@ title: Mutual Non-Disclosure Agreement
 document_type: contract
 effective_date: 2026-02-01
 sides:
-  - name: disclosers
-    label: Disclosing Parties
+  - name: first-party
+    label: First Party
     parties:
       - name: acme
         label: Acme
@@ -2502,8 +2502,8 @@ sides:
         representatives:
           - name: John Smith
             title: Chief Executive Officer
-  - name: recipients
-    label: Receiving Parties
+  - name: second-party
+    label: Second Party
     parties:
       - name: beta
         label: Beta
@@ -2535,14 +2535,14 @@ one side to the other in connection with evaluating a potential business relatio
 
 # Confidentiality Obligations {#confidentiality}
 
-Each party shall protect the {{term: confidential-info}} using at least
-reasonable care.
+Each party shall protect the {{term: confidential-info}} of the other party
+using at least reasonable care.
 
 # Use Restrictions {#use}
 
-{{party: beta, label=The Receiving Party}} may use the
-{{term: confidential-info}} solely for evaluating a potential business
-relationship with {{party: acme, label=the Disclosing Party}}.
+Each party may use the {{term: confidential-info}} of the other party solely for
+evaluating a potential business relationship between {{party: acme}} and
+{{party: beta}}.
 
 Categories of {{term: confidential-info}} are described in {{attach: schedule-a}}.
 
@@ -2589,10 +2589,21 @@ sides:
         representatives:
           - name: John Smith
             title: Chief Executive Officer
+  - name: addressee
+    label: Addressee
+    parties:
+      - name: beta
+        label: Beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+        identification_number: TX-87654321
+        address: 456 Oak Avenue, Austin, TX 78701
 language: en
 ---
 
-This notice is issued by {{party: acme}} on {{date: 2026-05-01}}.
+This notice is issued by {{party: acme}} to {{party: beta}} on
+{{date: 2026-05-01}}. It concerns the Services Agreement between them dated
+{{date: 2025-03-01}} (the "Services Agreement" {{def: services-agreement}}).
 
 # Definitions {#definitions}
 
@@ -2600,13 +2611,14 @@ This notice is issued by {{party: acme}} on {{date: 2026-05-01}}.
 
 # Notice {#notice}
 
-{{party: acme, label=The Issuer}} hereby terminates the Services Agreement
+{{party: acme, label=The Issuer}} hereby terminates the
+{{term: services-agreement}} under its Section 8 (Termination for Convenience),
 effective on the {{term: termination-date}}.
 
 # Delivery {#delivery}
 
 This notice shall be delivered in accordance with the notice provisions of the
-Services Agreement.
+{{term: services-agreement}}.
 ```
 
 ### 18.3 Collective Act Example
@@ -2665,8 +2677,8 @@ amends:
   file: ../nda/mutual-nda.lgd
 effective_date: 2026-06-01
 sides:
-  - name: disclosers
-    label: Disclosing Parties
+  - name: first-party
+    label: First Party
     parties:
       - name: acme
         label: Acme
@@ -2677,8 +2689,8 @@ sides:
         representatives:
           - name: John Smith
             title: Chief Executive Officer
-  - name: recipients
-    label: Receiving Parties
+  - name: second-party
+    label: Second Party
     parties:
       - name: beta
         label: Beta
@@ -2702,12 +2714,13 @@ on {{date: 2026-06-01}}.
 Section 2 (Confidentiality Obligations) of the {{term: agreement}} is
 amended to read as follows:
 
-> Each party shall protect the {{term: confidential-info}} using at least
-> reasonable care for {{duration: 5, unit=Y}} from the date of disclosure.
+> Each party shall protect the {{term: confidential-info}} of the other party
+> using at least reasonable care for {{duration: 5, unit=Y}} from the date of disclosure.
 
 # Permitted Disclosures {#amend-permitted}
 
-The following new Article is added after Section 3 of the {{term: agreement}}:
+The following new Section 3a (Permitted Disclosures) is added after Section 3 of
+the {{term: agreement}}:
 
 A party may disclose {{term: confidential-info}} where required by law,
 provided it gives the other party {{duration: 10, unit=D}} prior written

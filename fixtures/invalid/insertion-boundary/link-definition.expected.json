@@ -6,7 +6,7 @@
       "line": 26
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.12",
   "note": "A one-word answer would complete a link reference definition that spans two lines, and neither line would be rendered (§15.7.3)."

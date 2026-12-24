@@ -59,11 +59,11 @@ compare, and negotiate.
 
 ### A Simple Example
 
-Below is a short excerpt from a mutual NDA written in LegalDown:
+Below is a short excerpt from a non-disclosure agreement written in LegalDown:
 
 ```markdown
 ---
-title: Mutual Non-Disclosure Agreement
+title: Non-Disclosure Agreement
 document_type: contract
 sides:
   - name: disclosers
@@ -91,9 +91,6 @@ sides:
           - name: Jane Doe
             title: General Counsel
 effective_date: 2026-02-01
-field_types:
-  invoice-id: Invoice identifier
-  case-number: Court case reference number
 governing_law: Delaware
 language: en
 ---
@@ -104,7 +101,7 @@ and is governed by the laws of Delaware.
 # Definitions {#definitions}
 
 "Confidential Information" {{def: confidential-info}} means any non-public information disclosed
-by one side to the other, whether orally or in writing, that is designated
+by {{party: acme}} to {{party: beta}}, whether orally or in writing, that is designated
 as confidential or that reasonably should be understood to be confidential.
 
 # Confidentiality Obligations {#confidentiality}
@@ -115,7 +112,7 @@ for its own confidential information.
 
 # Exceptions {#confidentiality-exceptions}
 
-The obligations in {{ref: confidentiality}} do not apply to information
+The obligations in Section {{ref: confidentiality}} do not apply to information
 that was publicly known at the time of disclosure.
 ```
 
@@ -123,7 +120,7 @@ This source renders automatically as a professionally formatted document with:
 
 - 🔢 Section numbers generated (1., 1.1, 2., 2.1, 2.2...) according to your chosen style
 - 🔗 "Confidential Information" linked to its definition wherever `{{term:}}` appears (with optional custom display text via `label`)
-- 📌 "Section 2" resolved and hyperlinked wherever `{{ref:}}` appears
+- 📌 "Section 2" printed and hyperlinked for `Section {{ref: confidentiality}}`
 - 🎨 Professional typography and layout applied from a style template
 
 The source file itself remains clean, readable, and numbering-free. To try it,
@@ -145,9 +142,9 @@ not the section number, so they never break when sections move. Anchors also
 work below headings — at the end of a list item or paragraph — so clause-level
 references like "Section 4.2(b)" stay stable too, and reorder just as safely.
 
-**Cross-references always resolve.** Write `{{ref: payment-terms}}` in your
-text. The renderer looks up the section, finds its number, and outputs
-"Section 5" (or whatever number it is). Rearrange the document and it
+**Cross-references always resolve.** Write `Section {{ref: payment-terms}}` in
+your text. The renderer looks up the section and prints its number: "Section 5"
+(or whatever number it is). Rearrange the document and it
 just works.
 
 **Definitions are tracked.** Declare a defined term by writing it in quotes
@@ -163,8 +160,8 @@ the document.
 document type are declared in a YAML block at the top of the file.
 Parties are organized under named sides, with each side containing a
 `parties` array of party objects with explicit `type` values (`legal_entity`
-or `natural_person`). Structured data stays structured — not buried in
-paragraph text.
+or `natural_person`). Structured data stays structured. Terms that bind the
+parties, such as the governing law, still belong in the text.
 
 **Placeholders stay inline.** Write `{{placeholder: closing-date}}` or
 `{{placeholder: fee, type=money, currency=EUR}}` directly in the text when a
@@ -192,6 +189,8 @@ which is reproduced exactly as written.
 ---
 
 ### Document Structure at a Glance 🗂️
+
+The text after each `←` explains the line and is not part of the syntax.
 
 ```
 # Top-level Provision {#identifier}      ← Article / Section
@@ -269,7 +268,7 @@ LegalDown is in early draft stage. Current priorities:
 - [x] Tag v0.1
 - [x] Specify the template language — questions, conditions, inline choices, drafting notes, assembly (§15)
 - [x] Publish template assembly cases in the conformance corpus
-- [ ] Tag v0.2
+- [x] Tag v0.2
 - [ ] Gather community feedback on v0.2, especially template assembly (§15.7)
 
 This repository holds the specification, examples, and conformance fixtures
@@ -284,10 +283,10 @@ The reference implementations are developed in separate repositories:
 | Package | What it does | Conformance |
 |---|---|---|
 | [`legaldown-validator`](https://github.com/ForLegalAI/legaldown-validator) | Parses, validates, and serializes documents, and assembles templates. Gives the `legaldown` command and Python API | Level 1 — Core, and Assembly |
-| [`legaldown-render`](https://github.com/ForLegalAI/legaldown-render) | Renders documents to HTML and plain text, with numbering, cross-references, defined terms, and formatted values. Built on the validator. DOCX and PDF are planned | Level 2 — Rendering |
+| [`legaldown-render`](https://github.com/ForLegalAI/legaldown-render) | Renders documents to HTML, DOCX, and plain text, with numbering, cross-references, defined terms, and formatted values. Built on the validator. PDF is planned | Level 2 — Rendering |
 
 ```bash
-pip install legaldown-validator   # legaldown contract.lgd
+pip install legaldown-validator   # legaldown validate contract.lgd
 pip install legaldown-render      # legaldown-render contract.lgd -o contract.html
 ```
 
@@ -317,10 +316,13 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting.
 
 ### License
 
-The LegalDown specification document is released under
+This repository, including the specification, is released under
 Creative Commons Attribution 4.0 International (CC BY 4.0).
 
-This license applies to the specification document itself.
-It does not govern software implementations of the specification.
+The documents in [`examples/`](examples), and their copies in §18 of the
+specification, are released under CC0 1.0: use them in your own contracts
+without attribution. See [LICENSE](LICENSE).
+
+These licenses do not govern software implementations of the specification.
 Parsers, renderers, editors, and other tools implementing LegalDown
 may be released under any license their authors choose.

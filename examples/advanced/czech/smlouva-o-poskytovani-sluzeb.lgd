@@ -1,0 +1,75 @@
+---
+legaldown: "0.2"
+title: Smlouva o poskytování služeb
+document_type: contract
+effective_date: 2026-09-01
+language: cs
+governing_law: Česká republika
+sides:
+  - name: provider
+    label: Poskytovatel
+    parties:
+      - name: provider
+        label: Poskytovatel
+        type: legal_entity
+        legal_name: Vzorová správa s.r.o.
+        identification_number: "12345678"
+        address: Vzorová 1, 110 00 Praha 1
+        representatives:
+          - name: Jana Nováková
+            title: jednatelka
+  - name: client
+    label: Objednatel
+    parties:
+      - name: client
+        label: Objednatel
+        type: natural_person
+        legal_name: Petr Svoboda
+        date_of_birth: 1980-05-17
+        address: Ukázková 2, 602 00 Brno
+attachments:
+  - id: priloha-1
+    title: "Příloha č. 1: Rozsah služeb"
+    file: attachments/rozsah-sluzeb.lgd
+---
+
+Smluvní strany uzavírají podle § 1746 odst. 2 zákona č. 89/2012 Sb., občanský zákoník, ve znění
+pozdějších předpisů, tuto smlouvu (dále jen „Smlouva“ {{def: smlouva}}).
+
+# Předmět smlouvy {#predmet}
+
+{{party: provider}} se zavazuje poskytovat objednateli služby správy domu na adrese
+Ukázková 2, Brno, uvedené v {{attach: priloha-1, label=příloze č. 1}}
+(dále jen „Služby“ {{def: sluzby}}), a {{party: client, label=objednatel}} se zavazuje platit za ně
+odměnu.
+
+Poskytovatel poskytuje {{term: sluzby}} s odbornou péčí.
+
+# Odměna {#odmena}
+
+Odměna činí {{money: 15000, currency=CZK}} měsíčně.
+
+Odměna je splatná do {{duration: 14, unit=D}} ode dne doručení faktury. {#odmena-splatnost}
+
+# Doba trvání {#trvani}
+
+{{term: smlouva}} nabývá účinnosti dne {{date: 2026-09-01}} a uzavírá se na dobu neurčitou.
+
+Každá smluvní strana může {{term: smlouva, label=Smlouvu}} vypovědět i bez uvedení důvodu. Výpovědní
+doba činí {{duration: 2, unit=MO}} a počíná běžet prvním dnem kalendářního měsíce
+následujícího po doručení výpovědi. {#vypoved}
+
+Objednatel může od {{term: smlouva, label=Smlouvy}} odstoupit, jestliže poskytovatel: {#odstoupeni}
+
+- přes písemnou výzvu neposkytuje službu uvedenou v {{ref: havarie}}, nebo
+- pozbude oprávnění potřebné k poskytování {{term: sluzby, label=Služeb}}.
+
+Poskytovatel může od {{term: smlouva, label=Smlouvy}} odstoupit, je-li objednatel v prodlení se zaplacením
+odměny splatné podle čl. {{ref: odmena-splatnost}} déle než {{duration: 30, unit=D}}.
+
+# Závěrečná ustanovení {#zaverecna}
+
+{{term: smlouva}} se řídí právem České republiky.
+
+Ukončením {{term: smlouva, label=Smlouvy}} podle čl. {{ref: vypoved}} nebo čl. {{ref: odstoupeni}}
+nejsou dotčena práva na odměnu za již poskytnuté {{term: sluzby}}.

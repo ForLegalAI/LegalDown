@@ -1,6 +1,6 @@
 {
   "diagnostics": [],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "8.7",
   "note": "Bracketed text that is no link reference definition (an escaped bracket, text after the colon that is no destination, a line that continues a paragraph, a code block), a table row with fewer cells than the header, and an escaped pipe."

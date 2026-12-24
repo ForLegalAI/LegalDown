@@ -80,6 +80,41 @@ will be recorded here with a migration note.
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
 > `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
 
+### Examples, README, and licence
+
+Some examples were wrong as contracts, and some samples in the README and the LLM reference did not work when
+copied. Under CC BY, a contract based on an example would have needed an attribution.
+
+#### Added
+
+- `examples/advanced/czech`: a contract in Czech with numbered paragraphs, references such as "čl. 2 odst. 2",
+  a reference into an attachment, and a style that prints them.
+- References into an attachment in `examples/advanced/msa`.
+
+#### Changed
+
+- **Licence:** `examples/` and the copies in §18 are released under CC0 1.0. The rest stays under CC BY 4.0.
+- **§18.1** The mutual NDA binds both parties. It restricted only one of them.
+- **§18.2** The termination notice names its addressee, the agreement, and the ground for termination.
+- **§18.4** and `examples/advanced/amendment`: a new provision receives its own number, such as 3a. The larger
+  amendment no longer adds a daily charge beside the interest rate of the agreement, and keeps the reference
+  to the price schedule.
+- `examples/advanced/msa`: no blanks are left, and its prices no longer contradict Schedule B.
+- The invented client of the template example had the registration number of a real company. It is replaced by
+  a number that cannot exist.
+- **README:** a reference prints only the number, so the word "Section" is written before it. The command is
+  `legaldown validate`, and `legaldown-render` also writes DOCX.
+- **LLM reference:** samples can be copied as they are, and four missing Errors are listed.
+
+#### Validation changes
+
+None. 68 fixtures are now `exhaustive`, so a validator that reports anything else in them fails.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §18, `llm/legaldown-spec-llm.md`, `README.md`, `LICENSE`, `CONTRIBUTING.md`
+- `examples/`, `fixtures/invalid/`, `fixtures/valid/`
+
 ### Legal meaning of metadata
 
 A lawyer could read `governing_law: Delaware` as a choice of law, although nothing says that the field is

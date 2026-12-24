@@ -6,7 +6,7 @@
       "line": 23
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.4",
   "note": "Two definitions share an identifier."

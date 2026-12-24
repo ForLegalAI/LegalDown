@@ -1,6 +1,6 @@
 {
   "diagnostics": [],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "8.4",
   "note": "A block quote is reproduced as written: its heading is not a section, so it neither skips a level nor carries a hardcoded number, and its list numbers are not suspicious."

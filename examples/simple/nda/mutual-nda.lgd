@@ -3,8 +3,8 @@ title: Mutual Non-Disclosure Agreement
 document_type: contract
 effective_date: 2026-02-01
 sides:
-  - name: disclosers
-    label: Disclosing Parties
+  - name: first-party
+    label: First Party
     parties:
       - name: acme
         label: Acme
@@ -15,8 +15,8 @@ sides:
         representatives:
           - name: John Smith
             title: Chief Executive Officer
-  - name: recipients
-    label: Receiving Parties
+  - name: second-party
+    label: Second Party
     parties:
       - name: beta
         label: Beta
@@ -48,14 +48,14 @@ one side to the other in connection with evaluating a potential business relatio
 
 # Confidentiality Obligations {#confidentiality}
 
-Each party shall protect the {{term: confidential-info}} using at least
-reasonable care.
+Each party shall protect the {{term: confidential-info}} of the other party
+using at least reasonable care.
 
 # Use Restrictions {#use}
 
-{{party: beta, label=The Receiving Party}} may use the
-{{term: confidential-info}} solely for evaluating a potential business
-relationship with {{party: acme, label=the Disclosing Party}}.
+Each party may use the {{term: confidential-info}} of the other party solely for
+evaluating a potential business relationship between {{party: acme}} and
+{{party: beta}}.
 
 Categories of {{term: confidential-info}} are described in {{attach: schedule-a}}.
 

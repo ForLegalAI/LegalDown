@@ -6,7 +6,7 @@
       "line": 21
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.5",
   "note": "The party directive value does not match the lowercase identifier format; renders as [INVALID PARTY: Bad_Name]. Frontmatter name format is the separate rule side-party-name-format."

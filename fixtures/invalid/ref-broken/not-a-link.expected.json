@@ -6,7 +6,7 @@
       "line": 21
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "16.3",
   "note": "A destination without angle brackets cannot hold a space, so this is not a link and its directive is recognized (§11.4)."
