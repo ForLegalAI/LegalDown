@@ -73,7 +73,7 @@ Implementations claiming LegalDown conformance MUST support all MUST requirement
 LegalDown documents:
 
 - MUST be encoded in UTF-8. Implementations MUST refuse a document with any other encoding, and treat any other LegalDown file with it, such as a fragment or an attachment file, as missing. A byte order mark at the start of a file SHOULD NOT be written; implementations MUST ignore one that is present, so that the frontmatter after it is recognized
-- MUST use the file extension `.lgd`, `.legaldown`, or, for compatibility with Markdown tooling, `.legal.md`
+- MUST use the file extension `.lgd`, `.legaldown`, or, for compatibility with Markdown tooling, `.legal.md`, in any letter case
 - SHOULD use Unix-style line endings (LF) but MAY use CRLF. A line ending is never part of the line's content, so both read the same
 
 ### 2.2 Document Sections
@@ -87,12 +87,15 @@ A LegalDown document consists of two parts in order:
 
 ### 2.3 File References
 
-LegalDown documents reference external files in several places: `{{include:}}` (§12), `attachments[].file` (§3.9), `amends.file` (§3.8), `supersedes.file` (§3.2), `translations` (§14), and image paths (§8.7). Each path is resolved from the folder of the file it is written in: a path in an include fragment or an attachment file starts from the folder of that fragment or attachment, not from that of the main document. Two paths name the same file when, each resolved from its folder, they are the same path, as `terms.lgd` and `parts/../terms.lgd` are. All such paths:
+LegalDown documents reference external files in several places: `{{include:}}` (§12), `attachments[].file` (§3.9), `amends.file` (§3.8), `supersedes.file` (§3.2), `translations` (§14), and image paths (§8.7). Each path is resolved from the folder of the file it is written in: a path in an include fragment or an attachment file starts from the folder of that fragment or attachment, not from that of the main document. Two paths name the same file when, each resolved from its folder, they are the same path, as `terms.lgd` and `parts/../terms.lgd` are. For the rules about cycles (`include-cycle`, `amends-cycle`), two paths also name the same file when they lead to the same file on disk, for example through a symbolic link. All such paths:
 
 - MUST be relative paths. An absolute path, or any path beginning with a URI scheme (`https://`, `file://`, etc. — a scheme makes the target absolute regardless of filesystem syntax), is a validation Error. Remote resources are therefore never fetched while processing a document
+- MUST separate folders with `/`. A path that contains a backslash or begins with a drive letter (`C:`) is the same Error (`path-not-relative`, §16.2), because it works on one operating system only
+- Are used as written: `%20` is not read as a space. An image path with spaces is written in angle brackets, `![Plan](<site plan.png>)`
 - MUST resolve to a location within the **document root** when one is configured. The document root is a boundary directory outside which no referenced file may be read; a path that escapes it (e.g., via `../` traversal) is a validation Error
 - This specification defines **no default document root**: when none is configured, the containment check does not run, and paths such as `../shared/definitions.lgd` are valid. Implementations that process documents they do not control — hosted validators, renderers, and services — MUST support configuring a document root and SHOULD require one
 - Both the relative-form check and, when a root is configured, the containment check are syntactic — they resolve the path lexically without reading the filesystem — and apply at Core (§17.2). File **existence** checks remain Full-level (§17.4) per each feature's validation table
+- An implementation that opens a file while a document root is configured MUST first follow all symbolic links, in the path and in the root. If the file they lead to lies outside the root, it MUST NOT read the file and MUST report `path-outside-root`
 
 This is a safety boundary for hosted validators and renderers: a document must never be able to read files outside the tree it belongs to.
 
@@ -158,6 +161,16 @@ tags:
 ---
 ```
 
+**Reading the frontmatter:**
+
+- A file whose first line is `---` begins with frontmatter, which ends at the next line that is `---`. Spaces and tabs after the dashes are ignored
+- The content is a YAML 1.2 map. Every value in it is a text, a list, or a map, and a text is read as it is written, after YAML's own quoting and line folding: `01234567` keeps its zero, `1.10` is not `1.1`, `no` is the language code for Norwegian, and quotation marks around such values are not needed. This is the "failsafe schema" of YAML
+- A field with nothing after the colon, or with an unquoted `null` or `~`, has no value
+- Keys are texts, and MUST NOT be repeated within a map. Tags (`!name`), anchors (`&name`), and aliases (`*name`) MUST NOT be used
+- Frontmatter that breaks any of these rules is an Error (`frontmatter-invalid-yaml`, §16.6).
+- A field defined in this section takes a text, except that `sides`, `parties`, `representatives`, `attachments`, and `tags` are lists, `amends`, `translations`, `field_types`, and `questions` are maps, and `supersedes` is a text or a map. The entries of `tags` are texts, and those of the other lists are maps. Any other form, such as `title: [Name]`, is an Error (`metadata-form-invalid`, §16.6)
+- After either Error, validators do not report what merely follows from it, such as a missing title or an undefined party
+
 ### 3.2 Standard Metadata Fields
 
 Frontmatter is OPTIONAL as a block (§2.2) but RECOMMENDED (§3.1). The Status column below applies **when frontmatter is present**: a document without frontmatter is valid, but has no title, parties, or other metadata, and validators MUST emit a Warning (§16.6).
@@ -184,7 +197,7 @@ Frontmatter is OPTIONAL as a block (§2.2) but RECOMMENDED (§3.1). The Status c
 | `questions` | OPTIONAL | Map of template question declarations (see Section 15.2) |
 | `tags` | OPTIONAL | Classification tags array |
 
-If `legaldown` is present, it declares the specification version the document was authored against. The value SHOULD be written as a quoted string (unquoted, YAML would parse `0.1` as a number). Implementations MUST emit a Warning when the declared version is newer than the version they implement, and MUST NOT fail solely because the declared version is unknown. When the field is absent, implementations process the document under the version they implement. A newer declared version also softens unknown-directive handling — see §11.5.
+If `legaldown` is present, it declares the specification version the document was authored against. Implementations MUST emit a Warning when the declared version is newer than the version they implement, and MUST NOT fail solely because the declared version is unknown. When the field is absent, implementations process the document under the version they implement. A newer declared version also softens unknown-directive handling — see §11.5.
 
 If `supersedes` is present, it MAY be either a plain string describing the superseded document, or an object with the same fields as `amends` (`title` REQUIRED, `file` OPTIONAL — §3.8). In the object form, `supersedes.file` is a file reference governed by §2.3, and its existence is checked at the Full level (§17.4). Unlike `amends`, a superseded document is never loaded: it is a historical pointer, so no definitions are imported from it.
 
@@ -429,7 +442,7 @@ effective_date: "{{placeholder: effective-date, type=date}}"
 
 **Rules:**
 
-- A placeholder in frontmatter MUST be written as a quoted YAML string, because an unquoted `{{` begins a YAML flow mapping and is not valid YAML
+- A placeholder in frontmatter MUST stand in a value in single or double quotation marks, because YAML gives `{` and `: ` a meaning of their own. In any other value it is an Error (`placeholder-in-structural-field`, §16.5), if the frontmatter can be read at all
 - Placeholders MAY appear in **value** fields (for example `title`, `legal_name`, `address`, `identification_number`, `effective_date`, `governing_law`). A representative's `name` and `title` (§3.5) are display values, not identifiers, and MAY hold placeholders
 - Placeholders MUST NOT appear in **identifier** or **structural** fields — any side or party `name` (these must satisfy the identifier format; a party `name` is additionally referenced by `{{party:}}`), party `type`, `document_type`, `legaldown`, the `sides`/`parties` array structure, or anywhere inside `questions` (§15.2) — nor in fields with a format of their own that a filled-in value could break: file paths (`attachments[].file`, `amends.file`, `supersedes.file`, `translations` values), attachment `id` and `when`, language codes (`language`, `authoritative`, `translations` keys), and `field_types`
 - Type-specific placeholders follow §10.7 (for example `"{{placeholder: effective-date, type=date}}"`)
@@ -948,7 +961,7 @@ Write a comment on lines of its own, or after the text it concerns: `The fee is 
 Because LegalDown is based on CommonMark (§1.3), documents may contain constructs to which this specification assigns no legal-drafting semantics. They are handled as follows:
 
 - **Raw HTML** (inline or block), other than comments (§8.6): ignored for rendered output by default — renderers MUST NOT emit it into output — and a validation Warning is emitted. An HTML block is ignored as a whole, including any text in it: a clause on the lines directly between `<div>` and `</div>` is not rendered. Of inline HTML only the tags are ignored, and the text between them is rendered. Implementations MAY support the extended-table exception of §9.2 as a documented extension. The Warning fires whenever raw HTML is present, whether or not an extension processes it: it reports that the construct does not render portably, which remains true for every implementation that lacks the extension
-- **Links** (`[text](url)` and autolinks, `<https://example.com>`): valid. Renderers MUST render them as hyperlinks in formats that support linking; in print-oriented output, style templates MAY additionally render the URL visibly (e.g., in parentheses or a note). A bare URL without angle brackets is plain text, as in CommonMark.
+- **Links** (`[text](url)` and autolinks, `<https://example.com>`): the address MUST begin with `https:`, `http:`, `mailto:`, or `tel:`, in any letter case; an autolink MAY also be an e-mail address. Renderers MUST render such links as hyperlinks in formats that support linking. For any other address, such as `javascript:…`, `//host/page`, or `terms.html`, they MUST print only the text, and validators MUST emit a Warning (`link-address-invalid`, §16.2); refer to other parts of the document with `{{ref:}}` and `{{attach:}}`. This keeps a document from running code or opening files on the reader's computer. For all links, in print-oriented output, style templates MAY additionally render the URL visibly (e.g., in parentheses or a note). A bare URL without angle brackets is plain text, as in CommonMark.
 - **Link reference definitions** (`[label]: destination`, possibly spread over several lines): an Error (`link-definition`, §16.2). CommonMark leaves a definition out of the output, so a line such as `[Note]: TBC`, meant as text, would disappear without notice. Write links inline, as `[text](url)`, and escape the bracket where the line is text: `\[Note]: TBC`. A line such as `[Note]: see the annex` is ordinary text, because what follows the colon is not a destination
 - **Images** (`![alt](path)`): valid. The path follows the file-reference rules of §2.3; the image is rendered where the output format supports images and replaced by its alt text where it does not, or by `[NOT PROCESSED: image path]` where there is no alt text. A renderer that cannot load the file prints the same and emits the Warning `content-not-rendered` (§16.9). A missing image file is an Error (`image-file-missing`, §16.2), checked at the Full level (§17.4)
 
@@ -1627,6 +1640,8 @@ Implementations SHOULD support:
 | HTML | RECOMMENDED | Web viewing with interactive hyperlinks |
 | Plain text | OPTIONAL | Stripped output for comparison |
 
+Text that comes from the document, its frontmatter, or an answers set MUST be escaped for the output format. A party named `<b>Acme</b>` is printed with these characters, and nothing in a document can become code in the output.
+
 ### 13.7 Style Templates
 
 Renderers SHOULD support external style templates specifying:
@@ -1807,7 +1822,7 @@ questions:
 **Rules:**
 
 - Question ids follow the identifier format (§5.2)
-- Question ids, choice value ids, and — in a template — the ids of undeclared placeholders MUST NOT be `y`, `n`, `yes`, `no`, `on`, `off`, `true`, `false`, or `null`. They are YAML keys or values in `questions` and in answers sets, and YAML 1.1 parsers read these words as booleans or null, so they would not survive parsing portably
+- Question ids, choice value ids, and — in a template — the ids of undeclared placeholders MUST NOT be `y`, `n`, `yes`, `no`, `on`, `off`, `true`, `false`, or `null`. LegalDown reads them as text (§3.1), but other programs that write or read answers sets may turn them into booleans or null
 - `questions` MUST be written in YAML block style (one key per line), because assembly edits frontmatter line by line (§15.7.2). The same applies to `attachments` in a template: block style, with each entry beginning `- id:`
 - `questions` is a structural field: `{{placeholder:}}` MUST NOT appear anywhere inside it (§3.10)
 - Additional fields on a question declaration are permitted and MUST be ignored, consistent with §3.7
@@ -1966,7 +1981,7 @@ HTML comments (§8.6) keep their role: notes to whoever edits the source, never 
 
 #### 15.7.1 Answers Set
 
-An answers set is a YAML or JSON map from question id to answer:
+An answers set is a YAML or JSON map from question id to answer. It is read like frontmatter (§3.1): values are used as written, a question without a value has no answer, and tags, anchors, aliases, and repeated keys are not allowed. JSON is read in the same way, so that the number `48000.00` keeps its zeros. A file that breaks these rules is an Error (`answer-invalid`, §16.12), and nothing is assembled.
 
 ```yaml
 fee: "48000.00"
@@ -1979,17 +1994,17 @@ effective-date: 2026-10-01
 | Type | Answer |
 |---|---|
 | `text` | A non-empty string without line breaks or other control characters except tabs, and without leading or trailing whitespace (as defined in §15.7.3) |
-| `date` | An ISO 8601 calendar date (`YYYY-MM-DD`), as a string or a YAML date |
-| `money` | A map `{amount, currency}` — `amount` a string in §10.3 format, `currency` an ISO 4217 code — or the `amount` string alone when every placeholder for the question fixes the same `currency`. Amounts are strings so that no floating-point conversion can alter them |
-| `duration` | A map `{value, unit}` — `value` per §10.5, written as an integer or a string, `unit` per §10.5 — or the `value` alone when every placeholder for the question fixes the same `unit` |
-| `boolean` | `true` or `false` |
+| `date` | An ISO 8601 calendar date (`YYYY-MM-DD`) |
+| `money` | A map `{amount, currency}` — `amount` in §10.3 format, `currency` an ISO 4217 code — or the `amount` alone when every placeholder for the question fixes the same `currency` |
+| `duration` | A map `{value, unit}` — `value` per §10.5, `unit` per §10.5 — or the `value` alone when every placeholder for the question fixes the same `unit` |
+| `boolean` | `true` or `false`, in lower case |
 | `choice` | One of the question's declared value ids |
 
 A `default` in a question declaration takes the same form. Answers keyed by an id that is neither a declared question nor a placeholder id in the template, its include fragments, or its attachment files are reported (`answer-unknown`, §16.12) and ignored. Apart from `text`, every answer is language-neutral, so one answers set serves every language version of a template (§14).
 
 #### 15.7.2 Procedure
 
-An implementation MUST refuse to assemble a template that has Errors (§16). Given a template with no Errors and an answers set, it MUST produce its output by applying the following steps to the template and, with the same answers set, to each of its include fragments (§12.2) and LegalDown attachment files (§12.4). Steps 2–6 work file by file, using the extents and presence conditions of §15.3; only step 7 looks at the combined document. Each fragment whose `{{include:}}` paragraph remains after step 2, and each LegalDown attachment file whose entry remains, is written to an output file at the same relative path; the others produce no output, and where the output is written is implementation-defined. Non-LegalDown attachment files (§3.9) are not assembly output: they are referenced unchanged. Output keeps the template's relative layout, so that every relative path in it — to non-LegalDown attachments, images, amended documents, and linked translations — resolves as it did from the template; an implementation that writes the output away from the template SHOULD place copies of those files at the same relative paths. A translation group (§14) is assembled together: every linked template, with the same answers set, into the same output location. Frontmatter steps apply to the template's frontmatter. Assembling a template that has include fragments, LegalDown attachment files, or `translations` (whose linked templates are assembled with it) reads other files and therefore needs Full (§17.4, §17.6).
+An implementation MUST refuse to assemble a template that has Errors (§16). Given a template with no Errors and an answers set, it MUST produce its output by applying the following steps to the template and, with the same answers set, to each of its include fragments (§12.2) and LegalDown attachment files (§12.4). Steps 2–6 work file by file, using the extents and presence conditions of §15.3; only step 7 looks at the combined document. Each fragment whose `{{include:}}` paragraph remains after step 2, and each LegalDown attachment file whose entry remains, is written to an output file at the same relative path; the others produce no output, and where the output is written is implementation-defined. Non-LegalDown attachment files (§3.9) are not assembly output: they are referenced unchanged. Output keeps the template's relative layout, so that every relative path in it — to non-LegalDown attachments, images, amended documents, and linked translations — resolves as it did from the template. An implementation MUST NOT write outside the output location: where a path such as `../shared/terms.lgd` would lead out of it, the implementation places the whole layout deeper inside, or refuses. An implementation that writes the output away from the template SHOULD place copies of those files at the same relative paths. A translation group (§14) is assembled together: every linked template, with the same answers set, into the same output location. Frontmatter steps apply to the template's frontmatter. Assembling a template that has include fragments, LegalDown attachment files, or `translations` (whose linked templates are assembled with it) reads other files and therefore needs Full (§17.4, §17.6).
 
 Two terms are used below. A **blank line** is a line that is empty or holds only spaces and tabs. An **empty line** is one that holds nothing but its line ending. Assembly keeps a byte order mark and the ending of every line it keeps; a line it adds ends like the first line of the same file. A frontmatter **entry** is a line together with every following line that is blank, a YAML comment line (its first non-space character is `#`), or indented more deeply than it, excluding blank and comment lines at its end — for example, the `questions:` line with the whole map beneath it, or one `- id:` item of `attachments` with its fields. Frontmatter edits are made entry by entry, which is why §15.2 requires `questions` and `attachments` in YAML block style.
 
@@ -2135,11 +2150,12 @@ Validators MUST categorize issues at three levels:
 | `directive-unknown-param` | Named parameter not defined for the directive (ignored for rendering) | Warning |
 | `brace-stray` | Unescaped `{{` in body or heading text that is not followed by a directive name and `:`, or a directive in an autolink or a link or image destination or title, where it is not recognized (§11.4) | Warning |
 | `value-curly-quote` | Unquoted directive value begins with a typographic quotation mark (possible auto-curled quote) | Warning |
-| `path-not-relative` | File-reference paths are relative and carry no URI scheme (§2.3) | Error |
-| `path-outside-root` | File-reference paths resolve within the document root, when one is configured (§2.3) | Error |
+| `path-not-relative` | File-reference paths are relative, and carry no URI scheme, drive letter, or backslash (§2.3) | Error |
+| `path-outside-root` | File-reference paths resolve within the document root, when one is configured; at Full, also after symbolic links are followed (§2.3) | Error |
 | `image-file-missing` | The file of every image exists (§8.7; Full level, §17.4) | Error |
 | `comment-malformed` | Every comment is closed, and an HTML block that begins with `<!--` holds only comments and whitespace (§8.6) | Error |
 | `list-suspicious` | No list outside block quotes looks accidental: it does not directly follow paragraph text, no text line is joined to an item without indentation, an ordered list has more than one item and is numbered 1, 2, 3, … or all 1, and no item begins with another list or contains a heading (§8.2) | Warning |
+| `link-address-invalid` | The address of every link begins with `https:`, `http:`, `mailto:`, or `tel:`, or is the e-mail address of an autolink (§8.7) | Warning |
 | `link-definition` | No link reference definition (`[label]: destination`) is present (§8.7) | Error |
 | `table-excess-cells` | No table row has more cells than the header row (§9.1) | Error |
 | `raw-html` | Raw HTML other than comments present (§8.7 — fires whether or not an extension processes it) | Warning |
@@ -2190,7 +2206,7 @@ Validators MUST categorize issues at three levels:
 | `placeholder-type-invalid` | `{{placeholder:}}` `type` parameter, when present, is one of `text`, `date`, `money`, or `duration` | Error |
 | `placeholder-type-inconsistent` | Repeated `{{placeholder:}}` occurrences with the same `placeholder-id` use the same effective `type`, and those that fix a `currency` or `unit` fix the same one (§10.7) | Error |
 | `placeholder-unknown-currency` | `{{placeholder:}}` `currency` parameter for `type=money` is a recognized ISO 4217 code | Warning |
-| `placeholder-in-structural-field` | `{{placeholder:}}` in frontmatter appears in an identifier or structural field (any side or party `name`, party `type`, `document_type`, `legaldown`, `sides`/`parties` structure, `questions`) or a format-checked field (file paths, attachment `id` and `when`, language codes, `field_types`, §3.10) | Error |
+| `placeholder-in-structural-field` | `{{placeholder:}}` in frontmatter appears in an identifier or structural field (any side or party `name`, party `type`, `document_type`, `legaldown`, `sides`/`parties` structure, `questions`) or a format-checked field (file paths, attachment `id` and `when`, language codes, `field_types`), or in a value without quotation marks (§3.10) | Error |
 | `note-invalid` | A `note` or `label` parameter is plain text, without Markdown formatting or directives, and satisfies the value rules in §11.3 (unquoted: no commas or closing braces) | Error |
 
 ### 16.6 Document Metadata Validation
@@ -2220,7 +2236,8 @@ The Warning raised when `sides` is absent has the rule id `sides-absent`.
 
 | ID | Check | Level |
 |---|---|---|
-| `frontmatter-invalid-yaml` | Frontmatter, when present, parses as valid YAML | Error |
+| `frontmatter-invalid-yaml` | Frontmatter, when present, ends with `---` and is a YAML map as §3.1 describes, without repeated keys, tags, anchors, or aliases | Error |
+| `metadata-form-invalid` | Every field defined in §3 has its form: text, list, or map (§3.1). The entries of `questions` are checked by `question-invalid` (§16.12) | Error |
 | `frontmatter-absent` | Document includes frontmatter (§3.1) | Warning |
 | `title-missing` | `title` is present and non-empty when frontmatter is present | Error |
 | `metadata-field-missing` | Every side has `name` and `parties`, every party has `name`, `type`, and `legal_name`, and every attachment has `id` and `file`, none of them empty (§3.3, §3.4, §3.9) | Error |
@@ -2233,7 +2250,7 @@ The Warning raised when `sides` is absent has the rule id `sides-absent`.
 | `supersedes-file-missing` | `supersedes.file` path exists when specified (Full level, §17.4) | Error |
 | `representative-name-empty` | Representative `name` is non-empty | Error |
 
-A required field that is absent, has no value, or holds only whitespace or an empty list is missing. Only the rule about missing or empty values reports it: `title-missing`, `metadata-field-missing`, or the rule named for the field, such as `representative-name-empty` or `attachment-title-empty` (§16.10). The rules about format, uniqueness, and file existence apply only to values that are present.
+A required field that is absent, has no value (§3.1), or holds only whitespace or an empty list or map is missing. Only the rule about missing or empty values reports it: `title-missing`, `metadata-field-missing`, or the rule named for the field, such as `representative-name-empty` or `attachment-title-empty` (§16.10). The rules about format, uniqueness, and file existence apply only to values that are present.
 
 Where §3.10 permits a placeholder in a value field, a placeholder value satisfies that field's presence requirement and is **exempt from the field's format checks** above (for example, `effective_date: "{{placeholder: effective-date, type=date}}"` does not fail the ISO 8601 check); the placeholder's own checks (§16.5) apply instead. In a date field the exemption applies only when the placeholder is the whole value and its effective type is `date` (§3.10); otherwise the field's date check applies and reports the Error.
 
@@ -2325,7 +2342,7 @@ Assembly checks — reported by implementations of the Assembly capability (§17
 | ID | Check | Level |
 |---|---|---|
 | `answer-missing` | Every needed decision question — one used by a condition or `{{choose:}}` outside drafting notes, in a unit whose enclosing conditions are all true (§15.7.2) — has an answer or a `default` | Error |
-| `answer-invalid` | Every answer has the form its question's type requires (§15.7.1), agrees with any currency or unit fixed by its placeholders, and — for a `text` answer used in frontmatter — contains no `{{` | Error |
+| `answer-invalid` | The answers set can be read (§15.7.1), and every answer has the form its question's type requires (§15.7.1), agrees with any currency or unit fixed by its placeholders, and — for a `text` answer used in frontmatter — contains no `{{` | Error |
 | `answer-unknown` | Every answer id is a declared question or a placeholder id of the template, its include fragments, or its attachment files | Warning |
 
 Final checks — reported only under the final option (§15.9), at Core within the document itself, and at Full in include fragments and attachment files:
@@ -2394,7 +2411,7 @@ Everything in Rendering, plus all processing that reads files beyond the documen
 - Attachment file processing: content rules (§12.4), attachment rendering (§13.8), the final checks in these files (§15.9), and the remaining §16.10 checks (attachment file exists, contains no frontmatter and no level 1 heading), and all other checks of its content (§12.4)
 - Amendment processing: reading the chain of earlier LegalDown documents and importing their definitions (§7.5), and the remaining §16.8 checks
 - Bilingual documents: Section 14 and the remaining §16.7 checks (cross-file structure, identifier, and language-set matching)
-- Existence checks for every path declared in frontmatter (`attachments[].file`, `amends.file`, `supersedes.file`, `translations`) and for image paths (§8.7)
+- Existence checks for every path declared in frontmatter (`attachments[].file`, `amends.file`, `supersedes.file`, `translations`) and for image paths (§8.7), and, with a document root, the check of where symbolic links lead (§2.3)
 - Template synchronization between linked translations (§14.2, the `translation-template-mismatch` row of §16.7), and every part of a §16.12 template check that reads an include fragment or attachment file — for `template-fragment-invalid`, the checks on a fragment's content (no conditions, drafting notes, or nested includes; explicit heading identifiers) and on `{{include:}}` inside an attachment file; its other parts (a fragment included twice, an attachment file declared twice or also used as a fragment) need only the template and are Core
 
 ### 17.5 Unread Files and Constructs Beyond the Claimed Level

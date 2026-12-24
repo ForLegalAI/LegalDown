@@ -9,7 +9,7 @@ This reference covers specification **v0.2** (templates are §15 of the specific
 - Extension: `.lgd` or `.legaldown` (`.legal.md` for Markdown tooling compatibility)
 - Encoding: UTF-8, without a byte order mark
 - Line endings: LF preferred, CRLF accepted
-- File-reference paths (includes, attachments, `amends.file`, `supersedes.file`, `translations`, images) must be **relative** and carry no URI scheme (`https://`, `file://` count as absolute → Error; remote resources are never fetched). When a document root is configured, paths must also resolve inside it (escaping it is an Error); there is **no default root**, so without configuration `../shared/x.lgd` is fine. Both checks are lexical (Core level); existence checks are Full
+- File-reference paths (includes, attachments, `amends.file`, `supersedes.file`, `translations`, images) must be **relative** and carry no URI scheme (`https://`, `file://` count as absolute → Error; remote resources are never fetched). When a document root is configured, paths must also resolve inside it (escaping it is an Error); there is **no default root**, so without configuration `../shared/x.lgd` is fine. Both checks are lexical (Core level); existence checks are Full, and with a root a file is read only if it still lies inside after symbolic links are followed. Separate folders with `/`, never `\` (Error); paths are used as written (`%20` is not a space)
 
 ## Document Structure
 
@@ -24,7 +24,7 @@ YAML block at the top of the file:
 
 ```yaml
 ---
-legaldown: "0.2"                        # OPTIONAL: spec version targeted (quote it)
+legaldown: "0.2"                        # OPTIONAL: spec version targeted
 title: Document Title                    # REQUIRED
 subtitle: Optional Subtitle             # OPTIONAL
 version: 1.0                            # OPTIONAL
@@ -84,7 +84,9 @@ tags: [tag1, tag2]                      # OPTIONAL
 ---
 ```
 
-Frontmatter is optional as a block but recommended: without it the document is valid but untitled (validators warn). REQUIRED/RECOMMENDED/OPTIONAL statuses apply when frontmatter is present; frontmatter must parse as valid YAML (Error otherwise), `title` must be non-empty, date fields must be valid ISO 8601, and language codes valid ISO 639-1. A `{{placeholder:}}` value satisfies a required field's presence and is exempt from that field's format checks (the placeholder's own checks apply instead).
+Frontmatter is optional as a block but recommended: without it the document is valid but untitled (validators warn). REQUIRED/RECOMMENDED/OPTIONAL statuses apply when frontmatter is present; frontmatter must be a YAML map between two `---` lines, without repeated keys, tags (`!x`), anchors (`&x`), or aliases (`*x`) (Error otherwise), `title` must be non-empty, date fields must be valid ISO 8601, and language codes valid ISO 639-1. A `{{placeholder:}}` value satisfies a required field's presence and is exempt from that field's format checks (the placeholder's own checks apply instead); it must stand in a quoted value (Error otherwise).
+
+Every value is read as the text you write: `01234567`, `1.10`, and `no` stay as they are, with or without quotes. A field with nothing after the colon, or with an unquoted `null` or `~`, has no value. A field must have its form (Error otherwise): `sides`, `parties`, `representatives`, `attachments`, and `tags` are lists, `amends`, `translations`, `field_types`, and `questions` are maps, `supersedes` is a text or a map, and all others are texts. Quote a text that begins with `[`, `{`, `!`, `&`, or `*`, or that contains `: ` or ` #`.
 
 ### Sides and Parties
 
@@ -359,7 +361,7 @@ Standard CommonMark:
 - HTML comments `<!-- ... -->` — stripped from rendered output. Put a comment on lines of its own or **after** the text it concerns, and always close it: text following a comment that begins a line, and everything after an unclosed comment, would not be rendered (Error)
 - Horizontal rules `---` — for major document divisions
 - Raw HTML other than comments: ignored for output + Warning (an HTML block such as `<div>…</div>` loses its text too)
-- Links `[text](url)` and autolinks `<https://…>` (a bare URL is plain text): rendered as hyperlinks (print style templates may show the URL visibly)
+- Links `[text](url)` and autolinks `<https://…>` (a bare URL is plain text): rendered as hyperlinks (print style templates may show the URL visibly). The address must begin with `https:`, `http:`, `mailto:`, or `tel:`; otherwise only the text is printed (Warning)
 - Link reference definitions (`[label]: url`): Error, because they are not rendered. Write links inline; where the line is text, escape the bracket: `\[Note]: TBC`
 - Images `![alt](path)`: allowed; relative path under the document-root rule; alt text where the format has no images
 
@@ -416,7 +418,7 @@ Phrases are plain text — no directives or formatting inside. Not allowed in he
 > Twelve months is the firm's standard. Do not extend beyond twenty-four.
 ```
 
-**Answers set** — a flat YAML/JSON map: `text` single-line string with no leading/trailing whitespace; `date` `YYYY-MM-DD`; `money` `{amount: "48000.00", currency: EUR}` (or the amount string when every placeholder for it fixes the same `currency`); `duration` `{value, unit}` (or the value when every placeholder fixes the same `unit`); `boolean` `true`/`false`; `choice` a value id. Unanswered questions take their `default`; blanks with neither stay as placeholders (the result is a draft), with their declared type written inline (`type=money`, …) since `questions` is removed. An undeclared placeholder is answered by its id like a declared one. Only decisions actually reached need an answer — one asked only inside an absent section or a drafting note does not.
+**Answers set** — a flat YAML/JSON map, read like frontmatter (values as written, no repeated keys): `text` single-line string with no leading/trailing whitespace; `date` `YYYY-MM-DD`; `money` `{amount: 48000.00, currency: EUR}` (or the amount string when every placeholder for it fixes the same `currency`); `duration` `{value, unit}` (or the value when every placeholder fixes the same `unit`); `boolean` `true`/`false`; `choice` a value id. Unanswered questions take their `default`; blanks with neither stay as placeholders (the result is a draft), with their declared type written inline (`type=money`, …) since `questions` is removed. An undeclared placeholder is answered by its id like a declared one. Only decisions actually reached need an answer — one asked only inside an absent section or a drafting note does not.
 
 **Assembly** first removes drafting notes, then removes absent units (one empty line takes the place of whatever is removed, nothing between items of the same list, and a `<!-- -->` line where two lists, or a list and an indented paragraph or code, would otherwise join), renumbers the remaining items of an ordered list that lost some, and strips `when=`, resolves `{{choose:}}`, turns answered placeholders into `{{date:}}`/`{{money:}}`/`{{duration:}}` or escaped text (every `{` and Markdown-significant character in inserted text is backslash-escaped, and if a filled line begins like a heading, list item, quote, rule, setext underline, code fence, table delimiter row, or drafting-note marker and the template line did not, it is escaped: before the first character, or for a numbered-list marker before its `.`/`)` — e.g. `1\. draft`; a line left empty by an empty phrase is deleted; the line keeps exactly the spaces at its start and end that the template line had), removes `questions`, keeps identifiers stable, and collapses blank lines — byte-identical across implementations. Removal works file by file: a section ends at the next heading of the same or a higher level in its own file, and an `{{include:}}` paragraph is one paragraph whatever its fragment holds. Include fragments and LegalDown attachment files are assembled with the same answers; each one whose include line or attachment entry remains is written (as an empty file if nothing is left), and non-LegalDown attachments are left untouched. Templates with includes, LegalDown attachments, or `translations` need a Full implementation. A draft (placeholders, no questions/conditions/choices) is filled by the same procedure — all steps apply, so its drafting notes are removed too. A question's `default` must itself be a valid answer. Output keeps the template's relative layout so paths to PDFs, images, and translations still resolve; a translation group is assembled together with one answers set. The optional **final** validation option (offered by validators and renderers as a job setting) rejects any remaining placeholder, drafting note, or template construct. A template with Errors is refused, and the assembled document is validated: if it has an Error, the assembly has failed.
 
@@ -442,7 +444,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Skipped heading levels, or a first heading that is not level 1, counted after inclusion (in a template: under any combination of answers deciding which conditional includes are present)
 - Heading depth beyond level 5
 - Unknown directive name (renders as `[UNKNOWN DIRECTIVE: name]`)
-- Absolute, URI-scheme, or root-escaping file-reference path (root check only when a root is configured)
+- Absolute, URI-scheme, backslash, or root-escaping file-reference path (root check only when a root is configured)
 - Duplicate explicit anchors (section identifiers, item/paragraph anchors — one shared namespace), also across included fragments and attachment files — except template alternatives whose conditions can never both hold
 - Malformed identifiers: section, item and paragraph anchors, definition ids, attachment ids
 - A directive or Markdown formatting in a heading
@@ -464,8 +466,9 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - `field_types` keys that are malformed or collide with the reserved value-type names (`date`, `money`, `duration`, `party`, `text`)
 - Missing or malformed `type` on `{{field:}}`
 - Invalid `{{placeholder:}}` identifiers, or repeated uses with inconsistent types or with different fixed currencies/units
-- `{{placeholder:}}` in a frontmatter identifier, structural, or format-checked field (any side or party `name`, party `type`, `document_type`, `legaldown`, `sides`/`parties` structure, anything inside `questions`, file paths, attachment `id`/`when`, language codes, `field_types`) — a representative's `name` and `title` are display values and MAY hold placeholders
-- Frontmatter present but not valid YAML
+- `{{placeholder:}}` in a frontmatter identifier, structural, or format-checked field (any side or party `name`, party `type`, `document_type`, `legaldown`, `sides`/`parties` structure, anything inside `questions`, file paths, attachment `id`/`when`, language codes, `field_types`), or in a value without quotation marks — a representative's `name` and `title` are display values and MAY hold placeholders
+- Frontmatter that is not a valid YAML map, has no closing `---`, or uses repeated keys, tags, anchors, or aliases
+- A frontmatter field of the wrong form, such as `title: [Name]`
 - Missing or empty `title` when frontmatter is present
 - Invalid `effective_date`, `adoption_date`, or `date_of_birth` (not a valid ISO 8601 date; placeholders exempt)
 - Missing or empty required field: side `name` or `parties`; party `name`, `type`, or `legal_name`; attachment `id`, `title`, or `file`; representative `name`
@@ -498,7 +501,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - `{{def:}}` inside a drafting note; a `{{placeholder:}}` or `{{choose:}}` inside a defined term's quotes, inside a link/image destination or title, or next to Markdown it could complete or break (see Templates)
 - Linked templates with different questions, non-text defaults, a `text` default present in one language but not another, placeholder types/currencies/units, conditions, or `{{choose:}}` parameter names — or a conditional item or ordinary paragraph without an explicit anchor to match it by (units of the preamble and include lines excepted: they match in order)
 - In a template: `{{include:}}` outside the template's own body, a fragment included twice, an attachment file used by two entries or also as a fragment, or a fragment holding a condition, a drafting note, or a heading without an explicit id
-- Assembly: a needed decision with no answer and no default; an answer of the wrong form, disagreeing with a currency/unit fixed by its placeholder, or a text answer with `{{` used in frontmatter
+- Assembly: an answers set that cannot be read or repeats a key; a needed decision with no answer and no default; an answer of the wrong form, disagreeing with a currency/unit fixed by its placeholder, or a text answer with `{{` used in frontmatter
 - Under the final option: a remaining placeholder, `questions` key, condition, `{{choose:}}`, or drafting note, also in include fragments and LegalDown attachment files; or such a file that the tool did not read (`check-not-performed`)
 
 **Warnings** (should fix):
@@ -507,6 +510,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Raw HTML other than comments in body (ignored for output; the warning fires even when an extension processes it, since it does not render portably)
 - Named parameter not defined for the directive (ignored for rendering)
 - Stray `{{` in body text that is not followed by a directive name and `:`, or a directive inside a link or image destination or title, or an autolink
+- Link address that does not begin with `https:`, `http:`, `mailto:`, or `tel:`
 - Unquoted directive value beginning with a typographic quotation mark (auto-curled quote)
 - `{#id}`-like marker outside an anchor position (likely misplaced), after another marker, or repeating an attribute
 - List that looks accidental: directly after paragraph text without a blank line; followed by an unindented text line; an ordered list with one item or not numbered 1, 2, 3… (or all 1); an item that begins with another list (`31. 12. 2026`) or contains a heading
@@ -516,8 +520,8 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - `{{ref:}}` whose printed number fits two places, such as item (a) of two lists in one section
 - Duplicate auto-generated section identifiers (implementations append `-2`, `-3` suffixes for rendering)
 - Auto-generated section or definition identifier lost non-transliterable letters or digits (removed punctuation does not warn; explicit id recommended)
-- Defined term wrapped in emphasis markers (`**`, `__`) in source
-- Single-quoted term ambiguous with an apostrophe (U+2019)
+- Emphasis markers (`**`, `__`, `*`, `_`) inside or around the quotation marks of a defined term
+- Defined term in single quotation marks (easily confused with an apostrophe)
 - Declared definitions never referenced
 - Linked translations: an item or paragraph anchor that stands in a different place, such as item (a) in one language and item (b) in the other
 - Missing `currency` on `{{money:}}`

@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "frontmatter-invalid-yaml",
+      "level": "error",
+      "line": 4
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "3.1",
+  "note": "A repeated key: two languages, of which a YAML parser may silently take either. Nothing that follows from the unread metadata is reported."
+}

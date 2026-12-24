@@ -1,5 +1,5 @@
 {
-  "total_rules": 125,
+  "total_rules": 127,
   "covered": [
     "amend-def-override",
     "amend-term-unresolvable",
@@ -71,10 +71,12 @@
     "insertion-boundary",
     "issuer-side-required",
     "language-code-invalid",
+    "link-address-invalid",
     "link-definition",
     "list-suspicious",
     "metadata-date-invalid",
     "metadata-field-missing",
+    "metadata-form-invalid",
     "money-invalid-amount",
     "money-missing-currency",
     "money-unknown-currency",

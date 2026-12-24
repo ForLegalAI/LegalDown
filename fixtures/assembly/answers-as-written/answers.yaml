@@ -1,0 +1,6 @@
+flat: 007
+rent:
+  amount: 1200.00
+  currency: EUR
+pets: "false"
+access: null

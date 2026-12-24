@@ -1,0 +1,19 @@
+{
+  "entry": "template.lgd",
+  "diagnostics": [
+    {
+      "rule": "answer-invalid",
+      "level": "error",
+      "file": "repeated-key.yaml",
+      "line": 2
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "requires_capability": "assembly",
+  "requires_config": {
+    "answers": "repeated-key.yaml"
+  },
+  "spec": "15.7.1",
+  "note": "One question is answered twice, so the answers set cannot be used."
+}

@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "placeholder-in-structural-field",
+      "level": "error",
+      "line": 2
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "3.10",
+  "note": "The title is valid YAML but has no quotation marks, so an answer could not be escaped in it."
+}

@@ -1,0 +1,13 @@
+---
+title: [Name]
+document_type: contract
+sides:
+  name: providers
+  label: Provider
+tags: hosting
+amends: Hosting Agreement
+---
+
+# Scope {#scope}
+
+The services are provided by {{party: acme}}.

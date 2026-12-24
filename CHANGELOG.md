@@ -30,6 +30,12 @@ will be recorded here with a migration note.
 > - a badly formed item anchor, definition id, or attachment id, and text such as `{#Late Fees}` at the end
 >   of a heading, list item, or paragraph, which used to be printed (`anchor-format`)
 > - Markdown formatting or a directive in a `label` (`note-invalid`)
+> - frontmatter without a closing `---`, or with repeated keys, tags, anchors, or aliases
+>   (`frontmatter-invalid-yaml`), and a field of the wrong form, such as `title: [Name]`
+>   (`metadata-form-invalid`)
+> - a frontmatter placeholder in a value without quotation marks (`placeholder-in-structural-field`)
+> - a file path with a backslash or a drive letter (`path-not-relative`)
+> - an answers set in which a question is answered twice (`answer-invalid`)
 > - a defined term with an odd number of double quotation marks inside it, or with nothing between its marks
 >   (`def-no-quoted-span`)
 > - in an amendment of a PDF, or of a document named only by title, a `{{term:}}` without a `label` that
@@ -51,6 +57,9 @@ will be recorded here with a migration note.
 > The quotation marks around a term are now printed where it is defined. *Migration:* to leave them out, set
 > it in the style template.
 >
+> A link whose address does not begin with `https:`, `http:`, `mailto:`, or `tel:` is printed as text without a
+> link. *Migration:* use `{{ref:}}` or `{{attach:}}` for parts of the document.
+>
 > Rendered output changes for lists and headings inside block quotes: they are reproduced as written.
 > *Migration:* move a list that should be enumerated out of the block quote. Numbering restarts in every
 > attachment, and a reference into one reads "Section 2 (Schedule A: Services)" instead of
@@ -63,6 +72,67 @@ will be recorded here with a migration note.
 > A fractional number of months or years is now an Error (`duration-invalid-value`), and style
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
 > `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
+
+### Reading of frontmatter and safe files and links
+
+Which YAML the frontmatter uses was not specified. A common parser reads the company number `01234567` as
+342391, the language code `no` as false, and the version `1.10` as 1.1. Where a key was written twice, one
+of the two values was dropped, and in an answers set nobody was told. A symbolic link could lead out of the
+document root, and renderers had to turn every address into a link, even `javascript:`.
+
+#### Added
+
+- **§3.1** How frontmatter is read: where it ends, values as they are written, no repeated keys, tags,
+  anchors, or aliases, and which fields are texts, lists, and maps.
+- **§2.3** With a document root, a file is read only if it lies inside the root after symbolic links are
+  followed. Paths use `/`, and are used as written. Rules about cycles compare the files on disk.
+- **§8.7** The addresses that may become links.
+- **§13.6** Text from the document is escaped for the output format.
+- **§15.7.2** Assembly does not write outside the output location.
+
+#### Changed
+
+- **§2.1** File extensions are recognized in any letter case.
+- **§3.2** The value of `legaldown` no longer needs quotation marks.
+- **§3.10** Says why a placeholder in frontmatter needs quotation marks, and which rule reports a missing pair.
+- **§15.7.1** An answers set is read like frontmatter, so amounts and durations need no quotation marks.
+  `null` is no answer.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `metadata-form-invalid` | – | Error (new) |
+| `link-address-invalid` | – | Warning (new) |
+| `frontmatter-invalid-yaml` | Any valid YAML | Also a missing closing line, content that is not a map, repeated keys, tags, anchors, aliases |
+| `placeholder-in-structural-field` | Structural and format-checked fields | Also values without quotation marks |
+| `path-not-relative` | Absolute paths and URI schemes | Also backslashes and drive letters |
+| `path-outside-root` | The path as written | At Full, also after symbolic links are followed |
+| `answer-invalid` | The form of an answer | Also an answers set that cannot be read or repeats a key |
+
+#### For implementers
+
+Load YAML with the failsafe schema (for example `BaseLoader` in PyYAML or `FAILSAFE_SCHEMA` in js-yaml), and
+check repeated keys, tags, anchors, and aliases, and whether `null` was quoted, on the parsed nodes or events.
+
+- The released tools (validator and assembler 0.6.0, renderer 0.9.0) already read `01234567` and `1.10` in
+  frontmatter as written, follow symbolic links before reading, find cycles through them, refuse to write
+  outside the output folder, escape text in HTML, and make no link of `javascript:`.
+- They do not yet report wrongly formed fields, unsafe links, aliases, backslashes in paths, or a missing
+  closing line. They report repeated keys and unquoted placeholders in frontmatter under ids of their own
+  (`ldv-…`).
+- The assembler takes the last of two answers to one question without a diagnostic. It rejects an amount
+  without quotation marks, and reads `yes` as `true`.
+- The renderer makes a link of `//host` and of relative addresses. The validator does not accept `.LGD` as
+  the extension of an included file.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §2.1, §2.3, §3.1, §3.2, §3.10, §8.7, §13.6, §15.2, §15.7, §16.2, §16.5, §16.6,
+  §16.12, §17.4
+- `llm/legaldown-spec-llm.md`, `fixtures/README.md`, `fixtures/coverage.json`
+- `fixtures/valid/frontmatter-values`, `fixtures/assembly/answers-as-written`, and new cases under
+  `fixtures/invalid/` for the rules above, except the check of symbolic links
 
 ### Quotation marks around defined terms
 

@@ -100,11 +100,12 @@ runner must:
    or configuration the implementation lacks, and report it as skipped
    rather than passed — §17.5 forbids reporting checks that were not run.
 
-The ten `assembly/` cases:
+The eleven `assembly/` cases:
 
 | Case | Exercises |
 |---|---|
 | `consulting` | Removing conditional sections, an alternative, an item, and a paragraph; stripping `when=` from anchors; `{{choose:}}` for a boolean and a choice; `text`, `date`, and `money` blanks (with `note`) in body and double-quoted frontmatter; decision defaults; removing drafting notes and `questions`; an unanswered blank left in place; blank-line collapse |
+| `answers-as-written` | Values without quotation marks in an answers set and a default: `007`, `1200.00`, `500.10`; a quoted `"false"`; a `null`, which is no answer (§15.7.1) |
 | `identifier-preservation` | A heading whose auto-generated identifier would change is given it explicitly (step 7) |
 | `escaping` | §15.7.3 escaping: `{`, emphasis and link characters, `&` before a letter, a heading marker at the start of a list item, and an ordered-list number completed by template text |
 | `frontmatter-and-defaults` | Removing an attachment and a remaining attachment's `when` entry; deleting an empty `{when=}` marker; a `duration` blank filled from a `default`; single- and double-quoted YAML escaping; escaped `{{choose:}}` phrases; deleting a line left blank by an empty phrase |
@@ -117,7 +118,7 @@ The ten `assembly/` cases:
 
 ## Coverage
 
-**122 of the 125 rules in §16 have fixtures.** The remaining three are recorded in
+**124 of the 127 rules in §16 have fixtures.** The remaining three are recorded in
 [`coverage.json`](coverage.json) with a reason, so the corpus never implies coverage it does not
 have:
 
