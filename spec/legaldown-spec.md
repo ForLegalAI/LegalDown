@@ -710,7 +710,7 @@ other information designated as confidential.
 {{ref: scope-of-work}}.
 ```
 
-The directive marks the preceding quoted span as a defined term, registers its identifier, and produces no visible output of its own. It MAY also appear inline at the point a term is first used:
+The directive marks the preceding quoted span as a defined term, registers its identifier, and produces no visible output of its own; the spaces or tabs before it are not printed either. It MAY also appear inline at the point a term is first used:
 
 ```markdown
 The Provider shall perform the marketing services described in this Article
@@ -720,28 +720,29 @@ The Provider shall perform the marketing services described in this Article
 **Term extraction:**
 
 - The defined term is the text inside the quotation marks of the quoted span that immediately precedes the directive, with leading and trailing whitespace removed. Several languages set a space inside the marks — French typography writes `« Services »`, commonly with a narrow no-break space — so the spacing is typographic, not part of the term. Implementations MUST strip it: the term of `« Services »` is `Services`, identical to that of `"Services"`. For this rule, **whitespace** means any character with the Unicode `White_Space` property, which includes U+0020, tab, U+00A0 (no-break space), and U+202F (narrow no-break space); stripping only ASCII space and tab is not conformant
-- The directive MUST be on the same line as the quoted span; only optional spaces or tabs (no line break) may appear between the closing quotation mark and the directive. If any other character intervenes, the directive is not attached to that span
+- The directive MUST be on the same line as the quoted span; only optional spaces or tabs (no line break) may appear between the closing quotation mark and the directive. If any other character intervenes, the directive is not attached to that span. Emphasis markers directly after the closing mark, as in `**"Services"** {{def: services}}`, are the one exception
 - A `{{def:}}` not immediately preceded by a recognized quoted span is an error
-- Defined terms MUST NOT carry emphasis markers in source (e.g., `**bold**`); how a defined term is displayed (bold, underline, small caps) is determined at render time by the style template (§13.7)
-- The quotation marks are a source-only delimiter: they are NOT part of the defined term and MUST NOT be rendered. At both the defining occurrence and every `{{term:}}` reference, the term is rendered as the text inside the marks, without the marks. A style template marks defined terms visually through styling (e.g., bold), never by re-adding quotation marks
+- Defined terms MUST NOT carry emphasis markers in source, inside or around the quotation marks; they are not part of the term and draw the Warning `def-emphasis` (§16.4). How a defined term is displayed (bold, underline, small caps) is determined at render time by the style template (§13.7)
+- The quotation marks are not part of the defined term. Where the term is defined, renderers print the quoted span as it is written, with its marks and the spacing inside them, so that `(the "Services" {{def: services}})` reads *(the "Services")*. A style template MAY leave the marks out there and show the definition by styling alone (§13.7). A `{{term:}}` displays the term without marks
 
 **Accepted quotation marks:**
 
-A quoted span is delimited by one of the recognized opening/closing quotation-mark pairs below. By default all pairs are accepted; the active set MAY be narrowed or extended per document `language` or by renderer/validator configuration.
+A quoted span is delimited by one of the pairs below. The set is fixed: it does not depend on the document's `language` or on configuration.
 
-| Pair | Opening | Closing | Code points |
+| Closing mark | Opening mark | Pairs | Code points (opening / closing) |
 |---|---|---|---|
-| Straight double | `"` | `"` | U+0022 / U+0022 |
-| Curly double | `“` | `”` | U+201C / U+201D |
-| Guillemets | `«` | `»` | U+00AB / U+00BB |
-| Reversed guillemets | `»` | `«` | U+00BB / U+00AB |
-| Low-high double | `„` | `“` | U+201E / U+201C |
-| Curly single | `‘` | `’` | U+2018 / U+2019 |
-| Low-high single | `‚` | `‘` | U+201A / U+2018 |
-| Single guillemets | `‹` | `›` | U+2039 / U+203A |
+| `"` | `"` | `"…"` | U+0022 / U+0022 |
+| `”` | `“`, `„`, or `”` | `“…”`, `„…”`, `”…”` | U+201C, U+201E, or U+201D / U+201D |
+| `“` | `„` | `„…“` | U+201E / U+201C |
+| `»` | `«` | `«…»` | U+00AB / U+00BB |
+| `«` | `»` | `»…«` | U+00BB / U+00AB |
+| `’` | `‘` | `‘…’` | U+2018 / U+2019 |
+| `‘` | `‚` | `‚…‘` | U+201A / U+2018 |
+| `›` | `‹` | `‹…›` | U+2039 / U+203A |
 
-- The parser matches the closing delimiter immediately preceding the directive, then scans back to the corresponding opening delimiter to delimit the term. For symmetric pairs (where opening and closing are the same character) it pairs with the nearest prior identical mark on the same line.
-- This matching is deterministic only because **no character in the active set serves as the closing mark of two different pairs**. Configured sets — narrowed or extended per document `language` or implementation configuration — MUST preserve that property. When the backward scan fails to find the opening mark, the §16.4 no-quoted-span Error applies; the diagnostic SHOULD mention mismatched or typo'd quotation marks as a likely cause.
+- The mark directly before the directive is the closing mark. The opening mark is the nearest one before it, on the same line, that the table allows for this closing mark. In `„Fees” or ”Costs” {{def:}}`, the term is `Costs`
+- Only marks written as characters in ordinary text count, not those inside a directive, a code span, or a comment, and not character references such as `&quot;`
+- Where no opening mark is found, the directive has no quoted span (`def-no-quoted-span`, §16.4). The diagnostic SHOULD mention mismatched marks, such as `„Services"`, as a likely cause
 - Double-quote forms are RECOMMENDED. Single-quote forms are accepted, but because the right single quotation mark (U+2019) also serves as an apostrophe, a single-quoted term containing an apostrophe may be mis-delimited; validators MUST emit a Warning in that case.
 
 **Identifiers:**
@@ -813,7 +814,7 @@ Implementations MAY support automatic recognition of defined terms without expli
 An amendment uses the terms of the agreement it amends without declaring them again. Its **earlier documents** are the file named in its `amends.file`, the file which that document names in its own `amends.file`, and so on. Together with the amendment they form the **chain**.
 
 - The definitions of every earlier LegalDown document (`.lgd`, `.legaldown`, `.legal.md`) are **imported**, including those in its include fragments and LegalDown attachment files. Where several documents declare the same identifier, the latest document applies, and the amendment itself comes first. Within one earlier document, the first declaration applies
-- Only definitions are imported. An earlier document is not validated again, its other identifiers do not join those of the amendment, and it is not rendered. A `{{term:}}` that resolves to an imported definition displays its term or the `label` as usual (§7.3), without a hyperlink
+- Only definitions are imported. An earlier document is not validated again, its other identifiers do not join those of the amendment, and it is not rendered. A `{{term:}}` that resolves to an imported definition displays its term or the `label` as usual (§7.3), without a hyperlink. To introduce it in quotation marks, write them around the directive: `(the "{{term: agreement}}")`
 - A `{{def:}}` with the identifier of an imported definition replaces it. Validators MUST emit a Warning (`amend-def-override`, §16.8), so that this does not happen by accident
 - A chain that returns to a document already in it is an Error (`amends-cycle`, §16.8)
 - In a template, an imported definition counts as present under every combination of answers (§15.4)
@@ -839,7 +840,7 @@ All standard CommonMark inline formatting is supported:
 - `*italic*` or `_italic_` — Italic text (used for emphasis)
 - `` `code` `` — Monospace/code (used for technical specifications)
 
-> **Note:** Defined terms are not marked with emphasis in source. A defined term is written in quotation marks followed by `{{def:}}` (see §7.2); its visual styling is applied by the renderer, and the delimiting quotation marks themselves are not rendered.
+> **Note:** Defined terms are not marked with emphasis in source. A defined term is written in quotation marks followed by `{{def:}}` (see §7.2); its visual styling is applied by the renderer.
 
 ### 8.2 Lists
 
@@ -1636,6 +1637,7 @@ Renderers SHOULD support external style templates specifying:
 - List enumeration scheme
 - Paragraph numbering within sections (off by default)
 - How a reference prints paragraph numbers and item markers (§13.3)
+- Styling of defined terms, and whether quotation marks are printed where a term is defined (they are by default, §7.2)
 - Table formatting
 - Paragraph spacing and indentation
 - Cover page format
@@ -2647,7 +2649,7 @@ language: en
 ---
 
 The parties hereby agree to amend the Mutual Non-Disclosure Agreement
-dated {{date: 2026-02-01}} (the {{term: agreement}}) as follows. Terms defined
+dated {{date: 2026-02-01}} (the "{{term: agreement}}") as follows. Terms defined
 in the {{term: agreement}} have the same meaning in this amendment.
 
 # Term of Confidentiality {#amend-term}

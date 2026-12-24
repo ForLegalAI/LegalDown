@@ -27,6 +27,13 @@ spacing, whose extracted term is "Guillemets" without the spaces.
 
 „Low-high“ {{def: low-high}} means a term in low-high double quotes.
 
+„Umowa” {{def: polish}} means a term in the marks of Polish, Hungarian, and Romanian.
+
+”Avtal” {{def: swedish}} means a term in the marks of Swedish and Finnish.
+
+The terms „Fees” or ”Costs” {{def:}} mean the same, and only the second is defined here.
+
 # Usage {#usage}
 
-See {{term: straight}}, {{term: curly}}, {{term: guillemets}}, and {{term: low-high}}.
+See {{term: straight}}, {{term: curly}}, {{term: guillemets}}, {{term: low-high}},
+{{term: polish}}, {{term: swedish}}, and {{term: costs}}.

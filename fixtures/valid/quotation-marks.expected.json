@@ -3,5 +3,5 @@
   "exhaustive": false,
   "requires_level": "core",
   "spec": "7.2",
-  "note": "All double-quote delimiter pairs, including guillemets with the typographic spacing that must be trimmed from the extracted term."
+  "note": "All double-quote pairs, including guillemets with the typographic spacing that is not part of the term. The nearest valid opening mark wins, so the generated identifier of the last definition is costs."
 }

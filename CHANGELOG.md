@@ -46,6 +46,9 @@ will be recorded here with a migration note.
 > text. Write one marker, `{#fee when=fixed}`, instead of `{#fee} {when=fixed}`; the second form no longer
 > makes the clause conditional. Give an optional paragraph a condition, not an empty phrase.
 >
+> The quotation marks around a term are now printed where it is defined. *Migration:* to leave them out, set
+> it in the style template.
+>
 > Rendered output changes for lists and headings inside block quotes: they are reproduced as written.
 > *Migration:* move a list that should be enumerated out of the block quote. Numbering restarts in every
 > attachment, and a reference into one reads "Section 2 (Schedule A: Services)" instead of
@@ -58,6 +61,42 @@ will be recorded here with a migration note.
 > A fractional number of months or years is now an Error (`duration-invalid-value`), and style
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
 > `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
+
+### Quotation marks around defined terms
+
+`(the "Services" {{def: services}})` was printed as (the Services), so in plain text nobody could see that
+this is a definition. `„…”`, the usual marks in Polish, Hungarian, and Romanian, were an Error, and tools
+could change the accepted set, so that one document was valid in one tool and not in another.
+
+#### Added
+
+- **§7.2** The pairs `„…”` and `”…”`.
+- **§7.5** How to introduce an imported term in quotation marks: `(the "{{term: agreement}}")`. The
+  examples of amendments use it.
+
+#### Changed
+
+- **§7.2** The marks are printed where the term is defined, unless the style template leaves them out. A
+  `{{term:}}` still displays the term without them.
+- **§7.2** The set of accepted marks is fixed. The nearest valid opening mark before the closing mark counts.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `def-no-quoted-span` | Error for `„…”` and `”…”` | Accepts them |
+
+#### For implementers
+
+The released validator (0.6.0) and renderer (0.9.0) need the two new pairs. The renderer leaves the marks
+out where a term is defined and must print them by default.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §7.2, §7.5, §8.1, §13.7, §18.4
+- `llm/legaldown-spec-llm.md`, `examples/simple/amendment/first-amendment.lgd`,
+  `examples/advanced/amendment/first-amendment.lgd`
+- `fixtures/valid/quotation-marks`, `fixtures/invalid/def-no-quoted-span`
 
 ### Amendments
 

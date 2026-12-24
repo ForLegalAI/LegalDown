@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "def-no-quoted-span",
+      "level": "error",
+      "line": 21
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "7.2",
+  "note": "A low opening mark with a straight closing mark is not an accepted pair."
+}
