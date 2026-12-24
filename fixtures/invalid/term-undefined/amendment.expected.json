@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "term-undefined",
+      "level": "error",
+      "line": 10
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "full",
+  "spec": "7.5",
+  "note": "The amended document is LegalDown and was read, and neither document declares the term."
+}

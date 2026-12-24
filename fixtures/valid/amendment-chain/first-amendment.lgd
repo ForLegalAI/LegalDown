@@ -1,0 +1,24 @@
+---
+title: First Amendment to the Hosting Agreement
+amends:
+  title: Hosting Agreement
+  file: agreement/hosting-agreement.lgd
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Service Credits {#credits}
+
+"Service Credits" {{def: service-credits}} means the reductions of the fee for the {{term: platform}}.

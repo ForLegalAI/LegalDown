@@ -1,0 +1,26 @@
+---
+title: Second Amendment to the Hosting Agreement
+amends:
+  title: Hosting Agreement
+  file: amendment-chain/first-amendment.lgd
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+Terms defined in the {{term: agreement}} have the same meaning in this amendment.
+
+# Service Levels {#levels}
+
+The {{term: service-credits}} for the {{term: platform}} are doubled during {{term: business-hours}}.

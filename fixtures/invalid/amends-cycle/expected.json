@@ -1,0 +1,13 @@
+{
+  "entry": "main.lgd",
+  "diagnostics": [
+    {
+      "rule": "amends-cycle",
+      "level": "error"
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "full",
+  "spec": "7.5",
+  "note": "The second amendment names the first, which names the second instead of the original agreement."
+}

@@ -313,14 +313,14 @@ The `amends` object has the following fields:
 
 | Field | Status | Description |
 |---|---|---|
-| `title` | REQUIRED | Title of the amended document |
-| `file` | OPTIONAL | Relative path to the original document file |
+| `title` | REQUIRED | Title of the agreement being amended |
+| `file` | OPTIONAL | Relative path to the file of the agreement or, if it was amended before, of its latest earlier amendment |
 
 **Rules:**
 
 - The `amends.title` field MUST be a non-empty string
-- The `amends.file` field, if present, is a relative path to the original document
-- The original file MAY be a LegalDown file (`.lgd`, `.legaldown`, `.legal.md`) or a non-LegalDown file (`.pdf`, `.docx`, etc.)
+- Amendments form a chain: the second amendment names the first in `amends.file`, and the first names the original agreement. `amends.title` is the title of the original agreement in each of them. Each document of the chain contributes its definitions (§7.5)
+- The file MAY be a LegalDown file (`.lgd`, `.legaldown`, `.legal.md`) or a non-LegalDown file (`.pdf`, `.docx`, etc.)
 - The amendment document itself follows the same structure rules as any other LegalDown document — all existing features (headings, section identifiers, cross-references, definitions, field specs, etc.) work unchanged
 - An amendment MAY declare its own definitions using `{{def:}}` for new terms introduced by the amendment
 - **Referencing the original's provisions:** `{{ref:}}` resolves only within the amendment itself (§6); references to the original's sections are written as literal text (e.g., "Section 5.1 of the Agreement"), citing the original's **executed rendering**. Because rendered numbers depend on the numbering scheme active at render time (§13.1), parties SHOULD pin the numbering scheme used for the executed original — for example in repository or style template configuration — so such citations remain accurate. Qualified cross-document references are a Roadmap candidate (§19)
@@ -798,7 +798,7 @@ Renderers MUST:
 3. Otherwise, use the defined term text — the text inside the quotation marks at the definition site, without the delimiting marks and without the whitespace they may enclose (§7.2)
 4. Replace `{{term: id}}` (or `{{term: id, label=...}}`) with the display text
 5. Create a hyperlink to the definition's location (the `{{def:}}` anchor) in formats that support hyperlinking
-6. If the definition is not found, insert `[UNDEFINED: id]` and emit a validation error
+6. If the definition is not found, insert `[UNDEFINED: id]` and emit a validation error, except where §7.5 (amendments) or §17.5 (files not read) provides otherwise
 
 ### 7.4 Optional Automatic Term Recognition
 
@@ -810,24 +810,22 @@ Implementations MAY support automatic recognition of defined terms without expli
 
 ### 7.5 Definition Resolution in Amendments
 
-When a document contains an `amends` key in frontmatter, definition validation follows special resolution rules based on whether the original document is available and in LegalDown format:
+An amendment uses the terms of the agreement it amends without declaring them again. Its **earlier documents** are the file named in `amends.file`, the file that this document names in its own `amends.file`, and so on to the original agreement.
 
-**When `amends.file` points to a LegalDown file (`.lgd`, `.legaldown`, `.legal.md`):**
+- The definitions of every earlier LegalDown document (`.lgd`, `.legaldown`, `.legal.md`) are **imported**, including those in its include fragments and LegalDown attachment files. Where several documents declare the same identifier, the latest document applies, and the amendment itself comes first
+- Only definitions are imported. An earlier document is not validated again, its other identifiers do not join those of the amendment, and it is not rendered. A `{{term:}}` that resolves to an imported definition displays its term or the `label` as usual (§7.3), without a hyperlink
+- A `{{def:}}` with the identifier of an imported definition replaces it. Validators MUST emit a Warning (`amend-def-override`, §16.8), so that this does not happen by accident
+- A chain that returns to a document already in it is an Error (`amends-cycle`, §16.8)
+- In a template, an imported definition counts as present under every combination of answers (§15.4)
 
-- The validator MUST load the original document and import its `{{def:}}` declarations into the amendment's validation scope
-- `{{term:}}` directives in the amendment resolve against both the amendment's own definitions and the imported definitions from the original
-- Imported definitions do not need to be redeclared in the amendment
-- If the amendment declares a `{{def:}}` with the same id as a definition in the original, the validator MUST emit a Warning (intentional override of original definition)
+**Terms that cannot be looked up.** The chain can end at a document whose definitions no tool can read: one in another format, such as PDF, or one that `amends` names only by `title`. A `{{term:}}` whose identifier is not found then depends on its `label`:
 
-**When `amends.file` points to a non-LegalDown file (`.pdf`, `.docx`, etc.):**
+- With a `label`, the text to display is known. The renderer displays the label, and validators report `amend-term-unresolvable` (Info, §16.8) instead of `term-undefined`
+- Without a `label`, there is nothing to display, so §7.3 applies: an Error (`term-undefined`) and `[UNDEFINED: id]`. Add a `label`, or write the term as ordinary text
 
-- The validator cannot import definitions from the original
-- `{{term:}}` directives referencing ids not declared in the amendment itself MUST emit an Info-level message rather than a validation Error; this amendment-specific rule overrides the general missing-definition validation error requirement (including Section 7.3 Rendering step 6)
+Where the chain holds a LegalDown file that was not read, §17.5 applies.
 
-**When `amends.file` is absent:**
-
-- No cross-validation is possible
-- `{{term:}}` directives referencing ids not declared in the amendment itself MUST emit an Info-level message rather than a validation Error; this amendment-specific rule overrides the general missing-definition validation error requirement (including Section 7.3 Rendering step 6)
+Importing a definition lets tools check and display the term. Whether the term has the same meaning in the amendment is a legal question, which the amendment SHOULD answer in its text, as in "Terms defined in the Agreement have the same meaning in this Amendment".
 
 ---
 
@@ -2095,7 +2093,7 @@ A document still holding a blank or a drafting note is valid LegalDown, yet not 
 - no `{{placeholder:}}` remains, in the body or in frontmatter (`placeholder-unfilled`)
 - no template construct remains — a `questions` key, a `when=` condition, a `{{choose:}}` directive, or a drafting note (`template-construct-present`)
 
-Both are Errors under the final option and are not reported without it (§16.12). A document with an unread include fragment or LegalDown attachment file (§17.5) cannot pass the final check, since the file may hold a blank: under the final option, `check-not-performed` is an Error for it (§16.9), and a renderer MUST refuse to render. Attachments of other formats, such as PDF, are not searched for blanks. Whether a document is final is a property of the render or validation job, not of the document, so no frontmatter field declares it.
+Both are Errors under the final option and are not reported without it (§16.12). A document with an unread include fragment or LegalDown attachment file (§17.5) cannot pass the final check, since the file may hold a blank. Neither can an amendment with a `{{term:}}` that only an unread earlier document may define (§7.5). Under the final option, `check-not-performed` is an Error for both (§16.9), and a renderer MUST refuse to render. Attachments of other formats, such as PDF, are not searched for blanks. Whether a document is final is a property of the render or validation job, not of the document, so no frontmatter field declares it.
 
 ---
 
@@ -2152,7 +2150,7 @@ Validators MUST categorize issues at three levels:
 | `ref-targets-attachment` | `{{ref: id}}` targets an attachment id — attachments are referenced with `{{attach:}}` (§5.6) | Error |
 | `ref-not-enumerated` | `{{ref: id}}` targets a paragraph that the active style template does not number (§13.3; depends on the style template, so it is evaluated from the Rendering level, §17.3) | Error |
 | `ref-ambiguous` | The rendered designation of a `{{ref: id}}` is also that of another section, numbered paragraph, or list item (§13.3; depends on the style template, so it is evaluated from the Rendering level, §17.3). In a template, it is checked after assembly | Warning |
-| `term-undefined` | All `{{term: id}}` point to declared definitions | Error |
+| `term-undefined` | All `{{term: id}}` point to definitions declared in the document or, in an amendment, imported from an earlier document (§7.5) | Error |
 | `definition-circular` | Circular definitions detected (scoped to each definition's containing paragraph, see §7.2) | Warning |
 | `definition-used-before-declaration` | Definitions used before declaration | Info |
 
@@ -2257,9 +2255,9 @@ Where §3.10 permits a placeholder in a value field, a placeholder value satisfi
 |---|---|---|
 | `amends-title-empty` | `amends.title` is non-empty when `amends` is present | Error |
 | `amends-file-missing` | `amends.file` path exists when specified | Error |
-| `amend-term-undefined` | `{{term:}}` references id not found in amendment or imported original (original LegalDown source available, e.g. `.lgd`, `.legaldown`, or `.legal.md`) | Error |
-| `amend-term-unresolvable` | `{{term:}}` references id not found in amendment (original not available or not LegalDown source) | Info |
-| `amend-def-override` | Amendment declares `{{def:}}` with same id as definition in original LegalDown source | Warning |
+| `amends-cycle` | The chain of amended documents does not return to a document already in it (§7.5) | Error |
+| `amend-term-unresolvable` | Every `{{term:}}` with a `label` can be looked up; reported where the chain of amended documents ends at one that is not LegalDown or has no `file` (§7.5) | Info |
+| `amend-def-override` | No `{{def:}}` of the amendment has the identifier of an imported definition (§7.5) | Warning |
 
 ### 16.9 Validation Output
 
@@ -2269,7 +2267,7 @@ Two Warnings report what an implementation did not do:
 
 | ID | Check | Level |
 |---|---|---|
-| `check-not-performed` | Every check that applies to the document was performed: no file was unread, no construct lay beyond the claimed level, and no limit on combinations of answers was exceeded (§15.4, §17.5) | Warning; Info where only the existence of files was not checked; Error under the final option where an include fragment or LegalDown attachment file is unread (§15.9) |
+| `check-not-performed` | Every check that applies to the document was performed: no file was unread, no construct lay beyond the claimed level, and no limit on combinations of answers was exceeded (§15.4, §17.5) | Warning; Info where only the existence of files was not checked; Error under the final option in the cases of §15.9 |
 | `content-not-rendered` | Everything that belongs to the document is in the rendered output: nothing is replaced by a `[NOT PROCESSED: ...]` marker (§17.5), every image was loaded (§8.7), and no slip sheet is turned off (§13.8). Reported by renderers | Warning |
 
 ### 16.10 Attachment Validation
@@ -2366,7 +2364,7 @@ Scope: everything that can be determined from the document file alone. A Core im
 - Standard text formatting (§8) and tables (§9)
 - Validation (§16): §16.1–§16.6, §16.9, and the template rows of §16.12 in full except where they read include fragments or attachment files (plus the final-check rows when the implementation offers the final option, §15.9), with five rows excluded — the §16.9 row `content-not-rendered`, which only renderers report (§17.3), the §16.3 rows `ref-not-enumerated` and `ref-ambiguous`, which depend on the active style template and are therefore evaluated from the Rendering level (§17.3), and the existence rows `image-file-missing` (§16.2) and `supersedes-file-missing` (§16.6), which require looking at another file and are therefore Full (§17.4) — plus the rows of §16.7, §16.8, §16.10, and §16.11 that need only the document itself:
   - §16.7 — the single-file translation rows: every heading and `{{def:}}` carries an explicit identifier when the document itself is a translation (its `language` differs from its declared `authoritative`), and the auto-generated-identifier Warning when the document declares `translations` without `authoritative`
-  - §16.8 — `amends.title` is non-empty; unresolved `{{term:}}` references are handled per §7.5's "original not available" rules (a Core implementation never loads the original, so that branch always applies)
+  - §16.8 — `amends.title` is non-empty, and `amend-term-unresolvable` where the document's own `amends` names a file that is not LegalDown, or no file
   - §16.10 — attachment `id` uniqueness, attachment `id` collisions with other anchors (§5.6), attachment `title` is non-empty, `{{attach:}}` references a declared id, attachment declared but never referenced
   - §16.11 — every `{{include:}}` stands alone in its paragraph, and its target path has a LegalDown file extension
 
@@ -2392,7 +2390,7 @@ Everything in Rendering, plus all processing that reads files beyond the documen
 
 - File inclusion (§12.1–§12.3) and the remaining §16.11 checks (target exists, circular chains, fragment content rules), and the checks of the combined document, such as `heading-skip` and `anchor-duplicate` across its files (§16.2)
 - Attachment file processing: content rules (§12.4), attachment rendering (§13.8), the final checks in these files (§15.9), and the remaining §16.10 checks (attachment file exists, contains no frontmatter and no level 1 heading), and all other checks of its content (§12.4)
-- Amendment processing: loading a LegalDown original and importing its definitions (§7.5), and the remaining §16.8 checks (`amends.file` exists, `{{term:}}` resolution against the imported original)
+- Amendment processing: reading the chain of earlier LegalDown documents and importing their definitions (§7.5), and the remaining §16.8 checks
 - Bilingual documents: Section 14 and the remaining §16.7 checks (cross-file structure, identifier, and language-set matching)
 - Existence checks for every path declared in frontmatter (`attachments[].file`, `amends.file`, `supersedes.file`, `translations`) and for image paths (§8.7)
 - Template synchronization between linked translations (§14.2, the `translation-template-mismatch` row of §16.7), and every part of a §16.12 template check that reads an include fragment or attachment file — for `template-fragment-invalid`, the checks on a fragment's content (no conditions, drafting notes, or nested includes; explicit heading identifiers) and on `{{include:}}` inside an attachment file; its other parts (a fragment included twice, an attachment file declared twice or also used as a fragment) need only the template and are Core
@@ -2401,7 +2399,7 @@ Everything in Rendering, plus all processing that reads files beyond the documen
 
 A document can extend over several files (§2.3). A file is **unread** when an implementation does not read it, whatever the reason: reading it lies beyond the claimed level, the file does not exist, or a rule forbids opening it. No implementation may present a document with unread files, or with any other construct it does not process, as if it had processed the whole.
 
-**Validators** follow one principle: a check fails only where it fails whatever the unread files contain. Where their content could change the result, the check is **not performed**: the validator MUST NOT report it as failed, and MUST emit the Warning `check-not-performed` (§16.9), which names the unread files or the construct, and the checks concerned. There is exactly one such Warning per document, reported at the line that names the first unread file or holds the first construct not processed. Where all that was not checked is whether files exist (an image, a PDF attachment, `supersedes.file`), its level is Info. With an unread include fragment or LegalDown attachment file, this concerns in particular:
+**Validators** follow one principle: a check fails only where it fails whatever the unread files contain. Where their content could change the result, the check is **not performed**: the validator MUST NOT report it as failed, and MUST emit the Warning `check-not-performed` (§16.9), which names the unread files or the construct, and the checks concerned. There is exactly one such Warning per document, reported at the line that names the first unread file or holds the first construct not processed. Where all that was not checked is whether files exist (an image, a PDF attachment, an `amends.file` that is not LegalDown, `supersedes.file`), its level is Info. With an unread include fragment or LegalDown attachment file, this concerns in particular:
 
 | Not decided | Because an unread file may |
 |---|---|
@@ -2410,12 +2408,14 @@ A document can extend over several files (§2.3). A file is **unread** when an i
 | `heading-skip`, for the first heading after an unread `{{include:}}` in the same section | open the level that seems to be missing |
 | `ref-ambiguous`, in the section of an unread `{{include:}}` and after it | change the numbers there |
 
-An Error that the document alone proves, such as a duplicate identifier within it, is reported as usual. For the original of an amendment, §7.5 applies instead.
+An unread earlier document of an amendment (§7.5), or an unread fragment or attachment of one, leaves only `term-undefined`, `condition-reference-unsafe` for a `{{term:}}`, `amend-term-unresolvable`, `amend-def-override`, and `amends-cycle` open.
+
+An Error that the document alone proves, such as a duplicate identifier within it, is reported as usual.
 
 **Renderers** MUST either refuse to render a document with content they cannot process, or show a visible marker in its place and emit the Warning `content-not-rendered` (§16.9). Images (§8.7) and attachments of other formats (§13.8) have rules of their own. The markers are:
 
 - For an include, `[NOT PROCESSED: include schedules/pricing.lgd]`; for a LegalDown attachment, its title (§13.8) and below it `[NOT PROCESSED: attachment schedules/pricing.lgd]`
-- For a `{{ref:}}` or `{{term:}}` whose identifier was not found while an include fragment or LegalDown attachment file is unread, `[NOT PROCESSED: ref service-levels]` or `[NOT PROCESSED: term services]`, not a failure marker such as `[BROKEN REF: service-levels]`. A `label` does not replace this marker (§11.5). For a `{{term:}}` that the original of an amendment may define, §7.5 applies instead
+- For a `{{ref:}}` or `{{term:}}` whose identifier was not found while an unread file may declare it, `[NOT PROCESSED: ref service-levels]` or `[NOT PROCESSED: term services]`, not a failure marker such as `[BROKEN REF: service-levels]`. Such a file is an include fragment or a LegalDown attachment file and, for a `{{term:}}`, an earlier LegalDown document of an amendment (§7.5). A `label` does not replace this marker (§11.5)
 
 Numbers in and after the section of an unread include can differ from those of the whole document.
 
@@ -2647,7 +2647,8 @@ language: en
 ---
 
 The parties hereby agree to amend the Mutual Non-Disclosure Agreement
-dated {{date: 2026-02-01}} (the {{term: agreement}}) as follows.
+dated {{date: 2026-02-01}} (the {{term: agreement}}) as follows. Terms defined
+in the {{term: agreement}} have the same meaning in this amendment.
 
 # Term of Confidentiality {#amend-term}
 

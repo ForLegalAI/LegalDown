@@ -1,0 +1,30 @@
+---
+title: Hosting Agreement
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+attachments:
+  - id: schedule-levels
+    title: Schedule of Service Levels
+    file: levels.lgd
+---
+
+This Hosting Agreement (the "Agreement" {{def: agreement}}) is made between the parties.
+
+# Services {#services}
+
+{{include: services.lgd}}
+
+The levels of the {{term: platform}} are in {{attach: schedule-levels}}. They are part of the
+{{term: agreement}}.

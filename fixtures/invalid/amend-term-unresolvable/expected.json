@@ -9,7 +9,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "full",
-  "spec": "16.8",
-  "note": "Original is not LegalDown, so definitions cannot be imported and the term is Info, not Error."
+  "requires_level": "core",
+  "spec": "7.5",
+  "note": "The amended document is a PDF, so the term cannot be looked up, but its label can be displayed."
 }

@@ -2,8 +2,8 @@
   "total_rules": 125,
   "covered": [
     "amend-def-override",
-    "amend-term-undefined",
     "amend-term-unresolvable",
+    "amends-cycle",
     "amends-file-missing",
     "amends-title-empty",
     "anchor-duplicate",

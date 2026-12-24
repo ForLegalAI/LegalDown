@@ -103,15 +103,16 @@ Frontmatter is optional as a block but recommended: without it the document is v
 
 When `amends` is present in frontmatter, the document is an amendment to an existing document:
 
-- `amends.title` (required): non-empty string identifying the original document
-- `amends.file` (optional): relative path to the original document (`.lgd`, `.legaldown`, `.pdf`, `.docx`, etc.)
+- `amends.title` (required): non-empty title of the original agreement, also in a second or later amendment
+- `amends.file` (optional): relative path to the agreement or, if it was amended before, to its latest earlier amendment (`.lgd`, `.legaldown`, `.pdf`, `.docx`, etc.)
 - The amendment follows the same structure rules as any other LegalDown document
 - An amendment MAY declare its own `{{def:}}` definitions for new terms
 
 **Definition resolution in amendments:**
 
-- If `amends.file` points to a `.lgd`, `.legaldown`, or `.legal.md` file: import original definitions; `{{term:}}` resolves against both amendment and original definitions; redeclaring a definition from the original emits a Warning
-- If `amends.file` points to a non-LegalDown file other than `.lgd`, `.legaldown`, or `.legal.md`, or is absent: unresolved `{{term:}}` references emit Info (not Error)
+- Definitions of all earlier LegalDown documents along the `amends.file` chain, with their fragments and attachments, are imported; the latest wins. Use `{{term:}}` without redeclaring; a `{{def:}}` with the same id replaces the imported one (Warning)
+- If the chain ends at a PDF or other format, or `file` is absent: give every `{{term:}}` that the amendment does not define a `label` (then Info only); without a `label` it is an Error, since there is no text to print
+- Say in the text that terms defined in the agreement have the same meaning in the amendment
 
 ### Attachments
 
@@ -476,7 +477,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - `amends.file` path does not exist when specified
 - `supersedes.title` is empty or missing when `supersedes` uses the object form
 - `supersedes.file` path does not exist when specified (Full level)
-- `{{term:}}` references id not found in amendment or imported original (when original is a LegalDown file)
+- `amends.file` chain that returns to a document already in it
 - Attachment `id` is not unique across document
 - Attachment `id` collides with a section identifier or item/paragraph anchor
 - Attachment `file` path does not exist
@@ -532,7 +533,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Assembly: answer for an id that is neither a question nor a placeholder
 
 **Info** (suggestions):
-- `{{term:}}` references id not found in amendment (when original is not available or not a LegalDown file)
+- `{{term:}}` with a `label` in an amendment whose original is not a LegalDown file or has no `file`, so the term cannot be looked up
 - Definition used before its declaration point in the document
 
 ## Minimal Example

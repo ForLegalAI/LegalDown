@@ -29,6 +29,8 @@ will be recorded here with a migration note.
 >   (`metadata-field-missing`), and a missing image file (`image-file-missing`)
 > - a badly formed item anchor, definition id, or attachment id (`anchor-format`)
 > - Markdown formatting or a directive in a `label` (`note-invalid`)
+> - in an amendment of a PDF, or of a document named only by title, a `{{term:}}` without a `label` that
+>   the amendment does not define (`term-undefined`); it used to be Info
 > - an attachment file whose headings do not start at `##` (`heading-skip`), or whose content breaks
 >   any other rule for the body of a document
 > - linked translations whose attachment ids or attachment files do not match
@@ -55,6 +57,58 @@ will be recorded here with a migration note.
 > A fractional number of months or years is now an Error (`duration-invalid-value`), and style
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
 > `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
+
+### Amendments
+
+A second amendment could not be validated: definitions were imported from one file only, so terms from
+either the original agreement or the first amendment were undefined. For an amendment of a PDF, an unknown
+term was only Info, although `[UNDEFINED: ...]` was printed in the contract.
+
+#### Added
+
+- **§7.5** What an import covers: the definitions of every earlier document, with its include fragments and
+  LegalDown attachments. The latest document wins.
+- **§7.5** An amendment should say in its text that terms of the agreement keep their meaning. Importing a
+  definition does not have that effect. The example in §18.4 says it.
+
+#### Changed
+
+- **§3.8, §7.5** `amends.file` names the latest earlier amendment, if there is one, and tools follow the
+  chain to the original agreement. `amends.title` stays the title of the original agreement.
+- **§7.5** A term that cannot be looked up, because the amended document is a PDF or has no `file`, is
+  displayed by its `label`. Without one, it is an Error.
+- **§7.5, §17.5** An earlier LegalDown document that was not read is treated like any other unread file.
+- **§15.9** An amendment with a term that only an unread document may define cannot pass the final check.
+
+#### Removed
+
+- `amend-term-undefined`, which is now part of `term-undefined`. The id is retired (§16.1).
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `amends-cycle` | — | New Error (Full) |
+| `term-undefined` | Not in amendments | Also in amendments, against all imported definitions |
+| `amend-term-unresolvable` | Info for every term not found, also when a LegalDown original was not read | Info only for a term with a `label`, where the chain ends at a PDF or has no `file` |
+| `amend-def-override` | Compared with the original | Compared with every earlier document |
+
+*Migration:* add a `label` to each term taken from an agreement that is not a LegalDown file. In a second
+amendment, let `amends.file` name the first.
+
+#### For implementers
+
+The released validator (0.6.0) imports definitions from one file only, without its attachments, and must
+follow the chain. It reports an unknown term as Info when the amended document is a PDF, with or without a
+`label`. The released renderer (0.9.0) does not read the amended document and prints `[UNDEFINED: ...]` for
+its terms; it needs the marker of §17.5, or the `label` where the document is not LegalDown.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §3.8, §7.3, §7.5, §15.9, §16.3, §16.8, §16.9, §17.2, §17.4, §17.5, §18.4
+- `llm/legaldown-spec-llm.md`, `examples/simple/amendment/first-amendment.lgd`
+- `fixtures/valid/amendment-chain`,
+  `fixtures/invalid/{amends-cycle,term-undefined,amend-term-unresolvable}`, `fixtures/coverage.json`
 
 ### Missing checks
 
