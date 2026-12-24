@@ -9,5 +9,5 @@
   "exhaustive": true,
   "requires_level": "core",
   "spec": "16.2",
-  "note": "Raw HTML other than comments is ignored for output."
+  "note": "Raw HTML other than comments is printed as written."
 }

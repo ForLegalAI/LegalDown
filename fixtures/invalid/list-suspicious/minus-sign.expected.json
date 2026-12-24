@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "list-suspicious",
+      "level": "warning",
+      "line": 23
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "8.2",
+  "note": "The minus sign makes the line a list with one item, so it would be printed as (a) 5 %."
+}

@@ -21,5 +21,6 @@ sides:
 The fee is {{money: 100 {#fee}
 
 - a deposit of {{money: 20, currency=EUR {#deposit}
+- the bank charges
 
 See {{ref: fees}} and {{ref: deposit}}.

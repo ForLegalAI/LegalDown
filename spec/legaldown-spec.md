@@ -212,7 +212,7 @@ If `field_types` is present, it MUST be a YAML map where each entry is `type-nam
 
 Parties to a document are organized under **sides**. Each side is a named grouping that contains one or more parties acting together in the document. A contract has at least two sides (for example, "Providers" and "Clients"), and a unilateral or collective act has a side named `issuer` (§16.6).
 
-A side is only a grouping, for display and for `{{side:}}` (§10.6). It does not say that its parties hold their rights or owe their duties jointly, or that one of them acts for the others. Where that is intended, the body says so.
+A side is only a grouping, for display and for `{{side:}}` (§10.8). It does not say that its parties hold their rights or owe their duties jointly, or that one of them acts for the others. Where that is intended, the body says so.
 
 **Side object:**
 
@@ -359,7 +359,7 @@ The `amends` object has the following fields:
 - The file MAY be a LegalDown file (`.lgd`, `.legaldown`, `.legal.md`) or a non-LegalDown file (`.pdf`, `.docx`, etc.)
 - The amendment document itself follows the same structure rules as any other LegalDown document — all existing features (headings, section identifiers, cross-references, definitions, field specs, etc.) work unchanged
 - An amendment MAY declare its own definitions using `{{def:}}` for new terms introduced by the amendment
-- **Referencing the original's provisions:** `{{ref:}}` resolves only within the amendment itself (§6); references to the original's sections are written as literal text (e.g., "Section 5.1 of the Agreement"), citing the original's **executed rendering**. Because rendered numbers depend on the numbering scheme active at render time (§13.1), parties SHOULD pin the numbering scheme used for the executed original — for example in repository or style template configuration — so such citations remain accurate. Qualified cross-document references are a Roadmap candidate (§19)
+- **Referencing the original's provisions:** `{{ref:}}` resolves only within the amendment itself (§6); references to the original's sections are written as literal text (e.g., "Section 5.1 of the Agreement"), citing the original's **executed rendering**. Because rendered numbers depend on the style template and its numbering scheme (§13.1, §13.2), parties SHOULD keep the style template used for the executed original, so that such citations remain accurate. Qualified cross-document references are a Roadmap candidate (§19)
 
 **Example:**
 
@@ -658,7 +658,7 @@ Provider may suspend the Services if:
 - They are **never auto-generated** — automatic generation (§5.3) applies to headings only; anchors below heading level are always explicit and opt-in
 - The anchor marker is source-only and MUST NOT appear in rendered output
 - The rendered designation of an anchored item or paragraph is produced by the renderer under the active style template (§6.3, §13.2, §13.3) — the source never contains item letters or paragraph numbers
-- A `{#id}`-like marker — or a marker holding a condition, `{when=...}` (§15.3) — in any other position (mid-paragraph, after another marker, in a table cell, on a block quote, before the first heading — except a marker holding only `when=` on a preamble paragraph or list item in a template, §15.3) is not an anchor and is treated as literal text; validators MUST emit a Warning, since it usually indicates a misplaced anchor. One that holds `when=` is an Error instead (§15.3). Neither applies inside code spans, code blocks, HTML comments, or the other contexts of §11.4, where anchor markers are not recognized at all
+- A `{#id}`-like marker (text from an unescaped `{#` to the next `}` in the same block) — or a marker holding a condition, `{when=...}` (§15.3) — in any other position (mid-paragraph, after another marker, in a table cell, on a block quote, before the first heading — except a marker holding only `when=` on a preamble paragraph or list item in a template, §15.3) is not an anchor and is treated as literal text; validators MUST emit a Warning, since it usually indicates a misplaced anchor. One that holds `when=` is an Error instead (§15.3). Neither applies inside code spans, code blocks, HTML comments, or the other contexts of §11.4, where anchor markers are not recognized at all
 
 ---
 
@@ -753,7 +753,7 @@ The Provider shall perform the marketing services described in this Article
 
 **Term extraction:**
 
-- The defined term is the text inside the quotation marks of the quoted span that immediately precedes the directive, as it would be printed, with leading and trailing whitespace removed. Several languages set a space inside the marks — French typography writes `« Services »`, commonly with a narrow no-break space — so the spacing is typographic, not part of the term. Implementations MUST strip it: the term of `« Services »` is `Services`, identical to that of `"Services"`. For this rule, **whitespace** means any character with the Unicode `White_Space` property, which includes U+0020, tab, U+00A0 (no-break space), and U+202F (narrow no-break space); stripping only ASCII space and tab is not conformant
+- The defined term is the text inside the quotation marks of the quoted span that immediately precedes the directive, as it would be printed, with leading and trailing whitespace removed. Several languages set a space inside the marks — French typography writes `« Services »`, commonly with a narrow no-break space — so the spacing is typographic, not part of the term. Implementations MUST strip it: the term of `« Services »` is `Services`, identical to that of `"Services"`. In this section, **whitespace** means any character with the Unicode `White_Space` property, which includes U+0020, tab, U+00A0 (no-break space), and U+202F (narrow no-break space); stripping only ASCII space and tab is not conformant
 - The directive MUST be on the same line as the quoted span; only optional spaces or tabs (no line break) may appear between the closing quotation mark and the directive. If any other character intervenes, the directive is not attached to that span. Emphasis markers directly after the closing mark, as in `**"Services"** {{def: services}}`, are the one exception
 - A `{{def:}}` without a quoted span before it is an Error (`def-no-quoted-span`, §16.4) and declares nothing
 - Defined terms MUST NOT carry emphasis markers in source, inside or around the quotation marks; they are not part of the term and draw the Warning `def-emphasis` (§16.4). How a defined term is displayed (bold, underline, small caps) is determined at render time by the style template (§13.7)
@@ -782,7 +782,7 @@ A quoted span is delimited by one of the pairs below. The set is fixed: it does 
 **Identifiers:**
 
 - Definition identifiers follow the same format rules as section identifiers (§5.2) and MUST be unique among definitions within the document, except between alternatives in a template (§15.4). Definitions form their own namespace (§5.6): a definition identifier MAY equal a section identifier without conflict
-- The identifier MAY be omitted; when omitted, implementations MUST auto-generate it from the defined term using the algorithm in §5.3 (e.g., `"Services" {{def:}}` → `services`)
+- The identifier MAY be omitted; when omitted, implementations MUST auto-generate it from the defined term, as it would be printed, using the algorithm in §5.3 (e.g., `"Services" {{def:}}` → `services`)
 - Explicit identifiers are RECOMMENDED for stability, and are REQUIRED to disambiguate when two different terms would auto-generate the same identifier
 
 **Placement:**
@@ -907,7 +907,7 @@ Termination shall proceed as follows:
 
 - The list is not inside a list item and directly follows a line of paragraph text, with no blank line between them
 - A line of text directly follows the text of an item and is indented less than that text, so that it becomes part of the item although it looks like a new paragraph
-- An ordered list has only one item
+- A list that is not inside a list item has only one item, as in `- 5 % on signature`, which would lose its minus sign
 - The numbers written in an ordered list are neither 1, 2, 3, … nor all 1 (leading zeros are ignored)
 - The content of an item begins with another list, as in `31. 12. 2026`
 - An item contains a heading (§4.1), as in `1. # Fees`, or as in a line of text in an item followed by an indented line of `---`
@@ -968,19 +968,21 @@ HTML-style comments are valid in LegalDown and MUST be stripped from all rendere
 # Limitation of Liability {#liability-limitations}
 ```
 
-Close every comment, and write no text after a comment on a line that begins with it. CommonMark treats a line that begins with `<!--` (after at most three spaces) as the start of an HTML block, which runs to the end of the line holding the next `-->`, or, when there is none, to the end of the document or of the enclosing list item or block quote. Everything in that block is left out of the output. A mistake in a comment can therefore remove a clause, or print a private note, and neither would be noticed. Each of the following is a validation Error (`comment-malformed`, §16.2):
+Close every comment, and write no text after a comment on a line that begins with it. CommonMark treats a line that begins with `<!--` (after at most three spaces) as the start of an HTML block, which runs to the end of the line holding the next `-->`, or, when there is none, to the end of the document or of the enclosing list item or block quote. Markdown and directives in that block are not read (§8.7), so a mistake in a comment can spoil a clause, or print a private note. Each of the following is a validation Error (`comment-malformed`, §16.2):
 
-- An HTML block that begins with `<!--` holds anything other than comments and whitespace. In `<!-- reviewed --> The fee is due in advance.`, the sentence would disappear. This Error replaces the `raw-html` Warning (§8.7) for that block
-- An HTML block that begins with `<!--` holds a comment that is not closed within the block. An unclosed `<!-- TODO` would remove everything after it
+- An HTML block that begins with `<!--` holds anything other than comments and whitespace. In `<!-- reviewed --> The fee is due under {{ref: fees}}.`, the reference would not be resolved. This Error replaces the `raw-html` Warning (§8.7) for that block
+- An HTML block that begins with `<!--` holds a comment that is not closed within the block. An unclosed `<!-- TODO` would take in everything after it. `<!-->` and `<!--->` count as not closed
 - A heading, paragraph, or table cell holds an unescaped `<!--`, outside a code span or directive, that no `-->` closes within that heading, paragraph, or cell. In `The cap is five million. <!-- too low?`, the note would be printed
 
-Write a comment on lines of its own between paragraphs, or after the text it concerns: `The fee is due in advance. <!-- reviewed -->`. A literal `<!--` is written `\<!--`.
+Renderers MUST print a comment that is not closed, like other raw HTML, so that no clause is lost.
+
+Write a comment on lines of its own between paragraphs, or after the text it concerns, but never on a line between the items of a list or the rows of a table, which it would divide: `The fee is due in advance. <!-- reviewed -->`. A literal `<!--` is written `\<!--`.
 
 ### 8.7 Inherited CommonMark Features
 
 Because LegalDown is based on CommonMark (§1.3), documents may contain constructs to which this specification assigns no legal-drafting semantics. They are handled as follows:
 
-- **Raw HTML** (inline or block), other than comments (§8.6): has no effect. Renderers MUST print it as plain text, exactly as written but without comments, and validators MUST emit a Warning (`raw-html`, §16.2). So nothing is lost where a drafter writes a blank as `<Client name>`, which Markdown reads as a tag; the tag itself is probably a mistake, and a literal `<` is best written `\<`. An HTML block, such as the lines from `<div>` to the next blank line, is printed as one piece of text, and neither Markdown nor directives in it are recognized. Text between two inline tags is ordinary text. An implementation that supports the extended tables of §9.2 renders those elements instead; the Warning remains, because other implementations do not
+- **Raw HTML** (inline or block), other than comments (§8.6): has no effect. Renderers MUST print it as plain text, exactly as written but without comments, and validators MUST emit a Warning (`raw-html`, §16.2). So nothing is lost where a drafter writes a blank as `<Client name>`, which Markdown reads as a tag; the tag itself is probably a mistake, and a literal `<` is best written `\<`. An HTML block, such as the lines from `<div>` to the next blank line, is printed as one piece of text, and neither Markdown nor directives in it are recognized. Text between two inline tags is ordinary text.
 - **Links** (`[text](url)` and autolinks, `<https://example.com>`): the address MUST begin with `https:`, `http:`, `mailto:`, or `tel:`, in any letter case; an autolink MAY also be an e-mail address. The address is read as CommonMark does, after backslash escapes and character references. Renderers MUST render such links as hyperlinks in formats that support linking. For any other address, such as `javascript:…`, `//host/page`, or `terms.html`, they MUST print only the text, and validators MUST emit a Warning (`link-address-invalid`, §16.2); refer to other parts of the document with `{{ref:}}` and `{{attach:}}`. This keeps a document from running code or opening files on the reader's computer. In print-oriented output, style templates MAY additionally print the address of a hyperlink (e.g., in parentheses or a note). A bare URL without angle brackets is plain text, as in CommonMark.
 - **Link reference definitions** (`[label]: destination`, possibly spread over several lines): an Error (`link-definition`, §16.2). CommonMark leaves a definition out of the output, so a line such as `[Note]: TBC`, meant as text, would disappear without notice. Write links inline, as `[text](url)`, and escape the bracket where the line is text: `\[Note]: TBC`. A line such as `[Note]: see the annex` is ordinary text, because what follows the colon is not a destination
 - **Images** (`![alt](path)`): valid. The path follows the file-reference rules of §2.3; the image is rendered where the output format supports images and replaced by its alt text where it does not, or by `[NOT PROCESSED: image path]` where there is no alt text. A renderer that cannot load the file prints the same and emits the Warning `content-not-rendered` (§16.9). A missing image file is an Error (`image-file-missing`, §16.2), checked at the Full level (§17.4)
@@ -1014,7 +1016,6 @@ LegalDown supports GFM tables (§1.3) for pricing schedules, comparison matrices
 Standard Markdown tables do not support merged cells or complex formatting. For complex tables, implementations MAY:
 
 - Support extended table syntax as a documented extension
-- Render raw HTML `<table>` elements (§8.7)
 - Support inclusion of tables from external files via `{{include:}}`
 
 ---
@@ -1151,7 +1152,7 @@ The service level response time shall not exceed {{duration: 4, unit=H, note=Cri
 **Rules:**
 
 - The `value` MUST be a positive number in the form of an amount (§10.3); zero and negative values are not allowed
-- With the units `MO` and `Y`, the value MUST be a whole number written without a decimal point. Months and years differ in length, so half a month is not a definite period. Write one and a half years as `{{duration: 18, unit=MO}}`
+- With the units `MO` and `Y`, the value MUST be a whole number written without a decimal point. Write one and a half years as `{{duration: 18, unit=MO}}`
 - `D` means calendar days. For business days, write the period as text ("ten business days"), and define the term
 - Renderers MUST NOT convert a duration to another unit or change its value: 30 days is not 1 month, and 24 hours is not 1 day
 - The `unit` parameter is REQUIRED and MUST be one of: `S`, `MIN`, `H`, `D`, `W`, `MO`, `Y`. The bare unit `M` is deliberately not defined — in ISO 8601 it can denote months or minutes; validators MUST reject it with a diagnostic suggesting `MIN` (minutes) or `MO` (months)
@@ -1316,7 +1317,7 @@ escape           ::= "\" ( '"' | "\" )
 quoted-char      ::= any character except '"' and line breaks
 unquoted-value   ::= any run of characters not containing ",", the sequence "}}",
                      or line breaks, and not beginning with '"'; leading and
-                     trailing whitespace is trimmed
+                     trailing spaces and tabs are trimmed
 ws               ::= " " | tab
 lowercase        ::= "a" ... "z"
 digit            ::= "0" ... "9"
@@ -1347,7 +1348,7 @@ Quoting exists to carry characters that are otherwise directive syntax:
 
 **Rules:**
 
-- An **unquoted** value MUST NOT contain a comma (`,`), the sequence `}}`, or a line break, and MUST NOT begin with `"`; its leading and trailing whitespace is trimmed
+- An **unquoted** value MUST NOT contain a comma (`,`), the sequence `}}`, or a line break, and MUST NOT begin with `"`; its leading and trailing spaces and tabs are trimmed
 - A value whose first non-whitespace character is `"` MUST be parsed as a quoted value. If its closing quote is missing, the directive is malformed (§16.2) — it never falls back to an unquoted parse
 - A **quoted** value MAY contain commas, the sequence `}}`, `=`, and leading or trailing spaces (all preserved exactly); it MUST NOT contain a line break
 - Within a quoted value, `\"` denotes a literal double quote and `\\` denotes a literal backslash; the `escape` alternative is matched preferentially over `quoted-char`. A backslash followed by any other character is not an escape sequence — it is an ordinary `quoted-char` and is preserved as written (e.g., `{{field: "C:\Users\doe", type=path}}` is valid, and the value is `C:\Users\doe`)
@@ -1390,7 +1391,7 @@ A character reference never forms part of a directive or marker: `&#123;&#123;` 
 
 A malformed directive has no effect. It declares and uses nothing, no other rule about directives applies to it, and renderers MUST show `[INVALID DIRECTIVE: name]` in place of its whole extent. The rest of the document is checked as if the directive were not there: a term that it was to define is undefined.
 
-An unescaped `{{` **not** followed by a `name` and `:` is literal text; validators MUST emit a Warning, since stray double braces usually indicate a typo.
+In a recognized context, an unescaped `{{` **not** followed by a `name` and `:` is literal text; validators MUST emit a Warning, since stray double braces usually indicate a typo.
 
 ### 11.5 General Directive Rules
 
@@ -1536,7 +1537,7 @@ This section does not apply to lists inside block quotes, which are reproduced a
 
 **Paragraph numbering.** A style template MAY number the top-level paragraphs within each section, either as 5.1, 5.2, … or as (1), (2), …. Paragraph numbering is off by default. Together with item and paragraph anchors (§5.7), it lets `{{ref:}}` target untitled numbered provisions ("čl. 5 odst. 2" style) without fake headings.
 
-**Section-qualified numbers.** Numbers of the form 5.1, 5.2, … consist of the section number, a period, and a count. A style template MAY use this form for top-level paragraphs or for first-level list items, but not for both. The count runs through the whole section, so a second list continues the numbers of the first; the list levels below start with (a). Two rules keep these numbers unique, the first under every scheme:
+**Section-qualified numbers.** Numbers of the form 5.1, 5.2, … consist of the section number, a period, and a count. A style template MAY use this form for top-level paragraphs or for first-level list items, but not for both. The count runs through the whole section, so a second list continues the numbers of the first; the list levels below start with (a), also under the mixed scheme. Two rules keep these numbers unique, the first under every scheme:
 
 - In a section that has subsections, the numbers 5.1, 5.2, … belong to the subsections. There, paragraphs are numbered (1), (2), … instead, and first-level list items take the default enumeration above
 - Where there is no section number, because the scheme is None or the text stands in an attachment without headings (§13.8), the count stands alone: 1, 2, …
@@ -2043,14 +2044,14 @@ Two terms are used below. A **blank line** is a line that is empty or holds only
    A **run** is a longest sequence of deleted drafting notes and removed units with nothing but blank lines between them; those blank lines are deleted with it. Let *A* be the last non-blank line before the run and *B* the first non-blank line after it, both read as they stand in the template. The first case that applies decides what takes the place of the run:
 
    - **Nothing**, where *B* begins an item of a list that *A* belongs to, directly or through a nested list
-   - **A separator**, where *B* could otherwise become part of what stands before the run: *A* belongs to an indented code block, or to a list that *B* does not belong to; and *B* begins with a space, a tab, or one of the two list-item patterns of §15.7.3. An empty line, the line `<!-- -->`, and an empty line are inserted. The comment is indented like the first line of the least indented note or unit in the run (in columns, as CommonMark counts them). It is not rendered (§8.6), and it keeps two lists apart, so that the items of the second are not numbered on from the first
+   - **A separator**, where *B* could otherwise become part of what stands before the run: *A* belongs to an indented code block, or to a list that *B* does not belong to; and *B* begins with a space, a tab, or one of the two list-item patterns of §15.7.3. An empty line, the line `<!-- -->`, and an empty line are inserted. The comment is indented like the first line of the least indented note or unit in the run (in columns, as CommonMark counts them), with spaces. It is not rendered (§8.6), and it keeps two lists apart, so that the items of the second are not numbered on from the first
    - **One empty line**, in every other case. Without it, a `---` that follows a removed item could turn the text before the item into a heading
 
    When some but not all items of an ordered list are removed, the remaining items are renumbered in source: the first remaining item is given the number of the first item of the list, with the digits written in the template, the second remaining item that of the second item, and so on. A list numbered 1, 2, 3 that loses its first item becomes 1, 2; a list numbered 1, 1, 1 becomes 1, 1. A number with fewer digits than the one it replaces is filled with leading zeros to the same width (`10.` becomes `09.`), so that the item's content keeps its column; where the number would have more digits, the item keeps its own. Without this step, a list could begin with `2.` or skip a number, and draw `list-suspicious` (§8.2). Each nested list is treated separately.
-3. **Markers.** In every remaining marker, delete the `when=` attribute together with the whitespace that separated it from the other attribute. A marker left empty (`{}`) is deleted together with the spaces and tabs before it. If that leaves the line blank, the line is deleted; otherwise its start is checked as in §15.7.3 (**Line starts**). On every remaining attachment, delete its `when` entry.
+3. **Markers.** In every remaining marker, delete the `when=` attribute together with the whitespace that separated it from the other attribute. A marker left empty (`{}`) is deleted together with the spaces and tabs between it and the text before it; at the start of a line, the indentation stays. If that leaves the line blank, the line is deleted, together with an active `\` that ends the line before it; otherwise its start is checked as in §15.7.3 (**Line starts**). On every remaining attachment, delete its `when` entry.
 4. **Choices.** Replace each remaining `{{choose:}}` with the phrase listed for the answer, escaped as in §15.7.3.
 5. **Blanks.** Replace each remaining `{{placeholder:}}` whose question has an answer (step 1):
-   - in the body — `text` by the answer, escaped as in §15.7.3; `date` by `{{date: YYYY-MM-DD}}`; `money` by `{{money: AMOUNT, currency=CODE}}`; `duration` by `{{duration: VALUE, unit=UNIT}}`, taking the currency or unit from the placeholder's parameter or else from the answer. A `note` parameter on the placeholder is appended to the new directive exactly as written; on a `text` placeholder it is dropped
+   - in the body — `text` by the answer, escaped as in §15.7.3; `date` by `{{date: YYYY-MM-DD}}`; `money` by `{{money: AMOUNT, currency=CODE}}`; `duration` by `{{duration: VALUE, unit=UNIT}}`, taking the currency or unit from the placeholder's parameter or else from the answer. A `note` parameter on the placeholder is appended to the new directive: `, ` and the parameter as written, from `note` to the end of its value; on a `text` placeholder it is dropped
    - in frontmatter — the directive text inside the quoted scalar is replaced by the answer as plain text: `text` as written; `date` as `YYYY-MM-DD`; `money` as `AMOUNT CODE`; `duration` as `VALUE UNIT`. The result is escaped for the enclosing YAML scalar: in a double-quoted scalar, `\` and `"` become `\\` and `\"`; in a single-quoted scalar, `'` becomes `''`
 
    Placeholders without an answer stay, and the output is a draft (§15.1); because step 6 deletes `questions`, each one whose type came from its declaration gets that type written inline — `, type=TYPE` inserted directly after its id, unless a `type` is already written — so that it keeps its type, and with it any `currency` or `unit` parameter, in the draft. A body line that held a `{{choose:}}` before step 4 and, after steps 4 and 5, holds nothing but `>` markers, spaces, and tabs is deleted — for example a `{{choose:}}` on its own line whose phrase is `""`. Every other blank line is left to step 8.
@@ -2183,7 +2184,7 @@ Validators MUST categorize issues at three levels:
 | `path-outside-root` | File-reference paths resolve within the document root, when one is configured; where a file is read or looked for, also after symbolic links are followed (§2.3) | Error |
 | `image-file-missing` | The file of every image exists (§8.7; Full level, §17.4) | Error |
 | `comment-malformed` | Every comment is closed, and an HTML block that begins with `<!--` holds only comments and whitespace (§8.6) | Error |
-| `list-suspicious` | No list outside block quotes looks accidental: it does not directly follow paragraph text, no text line is joined to an item without indentation, an ordered list has more than one item and is numbered 1, 2, 3, … or all 1, and no item begins with another list or contains a heading (§8.2) | Warning |
+| `list-suspicious` | No list outside block quotes looks accidental: it does not directly follow paragraph text, no text line is joined to an item without indentation, a list that is not inside an item has more than one item, an ordered list is numbered 1, 2, 3, … or all 1, and no item begins with another list or contains a heading (§8.2) | Warning |
 | `link-address-invalid` | The address of every link begins with `https:`, `http:`, `mailto:`, or `tel:`, or is the e-mail address of an autolink (§8.7) | Warning |
 | `link-definition` | No link reference definition (`[label]: destination`) is present (§8.7) | Error |
 | `table-excess-cells` | No table row has more cells than the header row (§9.1) | Error |
@@ -2205,9 +2206,9 @@ Validators MUST categorize issues at three levels:
 
 | ID | Check | Level |
 |---|---|---|
-| `def-duplicate-id` | All `{{def: id}}` identifiers are unique among definitions (§5.6; alternatives in a template excepted, §15.4) | Error |
+| `def-duplicate-id` | All identifiers written in `{{def: id}}` are unique among definitions (§5.6; alternatives in a template excepted, §15.4) | Error |
 | `def-no-quoted-span` | `{{def:}}` is immediately preceded by a recognized quoted span | Error |
-| `def-autogen-collision` | Two definitions auto-generate the same identifier (omitted ids; alternatives in a template excepted, §15.4) | Error |
+| `def-autogen-collision` | An automatic definition identifier (omitted id) equals the identifier of another definition, automatic or written (alternatives in a template excepted, §15.4) | Error |
 | `def-lossy-slug` | Auto-derived definition identifier lost non-transliterable letters or digits (§5.3 — explicit id recommended) | Warning |
 | `def-emphasis` | No emphasis markers (`*`, `_`, `**`, `__`) stand inside or around the quotation marks of a defined term (§7.2) | Warning |
 | `def-single-quote-ambiguous` | No term in single marks holds `‘` or `’`, which may be an apostrophe or a mark of its own (§7.2) | Warning |
@@ -2465,7 +2466,7 @@ An Error that the document alone proves, such as a duplicate identifier within i
 - For an include, `[NOT PROCESSED: include schedules/pricing.lgd]`; for a LegalDown attachment, its title (§13.8) and below it `[NOT PROCESSED: attachment schedules/pricing.lgd]`
 - For a `{{ref:}}` or `{{term:}}` whose identifier was not found while an unread file may declare it, `[NOT PROCESSED: ref service-levels]` or `[NOT PROCESSED: term services]`, not a failure marker such as `[BROKEN REF: service-levels]`. Such a file is an include fragment or a LegalDown attachment file and, for a `{{term:}}`, an earlier LegalDown document of an amendment (§7.5). A `label` does not replace this marker (§11.5)
 
-Numbers in and after the section of an unread include can differ from those of the whole document.
+Numbers in and after the section of an unread include, and the targets of references to automatic identifiers (§5.5), can differ from those of the whole document.
 
 ### 17.6 Assembly Capability
 
@@ -2723,9 +2724,9 @@ amended to read as follows:
 The following new Section 3a (Permitted Disclosures) is added after Section 3 of
 the {{term: agreement}}:
 
-A party may disclose {{term: confidential-info}} where required by law,
-provided it gives the other party {{duration: 10, unit=D}} prior written
-notice where lawful to do so.
+> A party may disclose {{term: confidential-info}} where required by law,
+> provided it gives the other party {{duration: 10, unit=D}} prior written
+> notice where lawful to do so.
 
 # Unchanged Provisions {#amend-unchanged}
 

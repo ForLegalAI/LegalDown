@@ -17,7 +17,8 @@ fixtures/
   valid/                       documents that MUST produce no Errors
     <case>.lgd
     <case>.expected.json
-    <case>/                    supporting files of a multi-file case
+    <case>/                    supporting files of a multi-file case, or the whole case with
+                               expected.json, as under invalid/
   invalid/
     <rule-id>/                 one directory per §16 rule id
       <case>.lgd               single-file case
@@ -100,7 +101,7 @@ runner must:
    or configuration the implementation lacks, and report it as skipped
    rather than passed — §17.5 forbids reporting checks that were not run.
 
-The twelve `assembly/` cases:
+The thirteen `assembly/` cases:
 
 | Case | Exercises |
 |---|---|
@@ -115,6 +116,7 @@ The twelve `assembly/` cases:
 | `removal` | What takes the place of removed text: nothing between items of a list; an empty line where the first item of a list is removed, and before a line that would turn text into a heading; and `<!-- -->` where two lists, or a list and an indented paragraph, would join; a marker on its own line; conditional items before the first heading |
 | `removal-beside-files` | Removed notes and paragraphs before and after an `{{include:}}` and at the start of an attachment file; a list after an `{{include:}}` whose fragment ends with a list; a heading inside a list item, which does not end a removed section |
 | `ordered-lists` | Renumbering the remaining items of ordered lists that lose some: a first item directly after paragraph text, `10.` becoming `09.` with its nested list kept, a list numbered all 1, and a quoted list left alone |
+| `marker-lines` | A deleted marker at the start of a line: the indentation stays before a comment, so the nested list stays nested; a line left blank is deleted, with the `\` that ended the line before it |
 | `multi-file` | A kept fragment filled with a blank and a `{{choose:}}`; a removed conditional include (its fragment not written); a conditional attachment file emptied by a removed section (written as zero bytes); a non-LegalDown attachment left out of the output |
 
 ## Coverage

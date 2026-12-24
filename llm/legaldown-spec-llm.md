@@ -2,7 +2,7 @@
 
 LegalDown is a plain-text markup language for legal documents, including contracts, unilateral acts, and collective acts. It is based on CommonMark 0.31.2 plus GFM tables (no other GFM extension), with legal-specific directives and some restrictions. This document is a condensed technical reference for reading, understanding, and generating LegalDown documents.
 
-This reference covers specification **v0.2** (templates are §15 of the specification). Full specification: [`spec/legaldown-spec.md`](../spec/legaldown-spec.md). Working documents: [`examples/`](../examples) (simple and advanced tiers, with a feature-coverage table). Conformance corpus: [`fixtures/`](../fixtures) (one case per validation rule with its expected diagnostic).
+This reference covers the current draft, which corrects **v0.2** (templates are §15 of the specification). Full specification: [`spec/legaldown-spec.md`](../spec/legaldown-spec.md). Working documents: [`examples/`](../examples) (simple and advanced tiers, with a feature-coverage table). Conformance corpus: [`fixtures/`](../fixtures) (cases for the validation rules with their expected diagnostics).
 
 ## File Format
 
@@ -46,7 +46,7 @@ sides:                                  # RECOMMENDED
         representatives:                # RECOMMENDED for legal_entity
           - name: Person Name           # REQUIRED
             title: Role Title           # OPTIONAL
-  - name: issuer
+  - name: clients
     parties:
       - name: john-novak
         type: natural_person
@@ -367,12 +367,12 @@ The directive must be alone in a top-level or preamble paragraph (one include pe
 Standard CommonMark:
 - `**bold**` — emphasis (NOT used for defined terms; terms use quotes + `{{def:}}`, styled by the renderer)
 - `*italic*`
-- Lists (ordered and unordered) with blank lines before/after. Number ordered lists 1, 2, 3 (or all 1); numbers are replaced at render time
+- Lists (ordered and unordered) with blank lines before/after. Number ordered lists 1, 2, 3 (or all 1); numbers are replaced at render time. Items of unordered lists print as (a), (b), (c), so never write the letters
 - **A paragraph must not begin with a number and a period followed by a space**: `31. prosince 2026` is a list item, and its number changes on rendering. Write `{{date: 2026-12-31}}` or `31\. prosince 2026`; likewise `\- 5 %`. Accidental-looking lists draw a Warning
 - Tables (GFM pipe tables with header row)
 - Block quotes (used for recitals/WHEREAS clauses and quoted text): reproduced as written, so list numbers inside them are kept and headings inside them are not sections; a block quote whose first line is `[!DRAFTING]` is a template drafting note (see Templates)
-- HTML comments `<!-- ... -->` — stripped from rendered output. Put a comment on lines of its own or **after** the text it concerns, and always close it: text following a comment that begins a line, and everything after an unclosed comment, would not be rendered (Error)
-- Horizontal rules `---` — for major document divisions
+- HTML comments `<!-- ... -->` — stripped from rendered output. Put a comment on lines of its own or **after** the text it concerns, and always close it: text following a comment that begins a line, or an unclosed comment, is an Error, because Markdown and directives there are not read. Never put a comment on a line between list items or table rows
+- Horizontal rules `---` — for major document divisions, with a blank line before them (directly under text they make it a heading)
 - Raw HTML other than comments: no effect, printed as written + Warning. Do not write blanks as `<Client name>`; use `{{placeholder:}}`, and write a literal `<` as `\<`
 - Links `[text](url)` and autolinks `<https://…>` (a bare URL is plain text): rendered as hyperlinks (print style templates may show the URL visibly). The address must begin with `https:`, `http:`, `mailto:`, or `tel:`; otherwise only the text is printed (Warning)
 - Link reference definitions (`[label]: url`): Error, because they are not rendered. Write links inline; where the line is text, escape the bracket: `\[Note]: TBC`
@@ -469,13 +469,13 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Malformed directive after a `{{name:` opener (grammar violation, including an unterminated quoted value; renders as `[INVALID DIRECTIVE: name]`)
 - Duplicate named parameter in a directive
 - `{{def:}}` not immediately preceded by a recognized quoted span, or by one that is empty or has nested marks of the same kind or mixed marks
-- Two definitions auto-generate the same identifier (omitted ids)
+- An automatic definition identifier (omitted id) that equals that of another definition
 - Broken `{{ref:}}` or `{{term:}}` targets
 - `{{ref:}}` targeting an attachment id (attachments are referenced with `{{attach:}}`)
 - `{{ref:}}` to a paragraph anchor when the style template does not number paragraphs (the default)
 - Duplicate `{{def:}}` identifiers (within the definitions namespace)
 - Invalid `document_type`, side names, party names, or party `type` values
-- Too few sides for the selected `document_type` (checked only when `sides` is present)
+- Too few sides for the selected `document_type`: a contract has at least two, an act at least one (checked only when `sides` is present)
 - Missing `issuer` side for `unilateral_act` or `collective_act` (checked only when `sides` is present)
 - Heading or `{{def:}}` without an explicit identifier in a translation file (non-authoritative linked file)
 - Invalid `{{date:}}`, `{{money:}}`, or `{{duration:}}` values, or an invalid `unit` on a `type=duration` placeholder
@@ -534,7 +534,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Link address that does not begin with `https:`, `http:`, `mailto:`, or `tel:`
 - Unquoted directive value beginning with a typographic quotation mark (auto-curled quote)
 - `{#id}`-like marker outside an anchor position (likely misplaced), after another marker, or repeating an attribute
-- List that looks accidental: directly after paragraph text without a blank line; followed by an unindented text line; an ordered list with one item or not numbered 1, 2, 3… (or all 1); an item that begins with another list (`31. 12. 2026`) or contains a heading
+- List that looks accidental: directly after paragraph text without a blank line; followed by an unindented text line; a list with one item (unless nested); an ordered list not numbered 1, 2, 3… (or all 1); an item that begins with another list (`31. 12. 2026`) or contains a heading
 - Block quote starting with an alert-like marker (`[!...]`) other than `[!DRAFTING]` — a mistyped drafting note would reach the finished document
 - A check that was not performed (`check-not-performed`): tools that do not read includes, attachments, or other linked files report this instead of an Error when the missing file could change the result (for example a `{{ref:}}` into an attachment). It is not a mistake in the document
 - Rendered output in which something is left out (`content-not-rendered`), shown for example as `[NOT PROCESSED: include path]`
@@ -554,7 +554,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Auto-generated identifiers in bilingual linked files when `authoritative` is absent, so that there is no primary
 - Declared `legaldown` spec version newer than the implementation supports (implementations must not fail on an unknown version)
 - Unknown currency on `{{money:}}` or `{{placeholder: ..., type=money}}`
-- Amendment declares `{{def:}}` with same id as definition in original LegalDown source
+- Amendment declares `{{def:}}` with the id of an imported definition
 - Declared question never used; conditional unit that can never appear (its condition contradicts an enclosing one)
 - Assembly: answer for an id that is neither a question nor a placeholder
 

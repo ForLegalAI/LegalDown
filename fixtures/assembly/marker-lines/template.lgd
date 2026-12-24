@@ -1,0 +1,36 @@
+---
+title: Fixture
+document_type: contract
+questions:
+  insured:
+    type: boolean
+    prompt: Must the Provider hold insurance?
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Duties {#duties}
+
+The Provider shall:
+
+- hold professional insurance
+  {when=insured} <!-- check with the broker -->
+  - for damage to property
+  - for loss of data
+- report progress every month
+
+The fee covers the insurance.\
+{when=insured}
+
+The fee is due in advance.

@@ -4,8 +4,7 @@
     {
       "rule": "include-has-frontmatter",
       "level": "error",
-      "file": "part.lgd",
-      "line": 2
+      "file": "part.lgd"
     }
   ],
   "exhaustive": false,

@@ -35,6 +35,7 @@ will be recorded here with a migration note.
 >   (`frontmatter-invalid-yaml`), and a field of the wrong form, such as `title: [Name]`
 >   (`metadata-form-invalid`)
 > - a frontmatter placeholder in a value without quotation marks (`placeholder-in-structural-field`)
+> - an amendment whose chain returns to a document already in it (`amends-cycle`)
 > - a file path with a backslash or a drive letter (`path-not-relative`)
 > - an answers set in which a question is answered twice (`answer-invalid`), and an answer or default `yes`,
 >   `no`, or `True` for a boolean question (`answer-invalid`, `question-invalid`)
@@ -109,10 +110,27 @@ copied. Under CC BY, a contract based on an example would have needed an attribu
   written as text.
 - **§17.5** A path that breaks a rule is not looked for, so nothing further is reported about it.
 - **§16.6** `sides-minimum` counts the sides as written, also where two have the same name.
+- **§18.4** and `examples/advanced/amendment`: text that an amendment adds stands in a block quote, like text
+  it replaces. The numbers of the amendment can then not be taken for those of the new provision.
+- **§8.2** A list with one item, such as `- 5 % on signature`, draws `list-suspicious` also when it is not
+  ordered. The minus sign would be lost.
+- **§8.6** `<!-->` and `<!--->` count as comments that are not closed. A comment on a line between list items
+  or table rows divides them, so it does not stand there.
+- **§8.7, §9.2** Raw HTML is printed as text by every renderer. The exception for HTML tables is gone.
+- **§7.2** "Whitespace" has one meaning in the whole section, so a no-break space may stand before a
+  quotation mark. In directive values, only spaces and tabs are trimmed (§11.3).
+- **§15.7.2** A marker deleted at the start of a line leaves the indentation, so nested items stay nested. A
+  `\` that ended the line before a deleted marker line is deleted with it.
 
 #### Validation changes
 
-None. 68 fixtures are now `exhaustive`, so a validator that reports anything else in them fails.
+| Rule id | Before | After |
+|---|---|---|
+| `list-suspicious` | One item: ordered lists only | Any list that is not inside a list item |
+| `def-autogen-collision` | Two automatic identifiers | Also an automatic and a written one, which was not assigned to a rule |
+| `comment-malformed` | — | Also `<!-->` and `<!--->` |
+
+The count of `sides-minimum` is clarified as described above. 104 fixtures are `exhaustive`, so a validator that reports anything else in them fails.
 
 #### For implementers
 
@@ -121,8 +139,8 @@ as in the two examples above, where §17.5 asks for `[NOT PROCESSED: …]`.
 
 #### Files touched
 
-- `spec/legaldown-spec.md` §10.5, §16.6, §17.5, §18, `llm/legaldown-spec-llm.md`, `README.md`, `LICENSE`, `CONTRIBUTING.md`
-- `examples/`, `fixtures/invalid/`, `fixtures/valid/`
+- `spec/legaldown-spec.md` §3.3, §3.8, §5.7, §7.2, §8.2, §8.6, §8.7, §9.2, §10.5, §11, §13.2, §15.7.2, §16, §17.5, §18, `llm/legaldown-spec-llm.md`, `README.md`, `LICENSE`, `CONTRIBUTING.md`
+- `examples/`, `fixtures/`
 
 ### Legal meaning of metadata
 
@@ -608,8 +626,7 @@ had written. A PDF attachment could be missing from the output without any notic
   title: "Section 2 (Schedule A: Service Description)". No word is generated.
 - **§12.4, §13.8** A renderer inserts a slip sheet with the title and file name for each attachment
   that is not a LegalDown file, or its content. When a style template turns slip sheets off, the
-  renderer emits a Warning that names each attachment left out. Below Full, LegalDown attachments
-  always get a slip sheet and a Warning.
+  renderer emits a Warning that names each attachment left out.
 - **§13.8** A reference to a place before the first heading of an attachment prints the item path or
   paragraph number alone.
 - **§14.2** Linked translations declare the same attachment ids in the same order, and their LegalDown
@@ -904,8 +921,6 @@ table cell beyond the width of the header, so an unescaped `|` lost the rest of 
 
 #### Changed
 
-- **§8.7** states that an HTML block is ignored together with the text in it, while of inline HTML
-  only the tags are ignored. The `raw-html` Warning is unchanged.
 - **§15.7.3** A placeholder or choice must not stand in a paragraph where a link reference definition
   could form, including one spread over several lines or completed by an empty phrase. The previous
   text covered only a line that already is a definition.

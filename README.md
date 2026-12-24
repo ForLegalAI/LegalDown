@@ -243,13 +243,14 @@ specification's own examples, and an advanced tier exercising the full feature
 surface, with a table mapping every feature to a live example.
 
 Implementers should also see [`fixtures/`](fixtures), the conformance corpus:
-one case per validation rule, paired with the diagnostic a conforming validator
+cases for the validation rules, paired with the diagnostics a conforming validator
 must produce, plus template assembly cases pinning the exact output a conforming
 assembler must generate.
 
 | Version | Status | Document |
 |---------|--------|----------|
-| [v0.2](../../releases/tag/v0.2) | 🚧 DRAFT — current: adds templates (§15) | [spec/legaldown-spec.md](spec/legaldown-spec.md) |
+| Unreleased | 🚧 DRAFT — current: corrects v0.2, see the [changelog](CHANGELOG.md) | [spec/legaldown-spec.md](spec/legaldown-spec.md) |
+| [v0.2](../../releases/tag/v0.2) | Latest release: adds templates (§15) | [spec/legaldown-spec.md @ v0.2](../../blob/v0.2/spec/legaldown-spec.md) |
 | [v0.1](../../releases/tag/v0.1) | Previous draft | [spec/legaldown-spec.md @ v0.1](../../blob/v0.1/spec/legaldown-spec.md) |
 
 The specification is in early draft. It is not yet stable and may change

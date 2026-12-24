@@ -9,5 +9,5 @@
   "exhaustive": false,
   "requires_level": "core",
   "spec": "16.2",
-  "note": "A comment that begins a line interrupts the paragraph and starts an HTML block, so the payment term after it would not be rendered."
+  "note": "A comment that begins a line interrupts the paragraph and starts an HTML block, so the payment term after it would not be read as ordinary text."
 }

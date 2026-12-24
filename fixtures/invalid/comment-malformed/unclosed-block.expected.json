@@ -9,5 +9,5 @@
   "exhaustive": false,
   "requires_level": "core",
   "spec": "16.2",
-  "note": "The comment is never closed, so the liability clause after it would not be rendered."
+  "note": "The comment is never closed, so the liability clause after it would become part of it."
 }
