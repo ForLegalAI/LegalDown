@@ -468,11 +468,10 @@ LegalDown uses Markdown heading syntax to define legal document hierarchy:
 
 ### 4.2 Heading Text
 
-Heading text MUST be plain text only. Heading text MUST NOT contain:
+Heading text MUST be plain text. Backslash escapes, character references such as `&amp;`, and comments (§8.6) are allowed. Heading text MUST NOT contain:
 
-- Hardcoded numbering ("1.", "1.1", "Article I")
-- Inline directives (`{{ref:}}`, `{{term:}}` etc.)
-- Markdown formatting (`**bold**`, `*italic*`)
+- Hardcoded numbering ("1.", "1.1", "Article I"), which draws the Warning `heading-hardcoded-number` (§16.2)
+- Directives of any kind (`{{ref:}}`, `{{placeholder:}}`, etc.), or Markdown formatting: emphasis, code spans, links, images, or raw HTML. Each such heading is an Error (`heading-not-plain`, §16.2)
 
 Section identifiers (anchors) in `{#id}` syntax are permitted after heading text (see Section 5); in a template, the same marker MAY carry a condition, `{#id when=...}` (§15.3). The marker is not part of the heading text.
 
@@ -520,7 +519,7 @@ Any heading MAY include an explicit identifier:
 
 If no explicit identifier is provided, implementations MUST auto-generate one using the following algorithm. The algorithm is **fully deterministic**: two conformant implementations MUST produce the identical identifier for the same input text. It is used for section identifiers and, via §7.2, for auto-derived definition identifiers.
 
-1. Take the heading text, without comments (§8.6) and without its marker (`{#id}`, `{when=...}`, §15.3)
+1. Take the heading text as written in the source, without comments (§8.6) and without its marker (`{#id}`, `{when=...}`, §15.3)
 2. Apply Unicode NFKD normalization, then remove all combining marks (Unicode general category `Mn`). This reduces accented Latin letters to their ASCII base letter (e.g., `é` → `e`, `ř` → `r`, `ü` → `u`)
 3. Replace each occurrence of a character in the **transliteration table** below with its ASCII replacement (running after normalization, so that decomposed forms such as `ǿ` → `ø` are caught by the table)
 4. Remove every remaining non-ASCII character. No other transliteration or romanization is applied — text in scripts without an ASCII decomposition (Cyrillic, Greek, CJK, etc.) is removed, not romanized (see the warning rule below)
@@ -949,7 +948,7 @@ Because LegalDown is based on CommonMark (§1.3), documents may contain construc
 - **Raw HTML** (inline or block), other than comments (§8.6): ignored for rendered output by default — renderers MUST NOT emit it into output — and a validation Warning is emitted. An HTML block is ignored as a whole, including any text in it: a clause on the lines directly between `<div>` and `</div>` is not rendered. Of inline HTML only the tags are ignored, and the text between them is rendered. Implementations MAY support the extended-table exception of §9.2 as a documented extension. The Warning fires whenever raw HTML is present, whether or not an extension processes it: it reports that the construct does not render portably, which remains true for every implementation that lacks the extension
 - **Links** (`[text](url)` and autolinks, `<https://example.com>`): valid. Renderers MUST render them as hyperlinks in formats that support linking; in print-oriented output, style templates MAY additionally render the URL visibly (e.g., in parentheses or a note). A bare URL without angle brackets is plain text, as in CommonMark.
 - **Link reference definitions** (`[label]: destination`, possibly spread over several lines): an Error (`link-definition`, §16.2). CommonMark leaves a definition out of the output, so a line such as `[Note]: TBC`, meant as text, would disappear without notice. Write links inline, as `[text](url)`, and escape the bracket where the line is text: `\[Note]: TBC`. A line such as `[Note]: see the annex` is ordinary text, because what follows the colon is not a destination
-- **Images** (`![alt](path)`): valid. The path follows the file-reference rules of §2.3; the image is rendered where the output format supports images and replaced by its alt text where it does not. Existence checking of image paths is a Full-level capability (§17.4)
+- **Images** (`![alt](path)`): valid. The path follows the file-reference rules of §2.3; the image is rendered where the output format supports images and replaced by its alt text where it does not. A missing image file is an Error (`image-file-missing`, §16.2), checked at the Full level (§17.4)
 
 ---
 
@@ -1323,7 +1322,7 @@ Quoting exists to carry characters that are otherwise directive syntax:
 
 ### 11.4 Recognition Contexts and Escaping
 
-Directives are recognized in body text — paragraphs, list items, table cells, and block quotes — and in frontmatter only as specified in §3.10. Heading text MUST NOT contain directives (§4.2).
+Directives are recognized in body text — paragraphs, list items, table cells, and block quotes — and in frontmatter only as specified in §3.10. A directive written in a heading (§4.2) is the Error `heading-not-plain` (§16.2). It has no effect, so it declares or uses nothing, and no other rule about directives applies to it.
 
 Directives are **not** recognized inside:
 
@@ -1386,7 +1385,7 @@ Include targets use the same file model as LegalDown attachment files (§12.4): 
 - The include target MUST be a LegalDown file (`.lgd`, `.legaldown`, or `.legal.md`); non-LegalDown files cannot be included
 - The included fragment MUST NOT contain YAML frontmatter — the main document's frontmatter applies
 - The included fragment MUST NOT contain a level 1 heading (`#`) — the author writes the surrounding heading in the including document, as in the §12.1 example
-- An `{{include:}}` MUST be the only content of a top-level or preamble paragraph, apart from a marker (below) and comments (§8.6). In a sentence, heading, list item, table, or block quote, or together with a second `{{include:}}` in one paragraph, it is an Error (`include-not-alone`, §16.11) and is not expanded; a renderer shows the marker of §17.5 in its place. Two includes that follow each other are separated by a blank line
+- An `{{include:}}` MUST be the only content of a top-level or preamble paragraph, apart from a marker (below) and comments (§8.6). In a sentence, list item, table, or block quote, or together with a second `{{include:}}` in one paragraph, it is an Error (`include-not-alone`, §16.11) and is not expanded; a renderer shows the marker of §17.5 in its place. Two includes that follow each other are separated by a blank line
 - Every file is read on its own, as a complete Markdown text. The content of the fragment then takes the place of the paragraph, and the result is the **combined document**, on which sections, anchors, and numbering are based. A list, a code block, or any other construct therefore never continues from one file into the next: a list at the end of a fragment and a list after the `{{include:}}` are two lists
 - Heading levels are **not** re-based. The combined document MUST satisfy the heading hierarchy rules (§4.1) — a fragment whose headings would skip a level at its insertion point is invalid, and so is one with headings in the preamble. Text after an `{{include:}}` belongs to the last section that the fragment opened
 - A fragment MAY itself contain `{{include:}}` directives; circular includes MUST be detected across the entire include chain and rejected with an error — except in a template, where `{{include:}}` appears only in the template's own body (§15.3)
@@ -1413,7 +1412,7 @@ LegalDown attachment files are body-only LegalDown content fragments included by
 
 - For the heading hierarchy (§4.1), the attachment's `title` counts as its level 1 heading. It has no section identifier, because the attachment `id` identifies it; it takes no part in auto-generated identifiers (§5.5); and the rules for heading text do not apply to it. Headings in the file therefore start at `##`, and a `###` before the first `##` skips a level (`heading-skip`, §16.2)
 - Everything in the file lies in a section, so an attachment has no preamble (§4.4): items and top-level paragraphs before the first `##` MAY carry anchors (§5.7)
-- Every check of §16 that concerns body content applies to the file, and its diagnostics name the file and the line in it. Checks that compare identifiers or count uses work on the combined document. A level skipped because of an included fragment is `include-heading-skip` (§16.11), as in the main body. Reading the file is a Full capability (§17.4)
+- Every check of §16 that concerns body content applies to the file, and its diagnostics name the file and the line in it. Checks that compare identifiers or count uses work on the combined document. Reading the file is a Full capability (§17.4)
 - Its sections are numbered on their own (§13.8)
 
 **What attachment files can use:**
@@ -1706,6 +1705,7 @@ authoritative: en
 
 - Linked translation files MUST have identical heading hierarchy
 - Linked translation files MUST use identical section identifiers
+- An item or paragraph anchor used in several linked files SHOULD mark a provision with the same number in each, since a party may cite "Section 3(b)" from any language version. Validators MUST emit a Warning (`translation-number-mismatch`, §16.7) where the numbers under the active style template (§13.2) differ. In a template, the numbers are those of the file before assembly
 - Validators MUST check structural consistency between linked files
 - These rules cover attachments too. Linked files MUST declare the same attachment ids in the same order. Where the attachments under one id are LegalDown files in both languages, they are compared like the documents themselves. Titles and file paths may differ by language
 - Linked templates (§15) MUST match in the following, so that one answers set assembles every language version to the same state, draft or final:
@@ -1732,10 +1732,11 @@ Bilingual synchronization validation — a Full-level capability (§17.4) — MU
 - Linked files have identical heading hierarchy
 - All section identifiers match between the linked files, and all attachment ids, in the same order
 - All `{{def:}}` identifiers exist in both files
+- Item and paragraph anchors that linked files share have the same number (a Warning, §14.2)
 - The linked files declare the same set of languages (each file's `language` plus its `translations` keys)
 - Linked templates declare the same questions, defaults (for `text` questions, only whether one is present), placeholders, and conditions — every conditional item and ordinary paragraph carrying an explicit anchor to match by — declare each definition under the same conditions, and use the same parameter names in corresponding `{{choose:}}` directives (§14.2)
 
-Violations are Errors; the per-rule severities are defined in §16.7.
+Other violations are Errors; the per-rule severities are defined in §16.7.
 
 ## 15. Templates
 
@@ -1877,7 +1878,7 @@ In the preamble (§4.4) and on an `{{include:}}`, the marker holds only `when=`,
 
 To make a fragment conditional, put the condition on its `{{include:}}` paragraph, or on a section that contains that paragraph; to make an attachment conditional, use its `when` field. Violations are reported as `template-fragment-invalid` (§16.12).
 
-**Heading hierarchy.** Because a conditional section always takes its subsections with it — and, measured in its own file, any `{{include:}}` paragraph it contains — removing any combination of conditional sections, items, and paragraphs never breaks §4.1: the heading that follows a removed section is at the same level as the removed heading or higher, so it cannot skip a level relative to the heading before. The heading hierarchy therefore needs to be validated only once, on the template. Conditional includes are the one exception, because a fragment's headings need not form whole sections: the combined document MUST satisfy §4.1 under every combination of answers to the questions named in the presence conditions of `{{include:}}` paragraphs — checked, as in §15.4, by trying each such combination and, for each, removing every unit whose presence condition that combination makes false (includes, and the sections, items, and paragraphs around them) before checking — which `include-heading-skip` (§16.11) reports.
+**Heading hierarchy.** Because a conditional section always takes its subsections with it — and, measured in its own file, any `{{include:}}` paragraph it contains — removing any combination of conditional sections, items, and paragraphs never breaks §4.1: the heading that follows a removed section is at the same level as the removed heading or higher, so it cannot skip a level relative to the heading before. The heading hierarchy therefore needs to be validated only once, on the template. Conditional includes are the one exception, because a fragment's headings need not form whole sections: the combined document MUST satisfy §4.1 under every combination of answers to the questions named in the presence conditions of `{{include:}}` paragraphs — checked, as in §15.4, by trying each such combination and, for each, removing every unit whose presence condition that combination makes false (includes, and the sections, items, and paragraphs around them) before checking — which `heading-skip` (§16.2) reports.
 
 ### 15.4 Alternatives and Reference Safety
 
@@ -1925,7 +1926,7 @@ The fee is payable within thirty days of invoice{{choose: vat, true=", plus VAT"
 - For a `choice` question, the named parameters are its value ids; for a `boolean` question, they are `true` and `false`
 - The directive MUST list **every** possible answer exactly once, and MUST NOT list any other parameter — for `{{choose:}}`, an undefined parameter is an Error (`choose-invalid`) rather than the general Warning of §11.2. An empty value (`""`) produces no text; §15.7.3 limits where such a choice may stand. Because every answer must be listed, adding a value to a `choice` question makes each `{{choose:}}` that does not cover it invalid, so no phrase can go missing unnoticed
 - Values are plain text, in the document's `language`, and follow §11.3 — quote them when they contain a comma. They are inserted as literal text, so Markdown characters in a value render as written (§15.7.3), and they cannot hold directives: a `{{` inside a value is literal text and draws `brace-stray` (§16.2). A variant that needs a defined term, a reference, or a blank is written as a conditional unit instead (§15.3–§15.4)
-- `{{choose:}}` is recognized wherever directives are recognized in body text (§11.4). It MUST NOT appear in headings (§4.2) or frontmatter; one that does is reported as `choose-invalid`
+- `{{choose:}}` is recognized wherever directives are recognized in body text (§11.4). It MUST NOT appear in frontmatter, where it is reported as `choose-invalid`, or in headings (§4.2)
 
 Use a condition when a whole unit appears or disappears, and `{{choose:}}` when only words change.
 
@@ -2116,13 +2117,14 @@ Validators MUST categorize issues at three levels:
 
 | ID | Check | Level |
 |---|---|---|
-| `heading-skip` | The first heading is level 1, and heading levels do not skip; in an attachment file, the title counts as level 1 (§12.4; Full) | Error |
+| `heading-skip` | The first heading is level 1, and heading levels do not skip (§4.1). This applies to the document after inclusion (§12.2), and in a template under every combination of answers that decides which conditional includes are present, with every unit that combination makes absent removed (§15.3). In an attachment file, the title counts as level 1 (§12.4) | Error |
+| `heading-not-plain` | Heading text holds no directive and no Markdown formatting (§4.2) | Error |
 | `heading-depth` | Heading depth does not exceed level 5 | Error |
-| `anchor-duplicate` | Explicit anchors (section identifiers, item and paragraph anchors) are unique within the anchor namespace (alternatives in a template excepted, §15.4) | Error |
+| `anchor-duplicate` | Explicit anchors (section identifiers, item and paragraph anchors) are unique within the combined document: the main file, its include fragments, and its LegalDown attachment files (alternatives in a template excepted, §15.4) | Error |
 | `anchor-misplaced` | `{#id}`-like marker outside an anchor position, after another marker, or without text before it (one that holds `when=` is `condition-invalid`, §16.12) (likely misplaced anchor, §5.7; not raised in the contexts of §11.4 where markers are not recognized) | Warning |
 | `anchor-autogen-collision` | Auto-generated section identifiers would collide (implementations append numeric suffixes) | Warning |
 | `anchor-lossy-slug` | Auto-generated identifier lost non-transliterable letters or digits (§5.3 — explicit identifier recommended) | Warning |
-| `anchor-format` | Section identifiers follow naming rules | Error |
+| `anchor-format` | Section identifiers, item and paragraph anchors, definition identifiers, and attachment ids follow the identifier format (§5.2) | Error |
 | `heading-hardcoded-number` | Headings do not contain hardcoded numbering | Warning |
 | `directive-malformed` | Directives are well-formed per the §11.2 grammar (including quoted-value termination and escapes, §11.3) | Error |
 | `directive-duplicate-param` | Directive contains the same named parameter more than once | Error |
@@ -2132,6 +2134,7 @@ Validators MUST categorize issues at three levels:
 | `value-curly-quote` | Unquoted directive value begins with a typographic quotation mark (possible auto-curled quote) | Warning |
 | `path-not-relative` | File-reference paths are relative and carry no URI scheme (§2.3) | Error |
 | `path-outside-root` | File-reference paths resolve within the document root, when one is configured (§2.3) | Error |
+| `image-file-missing` | The file of every image exists (§8.7; Full level, §17.4) | Error |
 | `comment-malformed` | Every comment is closed, and an HTML block that begins with `<!--` holds only comments and whitespace (§8.6) | Error |
 | `list-suspicious` | No list outside block quotes looks accidental: it does not directly follow paragraph text, no text line is joined to an item without indentation, an ordered list has more than one item and is numbered 1, 2, 3, … or all 1, and no item begins with another list or contains a heading (§8.2) | Warning |
 | `link-definition` | No link reference definition (`[label]: destination`) is present (§8.7) | Error |
@@ -2218,6 +2221,7 @@ The Warning raised when `sides` is absent has the rule id `sides-absent`.
 | `frontmatter-invalid-yaml` | Frontmatter, when present, parses as valid YAML | Error |
 | `frontmatter-absent` | Document includes frontmatter (§3.1) | Warning |
 | `title-missing` | `title` is present and non-empty when frontmatter is present | Error |
+| `metadata-field-missing` | Every side has `name` and `parties`, every party has `name`, `type`, and `legal_name`, and every attachment has `id` and `file`, none of them empty (§3.3, §3.4, §3.9) | Error |
 | `metadata-date-invalid` | `effective_date` and `adoption_date`, when present, are valid ISO 8601 dates | Error |
 | `date-of-birth-invalid` | Party `date_of_birth`, when present, is a valid ISO 8601 date | Error |
 | `language-code-invalid` | `language`, `authoritative`, and `translations` keys, when present, are valid ISO 639-1 codes | Warning |
@@ -2226,6 +2230,8 @@ The Warning raised when `sides` is absent has the rule id `sides-absent`.
 | `supersedes-title-empty` | `supersedes.title` is non-empty when `supersedes` uses the object form | Error |
 | `supersedes-file-missing` | `supersedes.file` path exists when specified (Full level, §17.4) | Error |
 | `representative-name-empty` | Representative `name` is non-empty | Error |
+
+A required field that is absent, has no value, or holds only whitespace or an empty list is missing. Only the rule about missing or empty values reports it: `title-missing`, `metadata-field-missing`, or the rule named for the field, such as `representative-name-empty` or `attachment-title-empty` (§16.10). The rules about format, uniqueness, and file existence apply only to values that are present.
 
 Where §3.10 permits a placeholder in a value field, a placeholder value satisfies that field's presence requirement and is **exempt from the field's format checks** above (for example, `effective_date: "{{placeholder: effective-date, type=date}}"` does not fail the ISO 8601 check); the placeholder's own checks (§16.5) apply instead. In a date field the exemption applies only when the placeholder is the whole value and its effective type is `date` (§3.10); otherwise the field's date check applies and reports the Error.
 
@@ -2237,6 +2243,7 @@ Where §3.10 permits a placeholder in a value field, a placeholder value satisfi
 | `translation-hierarchy-mismatch` | Heading hierarchy matches between translations, in the document and in each LegalDown attachment file | Error |
 | `translation-anchor-mismatch` | Section identifiers match between translations, and so do attachment ids and their order (§14.2) | Error |
 | `translation-def-mismatch` | Definition IDs match between translations | Error |
+| `translation-number-mismatch` | An item or paragraph anchor used in several linked files has the same number in each, under the active style template (§14.2) | Warning |
 | `translation-language-set-mismatch` | Linked files declare the same set of languages (`language` + `translations` keys) | Error |
 | `translation-template-mismatch` | Linked templates declare the same question ids, types, choice value ids, and defaults (for `text` questions, the same presence of a default), the same placeholder ids with the same effective types and fixed currency or unit, the same set of conditions for every identifier — sections, item and paragraph anchors, attachment ids, alternatives included — with every conditional item and ordinary top-level paragraph carrying an explicit anchor (units of the preamble and `{{include:}}` paragraphs compared in order), the same presence conditions for every definition identifier, and the same `{{choose:}}` parameter names (§14.2) | Error |
 | `translation-implicit-id` | Every heading and `{{def:}}` in a translation file (a linked file whose `language` differs from `authoritative`) and in its LegalDown attachment files carries an explicit identifier | Error |
@@ -2273,7 +2280,6 @@ Two Warnings report what an implementation did not do:
 | `attachment-file-missing` | Attachment `file` path exists | Error |
 | `attachment-has-frontmatter` | LegalDown attachment file contains frontmatter | Error |
 | `attachment-has-h1` | LegalDown attachment file contains level 1 heading | Error |
-| `attachment-anchor-duplicate` | Section identifiers in LegalDown attachment files are unique across entire combined document (main + all attachments; alternatives in a template excepted, §15.4) | Error |
 | `attachment-unreferenced` | Attachment declared but never referenced via `{{attach:}}` | Warning |
 | `attach-undeclared` | `{{attach:}}` references undeclared attachment id | Error |
 
@@ -2289,10 +2295,8 @@ All other checks of body content in §16 apply to LegalDown attachment files as 
 | `include-cycle` | Circular include chain detected | Error |
 | `include-has-frontmatter` | Included fragment contains frontmatter | Error |
 | `include-has-h1` | Included fragment contains a level 1 heading | Error |
-| `include-anchor-duplicate` | Section identifiers in included fragments are unique across the entire combined document (alternatives in a template excepted, §15.4) | Error |
-| `include-heading-skip` | Combined document (after all inclusions) satisfies the heading hierarchy rules (§4.1), including that the first heading is level 1 — in a template, under every combination of answers that decides which conditional includes are present, with every unit that combination makes absent removed (§15.3) | Error |
 
-All other §16 checks apply to the combined document after inclusion (§12.2). Include processing is a Full-level capability (§17.4); `include-not-alone` and the file-extension check on the include path are determinable from the document alone and apply at Core (§17.2).
+All other §16 checks apply to the combined document after inclusion (§12.2), among them `heading-skip` and `anchor-duplicate` (§16.2). Include processing is a Full-level capability (§17.4); `include-not-alone` and the file-extension check on the include path are determinable from the document alone and apply at Core (§17.2).
 
 ### 16.12 Template Validation
 
@@ -2306,7 +2310,7 @@ Template checks (§15) — these rows are Core (§17.2) within the document itse
 | `condition-invalid` | Each condition — in a marker or in `attachments[].when` — names a declared decision question, uses the form its type requires, and names a declared value; and no marker syntax holding `when=` fails to be a condition, because of its position, a second marker, a repeated attribute, or a typing error; and no conditional paragraph or list item would begin with a link reference definition once its `when=` is deleted (§15.3; not in the contexts of §11.4) | Error |
 | `condition-never-true` | Each conditional unit's presence condition is satisfiable (§15.4); otherwise the unit can never appear | Warning |
 | `condition-reference-unsafe` | Each `{{ref:}}`, `{{term:}}`, and `{{attach:}}` outside drafting notes resolves under every combination of answers in which it is present (§15.4) | Error |
-| `choose-invalid` | Each `{{choose:}}` names a declared decision question, lists exactly its possible answers, each once, and appears outside headings and frontmatter (§15.5) | Error |
+| `choose-invalid` | Each `{{choose:}}` names a declared decision question, lists exactly its possible answers, each once, and appears outside frontmatter (§15.5) | Error |
 | `drafting-note-invalid` | Each drafting note stands at the top level of its file, and every line of it begins with `>` (§15.6) | Error |
 | `drafting-note-def` | No `{{def:}}` appears inside a drafting note (§15.6) | Error |
 | `def-term-variable` | No `{{placeholder:}}` or `{{choose:}}` appears inside the quoted term a `{{def:}}` defines (§15.5) | Error |
@@ -2358,7 +2362,7 @@ Scope: everything that can be determined from the document file alone. A Core im
 - Recognition and validation of all directives in §11.1: cross-references (§6), definitions and term references (§7), field specs (§10), attachment references (§6.4), and inline choices (§15.5)
 - Template constructs (§15.2–§15.6): questions, conditions, alternatives and reference safety, and drafting notes
 - Standard text formatting (§8) and tables (§9)
-- Validation (§16): §16.1–§16.6, §16.9, and the template rows of §16.12 in full except where they read include fragments or attachment files (plus the final-check rows when the implementation offers the final option, §15.9), with four rows excluded — the §16.9 row `content-not-rendered`, which only renderers report (§17.3), the §16.3 rows `ref-not-enumerated` and `ref-ambiguous`, which depend on the active style template and are therefore evaluated from the Rendering level (§17.3), and the §16.6 `supersedes.file` existence row, which requires opening another file and is therefore Full (§17.4) — plus the rows of §16.7, §16.8, §16.10, and §16.11 that need only the document itself:
+- Validation (§16): §16.1–§16.6, §16.9, and the template rows of §16.12 in full except where they read include fragments or attachment files (plus the final-check rows when the implementation offers the final option, §15.9), with five rows excluded — the §16.9 row `content-not-rendered`, which only renderers report (§17.3), the §16.3 rows `ref-not-enumerated` and `ref-ambiguous`, which depend on the active style template and are therefore evaluated from the Rendering level (§17.3), and the existence rows `image-file-missing` (§16.2) and `supersedes-file-missing` (§16.6), which require looking at another file and are therefore Full (§17.4) — plus the rows of §16.7, §16.8, §16.10, and §16.11 that need only the document itself:
   - §16.7 — the single-file translation rows: every heading and `{{def:}}` carries an explicit identifier when the document itself is a translation (its `language` differs from its declared `authoritative`), and the auto-generated-identifier Warning when the document declares `translations` without `authoritative`
   - §16.8 — `amends.title` is non-empty; unresolved `{{term:}}` references are handled per §7.5's "original not available" rules (a Core implementation never loads the original, so that branch always applies)
   - §16.10 — attachment `id` uniqueness, attachment `id` collisions with other anchors (§5.6), attachment `title` is non-empty, `{{attach:}}` references a declared id, attachment declared but never referenced
@@ -2384,8 +2388,8 @@ List enumeration (§13.2), style templates (§13.7), and signature block generat
 
 Everything in Rendering, plus all processing that reads files beyond the document itself. A Full implementation MUST additionally support:
 
-- File inclusion (§12.1–§12.3) and the remaining §16.11 checks (target exists, circular chains, fragment content rules, combined-document validation)
-- Attachment file processing: content rules (§12.4), attachment rendering (§13.8), the final checks in these files (§15.9), and the remaining §16.10 checks (attachment file exists, contains no frontmatter and no level 1 heading, identifier uniqueness across the combined document), and all other checks of its content (§12.4)
+- File inclusion (§12.1–§12.3) and the remaining §16.11 checks (target exists, circular chains, fragment content rules), and the checks of the combined document, such as `heading-skip` and `anchor-duplicate` across its files (§16.2)
+- Attachment file processing: content rules (§12.4), attachment rendering (§13.8), the final checks in these files (§15.9), and the remaining §16.10 checks (attachment file exists, contains no frontmatter and no level 1 heading), and all other checks of its content (§12.4)
 - Amendment processing: loading a LegalDown original and importing its definitions (§7.5), and the remaining §16.8 checks (`amends.file` exists, `{{term:}}` resolution against the imported original)
 - Bilingual documents: Section 14 and the remaining §16.7 checks (cross-file structure, identifier, and language-set matching)
 - Existence checks for every path declared in frontmatter (`attachments[].file`, `amends.file`, `supersedes.file`, `translations`) and for image paths (§8.7)

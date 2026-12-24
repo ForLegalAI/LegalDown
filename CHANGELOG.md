@@ -24,6 +24,9 @@ will be recorded here with a migration note.
 >   (`include-not-alone`)
 > - a reference to a list item before the first heading, which takes no anchor (`ref-broken`)
 > - a document whose first heading is not level 1 (`heading-skip`)
+> - Markdown formatting, or any directive, in a heading (`heading-not-plain`)
+> - a side without `parties`, a party without `legal_name`, or another required field that is missing
+>   (`metadata-field-missing`), and a missing image file (`image-file-missing`)
 > - an attachment file whose headings do not start at `##` (`heading-skip`), or whose content breaks
 >   any other rule for the body of a document
 > - linked translations whose attachment ids or attachment files do not match
@@ -35,7 +38,7 @@ will be recorded here with a migration note.
 > *Migration:* put comments on lines of their own or after the text they concern. Move a note above
 > the list it concerns, and leave a blank line after every note. Write links inline, as
 > `[text](url)`, or escape the bracket where the line is text. Escape a `|` that belongs to the text
-> of a cell. Write one marker, `{#fee when=fixed}`, instead of `{#fee} {when=fixed}`; the second form no
+> of a cell. Write headings as plain text. Write one marker, `{#fee when=fixed}`, instead of `{#fee} {when=fixed}`; the second form no
 > longer makes the clause conditional. Give an optional paragraph a condition, not an empty phrase.
 >
 > Rendered output changes for lists and headings inside block quotes: they are reproduced as written.
@@ -50,6 +53,60 @@ will be recorded here with a migration note.
 > A fractional number of months or years is now an Error (`duration-invalid-value`), and style
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
 > `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
+
+### Missing checks
+
+Some requirements had no rule, so nothing reported a party without `legal_name` or a heading with a
+directive in it. Three pairs of rules checked the same thing under different ids, and it was open which one
+applied to two equal anchors in one attachment file.
+
+#### Added
+
+- **§4.2, §11.4** Text of a heading: what "plain text" allows. A directive in a heading has no effect.
+- **§14.2** An item or paragraph should have the same number in every language version.
+
+#### Changed
+
+- **§5.3** An automatic identifier is made from the heading as written in the source, so `&amp;` counts as
+  the letters `amp`.
+- **§16.6** Only one rule reports a missing value; rules about its format do not apply to it.
+
+#### Removed
+
+- `include-heading-skip`, `include-anchor-duplicate`, and `attachment-anchor-duplicate`. Their checks are
+  now part of `heading-skip` and `anchor-duplicate`. The ids are retired and not used again (§16.1).
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `heading-not-plain` | — | New Error |
+| `metadata-field-missing` | — | New Error |
+| `image-file-missing` | Check without an id | New Error (Full) |
+| `translation-number-mismatch` | — | New Warning (Full) |
+| `anchor-format` | Section identifiers | Also item and paragraph anchors, definition identifiers, attachment ids |
+| `heading-skip` | Included headings had their own rule | Covers the document after inclusion |
+| `anchor-duplicate` | Fragments and attachments had their own rules | Covers all files of the document |
+| `choose-invalid` | Also in a heading | `heading-not-plain` |
+
+*Migration:* a tool configuration that names a removed rule names `heading-skip` or `anchor-duplicate`
+instead.
+
+#### For implementers
+
+The released validator (0.6.0) already applies `anchor-format` to all these identifiers, and reports a
+directive in a heading as `ldv-heading-directive`, which `heading-not-plain` replaces. It accepts formatting
+in headings, a party without `legal_name`, and a side without `parties`. For an attachment without `id` or
+`file` it reports `anchor-format` and `attachment-file-missing`; these become `metadata-field-missing`.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §4.2, §5.3, §8.7, §11.4, §12.2, §12.4, §14.2, §14.3, §15.3, §15.5, §16.2, §16.6,
+  §16.7, §16.10, §16.11, §16.12, §17.2, §17.4
+- `llm/legaldown-spec-llm.md`, `CONTRIBUTING.md`
+- `fixtures/invalid/{heading-not-plain,metadata-field-missing,image-file-missing}`,
+  `fixtures/invalid/{translation-number-mismatch,anchor-format,anchor-duplicate,heading-skip}`,
+  `fixtures/coverage.json`, `fixtures/README.md`
 
 ### Files a tool did not read
 

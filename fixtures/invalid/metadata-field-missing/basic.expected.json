@@ -1,0 +1,12 @@
+{
+  "diagnostics": [
+    {
+      "rule": "metadata-field-missing",
+      "level": "error"
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "16.6",
+  "note": "The second party has no legal_name."
+}

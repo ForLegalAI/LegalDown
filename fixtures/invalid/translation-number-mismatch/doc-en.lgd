@@ -1,0 +1,28 @@
+---
+title: Fixture
+language: en
+authoritative: en
+translations:
+  fr: doc-fr.lgd
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+---
+
+# Termination {#termination}
+
+The Provider may terminate if:
+
+- the fee is overdue {#overdue}
+- the Client is insolvent {#insolvent}

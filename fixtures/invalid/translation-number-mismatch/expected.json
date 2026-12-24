@@ -1,0 +1,13 @@
+{
+  "entry": "doc-en.lgd",
+  "diagnostics": [
+    {
+      "rule": "translation-number-mismatch",
+      "level": "warning"
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "full",
+  "spec": "16.7",
+  "note": "The items stand in a different order, so \"Section 1(a)\" is overdue payment in one language and insolvency in the other."
+}

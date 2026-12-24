@@ -437,12 +437,13 @@ These do not exist. Do not invent syntax for them — if a document needs one, e
 Every check in the specification carries a stable **rule id** (`heading-skip`, `ref-broken`, `include-cycle`, …) that validators report with each diagnostic; message wording is implementation-defined. The lists below group the checks by severity.
 
 **Errors** (must fix):
-- Skipped heading levels, or a first heading that is not level 1
+- Skipped heading levels, or a first heading that is not level 1, counted after inclusion (in a template: under any combination of answers deciding which conditional includes are present)
 - Heading depth beyond level 5
 - Unknown directive name (renders as `[UNKNOWN DIRECTIVE: name]`)
 - Absolute, URI-scheme, or root-escaping file-reference path (root check only when a root is configured)
-- Duplicate explicit anchors (section identifiers, item/paragraph anchors — one shared namespace) — except template alternatives whose conditions can never both hold
-- Malformed section identifiers
+- Duplicate explicit anchors (section identifiers, item/paragraph anchors — one shared namespace), also across included fragments and attachment files — except template alternatives whose conditions can never both hold
+- Malformed identifiers: section, item and paragraph anchors, definition ids, attachment ids
+- A directive or Markdown formatting in a heading
 - Malformed directive after a `{{name:` opener (grammar violation, including an unterminated quoted value)
 - Duplicate named parameter in a directive
 - `{{def:}}` not immediately preceded by a recognized quoted span
@@ -465,11 +466,11 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Frontmatter present but not valid YAML
 - Missing or empty `title` when frontmatter is present
 - Invalid `effective_date`, `adoption_date`, or `date_of_birth` (not a valid ISO 8601 date; placeholders exempt)
-- Empty attachment `title` or representative `name`
+- Missing or empty required field: side `name` or `parties`; party `name`, `type`, or `legal_name`; attachment `id`, `title`, or `file`; representative `name`
+- Missing image file
 - `{{include:}}` that is not alone in a top-level or preamble paragraph
 - Include target missing, not a LegalDown file, or part of a circular include chain
 - Included fragment contains frontmatter or a level 1 heading
-- Section identifiers in included fragments not unique across the combined document, or the combined document skips heading levels (in a template: under any combination of answers deciding which conditional includes are present)
 - Mismatched bilingual structure (heading hierarchy, section ids, definition ids, or declared language sets)
 - `amends.title` is empty or missing when `amends` is present
 - `amends.file` path does not exist when specified
@@ -516,6 +517,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Defined term wrapped in emphasis markers (`**`, `__`) in source
 - Single-quoted term ambiguous with an apostrophe (U+2019)
 - Declared definitions never referenced
+- Linked translations: an item or paragraph anchor whose number differs between languages
 - Missing `currency` on `{{money:}}`
 - Undeclared `{{field:}}` type when `field_types` frontmatter is present
 - Attachment declared but never referenced via `{{attach:}}`

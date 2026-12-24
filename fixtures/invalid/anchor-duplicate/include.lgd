@@ -18,4 +18,4 @@ sides:
 
 # Scope {#scope}
 
-{{include: part.lgd}}
+{{include: include/part.lgd}}
