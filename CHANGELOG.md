@@ -30,6 +30,8 @@ will be recorded here with a migration note.
 > - a badly formed item anchor, definition id, or attachment id, and text such as `{#Late Fees}` at the end
 >   of a heading, list item, or paragraph, which used to be printed (`anchor-format`)
 > - Markdown formatting or a directive in a `label` (`note-invalid`)
+> - a defined term with an odd number of double quotation marks inside it, or with nothing between its marks
+>   (`def-no-quoted-span`)
 > - in an amendment of a PDF, or of a document named only by title, a `{{term:}}` without a `label` that
 >   the amendment does not define (`term-undefined`); it used to be Info
 > - an attachment file whose headings do not start at `##` (`heading-skip`), or whose content breaks
@@ -79,21 +81,26 @@ could change the accepted set, so that one document was valid in one tool and no
 - **§7.2** The marks are printed where the term is defined, unless the style template leaves them out. A
   `{{term:}}` still displays the term without them.
 - **§7.2** The set of accepted marks is fixed. The nearest valid opening mark before the closing mark counts.
+- **§11.4** A malformed directive extends to the end of its line, but not over a marker.
 
 #### Validation changes
 
 | Rule | Before | After |
 |---|---|---|
-| `def-no-quoted-span` | Error for `„…”` and `”…”` | Accepts them |
+| `def-no-quoted-span` | Error for `„…”` and `”…”`; accepted mixed marks after an earlier pair | Accepts the new pairs; Error for mixed marks, which gave a wrong term, and for an empty term |
+| `def-emphasis` | `**` and `__` | Also `*` and `_`; the markers may stand around the quotation marks |
+| `def-single-quote-ambiguous` | Terms with an apostrophe | Every term in single marks |
 
 #### For implementers
 
-The released validator (0.6.0) and renderer (0.9.0) need the two new pairs. The renderer leaves the marks
-out where a term is defined and must print them by default.
+The released validator (0.6.0) and renderer (0.9.0) need the two new pairs. In `the "Fees" and the „Services"
+{{def: services}}` both take `and the „Services` as the term, without a diagnostic. The validator warns only
+for `**` and `__`, and counts a mark written as `\"`. The renderer leaves the marks out where a term is
+defined and must print them by default.
 
 #### Files touched
 
-- `spec/legaldown-spec.md` §7.2, §7.5, §8.1, §13.7, §18.4
+- `spec/legaldown-spec.md` §7.2, §7.5, §8.1, §11.4, §13.7, §16.4, §18.4
 - `llm/legaldown-spec-llm.md`, `examples/simple/amendment/first-amendment.lgd`,
   `examples/advanced/amendment/first-amendment.lgd`
 - `fixtures/valid/quotation-marks`, `fixtures/invalid/def-no-quoted-span`

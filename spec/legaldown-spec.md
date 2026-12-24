@@ -72,7 +72,7 @@ Implementations claiming LegalDown conformance MUST support all MUST requirement
 
 LegalDown documents:
 
-- MUST be encoded in UTF-8. Implementations MUST refuse a document with any other encoding, and treat another file with it as unread (§17.5). A byte order mark at the start of a file SHOULD NOT be written; implementations MUST ignore one that is present, so that the frontmatter after it is recognized
+- MUST be encoded in UTF-8. Implementations MUST refuse a document with any other encoding, and treat any other LegalDown file with it, such as a fragment or an attachment file, as missing. A byte order mark at the start of a file SHOULD NOT be written; implementations MUST ignore one that is present, so that the frontmatter after it is recognized
 - MUST use the file extension `.lgd`, `.legaldown`, or, for compatibility with Markdown tooling, `.legal.md`
 - SHOULD use Unix-style line endings (LF) but MAY use CRLF. A line ending is never part of the line's content, so both read the same
 
@@ -719,11 +719,11 @@ The Provider shall perform the marketing services described in this Article
 
 **Term extraction:**
 
-- The defined term is the text inside the quotation marks of the quoted span that immediately precedes the directive, with leading and trailing whitespace removed. Several languages set a space inside the marks — French typography writes `« Services »`, commonly with a narrow no-break space — so the spacing is typographic, not part of the term. Implementations MUST strip it: the term of `« Services »` is `Services`, identical to that of `"Services"`. For this rule, **whitespace** means any character with the Unicode `White_Space` property, which includes U+0020, tab, U+00A0 (no-break space), and U+202F (narrow no-break space); stripping only ASCII space and tab is not conformant
+- The defined term is the text inside the quotation marks of the quoted span that immediately precedes the directive, as it would be printed, with leading and trailing whitespace removed. Several languages set a space inside the marks — French typography writes `« Services »`, commonly with a narrow no-break space — so the spacing is typographic, not part of the term. Implementations MUST strip it: the term of `« Services »` is `Services`, identical to that of `"Services"`. For this rule, **whitespace** means any character with the Unicode `White_Space` property, which includes U+0020, tab, U+00A0 (no-break space), and U+202F (narrow no-break space); stripping only ASCII space and tab is not conformant
 - The directive MUST be on the same line as the quoted span; only optional spaces or tabs (no line break) may appear between the closing quotation mark and the directive. If any other character intervenes, the directive is not attached to that span. Emphasis markers directly after the closing mark, as in `**"Services"** {{def: services}}`, are the one exception
-- A `{{def:}}` not immediately preceded by a recognized quoted span is an error
+- A `{{def:}}` without a quoted span before it is an Error (`def-no-quoted-span`, §16.4) and declares nothing
 - Defined terms MUST NOT carry emphasis markers in source, inside or around the quotation marks; they are not part of the term and draw the Warning `def-emphasis` (§16.4). How a defined term is displayed (bold, underline, small caps) is determined at render time by the style template (§13.7)
-- The quotation marks are not part of the defined term. Where the term is defined, renderers print the quoted span as it is written, with its marks and the spacing inside them, so that `(the "Services" {{def: services}})` reads *(the "Services")*. A style template MAY leave the marks out there and show the definition by styling alone (§13.7). A `{{term:}}` displays the term without marks
+- The quotation marks are not part of the defined term. Where the term is defined, renderers print the quoted span as it is written, with its marks and the spacing inside them, so that `(the "Services" {{def: services}})` reads *(the "Services")*. A style template MAY leave the marks, and the spacing inside them, out there and show the definition by styling alone (§13.7). A `{{term:}}` displays the term without marks
 
 **Accepted quotation marks:**
 
@@ -740,10 +740,10 @@ A quoted span is delimited by one of the pairs below. The set is fixed: it does 
 | `‘` | `‚` | `‚…‘` | U+201A / U+2018 |
 | `›` | `‹` | `‹…›` | U+2039 / U+203A |
 
-- The mark directly before the directive is the closing mark. The opening mark is the nearest one before it, on the same line, that the table allows for this closing mark. In `„Fees” or ”Costs” {{def:}}`, the term is `Costs`
-- Only marks written as characters in ordinary text count, not those inside a directive, a code span, or a comment, and not character references such as `&quot;`
-- Where no opening mark is found, the directive has no quoted span (`def-no-quoted-span`, §16.4). The diagnostic SHOULD mention mismatched marks, such as `„Services"`, as a likely cause
-- Double-quote forms are RECOMMENDED. Single-quote forms are accepted, but because the right single quotation mark (U+2019) also serves as an apostrophe, a single-quoted term containing an apostrophe may be mis-delimited; validators MUST emit a Warning in that case.
+- The closing mark is the mark that the directive follows. The opening mark is the nearest one before it, on the same line and in the same table cell, that the table allows for this closing mark. In `„Fees” or ”Costs” {{def:}}`, the term is `Costs`
+- A mark counts only in text that phase 4 of §11.4 leaves as ordinary text: not in a directive, code span, comment, HTML tag, autolink, or link destination or title, and not when written with a backslash (`\"`) or as a character reference (`&quot;`)
+- The directive has no quoted span (`def-no-quoted-span`, §16.4) if there is no opening mark, if only whitespace stands between the marks, or if the text between them holds an odd number of the double marks `"`, `“`, `”`, `„`, `«`, `»`. An odd number shows that marks were mixed: in `the "Fees" and the „Services" {{def: services}}`, the nearest `"` belongs to `"Fees"`, and the term would be wrong. Quotation marks inside a term come in pairs, as in `« Contrat “Alpha” »`; write a single one, such as an inch mark, with a backslash. The diagnostic SHOULD mention mixed marks as a likely cause
+- Double-quote forms are RECOMMENDED. Single-quote forms are accepted, but because the right single quotation mark (U+2019) also serves as an apostrophe, a single-quoted term is easily mis-delimited; validators MUST emit a Warning (`def-single-quote-ambiguous`, §16.4) for every term with single marks.
 
 **Identifiers:**
 
@@ -814,7 +814,7 @@ Implementations MAY support automatic recognition of defined terms without expli
 An amendment uses the terms of the agreement it amends without declaring them again. Its **earlier documents** are the file named in its `amends.file`, the file which that document names in its own `amends.file`, and so on. Together with the amendment they form the **chain**.
 
 - The definitions of every earlier LegalDown document (`.lgd`, `.legaldown`, `.legal.md`) are **imported**, including those in its include fragments and LegalDown attachment files. Where several documents declare the same identifier, the latest document applies, and the amendment itself comes first. Within one earlier document, the first declaration applies
-- Only definitions are imported. An earlier document is not validated again, its other identifiers do not join those of the amendment, and it is not rendered. A `{{term:}}` that resolves to an imported definition displays its term or the `label` as usual (§7.3), without a hyperlink. To introduce it in quotation marks, write them around the directive: `(the "{{term: agreement}}")`
+- Only definitions are imported. An earlier document is not validated again, its other identifiers do not join those of the amendment, and it is not rendered. A `{{term:}}` that resolves to an imported definition displays its term or the `label` as usual (§7.3), without a hyperlink. To introduce it in quotation marks, write them around the directive: `(the "{{term: agreement}}")`. They are ordinary text, which a style template does not remove
 - A `{{def:}}` with the identifier of an imported definition replaces it. Validators MUST emit a Warning (`amend-def-override`, §16.8), so that this does not happen by accident
 - A chain that returns to a document already in it is an Error (`amends-cycle`, §16.8)
 - In a template, an imported definition counts as present under every combination of answers (§15.4)
@@ -950,7 +950,7 @@ Because LegalDown is based on CommonMark (§1.3), documents may contain construc
 - **Raw HTML** (inline or block), other than comments (§8.6): ignored for rendered output by default — renderers MUST NOT emit it into output — and a validation Warning is emitted. An HTML block is ignored as a whole, including any text in it: a clause on the lines directly between `<div>` and `</div>` is not rendered. Of inline HTML only the tags are ignored, and the text between them is rendered. Implementations MAY support the extended-table exception of §9.2 as a documented extension. The Warning fires whenever raw HTML is present, whether or not an extension processes it: it reports that the construct does not render portably, which remains true for every implementation that lacks the extension
 - **Links** (`[text](url)` and autolinks, `<https://example.com>`): valid. Renderers MUST render them as hyperlinks in formats that support linking; in print-oriented output, style templates MAY additionally render the URL visibly (e.g., in parentheses or a note). A bare URL without angle brackets is plain text, as in CommonMark.
 - **Link reference definitions** (`[label]: destination`, possibly spread over several lines): an Error (`link-definition`, §16.2). CommonMark leaves a definition out of the output, so a line such as `[Note]: TBC`, meant as text, would disappear without notice. Write links inline, as `[text](url)`, and escape the bracket where the line is text: `\[Note]: TBC`. A line such as `[Note]: see the annex` is ordinary text, because what follows the colon is not a destination
-- **Images** (`![alt](path)`): valid. The path follows the file-reference rules of §2.3; the image is rendered where the output format supports images and replaced by its alt text where it does not. A renderer that cannot load the file prints the alt text, or `[NOT PROCESSED: image path]` where there is none, and emits the Warning `content-not-rendered` (§16.9). A missing image file is an Error (`image-file-missing`, §16.2), checked at the Full level (§17.4)
+- **Images** (`![alt](path)`): valid. The path follows the file-reference rules of §2.3; the image is rendered where the output format supports images and replaced by its alt text where it does not, or by `[NOT PROCESSED: image path]` where there is no alt text. A renderer that cannot load the file prints the same and emits the Warning `content-not-rendered` (§16.9). A missing image file is an Error (`image-file-missing`, §16.2), checked at the Full level (§17.4)
 
 ---
 
@@ -1324,7 +1324,7 @@ Quoting exists to carry characters that are otherwise directive syntax:
 
 ### 11.4 Recognition Contexts and Escaping
 
-Directives are recognized in body text — paragraphs, list items, table cells, and block quotes — and in frontmatter only as specified in §3.10. In a heading (§4.2), an unescaped `{{` followed by a directive name and `:` is the Error `heading-not-plain` (§16.2), whether or not the directive is complete or known. It has no effect: it declares or uses nothing, and no other rule about directives applies to it. A renderer shows `[INVALID DIRECTIVE: name]` in its place. An incomplete directive ends before the marker of the heading, which is recognized as usual, or else at the end of the heading.
+Directives are recognized in body text — paragraphs, list items, table cells, and block quotes — and in frontmatter only as specified in §3.10. In a heading (§4.2), an unescaped `{{` followed by a directive name and `:` is the Error `heading-not-plain` (§16.2), whether or not the directive is complete or known. It has no effect: it declares or uses nothing, and no other rule about directives applies to it. A renderer shows `[INVALID DIRECTIVE: name]` in its place.
 
 Directives are **not** recognized inside:
 
@@ -1350,7 +1350,7 @@ A character reference never forms part of a directive or marker: `&#123;&#123;` 
 
 **Escaping a literal `{{`:** LegalDown inherits CommonMark backslash escapes for punctuation, so escaping the first brace (`\{`) prevents the sequence from forming a directive opener — `\{{ref: x}}` renders as the literal text `{{ref: x}}`.
 
-**Opener commitment:** In a recognized context, an unescaped `{{` immediately followed by a `name` and `:` begins a directive; if the directive cannot be completed according to the grammar on the same line (in a table, within the same cell), or its quoted value is not terminated, it is malformed — a validation Error (§16.2). An unescaped `{{` **not** followed by a `name` and `:` is literal text; validators MUST emit a Warning, since stray double braces usually indicate a typo.
+**Opener commitment:** In a recognized context, an unescaped `{{` immediately followed by a `name` and `:` begins a directive; if the directive cannot be completed according to the grammar on the same line (in a table, within the same cell), or its quoted value is not terminated, it is malformed — a validation Error (§16.2). A malformed directive extends to the end of its line (in a table, of its cell), but not over a marker (§5.2) that ends its heading, paragraph, or list item. An unescaped `{{` **not** followed by a `name` and `:` is literal text; validators MUST emit a Warning, since stray double braces usually indicate a typo.
 
 ### 11.5 General Directive Rules
 
@@ -1708,7 +1708,7 @@ authoritative: en
 
 - Linked translation files MUST have identical heading hierarchy
 - Linked translation files MUST use identical section identifiers
-- An item or paragraph anchor used in several linked files SHOULD stand in the same place in each, since a party may cite "Section 3(b)" from any language version. The place of a paragraph is its section and its position among the top-level paragraphs there. The place of a list item is its section, the position of its list among the lists there, and its position in that list and in every list around it. Validators MUST emit a Warning (`translation-position-mismatch`, §16.7) where the places differ. In a template, they are compared before assembly, and alternatives that share an anchor (§15.4) are compared where they carry the same condition
+- An item or paragraph anchor used in several linked files SHOULD stand in the same place in each, since a party may cite "Section 3(b)" from any language version. The place of a paragraph is its section and its position among the top-level paragraphs there. The place of a list item is its section, the position of its outermost list among the top-level lists there, and the position of each item on the way down to it. Validators MUST emit a Warning (`translation-position-mismatch`, §16.7) where the places differ. In a template, they are compared before assembly, and alternatives that share an anchor (§15.4) are compared where they carry the same condition
 - Validators MUST check structural consistency between linked files
 - These rules cover attachments too. Linked files MUST declare the same attachment ids in the same order. Where the attachments under one id are LegalDown files in both languages, they are compared like the documents themselves. Titles and file paths may differ by language
 - Linked templates (§15) MUST match in the following, so that one answers set assembles every language version to the same state, draft or final:
@@ -2095,7 +2095,7 @@ A document still holding a blank or a drafting note is valid LegalDown, yet not 
 - no `{{placeholder:}}` remains, in the body or in frontmatter (`placeholder-unfilled`)
 - no template construct remains — a `questions` key, a `when=` condition, a `{{choose:}}` directive, or a drafting note (`template-construct-present`)
 
-Both are Errors under the final option and are not reported without it (§16.12). A document with an unread include fragment or LegalDown attachment file (§17.5) cannot pass the final check, since the file may hold a blank. Neither can an amendment with a `{{term:}}` that only an unread file of an earlier document may define (§7.5). Under the final option, `check-not-performed` is an Error for both (§16.9), and a renderer MUST refuse to render. Attachments of other formats, such as PDF, are not searched for blanks. Whether a document is final is a property of the render or validation job, not of the document, so no frontmatter field declares it.
+Both are Errors under the final option and are not reported without it (§16.12). A document with an unread include fragment or LegalDown attachment file (§17.5) cannot pass the final check, since the file may hold a blank. Neither can an amendment with a `{{term:}}` that only an unread earlier document, or an unread fragment or attachment of one, may define (§7.5). Under the final option, `check-not-performed` is an Error for both (§16.9), and a renderer MUST refuse to render. Attachments of other formats, such as PDF, are not searched for blanks. Whether a document is final is a property of the render or validation job, not of the document, so no frontmatter field declares it.
 
 ---
 
@@ -2164,8 +2164,8 @@ Validators MUST categorize issues at three levels:
 | `def-no-quoted-span` | `{{def:}}` is immediately preceded by a recognized quoted span | Error |
 | `def-autogen-collision` | Two definitions auto-generate the same identifier (omitted ids; alternatives in a template excepted, §15.4) | Error |
 | `def-lossy-slug` | Auto-derived definition identifier lost non-transliterable letters or digits (§5.3 — explicit id recommended) | Warning |
-| `def-emphasis` | Defined term wrapped in emphasis markers (`**`, `__`) in source | Warning |
-| `def-single-quote-ambiguous` | Single-quoted term ambiguous with an apostrophe (U+2019) | Warning |
+| `def-emphasis` | No emphasis markers (`*`, `_`, `**`, `__`) stand inside or around the quotation marks of a defined term (§7.2) | Warning |
+| `def-single-quote-ambiguous` | No term is delimited by single marks, which are easily confused with an apostrophe (U+2019) (§7.2) | Warning |
 | `def-unreferenced` | Declared definitions never referenced with `{{term:}}` (may yield false positives when §7.4 automatic term recognition is enabled) | Warning |
 
 ### 16.5 Field Spec Validation
@@ -2401,7 +2401,7 @@ Everything in Rendering, plus all processing that reads files beyond the documen
 
 A document can extend over several files (§2.3). A file is **unread** when an implementation does not read it, whatever the reason: reading it lies beyond the claimed level, the file does not exist, or a rule forbids opening it. No implementation may present a document with unread files, or with any other construct it does not process, as if it had processed the whole.
 
-**Validators** follow one principle: a check fails only where it fails whatever the unread files contain. Where their content could change the result, the check is **not performed**: the validator MUST NOT report it as failed, and MUST emit the Warning `check-not-performed` (§16.9), which names the unread files or the construct, and the checks concerned. There is exactly one such diagnostic per document. Where all that was not checked is whether files exist (an image, a PDF attachment, an `amends.file` that is not LegalDown, `supersedes.file`), its level is Info; under the final option it can be an Error (§15.9). It is reported at the first line that names an unread file, or holds a construct not processed, of the kind that gives it its level. With an unread include fragment or LegalDown attachment file, this concerns in particular:
+**Validators** follow one principle: a check fails only where it fails whatever the unread files contain. Where their content could change the result, the check is **not performed**: the validator MUST NOT report it as failed, and MUST emit the Warning `check-not-performed` (§16.9), which names the unread files or the construct, and the checks concerned. There is exactly one such diagnostic per document. Its level is Info where all that was not checked is whether files exist (an image, a PDF attachment, an `amends.file` that is not LegalDown, `supersedes.file`), Error under the final option in the cases of §15.9, and Warning otherwise. It is reported at the first line that names an unread file, or holds a construct not processed, among those that give it its level; for an unread file of an earlier document (§7.5), that is the line of `amends.file`. With an unread include fragment or LegalDown attachment file, this concerns in particular:
 
 | Not decided | Because an unread file may |
 |---|---|
@@ -2649,8 +2649,8 @@ language: en
 ---
 
 The parties hereby agree to amend the Mutual Non-Disclosure Agreement
-dated {{date: 2026-02-01}} (the "{{term: agreement}}") as follows. Terms defined
-in the {{term: agreement}} have the same meaning in this amendment.
+dated {{date: 2026-02-01}} (the "{{term: agreement}}") as follows. Terms
+not defined in this amendment have the meaning given in the {{term: agreement}}.
 
 # Term of Confidentiality {#amend-term}
 

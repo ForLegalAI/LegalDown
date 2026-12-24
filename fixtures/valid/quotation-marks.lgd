@@ -33,7 +33,9 @@ spacing, whose extracted term is "Guillemets" without the spaces.
 
 The terms „Fees” or ”Costs” {{def:}} mean the same, and only the second is defined here.
 
+« Contrat “Alpha” » {{def: nested}} means a term that holds quotation marks of its own.
+
 # Usage {#usage}
 
 See {{term: straight}}, {{term: curly}}, {{term: guillemets}}, {{term: low-high}},
-{{term: polish}}, {{term: swedish}}, and {{term: costs}}.
+{{term: polish}}, {{term: swedish}}, {{term: costs}}, and {{term: nested}}.

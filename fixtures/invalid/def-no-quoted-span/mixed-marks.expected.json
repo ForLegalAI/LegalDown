@@ -4,10 +4,25 @@
       "rule": "def-no-quoted-span",
       "level": "error",
       "line": 21
+    },
+    {
+      "rule": "def-no-quoted-span",
+      "level": "error",
+      "line": 23
+    },
+    {
+      "rule": "def-no-quoted-span",
+      "level": "error",
+      "line": 25
+    },
+    {
+      "rule": "def-no-quoted-span",
+      "level": "error",
+      "line": 29
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
   "spec": "7.2",
-  "note": "A low opening mark with a straight closing mark is not an accepted pair."
+  "note": "Mixed marks: with no straight mark before, with an earlier straight pair on the line, and in a second table cell. An empty term has no quoted span either."
 }

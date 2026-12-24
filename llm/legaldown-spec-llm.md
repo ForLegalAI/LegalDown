@@ -112,7 +112,8 @@ When `amends` is present in frontmatter, the document is an amendment to an exis
 
 - Definitions of all earlier LegalDown documents along the `amends.file` chain, with their fragments and attachments, are imported; the latest wins. Use `{{term:}}` without redeclaring; a `{{def:}}` with the same id replaces the imported one (Warning)
 - If the chain ends at a PDF or other format, or `file` is absent: give every `{{term:}}` that the amendment does not define a `label` (then Info only); without a `label` it is an Error, since there is no text to print
-- Say in the text that terms defined in the agreement have the same meaning in the amendment
+- Say in the text that terms not defined in the amendment have the meaning given in the agreement
+- To introduce an imported term in quotation marks, write `(the "{{term: agreement}}")`, not a new `{{def:}}`
 
 ### Attachments
 
@@ -218,7 +219,7 @@ The Provider performs marketing services (the "Services" {{def: services}}).
 
 - `{{def:}}` MUST be on the same line as, and immediately preceded by, a quoted span (only optional spaces/tabs — no line break — in between); the term is the text inside the quotation marks
 - Defined terms carry NO emphasis markers in source (`**bold**`); styling is applied by the renderer. The quotation marks are printed where the term is defined (a style template may leave them out), and not at a `{{term:}}` reference
-- Accepted quotation pairs (a fixed set; double quotes recommended): `"…"` (U+0022), `“…”` (U+201C/D), `„…”`, `”…”`, `„…“`, `«…»`, `»…«`, `‘…’`, `‚…‘`, `‹…›`. The opening mark is the nearest valid one before the closing mark. Do not mix kinds (`„Services"` is an Error). Single-quote forms are accepted but ambiguous with apostrophes — validators warn
+- Accepted quotation pairs (a fixed set; double quotes recommended): `"…"` (U+0022), `“…”` (U+201C/D), `„…”`, `”…”`, `„…“`, `«…»`, `»…«`, `‘…’`, `‚…‘`, `‹…›`. The opening mark is the nearest valid one before the closing mark. Do not mix kinds (`„Services"` is an Error). Marks inside a term come in pairs, as in `« Contrat “Alpha” »`; write a single one with a backslash (`\"`). Single-quote forms are accepted but ambiguous with apostrophes — validators warn
 - Whitespace inside the marks is typographic, not part of the term: `« Services »` and `"Services"` both define the term `Services`. "Whitespace" means any Unicode `White_Space` character — including U+00A0 and U+202F, which French typography uses inside guillemets — not just ASCII space and tab
 - The `id` follows section-identifier format rules and MUST be unique **among definitions** (definitions are their own namespace — a def id may equal a section id without conflict); it MAY be omitted and is then auto-derived from the term via the §5.3 slug algorithm (`"Services" {{def:}}` → `services`). Explicit ids are recommended and required to break slug collisions
 - A `{{def:}}` MAY appear anywhere in the body — there is no required, single, or first-positioned Definitions section. A top "Definitions" heading is a recommended convention only
@@ -447,7 +448,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - A directive or Markdown formatting in a heading
 - Malformed directive after a `{{name:` opener (grammar violation, including an unterminated quoted value)
 - Duplicate named parameter in a directive
-- `{{def:}}` not immediately preceded by a recognized quoted span
+- `{{def:}}` not immediately preceded by a recognized quoted span, or by one that is empty or mixes kinds of quotation marks
 - Two definitions auto-generate the same identifier (omitted ids)
 - Broken `{{ref:}}` or `{{term:}}` targets
 - `{{ref:}}` targeting an attachment id (attachments are referenced with `{{attach:}}`)
