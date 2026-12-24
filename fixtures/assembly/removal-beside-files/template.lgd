@@ -1,0 +1,49 @@
+---
+title: Hosting Agreement
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+questions:
+  extended:
+    type: boolean
+    prompt: Are extended services provided?
+attachments:
+  - id: data
+    title: "Schedule A: Data"
+    file: data.lgd
+---
+
+> [!DRAFTING]
+> Check the fragment first.
+
+{{include: core.lgd}}
+
+The extended services follow. {when=extended}
+
+1. support
+2. training
+
+# Extended Services {#extended when=extended}
+
+1. # x
+
+The list above holds a heading, which does not end the section.
+
+# Data {#data-section}
+
+Personal data is processed under {{attach: data}}.
+
+The extended services process more data. {when=extended}
+
+{{include: rights.lgd}}

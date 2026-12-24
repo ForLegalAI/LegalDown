@@ -448,7 +448,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Duplicate explicit anchors (section identifiers, item/paragraph anchors — one shared namespace), also across included fragments and attachment files — except template alternatives whose conditions can never both hold
 - Malformed identifiers: section, item and paragraph anchors, definition ids, attachment ids
 - A directive or Markdown formatting in a heading
-- Malformed directive after a `{{name:` opener (grammar violation, including an unterminated quoted value)
+- Malformed directive after a `{{name:` opener (grammar violation, including an unterminated quoted value; renders as `[INVALID DIRECTIVE: name]`)
 - Duplicate named parameter in a directive
 - `{{def:}}` not immediately preceded by a recognized quoted span, or by one that is empty or has nested marks of the same kind or mixed marks
 - Two definitions auto-generate the same identifier (omitted ids)

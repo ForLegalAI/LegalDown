@@ -1,0 +1,4 @@
+{
+  "requires_level": "full",
+  "note": "Has include fragments and a LegalDown attachment file, so assembling it reads other files (§15.7.2, §17.6)."
+}

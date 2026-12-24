@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "rule": "answer-invalid",
+      "level": "error",
+      "file": "boolean-word.yaml",
+      "line": 1
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "requires_capability": "assembly",
+  "requires_config": {
+    "answers": "boolean-word.yaml"
+  },
+  "spec": "15.7.1",
+  "note": "The word yes is text, not the answer true."
+}

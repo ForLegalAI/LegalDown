@@ -1335,7 +1335,7 @@ Quoting exists to carry characters that are otherwise directive syntax:
 
 ### 11.4 Recognition Contexts and Escaping
 
-Directives are recognized in body text — paragraphs, list items, table cells, and block quotes — and in frontmatter only as specified in §3.10. In a heading (§4.2), an unescaped `{{` followed by a directive name and `:` is the Error `heading-not-plain` (§16.2), whether or not the directive is complete or known. It has no effect: it declares or uses nothing, and no other rule about directives applies to it. A renderer shows `[INVALID DIRECTIVE: name]` in its place.
+Directives are recognized in body text — paragraphs, list items, table cells, and block quotes — and in frontmatter only as specified in §3.10. In a heading (§4.2), an unescaped `{{` followed by a directive name and `:` is the Error `heading-not-plain` (§16.2), whether or not the directive is complete or known. No other rule about directives applies to it, and like a malformed directive (below) it has no effect and is shown as `[INVALID DIRECTIVE: name]`.
 
 Directives are **not** recognized inside:
 
@@ -1361,7 +1361,7 @@ A character reference never forms part of a directive or marker: `&#123;&#123;` 
 
 **Escaping a literal `{{`:** LegalDown inherits CommonMark backslash escapes for punctuation, so escaping the first brace (`\{`) prevents the sequence from forming a directive opener — `\{{ref: x}}` renders as the literal text `{{ref: x}}`.
 
-**Opener commitment:** In a recognized context, an unescaped `{{` immediately followed by a `name` and `:` begins a directive; if the directive cannot be completed according to the grammar on the same line (in a table, within the same cell), or its quoted value is not terminated, it is malformed — a validation Error (§16.2). A malformed directive extends to the end of its line (in a table, of its cell), but not over a marker (§5.2, §5.7, §15.3) that ends its heading, paragraph, or list item. An unescaped `{{` **not** followed by a `name` and `:` is literal text; validators MUST emit a Warning, since stray double braces usually indicate a typo.
+**Opener commitment:** In a recognized context, an unescaped `{{` immediately followed by a `name` and `:` begins a directive; if the directive cannot be completed according to the grammar on the same line (in a table, within the same cell), or its quoted value is not terminated, it is malformed — a validation Error (§16.2). A malformed directive extends to the end of its line (in a table, of its cell), but not over a marker (§5.2, §5.7, §15.3) that ends its heading, paragraph, or list item. It has no effect: it declares or uses nothing. A renderer shows `[INVALID DIRECTIVE: name]` in place of the whole extent. The same holds for a directive that repeats a parameter (`directive-duplicate-param`, §16.2). An unescaped `{{` **not** followed by a `name` and `:` is literal text; validators MUST emit a Warning, since stray double braces usually indicate a typo.
 
 ### 11.5 General Directive Rules
 

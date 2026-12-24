@@ -1,0 +1,32 @@
+---
+title: Hosting Agreement
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        type: legal_entity
+        legal_name: Acme Corporation
+  - name: clients
+    label: Client
+    parties:
+      - name: beta
+        type: legal_entity
+        legal_name: Beta Industries Inc.
+attachments:
+  - id: data
+    title: "Schedule A: Data"
+    file: data.lgd
+---
+
+{{include: core.lgd}}
+
+1. support
+2. training
+
+# Data {#data-section}
+
+Personal data is processed under {{attach: data}}.
+
+{{include: rights.lgd}}

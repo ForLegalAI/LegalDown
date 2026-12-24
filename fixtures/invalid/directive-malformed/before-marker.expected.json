@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "rule": "directive-malformed",
+      "level": "error",
+      "line": 21
+    },
+    {
+      "rule": "directive-malformed",
+      "level": "error",
+      "line": 23
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "11.4",
+  "note": "A malformed directive ends before the marker of its paragraph or item, so both anchors exist and the reference to the item resolves."
+}

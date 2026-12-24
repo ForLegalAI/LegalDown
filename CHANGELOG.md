@@ -157,7 +157,8 @@ could change the accepted set, so that one document was valid in one tool and no
 - **§7.2** The marks are printed where the term is defined, unless the style template leaves them out. A
   `{{term:}}` still displays the term without them.
 - **§7.2** The set of accepted marks is fixed. The nearest valid opening mark before the closing mark counts.
-- **§11.4** A malformed directive extends to the end of its line, but not over a marker.
+- **§11.4** A malformed directive extends to the end of its line, but not over a marker. It has no effect, and
+  renderers show `[INVALID DIRECTIVE: name]` in its place, also for a directive that repeats a parameter.
 
 #### Validation changes
 
@@ -173,7 +174,9 @@ The released validator (0.6.0) and renderer (0.9.0) need the two new pairs. In `
 {{def: services}}` both take `and the „Services` as the term, without a diagnostic. For
 `"Company "Alpha" Ltd."` they take `Ltd.`. The validator warns of emphasis markers around the quotation marks
 but not inside them, warns of every term in single marks, and counts a mark written as `\"`. The renderer
-leaves the marks out where a term is defined and must print them by default.
+leaves the marks out where a term is defined and must print them by default. For a malformed directive it
+shows a marker of the directive's own, such as `[BROKEN REF]`, and it prints a directive that repeats a
+parameter as if it were correct.
 
 #### Files touched
 
