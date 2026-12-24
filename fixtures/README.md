@@ -117,7 +117,7 @@ The ten `assembly/` cases:
 
 ## Coverage
 
-**121 of the 125 rules in §16 have fixtures.** The remaining four are recorded in
+**122 of the 125 rules in §16 have fixtures.** The remaining three are recorded in
 [`coverage.json`](coverage.json) with a reason, so the corpus never implies coverage it does not
 have:
 
@@ -125,7 +125,6 @@ have:
 |---|---|
 | `anchor-autogen-collision` | Implementations resolve it silently by appending numeric suffixes, so it is observable through generated identifiers rather than a diagnostic on a document |
 | `legaldown-version-newer` | Depends on which specification version the implementation supports, not on the document |
-| `check-not-performed` | Depends on what the implementation reads, not on the document; `valid/unread-files` tests that unread files cause no false Errors (§17.5) |
 | `content-not-rendered` | Depends on the conformance level and the style template of a renderer, not on the document |
 
 `coverage.json` is the machine-readable form, and every rule id in §16 appears in exactly one of its

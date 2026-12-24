@@ -24,6 +24,7 @@
     "attachment-unreferenced",
     "authoritative-not-declared",
     "brace-stray",
+    "check-not-performed",
     "choose-invalid",
     "comment-malformed",
     "condition-invalid",
@@ -127,7 +128,6 @@
   "not_mechanically_testable": {
     "anchor-autogen-collision": "Implementations resolve it silently by appending numeric suffixes; observable only through generated identifiers, not through a diagnostic on a document.",
     "legaldown-version-newer": "Depends on which specification version the implementation supports, not on the document alone.",
-    "check-not-performed": "Depends on what the implementation reads, not on the document. The case valid/unread-files tests that unread files cause no false Errors (§17.5).",
     "content-not-rendered": "Depends on the conformance level and the style template of a renderer, not on the document."
   },
   "note": "Rule ids are defined in specification §16.1. A rule under not_yet_covered has no fixture yet; a rule under not_mechanically_testable cannot be exercised by a document fixture and is documented here rather than given a fixture that would not actually test it."

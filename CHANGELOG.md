@@ -70,16 +70,16 @@ attachments.
 
 - **§13.8, §17.5** An unread LegalDown attachment is shown by its title and the marker, not by a slip
   sheet, which made an incomplete document look complete.
-- **§15.9** The final check covers include fragments and LegalDown attachment files. Under the final option,
-  a renderer refuses a document of which it did not read every such file.
+- **§15.9** The final check covers include fragments and LegalDown attachment files. A document of which a
+  tool did not read every such file cannot pass it, and a renderer refuses it.
 - **§16.1** A Warning must be reported by default; a user may turn it off. Before, the general rule said
-  SHOULD and many rules said MUST.
+  SHOULD and many rules said MUST. The single rules that said SHOULD now say MUST too.
 
 #### Validation changes
 
 | Rule | Before | After |
 |---|---|---|
-| `check-not-performed` | Required by §17.5, without an id | New Warning |
+| `check-not-performed` | Required by §17.5, without an id | New Warning, once per document; Info where only the existence of files was not checked |
 | `content-not-rendered` | Required by §13.8 and §17.5, without an id | New Warning |
 | `ref-broken`, `term-undefined`, `heading-skip`, `def-unreferenced`, and others | Reported from the main file alone | Not reported where an unread file could change the result |
 | `placeholder-unfilled`, `template-construct-present` | Attachments not mentioned | Also in include fragments and LegalDown attachment files |
@@ -90,12 +90,17 @@ The released validator (0.6.0) reports skipped checks as `ldv-check-skipped`; th
 already stops at 4,096 combinations. The released renderer (0.9.0) prints `[BROKEN REF: ...]` and
 `[UNDEFINED: ...]` for identifiers in files it does not read, and needs the marker of §17.5 instead.
 
+When an included file is missing, the validator also reports the references into it, and a heading after it,
+as Errors; it must stop doing so. The renderer shows an unread LegalDown attachment by its title and path,
+and must add the marker. With `--final` it renders such a document, which it must refuse.
+
 #### Files touched
 
-- `spec/legaldown-spec.md` §13.3, §13.8, §15.4, §15.9, §16.1, §16.9, §16.12, §17.2, §17.3, §17.4, §17.5
+- `spec/legaldown-spec.md` §5.7, §7.2, §11.3, §11.4, §13.3, §13.8, §14.2, §15.4, §15.7.4, §15.9, §16.1, §16.9,
+  §16.12, §17.2, §17.3, §17.4, §17.5
 - `llm/legaldown-spec-llm.md`
 - `fixtures/valid/{unread-files,attachment-content,include-paths}`,
-  `fixtures/invalid/placeholder-unfilled`, `fixtures/coverage.json`, `fixtures/README.md`
+  `fixtures/invalid/{check-not-performed,placeholder-unfilled,attachment-unreferenced}`, `fixtures/coverage.json`, `fixtures/README.md`
 
 ### Included files and headings
 
@@ -118,7 +123,9 @@ called it literal text.
   have no number.
 - **§12.2** An `#id` after an `{{include:}}` is no longer ignored with a Warning. It is text like any
   other, so the directive does not stand alone.
-- **§8.6, §11.4** A comment may follow a marker or an `{{include:}}`.
+- **§5.3, §5.7, §11.4** A comment may follow a marker or an `{{include:}}`, and is not part of a generated
+  identifier.
+- **§13.2** The preamble takes no section-qualified numbers.
 - **§15.3** An `{{include:}}` in a drafting note is reported as `include-not-alone`, as in any block quote,
   and no longer as `template-fragment-invalid`.
 
@@ -138,13 +145,13 @@ called it literal text.
 #### For implementers
 
 The released renderer (0.9.0) does not expand includes. The released validator (0.6.0) reads them, each
-file on its own, and already reports a first heading
-below level 1; it needs `include-not-alone`, the new case of `list-suspicious`, and conditions on list items
+file on its own, and already reports a first heading below level 1; it needs `include-not-alone`, the new case of `list-suspicious`, and conditions on list items
 before the first heading.
 
 #### Files touched
 
-- `spec/legaldown-spec.md` §2.3, §4.1, §4.4, §5.7, §8.2, §8.4, §11.4, §12.2, §12.3, §14.2, §15.3, §15.7.2,
+- `spec/legaldown-spec.md` §2.3, §4.1, §4.4, §5.3, §5.6, §5.7, §8.2, §8.4, §11.4, §12.2, §12.3, §13.2, §13.8,
+  §14.2, §15.3, §15.7.2,
   §16.2, §16.7, §16.11, §16.12, §17.2, §17.3, §17.4
 - `llm/legaldown-spec-llm.md`, `CONTRIBUTING.md`
 - `fixtures/invalid/{include-not-alone,heading-skip,list-suspicious,anchor-misplaced}`,

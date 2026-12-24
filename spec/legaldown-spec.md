@@ -88,7 +88,7 @@ A LegalDown document consists of two parts in order:
 
 ### 2.3 File References
 
-LegalDown documents reference external files in several places: `{{include:}}` (§12), `attachments[].file` (§3.9), `amends.file` (§3.8), `supersedes.file` (§3.2), `translations` (§14), and image paths (§8.7). Each path is resolved from the folder of the file it is written in: a path in an include fragment or an attachment file starts from the folder of that fragment or attachment, not from that of the main document. Two paths name the same file when they lead to the same location, as `terms.lgd` and `parts/../terms.lgd` do. All such paths:
+LegalDown documents reference external files in several places: `{{include:}}` (§12), `attachments[].file` (§3.9), `amends.file` (§3.8), `supersedes.file` (§3.2), `translations` (§14), and image paths (§8.7). Each path is resolved from the folder of the file it is written in: a path in an include fragment or an attachment file starts from the folder of that fragment or attachment, not from that of the main document. Two paths name the same file when, each resolved from its folder, they are the same path, as `terms.lgd` and `parts/../terms.lgd` are. All such paths:
 
 - MUST be relative paths. An absolute path, or any path beginning with a URI scheme (`https://`, `file://`, etc. — a scheme makes the target absolute regardless of filesystem syntax), is a validation Error. Remote resources are therefore never fetched while processing a document
 - MUST resolve to a location within the **document root** when one is configured. The document root is a boundary directory outside which no referenced file may be read; a path that escapes it (e.g., via `../` traversal) is a validation Error
@@ -520,7 +520,7 @@ Any heading MAY include an explicit identifier:
 
 If no explicit identifier is provided, implementations MUST auto-generate one using the following algorithm. The algorithm is **fully deterministic**: two conformant implementations MUST produce the identical identifier for the same input text. It is used for section identifiers and, via §7.2, for auto-derived definition identifiers.
 
-1. Take the heading text, without its trailing marker (`{#id}`, `{when=...}`, §15.3)
+1. Take the heading text, without comments (§8.6) and without its marker (`{#id}`, `{when=...}`, §15.3)
 2. Apply Unicode NFKD normalization, then remove all combining marks (Unicode general category `Mn`). This reduces accented Latin letters to their ASCII base letter (e.g., `é` → `e`, `ř` → `r`, `ü` → `u`)
 3. Replace each occurrence of a character in the **transliteration table** below with its ASCII replacement (running after normalization, so that decomposed forms such as `ǿ` → `ø` are caught by the table)
 4. Remove every remaining non-ASCII character. No other transliteration or romanization is applied — text in scripts without an ASCII decomposition (Cyrillic, Greek, CJK, etc.) is removed, not romanized (see the warning rule below)
@@ -599,7 +599,7 @@ All LegalDown identifiers share one format (§5.2) but live in separate **namesp
 
 ### 5.7 Item and Paragraph Anchors
 
-An explicit identifier MAY also be attached below heading level (in a template, the same positions MAY carry a condition, §15.3):
+An explicit identifier MAY also be attached below heading level (in a template, the same positions MAY carry a condition, §15.3). Only comments may follow it (§11.4):
 
 - To a **list item** — placed at the very end of the item's first paragraph, before any nested blocks. Permitted at any list nesting depth, but not in lists inside block quotes or tables, and not before the first heading
 - To a **top-level paragraph** — a paragraph directly inside a section (not inside a list, block quote, or table, and not before the first heading), placed at the very end of the paragraph
@@ -622,7 +622,7 @@ Provider may suspend the Services if:
 - They are **never auto-generated** — automatic generation (§5.3) applies to headings only; anchors below heading level are always explicit and opt-in
 - The anchor marker is source-only and MUST NOT appear in rendered output
 - The rendered designation of an anchored item or paragraph is produced by the renderer under the active style template (§6.3, §13.2, §13.3) — the source never contains item letters or paragraph numbers
-- A `{#id}`-like marker — or a marker holding a condition, `{when=...}` (§15.3) — in any other position (mid-paragraph, after another marker, in a table cell, on a block quote, before the first heading — except a marker holding only `when=` on a preamble paragraph or list item in a template, §15.3) is not an anchor and is treated as literal text; validators SHOULD emit a Warning, since it usually indicates a misplaced anchor. One that holds `when=` is an Error instead (§15.3). Neither applies inside code spans, code blocks, HTML comments, or the other contexts of §11.4, where anchor markers are not recognized at all
+- A `{#id}`-like marker — or a marker holding a condition, `{when=...}` (§15.3) — in any other position (mid-paragraph, after another marker, in a table cell, on a block quote, before the first heading — except a marker holding only `when=` on a preamble paragraph or list item in a template, §15.3) is not an anchor and is treated as literal text; validators MUST emit a Warning, since it usually indicates a misplaced anchor. One that holds `when=` is an Error instead (§15.3). Neither applies inside code spans, code blocks, HTML comments, or the other contexts of §11.4, where anchor markers are not recognized at all
 
 ---
 
@@ -740,7 +740,7 @@ A quoted span is delimited by one of the recognized opening/closing quotation-ma
 
 - The parser matches the closing delimiter immediately preceding the directive, then scans back to the corresponding opening delimiter to delimit the term. For symmetric pairs (where opening and closing are the same character) it pairs with the nearest prior identical mark on the same line.
 - This matching is deterministic only because **no character in the active set serves as the closing mark of two different pairs**. Configured sets — narrowed or extended per document `language` or implementation configuration — MUST preserve that property. When the backward scan fails to find the opening mark, the §16.4 no-quoted-span Error applies; the diagnostic SHOULD mention mismatched or typo'd quotation marks as a likely cause.
-- Double-quote forms are RECOMMENDED. Single-quote forms are accepted, but because the right single quotation mark (U+2019) also serves as an apostrophe, a single-quoted term containing an apostrophe may be mis-delimited; validators SHOULD emit a warning in that case.
+- Double-quote forms are RECOMMENDED. Single-quote forms are accepted, but because the right single quotation mark (U+2019) also serves as an apostrophe, a single-quoted term containing an apostrophe may be mis-delimited; validators MUST emit a Warning in that case.
 
 **Identifiers:**
 
@@ -1319,7 +1319,7 @@ Quoting exists to carry characters that are otherwise directive syntax:
 - A **quoted** value MAY contain commas, the sequence `}}`, `=`, and leading or trailing spaces (all preserved exactly); it MUST NOT contain a line break
 - Within a quoted value, `\"` denotes a literal double quote and `\\` denotes a literal backslash; the `escape` alternative is matched preferentially over `quoted-char`. A backslash followed by any other character is not an escape sequence — it is an ordinary `quoted-char` and is preserved as written (e.g., `{{field: "C:\Users\doe", type=path}}` is valid, and the value is `C:\Users\doe`)
 - A quoted value MUST be terminated by a closing `"` on the same line, followed only by optional whitespace and then `,` or `}}`; anything else makes the directive malformed (§16.2)
-- Only the straight double quote (U+0022) delimits quoted values. Typographic quotation marks (`“ ” „ « »` etc.) are ordinary value characters — validators SHOULD emit a Warning when an unquoted value begins with one, since it usually means an editor auto-curled an intended quote
+- Only the straight double quote (U+0022) delimits quoted values. Typographic quotation marks (`“ ” „ « »` etc.) are ordinary value characters — validators MUST emit a Warning when an unquoted value begins with one, since it usually means an editor auto-curled an intended quote
 
 ### 11.4 Recognition Contexts and Escaping
 
@@ -1349,7 +1349,7 @@ A character reference never forms part of a directive or marker: `&#123;&#123;` 
 
 **Escaping a literal `{{`:** LegalDown inherits CommonMark backslash escapes for punctuation, so escaping the first brace (`\{`) prevents the sequence from forming a directive opener — `\{{ref: x}}` renders as the literal text `{{ref: x}}`.
 
-**Opener commitment:** In a recognized context, an unescaped `{{` immediately followed by a `name` and `:` begins a directive; if the directive cannot be completed according to the grammar on the same line (in a table, within the same cell), or its quoted value is not terminated, it is malformed — a validation Error (§16.2). An unescaped `{{` **not** followed by a `name` and `:` is literal text; validators SHOULD emit a Warning, since stray double braces usually indicate a typo.
+**Opener commitment:** In a recognized context, an unescaped `{{` immediately followed by a `name` and `:` begins a directive; if the directive cannot be completed according to the grammar on the same line (in a table, within the same cell), or its quoted value is not terminated, it is malformed — a validation Error (§16.2). An unescaped `{{` **not** followed by a `name` and `:` is literal text; validators MUST emit a Warning, since stray double braces usually indicate a typo.
 
 ### 11.5 General Directive Rules
 
@@ -1498,7 +1498,9 @@ This section does not apply to lists inside block quotes, which are reproduced a
 **Section-qualified numbers.** Numbers of the form 5.1, 5.2, … consist of the section number, a period, and a count. A style template MAY use this form for top-level paragraphs or for first-level list items, but not for both. The count runs through the whole section, so a second list continues the numbers of the first; the list levels below start with (a). Two rules keep these numbers unique, the first under every scheme:
 
 - In a section that has subsections, the numbers 5.1, 5.2, … belong to the subsections. There, paragraphs are numbered (1), (2), … instead, and first-level list items take the default enumeration above
-- Where there is no section number, because the scheme is None or the text stands in the preamble or in an attachment without headings (§13.8), the count stands alone: 1, 2, …
+- Where there is no section number, because the scheme is None or the text stands in an attachment without headings (§13.8), the count stands alone: 1, 2, …
+
+The preamble is not a section (§4.4): its paragraphs are not numbered, and its list items take the default enumeration.
 
 ### 13.3 Reference Resolution
 
@@ -1721,7 +1723,7 @@ authoritative: en
 - The **primary** document is the linked file whose `language` equals the declared `authoritative` language. Declaring `authoritative` is RECOMMENDED whenever `translations` is present
 - Identifiers originate in the primary — including any auto-generated there (§5.3 is deterministic, so tooling can compute them) — and are mirrored into each translation **explicitly**. Updating a translation means mirroring the primary's structural change under the same identifier and translating the text
 - In a translation file and its LegalDown attachment files, every heading and every `{{def:}}` MUST therefore carry an explicit identifier (its counterpart's identifier from the primary). Auto-generation MUST NOT be relied upon in translation files — translated text would produce different identifiers and break the matching rules above
-- When `authoritative` is absent, implementations cannot distinguish the primary from its translations; validators check the linked files symmetrically and SHOULD warn about auto-generated identifiers in any linked file
+- When `authoritative` is absent, implementations cannot distinguish the primary from its translations; validators check the linked files symmetrically and MUST emit a Warning about auto-generated identifiers in any linked file
 
 ### 14.3 Bilingual Validation
 
@@ -2051,7 +2053,7 @@ No other character is escaped, so ordinary legal text — names, addresses, `s.r
 
 #### 15.7.4 The Assembly Guarantee (Non-Normative)
 
-If a template has no Errors at a given conformance level, every document assembled from it has no Errors at that level — read where the files it references resolve at the same relative paths as they did from the template (§15.7.2). The guarantee covers the Errors of §16 that depend on the document alone. It does not cover the final option (§15.9), checks an implementation adds, or anything that depends on the style template (§13.7), which can change after assembly.
+If a template has no Errors at a given conformance level, every document assembled from it has no Errors at that level — read where the files it references resolve at the same relative paths as they did from the template (§15.7.2). The guarantee covers the Errors of §16 that depend on the document alone, provided that every check on the template was performed (§17.5). It does not cover the final option (§15.9), checks an implementation adds, or anything that depends on the style template (§13.7), which can change after assembly.
 
 | Could fail after assembly | Prevented by |
 |---|---|
@@ -2089,7 +2091,7 @@ A document still holding a blank or a drafting note is valid LegalDown, yet not 
 - no `{{placeholder:}}` remains, in the body or in frontmatter (`placeholder-unfilled`)
 - no template construct remains — a `questions` key, a `when=` condition, a `{{choose:}}` directive, or a drafting note (`template-construct-present`)
 
-Both are Errors under the final option and are not reported without it (§16.12). A document with an unread file has not passed the final check (§17.5). Attachments of other formats, such as PDF, are not searched for blanks. Whether a document is final is a property of the render or validation job, not of the document, so no frontmatter field declares it.
+Both are Errors under the final option and are not reported without it (§16.12). A document with an unread include fragment or LegalDown attachment file (§17.5) cannot pass the final check, since the file may hold a blank: a validator MUST report the check as not passed, for example by the exit status of a command-line tool, and a renderer MUST refuse to render. Attachments of other formats, such as PDF, are not searched for blanks. Whether a document is final is a property of the render or validation job, not of the document, so no frontmatter field declares it.
 
 ---
 
@@ -2258,8 +2260,8 @@ Two Warnings report what an implementation did not do:
 
 | ID | Check | Level |
 |---|---|---|
-| `check-not-performed` | Every check that applies to the document was performed: no file was unread, no construct lay beyond the claimed level, and no limit on combinations of answers was reached (§15.4, §17.5) | Warning |
-| `content-not-rendered` | Everything that belongs to the document is in the rendered output: no include or attachment is replaced by a marker (§17.5), and no slip sheet is turned off (§13.8) | Warning |
+| `check-not-performed` | Every check that applies to the document was performed: no file was unread, no construct lay beyond the claimed level, and no limit on combinations of answers was exceeded (§15.4, §17.5) | Warning; Info where only the existence of files was not checked |
+| `content-not-rendered` | Everything that belongs to the document is in the rendered output: nothing is replaced by a `[NOT PROCESSED: ...]` marker (§17.5), and no slip sheet is turned off (§13.8). Reported by renderers | Warning |
 
 ### 16.10 Attachment Validation
 
@@ -2281,7 +2283,7 @@ All other checks of body content in §16 apply to LegalDown attachment files as 
 
 | ID | Check | Level |
 |---|---|---|
-| `include-not-alone` | Every `{{include:}}` is the only content of a top-level or preamble paragraph, apart from a marker (§12.2) | Error |
+| `include-not-alone` | Every `{{include:}}` is the only content of a top-level or preamble paragraph, apart from a marker and comments (§12.2) | Error |
 | `include-file-missing` | Include target path exists | Error |
 | `include-not-legaldown` | Include target is a LegalDown file (`.lgd`, `.legaldown`, `.legal.md`) | Error |
 | `include-cycle` | Circular include chain detected | Error |
@@ -2356,7 +2358,7 @@ Scope: everything that can be determined from the document file alone. A Core im
 - Recognition and validation of all directives in §11.1: cross-references (§6), definitions and term references (§7), field specs (§10), attachment references (§6.4), and inline choices (§15.5)
 - Template constructs (§15.2–§15.6): questions, conditions, alternatives and reference safety, and drafting notes
 - Standard text formatting (§8) and tables (§9)
-- Validation (§16): §16.1–§16.6, §16.9, and the template rows of §16.12 in full except where they read include fragments or attachment files (plus the final-check rows when the implementation offers the final option, §15.9), with three rows excluded — the §16.3 rows `ref-not-enumerated` and `ref-ambiguous`, which depend on the active style template and are therefore evaluated from the Rendering level (§17.3), and the §16.6 `supersedes.file` existence row, which requires opening another file and is therefore Full (§17.4) — plus the rows of §16.7, §16.8, §16.10, and §16.11 that need only the document itself:
+- Validation (§16): §16.1–§16.6, §16.9, and the template rows of §16.12 in full except where they read include fragments or attachment files (plus the final-check rows when the implementation offers the final option, §15.9), with four rows excluded — the §16.9 row `content-not-rendered`, which only renderers report (§17.3), the §16.3 rows `ref-not-enumerated` and `ref-ambiguous`, which depend on the active style template and are therefore evaluated from the Rendering level (§17.3), and the §16.6 `supersedes.file` existence row, which requires opening another file and is therefore Full (§17.4) — plus the rows of §16.7, §16.8, §16.10, and §16.11 that need only the document itself:
   - §16.7 — the single-file translation rows: every heading and `{{def:}}` carries an explicit identifier when the document itself is a translation (its `language` differs from its declared `authoritative`), and the auto-generated-identifier Warning when the document declares `translations` without `authoritative`
   - §16.8 — `amends.title` is non-empty; unresolved `{{term:}}` references are handled per §7.5's "original not available" rules (a Core implementation never loads the original, so that branch always applies)
   - §16.10 — attachment `id` uniqueness, attachment `id` collisions with other anchors (§5.6), attachment `title` is non-empty, `{{attach:}}` references a declared id, attachment declared but never referenced
@@ -2370,7 +2372,7 @@ Everything in Core, plus rendering (Section 13) of a single document. A Renderin
 
 - Section numbering generation (§13.1), configurable per render job
 - Resolution and rendering of all §11.1 directives except `{{include:}}` (Full, §17.4) per §6.3, §7.3, §13.3–§13.5, and §15.8 (for `{{choose:}}`), including all bracketed failure markers (`[BROKEN REF: ...]`, `[UNDEFINED: ...]`, etc.); a Rendering implementation encountering `{{include:}}` follows §17.5
-- The checks `ref-not-enumerated` and `ref-ambiguous` (§16.3), under the active style template
+- The checks `ref-not-enumerated` and `ref-ambiguous` (§16.3), under the active style template, and the Warning `content-not-rendered` (§16.9)
 - Party and side display rules (§3.6)
 - At least one of the RECOMMENDED output formats in §13.6 (PDF, DOCX, or HTML)
 - Comment stripping (§8.6)
@@ -2391,25 +2393,25 @@ Everything in Rendering, plus all processing that reads files beyond the documen
 
 ### 17.5 Unread Files and Constructs Beyond the Claimed Level
 
-A document can extend over several files (§2.3). A file is **unread** when an implementation does not read it, because this lies beyond its claimed level or because the file cannot be opened. No implementation may present a document with unread files, or with any other construct it does not process, as if it had processed the whole.
+A document can extend over several files (§2.3). A file is **unread** when an implementation does not read it, whatever the reason: reading it lies beyond the claimed level, the file does not exist, or a rule forbids opening it. No implementation may present a document with unread files, or with any other construct it does not process, as if it had processed the whole.
 
-**Validators** follow one principle: a check fails only where it fails whatever the unread files contain. Where their content could change the result, the check is **not performed**: the validator MUST NOT report it as failed, and MUST emit the Warning `check-not-performed` (§16.9), which names the file or construct and the checks concerned. A validator MUST NOT report a document as valid without saying which checks were not performed. With an unread include fragment or LegalDown attachment file, this concerns in particular:
+**Validators** follow one principle: a check fails only where it fails whatever the unread files contain. Where their content could change the result, the check is **not performed**: the validator MUST NOT report it as failed, and MUST emit the Warning `check-not-performed` (§16.9), which names the unread files or the construct, and the checks concerned. One such Warning per document is enough, reported at the line where the first of them appears. Where all that was not checked is whether files exist (an image, a PDF attachment, `supersedes.file`), its level is Info. With an unread include fragment or LegalDown attachment file, this concerns in particular:
 
 | Not decided | Because an unread file may |
 |---|---|
 | `ref-broken`, `term-undefined`, and `condition-reference-unsafe`, for an identifier not found, or not found for every answer | declare the identifier |
 | `def-unreferenced`, `question-unused`, and `attachment-unreferenced` | hold the only use |
 | `heading-skip`, for the first heading after an unread `{{include:}}` in the same section | open the level that seems to be missing |
-| `ref-ambiguous` | change the numbers around the `{{include:}}` |
-| The final checks (§15.9), where nothing was found | hold a blank or a template construct |
+| `ref-ambiguous`, in the section of an unread `{{include:}}` and after it | change the numbers there |
 
 An Error that the document alone proves, such as a duplicate identifier within it, is reported as usual. For the original of an amendment, §7.5 applies instead.
 
-**Renderers** MUST either refuse to render a document with content they cannot process, or show a visible marker in its place and emit the Warning `content-not-rendered` (§16.9):
+**Renderers** MUST either refuse to render a document with content they cannot process, or show a visible marker in its place and emit the Warning `content-not-rendered` (§16.9). Images (§8.7) and attachments of other formats (§13.8) have rules of their own. The markers are:
 
 - For an include, `[NOT PROCESSED: include schedules/pricing.lgd]`; for a LegalDown attachment, its title (§13.8) and below it `[NOT PROCESSED: attachment schedules/pricing.lgd]`
-- For a `{{ref:}}` or `{{term:}}` that may point into an unread file, `[NOT PROCESSED: ref service-levels]` or `[NOT PROCESSED: term services]`, not a failure marker such as `[BROKEN REF: service-levels]`
-- Numbers after the marker of an include can differ from those of the whole document. Under the final option (§15.9), a renderer MUST therefore refuse a document with an unread include fragment or LegalDown attachment file
+- For a `{{ref:}}` or `{{term:}}` whose identifier was not found while an include fragment or LegalDown attachment file is unread, `[NOT PROCESSED: ref service-levels]` or `[NOT PROCESSED: term services]`, not a failure marker such as `[BROKEN REF: service-levels]`. A `label` does not replace this marker (§11.5). For a `{{term:}}` that the original of an amendment may define, §7.5 applies instead
+
+Numbers in and after the section of an unread include can differ from those of the whole document.
 
 ### 17.6 Assembly Capability
 
