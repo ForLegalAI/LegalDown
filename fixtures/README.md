@@ -6,8 +6,7 @@ diagnostic a conforming validator must produce.
 
 This corpus is part of the **specification**, not of any implementation: it is the operational
 definition of what the §16 rules mean, so every implementation can verify against neutral ground.
-It is licensed under [CC BY 4.0](../LICENSE) like the rest of this repository, and may be used by
-implementations under any license.
+It is licensed under [CC BY 4.0](../LICENSE), and may be used by implementations under any license.
 
 ---
 
@@ -69,7 +68,7 @@ renumbering.
 | `spec` | Section the rule is defined in — informational |
 | `note` | Why the case trips the rule — informational |
 
-**Message text is never asserted.** §16.9 leaves diagnostic wording to implementations; a fixture
+**Message text is never asserted.** §16.1 leaves diagnostic wording to implementations; a fixture
 that pinned message strings would fail conformant validators. Only rule id, severity, and location
 are normative.
 

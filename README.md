@@ -316,7 +316,7 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting.
 
 ### License
 
-This repository, including the specification, is released under
+This repository, except the examples, is released under
 Creative Commons Attribution 4.0 International (CC BY 4.0).
 
 The documents in [`examples/`](examples), and their copies in §18 of the

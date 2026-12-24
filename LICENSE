@@ -26,9 +26,9 @@ Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
 
 ---
 
-## Scope of This License
+## Scope of These Licenses
 
-This license applies to the LegalDown specification document and all
+CC BY 4.0 applies to the LegalDown specification document and all
 content in this repository, with one exception.
 
 **Examples.** ForLegalAI s.r.o. has dedicated the files in `examples/`, and
@@ -39,10 +39,10 @@ documents without attribution.
 
 Full CC0 text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
 
-This license does NOT apply to software implementations of the LegalDown
+These licenses do NOT apply to software implementations of the LegalDown
 specification. Parsers, renderers, editors, validators, and any other
 tools that implement the LegalDown specification may be released under
-any license their authors choose, independently of this license.
+any license their authors choose, independently of these licenses.
 
 ---
 

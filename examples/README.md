@@ -60,7 +60,7 @@ Where to find a live example of each feature. Section numbers refer to the speci
 | Item and paragraph anchors | 5.7 | `advanced/msa`, its include fragment |
 | `{{ref:}}` to a section | 6.2 | `advanced/msa` attachment `pricing` → `scope-changes` |
 | `{{ref:}}` into an attachment | 13.3 | `advanced/msa` (`service-availability`, and `support`, an item before the attachment's first heading), `advanced/czech` |
-| `{{ref:}}` to a numbered paragraph | 5.7, 13.3 | `advanced/czech` (`odmena-splatnost`, `vypoved`), with a style that numbers paragraphs |
+| `{{ref:}}` to a numbered paragraph | 5.7, 13.3 | `advanced/czech` (`odmena-splatnost`), with a style that numbers paragraphs |
 | `{{ref:}}` to an item anchor | 5.7, 6.3 | `advanced/msa` (`change-approval`, `cause-breach`) |
 | `{{attach:}}`, with and without `label` | 6.4 | `simple/nda`, `advanced/msa` |
 | Definitions — sectioned, inline, auto-derived id | 7.2 | `advanced/msa` (`acceptance-criteria` omits its id) |
@@ -111,11 +111,12 @@ without attribution. They illustrate the format and are not legal advice. The pa
   gets a parseable one-page document rather than a parse error. They exist so file-existence checks
   (§16.10, §17.4) have something to resolve; their visible content is irrelevant.
 - **Expected diagnostics.** These documents validate with **no Errors** under any conforming
-  implementation. Warnings and Info notes depend on render-time configuration and are expected in
+  implementation (`advanced/czech` with its style, see below). Warnings and Info notes depend on render-time configuration and are expected in
   some setups — for example, `ref-ambiguous` (§16.3) depends on how the style template numbers
   paragraphs, and a definition used before its declaration point is an Info note. "No Errors" is the portable bar; the rest is configuration-dependent.
   A tool that does not read attachment files cannot resolve a reference into one, as in `advanced/msa`
-  and `advanced/czech`: a validator reports `check-not-performed` for it (§17.5).
+  and `advanced/czech`: a validator reports `check-not-performed` for it (§17.5). The released renderer (0.9.0) does not read
+  them yet and prints `[BROKEN REF: …]` there.
 - **The template** (`advanced/template/`) validates with no Errors as a template (§15). Assembling
   it with `consulting-agreement.answers.yaml` answers every blank, so the result is a final
   document; no assembled copy is kept here, since the byte-exact assembly cases live in

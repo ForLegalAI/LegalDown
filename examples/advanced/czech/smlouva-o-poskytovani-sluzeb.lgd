@@ -57,11 +57,11 @@ Odměna je splatná do {{duration: 14, unit=D}} ode dne doručení faktury. {#od
 
 Každá smluvní strana může {{term: smlouva, label=Smlouvu}} vypovědět i bez uvedení důvodu. Výpovědní
 doba činí {{duration: 2, unit=MO}} a počíná běžet prvním dnem kalendářního měsíce
-následujícího po doručení výpovědi. {#vypoved}
+následujícího po doručení výpovědi.
 
-Objednatel může od {{term: smlouva, label=Smlouvy}} odstoupit, jestliže poskytovatel: {#odstoupeni}
+Objednatel může od {{term: smlouva, label=Smlouvy}} odstoupit, jestliže poskytovatel:
 
-- přes písemnou výzvu neposkytuje službu uvedenou v {{ref: havarie}}, nebo
+- přes písemnou výzvu neposkytuje službu uvedenou v čl. {{ref: havarie}}, nebo
 - pozbude oprávnění potřebné k poskytování {{term: sluzby, label=Služeb}}.
 
 Poskytovatel může od {{term: smlouva, label=Smlouvy}} odstoupit, je-li objednatel v prodlení se zaplacením
@@ -71,5 +71,5 @@ odměny splatné podle čl. {{ref: odmena-splatnost}} déle než {{duration: 30,
 
 {{term: smlouva}} se řídí právem České republiky.
 
-Ukončením {{term: smlouva, label=Smlouvy}} podle čl. {{ref: vypoved}} nebo čl. {{ref: odstoupeni}}
-nejsou dotčena práva na odměnu za již poskytnuté {{term: sluzby}}.
+Ukončením {{term: smlouva, label=Smlouvy}} nejsou dotčena práva na odměnu za již poskytnuté
+{{term: sluzby}}.

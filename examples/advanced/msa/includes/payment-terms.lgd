@@ -1,5 +1,4 @@
-Each Client shall pay the fees set out in {{attach: schedule-b, label=Schedule B}} within
-{{duration: 30, unit=D}} of the date of the relevant invoice. Invoices are numbered in the form
+Each Client shall pay every invoice within {{duration: 30, unit=D}} of its date. Invoices are numbered in the form
 {{field: INV-2026-0042, type=invoice-id}}.
 
 The platform fee is {{money: 12500, currency=USD, note=Fixed monthly fee}} per month for each Client.
@@ -7,15 +6,16 @@ Usage is charged in addition, at the unit prices set out in {{attach: schedule-b
 
 ## Late Payment {#payment-late}
 
-Undisputed sums not paid when due bear interest at 8% per annum,
-accruing daily from the due date until payment.
+Undisputed sums not paid when due bear interest at 8% per annum, accruing daily from the due date
+until payment.
 
-The Provider shall not suspend the {{term: services}} for late payment unless:
+The Provider shall not suspend the {{term: services}} for late payment unless both of
+these conditions are met:
 
 - the sum has been overdue for more than {{duration: 45, unit=D}} {#suspend-overdue}
 - the Provider has given {{duration: 10, unit=D}} written notice of its intention to suspend {#suspend-notice}
 
-Suspension under paragraph {{ref: suspend-overdue}} does not relieve the Client of its payment
+Suspension under Section {{ref: payment-late}} does not relieve the Client of its payment
 obligations.
 
 ## Invoicing Disputes {#payment-disputes}

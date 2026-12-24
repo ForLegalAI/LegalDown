@@ -60,13 +60,12 @@ given in the {{term: agreement}}. This amendment takes effect on {{date: 2026-09
 
 <!-- Citations reference the executed rendering of the original under the decimal scheme (§3.8):
      1 Definitions, 2 Scope of Work, 3 Payment Terms, 4 Service Levels, 5 Intellectual Property,
-     6 Limitation of Liability, 7 Term and Termination, 8 Governing Law, 9 Notices. -->
+     6 Limitation of Liability, 7 Term and Termination, 8 Governing Law and Jurisdiction, 9 Notices. -->
 
 The first sentence of Article 3 (Payment Terms) of the {{term: agreement}} is amended to read as
 follows:
 
-> Each Client shall pay the fees set out in Schedule B within {{duration: 15, unit=D}} of the date
-> of the relevant invoice.
+> Each Client shall pay every invoice within {{duration: 15, unit=D}} of its date.
 
 In the first sentence of Section 3.1 (Late Payment) of the {{term: agreement}}, the interest rate is
 increased from 8% to 10% per annum.
@@ -85,7 +84,7 @@ protection laws and only on documented instructions from the relevant Client.
 # Service Levels {#amend-service-levels}
 
 In the severity table in Article 4 (Service Levels) of the {{term: agreement}}, the restoration
-target for Minor defects is reduced from {{duration: 2, unit=W}} to {{duration: 1, unit=W}}.
+target for Minor incidents is reduced from {{duration: 2, unit=W}} to {{duration: 1, unit=W}}.
 
 # Unchanged Provisions {#amend-unchanged}
 

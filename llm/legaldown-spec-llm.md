@@ -309,6 +309,7 @@ Value must be valid ISO 8601 (`YYYY-MM-DD`). Optional `note` provides an automat
 
 - Value: positive numeric; for `MO` and `Y` a whole number (write 1.5 years as `18, unit=MO`)
 - `D` means calendar days; write business days as text ("ten business days"). Renderers never convert units
+- The printed form has one grammatical case. Where a sentence needs another (Czech "do 4 hodin"), write the duration as text
 - `unit` (required): `S` | `MIN` | `H` | `D` | `W` | `MO` | `Y` — bare `M` is invalid (Error with a hint: `MIN` for minutes, `MO` for months)
 - `note`: optional plain-text explanation for automation
 
@@ -482,7 +483,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - `{{side:}}` `side-name` is empty, malformed, or does not match any side declared in frontmatter
 - `field_types` keys that are malformed or collide with the reserved value-type names (`date`, `money`, `duration`, `party`, `text`)
 - Missing or malformed `type` on `{{field:}}`
-- Invalid `{{placeholder:}}` identifiers, or repeated uses with inconsistent types or with different fixed currencies/units
+- Invalid `{{placeholder:}}` identifiers, a `type` other than `text`, `date`, `money`, or `duration`, or repeated uses with inconsistent types or with different fixed currencies/units
 - `{{placeholder:}}` in a frontmatter identifier, structural, or format-checked field (any side or party `name`, party `type`, `document_type`, `legaldown`, `sides`/`parties` structure, anything inside `questions`, file paths, attachment `id`/`when`, language codes, `field_types`), or in a value without quotation marks — a representative's `name` and `title` are display values and MAY hold placeholders
 - Frontmatter that is not a valid YAML map, has no closing `---`, or uses repeated keys, tags, anchors, or aliases
 - A frontmatter field of the wrong form, such as `title: [Name]`

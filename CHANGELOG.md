@@ -104,15 +104,24 @@ copied. Under CC BY, a contract based on an example would have needed an attribu
   a number that cannot exist.
 - **README:** a reference prints only the number, so the word "Section" is written before it. The command is
   `legaldown validate`, and `legaldown-render` also writes DOCX.
-- **LLM reference:** samples can be copied as they are, and four missing Errors are listed.
+- **LLM reference:** samples can be copied as they are, and five missing Errors are listed.
+- **§10.5** A printed duration may have the wrong grammatical case, as in Czech "do 4 hodiny". It is then
+  written as text.
+- **§17.5** A path that breaks a rule is not looked for, so nothing further is reported about it.
+- **§16.6** `sides-minimum` counts the sides as written, also where two have the same name.
 
 #### Validation changes
 
 None. 68 fixtures are now `exhaustive`, so a validator that reports anything else in them fails.
 
+#### For implementers
+
+The released renderer (0.9.0) does not read attachments. It prints `[BROKEN REF: …]` for a reference into one,
+as in the two examples above, where §17.5 asks for `[NOT PROCESSED: …]`.
+
 #### Files touched
 
-- `spec/legaldown-spec.md` §18, `llm/legaldown-spec-llm.md`, `README.md`, `LICENSE`, `CONTRIBUTING.md`
+- `spec/legaldown-spec.md` §10.5, §16.6, §17.5, §18, `llm/legaldown-spec-llm.md`, `README.md`, `LICENSE`, `CONTRIBUTING.md`
 - `examples/`, `fixtures/invalid/`, `fixtures/valid/`
 
 ### Legal meaning of metadata

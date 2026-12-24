@@ -1155,6 +1155,7 @@ The service level response time shall not exceed {{duration: 4, unit=H, note=Cri
 - `D` means calendar days. For business days, write the period as text ("ten business days"), and define the term
 - Renderers MUST NOT convert a duration to another unit or change its value: 30 days is not 1 month, and 24 hours is not 1 day
 - The `unit` parameter is REQUIRED and MUST be one of: `S`, `MIN`, `H`, `D`, `W`, `MO`, `Y`. The bare unit `M` is deliberately not defined — in ISO 8601 it can denote months or minutes; validators MUST reject it with a diagnostic suggesting `MIN` (minutes) or `MO` (months)
+- A renderer cannot know the grammatical case that a sentence needs. Czech, for example, has "4 hodiny" but "do 4 hodin". Where the printed form does not fit, write the duration as ordinary text
 - Renderers MUST format the duration according to the active locale or style template settings (e.g., "12 months", "30 days", "4 hours", "1 year")
 
 ### 10.6 Custom Field Directive
@@ -2243,7 +2244,7 @@ If `document_type` is omitted, validators MUST treat it as `contract` when apply
 
 | ID | Rule | `contract` | `unilateral_act` | `collective_act` |
 |---|---|---|---|---|
-| `sides-minimum` | Minimum distinct sides | ≥ 2 | ≥ 1 | ≥ 1 |
+| `sides-minimum` | Minimum number of sides | ≥ 2 | ≥ 1 | ≥ 1 |
 | `issuer-side-required` | Side named `issuer` required | No | Yes | Yes |
 | `document-type-invalid` | `document_type` is valid value | Error if not | Error if not | Error if not |
 
@@ -2457,7 +2458,7 @@ A document can extend over several files (§2.3). A file is **unread** when an i
 
 An unread earlier document of an amendment (§7.5), or an unread fragment or attachment of one, leaves only the checks on `{{term:}}` and those of §16.8 open.
 
-An Error that the document alone proves, such as a duplicate identifier within it, is reported as usual.
+An Error that the document alone proves, such as a duplicate identifier within it, is reported as usual. A path that breaks a rule of §2.3 is such an Error; its file is not looked for, and `check-not-performed` does not mention it.
 
 **Renderers** MUST either refuse to render a document with content they cannot process, or show a visible marker in its place and emit the Warning `content-not-rendered` (§16.9). Images (§8.7) and attachments of other formats (§13.8) have rules of their own. The markers are:
 
