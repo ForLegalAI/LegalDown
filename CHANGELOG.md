@@ -51,6 +51,52 @@ will be recorded here with a migration note.
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
 > `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
 
+### Files a tool did not read
+
+A tool at the Core or Rendering level reads only the main file. A reference into an attachment is valid,
+but such a tool had to report it as broken, and the renderer printed `[BROKEN REF]` into the contract.
+The Warning that something was not checked had no rule id. The final check did not mention blanks in
+attachments.
+
+#### Added
+
+- **§17.5** A check whose result could change once an unread file is read is not performed, and never
+  reported as failed. A table lists the checks this concerns.
+- **§17.5** A renderer shows `[NOT PROCESSED: ...]` for an unread include or LegalDown attachment, and for
+  a reference that may point into one.
+- **§15.4** A tool may limit how many combinations of answers it tries, but not below 4,096.
+
+#### Changed
+
+- **§13.8, §17.5** An unread LegalDown attachment is shown by its title and the marker, not by a slip
+  sheet, which made an incomplete document look complete.
+- **§15.9** The final check covers include fragments and LegalDown attachment files. Under the final option,
+  a renderer refuses a document of which it did not read every such file.
+- **§16.1** A Warning must be reported by default; a user may turn it off. Before, the general rule said
+  SHOULD and many rules said MUST.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `check-not-performed` | Required by §17.5, without an id | New Warning |
+| `content-not-rendered` | Required by §13.8 and §17.5, without an id | New Warning |
+| `ref-broken`, `term-undefined`, `heading-skip`, `def-unreferenced`, and others | Reported from the main file alone | Not reported where an unread file could change the result |
+| `placeholder-unfilled`, `template-construct-present` | Attachments not mentioned | Also in include fragments and LegalDown attachment files |
+
+#### For implementers
+
+The released validator (0.6.0) reports skipped checks as `ldv-check-skipped`; the new id replaces it. It
+already stops at 4,096 combinations. The released renderer (0.9.0) prints `[BROKEN REF: ...]` and
+`[UNDEFINED: ...]` for identifiers in files it does not read, and needs the marker of §17.5 instead.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §13.3, §13.8, §15.4, §15.9, §16.1, §16.9, §16.12, §17.2, §17.3, §17.4, §17.5
+- `llm/legaldown-spec-llm.md`
+- `fixtures/valid/{unread-files,attachment-content,include-paths}`,
+  `fixtures/invalid/placeholder-unfilled`, `fixtures/coverage.json`, `fixtures/README.md`
+
 ### Included files and headings
 
 The specification did not say what an `{{include:}}` does in the middle of a sentence or in a list item, or
@@ -91,7 +137,8 @@ called it literal text.
 
 #### For implementers
 
-The released tools do not expand includes. The released validator (0.6.0) already reports a first heading
+The released renderer (0.9.0) does not expand includes. The released validator (0.6.0) reads them, each
+file on its own, and already reports a first heading
 below level 1; it needs `include-not-alone`, the new case of `list-suspicious`, and conditions on list items
 before the first heading.
 

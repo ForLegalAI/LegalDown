@@ -1,7 +1,7 @@
 {
   "diagnostics": [],
   "exhaustive": false,
-  "requires_level": "full",
+  "requires_level": "core",
   "spec": "12.2",
   "note": "Paths in a fragment start from the folder of that fragment. The lists in the main document and in the fragments are separate lists."
 }

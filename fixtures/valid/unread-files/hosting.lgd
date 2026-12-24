@@ -1,0 +1,5 @@
+"Platform" {{def: platform}} means the hosted software.
+
+## Hosting {#hosting}
+
+The Provider hosts the Platform as described in {{attach: schedule-levels}}.

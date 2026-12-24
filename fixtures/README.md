@@ -82,7 +82,9 @@ genuinely isolated set it to `true`.
 Implementations supply their own runner; this repository defines the data, not the harness. A
 runner must:
 
-1. For each `valid/` case — validate and assert **no Error-level diagnostics**.
+1. For each `valid/` case — validate and assert **no Error-level diagnostics**. A case with
+   `requires_level: core` may refer to other files: an implementation that does not read them must not
+   report Errors because of that (§17.5).
 2. For each `invalid/` case — validate `entry` and assert every listed diagnostic is present,
    matching on rule id and level (and line, where given). With `exhaustive: true`, assert nothing
    else is reported.
@@ -115,7 +117,7 @@ The ten `assembly/` cases:
 
 ## Coverage
 
-**121 of the 123 rules in §16 have fixtures.** The remaining two are recorded in
+**121 of the 125 rules in §16 have fixtures.** The remaining four are recorded in
 [`coverage.json`](coverage.json) with a reason, so the corpus never implies coverage it does not
 have:
 
@@ -123,6 +125,8 @@ have:
 |---|---|
 | `anchor-autogen-collision` | Implementations resolve it silently by appending numeric suffixes, so it is observable through generated identifiers rather than a diagnostic on a document |
 | `legaldown-version-newer` | Depends on which specification version the implementation supports, not on the document |
+| `check-not-performed` | Depends on what the implementation reads, not on the document; `valid/unread-files` tests that unread files cause no false Errors (§17.5) |
+| `content-not-rendered` | Depends on the conformance level and the style template of a renderer, not on the document |
 
 `coverage.json` is the machine-readable form, and every rule id in §16 appears in exactly one of its
 three lists.

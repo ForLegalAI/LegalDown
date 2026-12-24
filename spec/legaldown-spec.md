@@ -1508,7 +1508,7 @@ When rendering `{{ref: id}}`:
 2. Determine the target's designation under the active numbering scheme and style template, as defined below
 3. Replace the directive with the designation (e.g., "3.2")
 4. Create a hyperlink to the target in formats supporting links
-5. If the target is not found or has no designation, insert `[BROKEN REF: id]` and emit a validation Error (`ref-broken`, `ref-not-enumerated`, §16.3)
+5. If the target is not found or has no designation, insert `[BROKEN REF: id]` and emit a validation Error (`ref-broken`, `ref-not-enumerated`, §16.3). A target that may lie in a file that was not read is treated as §17.5 defines
 
 **Designations:**
 
@@ -1653,8 +1653,8 @@ Attachments are rendered after the main document body, in the order declared in 
 - A separator (e.g., horizontal rule, page break) SHOULD be inserted before each attachment
 - **Numbering restarts in every attachment.** The `title` is not numbered. The `##` headings of an attachment are numbered as the level 1 headings of the main body are (1, 2, 3, …), its `###` headings as level 2 headings (1.1, 1.2, …), and so on. The main body and other attachments have no effect on these numbers
 - Text before the first heading of an attachment has no section number, so the designation of an item or paragraph there is its path or number alone, such as "(a)". For §13.2, the attachment counts there as a section, and its `##` headings as the subsections, once its includes are spliced in
-- **A non-LegalDown attachment is part of the document, so its absence MUST NOT go unnoticed.** In its declared position, the renderer inserts the file's content, if it can, or a **slip sheet**: a page or block that shows, below the title, the last component of the `file` path, and no generated words, which could be in the wrong language. A style template MAY turn slip sheets off; the renderer MUST then emit a Warning that names each attachment left out of the output
-- Below Full, the content of a LegalDown attachment is not read. The renderer inserts the slip sheet in its place, which no style template can turn off, and emits the Warning of §17.5 for each such attachment
+- **A non-LegalDown attachment is part of the document, so its absence MUST NOT go unnoticed.** In its declared position, the renderer inserts the file's content, if it can, or a **slip sheet**: a page or block that shows, below the title, the last component of the `file` path, and no generated words, which could be in the wrong language. A style template MAY turn slip sheets off; the renderer MUST then emit the Warning `content-not-rendered` (§16.9), which names each attachment left out of the output
+- Where the content of a LegalDown attachment is not read, §17.5 says what stands in its place
 
 ---
 
@@ -1894,7 +1894,7 @@ Disputes are finally settled under the ICC Rules by a sole arbitrator seated in
 {{placeholder: forum-city}}.
 ```
 
-**Reference safety.** Every `{{ref:}}`, `{{term:}}`, and `{{attach:}}` MUST resolve in every assembled document in which it is present. References inside drafting notes are exempt: assembly removes every note, so they never appear in an assembled document (they are still checked against the template as written, §15.6). Validators check this as follows: for a reference with presence condition *P* whose identifier is declared by units with presence conditions *T₁ … Tₙ*, every combination of values of the questions mentioned in *P* and *T₁ … Tₙ* that makes *P* true MUST make at least one *Tᵢ* true. The number of combinations is finite and small, because each question has two values or a short list of choices. In the example above, an unconditional `{{ref: disputes}}` is safe, because `forum` has exactly the two values `courts` and `arbitration`.
+**Reference safety.** Every `{{ref:}}`, `{{term:}}`, and `{{attach:}}` MUST resolve in every assembled document in which it is present. References inside drafting notes are exempt: assembly removes every note, so they never appear in an assembled document (they are still checked against the template as written, §15.6). Validators check this as follows: for a reference with presence condition *P* whose identifier is declared by units with presence conditions *T₁ … Tₙ*, every combination of values of the questions mentioned in *P* and *T₁ … Tₙ* that makes *P* true MUST make at least one *Tᵢ* true. The number of combinations is finite and usually small, because each question has two values or a short list of choices. An implementation MAY limit how many combinations it tries for one reference, or for the includes of one document (§15.3), but MUST NOT set the limit below 4,096. A check that would exceed the limit is not performed, which `check-not-performed` reports (§16.9). In the example above, an unconditional `{{ref: disputes}}` is safe, because `forum` has exactly the two values `courts` and `arbitration`.
 
 ### 15.5 Inline Choices
 
@@ -2084,12 +2084,12 @@ A renderer MUST NOT resolve conditions or `{{choose:}}` without an answers set, 
 
 ### 15.9 The Final Check
 
-A document still holding a blank or a drafting note is valid LegalDown, yet not fit for signature. Validators and renderers SHOULD offer a **final** option — for example a command-line flag or a render-job setting — under which the following checks apply in addition to all others:
+A document still holding a blank or a drafting note is valid LegalDown, yet not fit for signature. Validators and renderers SHOULD offer a **final** option — for example a command-line flag or a render-job setting — under which the following checks apply to the whole document, with its include fragments and LegalDown attachment files, in addition to all others:
 
 - no `{{placeholder:}}` remains, in the body or in frontmatter (`placeholder-unfilled`)
 - no template construct remains — a `questions` key, a `when=` condition, a `{{choose:}}` directive, or a drafting note (`template-construct-present`)
 
-Both are Errors under the final option and are not reported without it (§16.12). Whether a document is final is a property of the render or validation job, not of the document, so no frontmatter field declares it.
+Both are Errors under the final option and are not reported without it (§16.12). A document with an unread file has not passed the final check (§17.5). Attachments of other formats, such as PDF, are not searched for blanks. Whether a document is final is a property of the render or validation job, not of the document, so no frontmatter field declares it.
 
 ---
 
@@ -2100,7 +2100,7 @@ Both are Errors under the final option and are not reported without it (§16.12)
 Validators MUST categorize issues at three levels:
 
 - **Error** — Prevents rendering or indicates broken document (MUST be reported)
-- **Warning** — Potential issue that should be reviewed (SHOULD be reported)
+- **Warning** — Potential issue that should be reviewed (MUST be reported by default; a user MAY turn off or filter a Warning)
 - **Info** — Suggestion for improvement (MAY be reported)
 
 **Rule identifiers.** Every check in §16.2–§16.12 carries a **rule id** — a stable, lowercase identifier in the same format as every other LegalDown identifier, `[a-z][a-z0-9-]*` (§5.2). Rule ids identify a check independently of where it sits in this document, so that section renumbering never invalidates a reference to a rule.
@@ -2254,6 +2254,13 @@ Where §3.10 permits a placeholder in a value field, a placeholder value satisfi
 
 Validators MUST produce structured output indicating file, line number, identifier (if applicable), issue level, and human-readable message. Output SHOULD also carry the **rule id** (§16.1) of the check that produced each diagnostic, since it is the only part of a diagnostic that is stable across implementations and specification revisions. Validators SHOULD support output in plain text and JSON formats for integration with tooling.
 
+Two Warnings report what an implementation did not do:
+
+| ID | Check | Level |
+|---|---|---|
+| `check-not-performed` | Every check that applies to the document was performed: no file was unread, no construct lay beyond the claimed level, and no limit on combinations of answers was reached (§15.4, §17.5) | Warning |
+| `content-not-rendered` | Everything that belongs to the document is in the rendered output: no include or attachment is replaced by a marker (§17.5), and no slip sheet is turned off (§13.8) | Warning |
+
 ### 16.10 Attachment Validation
 
 | ID | Check | Level |
@@ -2313,12 +2320,12 @@ Assembly checks — reported by implementations of the Assembly capability (§17
 | `answer-invalid` | Every answer has the form its question's type requires (§15.7.1), agrees with any currency or unit fixed by its placeholders, and — for a `text` answer used in frontmatter — contains no `{{` | Error |
 | `answer-unknown` | Every answer id is a declared question or a placeholder id of the template, its include fragments, or its attachment files | Warning |
 
-Final checks — reported only under the final option (§15.9), at Core:
+Final checks — reported only under the final option (§15.9), at Core within the document itself, and at Full in include fragments and attachment files:
 
 | ID | Check | Level |
 |---|---|---|
-| `placeholder-unfilled` | No `{{placeholder:}}` remains, in the body or in frontmatter | Error |
-| `template-construct-present` | No `questions` key, condition, `{{choose:}}`, or drafting note remains | Error |
+| `placeholder-unfilled` | No `{{placeholder:}}` remains, in the body, in frontmatter, in an include fragment, or in a LegalDown attachment file | Error |
+| `template-construct-present` | No `questions` key, condition, `{{choose:}}`, or drafting note remains, in the document or in these files | Error |
 
 ---
 
@@ -2355,7 +2362,7 @@ Scope: everything that can be determined from the document file alone. A Core im
   - §16.10 — attachment `id` uniqueness, attachment `id` collisions with other anchors (§5.6), attachment `title` is non-empty, `{{attach:}}` references a declared id, attachment declared but never referenced
   - §16.11 — every `{{include:}}` stands alone in its paragraph, and its target path has a LegalDown file extension
 
-A Core implementation is not required to open any file other than the document itself. Checks that involve another file — existence of declared paths, attachment or include content, imported definitions, translation synchronization — belong to Full (§17.4).
+A Core implementation is not required to open any file other than the document itself. Checks that involve another file — existence of declared paths, attachment or include content, imported definitions, translation synchronization — belong to Full (§17.4). What a Core implementation reports about a document that has such files is defined in §17.5.
 
 ### 17.3 Level 2 — Rendering
 
@@ -2369,25 +2376,40 @@ Everything in Core, plus rendering (Section 13) of a single document. A Renderin
 - Comment stripping (§8.6)
 - The template view (§15.8) when rendering a template without answers
 
-List enumeration (§13.2), style templates (§13.7), and signature block generation (§2.2) remain SHOULD, except that a list holding the target of a `{{ref:}}` is always enumerated (§13.2). Rendering the content of attachment files (§13.8) is a Full capability; a Rendering implementation resolves `{{attach:}}` to the declared `title` (§6.4) without reading the attachment file, and prints slip sheets as §13.8 defines.
+List enumeration (§13.2), style templates (§13.7), and signature block generation (§2.2) remain SHOULD, except that a list holding the target of a `{{ref:}}` is always enumerated (§13.2). Rendering the content of attachment files (§13.8) is a Full capability; a Rendering implementation resolves `{{attach:}}` to the declared `title` (§6.4) without reading the attachment file, and shows slip sheets (§13.8) and the markers of §17.5.
 
 ### 17.4 Level 3 — Full
 
 Everything in Rendering, plus all processing that reads files beyond the document itself. A Full implementation MUST additionally support:
 
 - File inclusion (§12.1–§12.3) and the remaining §16.11 checks (target exists, circular chains, fragment content rules, combined-document validation)
-- Attachment file processing: content rules (§12.4), attachment rendering (§13.8), and the remaining §16.10 checks (attachment file exists, contains no frontmatter and no level 1 heading, identifier uniqueness across the combined document), and all other checks of its content (§12.4)
+- Attachment file processing: content rules (§12.4), attachment rendering (§13.8), the final checks in these files (§15.9), and the remaining §16.10 checks (attachment file exists, contains no frontmatter and no level 1 heading, identifier uniqueness across the combined document), and all other checks of its content (§12.4)
 - Amendment processing: loading a LegalDown original and importing its definitions (§7.5), and the remaining §16.8 checks (`amends.file` exists, `{{term:}}` resolution against the imported original)
 - Bilingual documents: Section 14 and the remaining §16.7 checks (cross-file structure, identifier, and language-set matching)
 - Existence checks for every path declared in frontmatter (`attachments[].file`, `amends.file`, `supersedes.file`, `translations`) and for image paths (§8.7)
 - Template synchronization between linked translations (§14.2, the `translation-template-mismatch` row of §16.7), and every part of a §16.12 template check that reads an include fragment or attachment file — for `template-fragment-invalid`, the checks on a fragment's content (no conditions, drafting notes, or nested includes; explicit heading identifiers) and on `{{include:}}` inside an attachment file; its other parts (a fragment included twice, an attachment file declared twice or also used as a fragment) need only the template and are Core
 
-### 17.5 Constructs Beyond the Claimed Level
+### 17.5 Unread Files and Constructs Beyond the Claimed Level
 
-An implementation that encounters a construct whose processing lies beyond its claimed level MUST NOT ignore it silently:
+A document can extend over several files (§2.3). A file is **unread** when an implementation does not read it, because this lies beyond its claimed level or because the file cannot be opened. No implementation may present a document with unread files, or with any other construct it does not process, as if it had processed the whole.
 
-- Validators MUST emit a Warning identifying each check category they did not perform (for example, "translations declared; bilingual validation not performed at this conformance level") and MUST NOT report the document as passing checks they did not run.
-- Renderers MUST NOT produce output that silently omits unprocessed content. Where content cannot be processed (for example, `{{include:}}` below Full), the renderer MUST either refuse to render or insert a visible marker in place of the construct — `[NOT PROCESSED: include schedules/pricing.lgd]` — and emit a Warning.
+**Validators** follow one principle: a check fails only where it fails whatever the unread files contain. Where their content could change the result, the check is **not performed**: the validator MUST NOT report it as failed, and MUST emit the Warning `check-not-performed` (§16.9), which names the file or construct and the checks concerned. A validator MUST NOT report a document as valid without saying which checks were not performed. With an unread include fragment or LegalDown attachment file, this concerns in particular:
+
+| Not decided | Because an unread file may |
+|---|---|
+| `ref-broken`, `term-undefined`, and `condition-reference-unsafe`, for an identifier not found, or not found for every answer | declare the identifier |
+| `def-unreferenced`, `question-unused`, and `attachment-unreferenced` | hold the only use |
+| `heading-skip`, for the first heading after an unread `{{include:}}` in the same section | open the level that seems to be missing |
+| `ref-ambiguous` | change the numbers around the `{{include:}}` |
+| The final checks (§15.9), where nothing was found | hold a blank or a template construct |
+
+An Error that the document alone proves, such as a duplicate identifier within it, is reported as usual. For the original of an amendment, §7.5 applies instead.
+
+**Renderers** MUST either refuse to render a document with content they cannot process, or show a visible marker in its place and emit the Warning `content-not-rendered` (§16.9):
+
+- For an include, `[NOT PROCESSED: include schedules/pricing.lgd]`; for a LegalDown attachment, its title (§13.8) and below it `[NOT PROCESSED: attachment schedules/pricing.lgd]`
+- For a `{{ref:}}` or `{{term:}}` that may point into an unread file, `[NOT PROCESSED: ref service-levels]` or `[NOT PROCESSED: term services]`, not a failure marker such as `[BROKEN REF: service-levels]`
+- Numbers after the marker of an include can differ from those of the whole document. Under the final option (§15.9), a renderer MUST therefore refuse a document with an unread include fragment or LegalDown attachment file
 
 ### 17.6 Assembly Capability
 

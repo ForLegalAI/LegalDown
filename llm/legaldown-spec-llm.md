@@ -496,7 +496,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Linked templates with different questions, non-text defaults, a `text` default present in one language but not another, placeholder types/currencies/units, conditions, or `{{choose:}}` parameter names — or a conditional item or ordinary paragraph without an explicit anchor to match it by (units of the preamble and include lines excepted: they match in order)
 - In a template: `{{include:}}` outside the template's own body, a fragment included twice, an attachment file used by two entries or also as a fragment, or a fragment holding a condition, a drafting note, or a heading without an explicit id
 - Assembly: a needed decision with no answer and no default; an answer of the wrong form, disagreeing with a currency/unit fixed by its placeholder, or a text answer with `{{` used in frontmatter
-- Under the final option: a remaining placeholder, `questions` key, condition, `{{choose:}}`, or drafting note
+- Under the final option: a remaining placeholder, `questions` key, condition, `{{choose:}}`, or drafting note, also in include fragments and LegalDown attachment files
 
 **Warnings** (should fix):
 - Hardcoded numbering in headings
@@ -508,6 +508,8 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - `{#id}`-like marker outside an anchor position (likely misplaced), after another marker, or repeating an attribute
 - List that looks accidental: directly after paragraph text without a blank line; followed by an unindented text line; an ordered list with one item or not numbered 1, 2, 3… (or all 1); an item that begins with another list (`31. 12. 2026`) or contains a heading
 - Block quote starting with an alert-like marker (`[!...]`) other than `[!DRAFTING]` — a mistyped drafting note would reach the finished document
+- A check that was not performed (`check-not-performed`): tools that do not read includes, attachments, or other linked files report this instead of an Error when the missing file could change the result (for example a `{{ref:}}` into an attachment). It is not a mistake in the document
+- Rendered output that leaves out an include or attachment (`content-not-rendered`), shown as `[NOT PROCESSED: include path]`
 - `{{ref:}}` whose printed number fits two places, such as item (a) of two lists in one section
 - Duplicate auto-generated section identifiers (implementations append `-2`, `-3` suffixes for rendering)
 - Auto-generated section or definition identifier lost non-transliterable letters or digits (removed punctuation does not warn; explicit id recommended)
