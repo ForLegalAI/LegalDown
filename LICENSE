@@ -31,11 +31,10 @@ Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
 CC BY 4.0 applies to the LegalDown specification document and all
 content in this repository, with one exception.
 
-**Examples.** ForLegalAI s.r.o. has dedicated the files in `examples/`, and
-their copies in §18 of the specification, to the public domain under CC0 1.0
-Universal: to the extent possible under law, it has waived all copyright and
-related or neighboring rights to them. You may copy them into your own
-documents without attribution.
+**Examples.** ForLegalAI s.r.o. has dedicated the files in `examples/` to the
+public domain under CC0 1.0 Universal: to the extent possible under law, it has
+waived all copyright and related or neighboring rights to them. You may copy
+them into your own documents without attribution.
 
 Full CC0 text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
 

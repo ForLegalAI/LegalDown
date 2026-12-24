@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""A small reader for LegalDown, written from the specification alone.
+
+fixtures/verify.py checks the form of the fixtures, not whether a document really draws the diagnostic that
+its fixture expects. The released validator follows the last released version. This reader fills the gap while
+the specification changes: it reads one file (§11.4, phases 1 to 5) and checks the rules in RULES.
+It is not a validator. It knows few rules and does not open includes, attachments, or earlier documents.
+
+    pip install markdown-it-py pyyaml
+    python tools/reader.py              check all fixtures and examples
+    python tools/reader.py FILE...      print what the reader finds in a file
+"""
+import glob
+import json
+import os
+import re
+import sys
+import unicodedata
+
+import yaml
+from markdown_it import MarkdownIt
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RULES = {'anchor-autogen-collision', 'anchor-duplicate', 'anchor-format', 'attach-undeclared',
+         'directive-duplicate-param', 'directive-malformed', 'directive-unknown', 'heading-skip', 'ref-broken',
+         'ref-targets-attachment', 'term-undefined'}
+NAMES = set('ref def term date money party side duration field placeholder include attach choose'.split())
+ID = re.compile(r'[a-z][a-z0-9-]*\Z')
+OPEN = re.compile(r'\{\{([a-z]+):')
+PARAM = re.compile(r'([a-z][a-z0-9-]*)=')
+MARKER = re.compile(r'(?<!\\)\{(?:#[^{}]*|when=[^{}]*)\}\Z')
+HTML = re.compile(r'<!--.*?-->|</?[A-Za-z][A-Za-z0-9-]*(?:\s+[^<>]*)?/?>|<[A-Za-z][A-Za-z0-9+.-]*:[^\s<>]*>', re.S)
+MD = MarkdownIt('commonmark').enable('table')
+LETTERS = {'ß': 'ss', 'ẞ': 'ss', 'æ': 'ae', 'Æ': 'ae', 'œ': 'oe', 'Œ': 'oe', 'ø': 'o', 'Ø': 'o', 'đ': 'd', 'Đ': 'd',
+           'ð': 'd', 'Ð': 'd', 'þ': 'th', 'Þ': 'th', 'ł': 'l', 'Ł': 'l', 'ħ': 'h', 'Ħ': 'h', 'ı': 'i'}
+
+
+def slug(text):
+    """The automatic identifier of a text (§5.3)."""
+    text = ''.join(c for c in unicodedata.normalize('NFKD', text) if unicodedata.category(c) != 'Mn')
+    text = ''.join(LETTERS.get(c, c) for c in text).encode('ascii', 'ignore').decode().lower()
+    text = re.sub(r'[^a-z0-9-]', '', re.sub(r'[ \t_]', '-', text))
+    text = re.sub('-+', '-', text).strip('-')[:64].rstrip('-') or 'section'
+    return text if text[0].isalpha() else 'section-' + text
+
+
+class Directive:
+    """One directive: name, positional value (or None), params, and whether it is malformed."""
+
+    def __init__(self, text, start, name, limit):
+        self.name, self.start, self.value, self.params = name, start, None, {}
+        self.malformed = self.repeated = False
+        i, first = start + len(name) + 3, True
+        while True:
+            while i < limit and text[i] in ' \t':
+                i += 1
+            if first and text.startswith('}}', i):
+                break
+            key = PARAM.match(text, i, limit)
+            if key:
+                i = key.end()
+            if text.startswith('"', i):
+                quoted = re.compile(r'"((?:[^"\\\n]|\\.)*)"[ \t]*(?=,|\}\})').match(text, i, limit)
+                if not quoted:
+                    return self.fail(limit)
+                value, i = re.sub(r'\\(["\\])', r'\1', quoted[1]), quoted.end()
+            else:
+                plain = re.compile(r'(?:(?!\}\})[^,\n])*').match(text, i, limit)
+                value, i = plain[0].strip(' \t'), plain.end()
+                if not value and not key:
+                    return self.fail(limit)
+            if key:
+                self.repeated |= key[1] in self.params
+                self.params[key[1]] = value
+            else:
+                self.malformed |= not first
+                self.value = value
+            first = False
+            if text.startswith(',', i):
+                i += 1
+            elif text.startswith('}}', i):
+                break
+            else:
+                return self.fail(limit)
+        self.end = i + 2
+
+    def fail(self, limit):
+        self.malformed, self.end = True, limit
+
+
+def scan(text):
+    """Phases 4 and 5 for one heading, paragraph, or cell: (text left as ordinary text, directives, marker).
+
+    Everything that is not ordinary text is blanked, so that positions stay the same."""
+    plain, found, i = list(text), [], 0
+
+    def blank(a, b):
+        plain[a:b] = [c if c == '\n' else '\0' for c in text[a:b]]
+
+    while i < len(text):
+        end = i + 1
+        if text[i] == '\\':
+            end = i + 2
+            blank(i, end)
+        elif text[i] == '`':
+            ticks = re.compile('`+').match(text, i)[0]
+            close = re.compile(r'(?<!`)%s(?!`)' % ticks).search(text, i + len(ticks))
+            end = close.end() if close else i + len(ticks)
+            if close:
+                blank(i, end)
+        elif text[i] == '<' and HTML.match(text, i):
+            end = HTML.match(text, i).end()
+            comment = text.startswith('<!--', i)
+            blank(i, end)
+            if comment:
+                plain[i:end] = [c if c == '\n' else ' ' for c in text[i:end]]
+        elif OPEN.match(text, i):
+            limit = text.find('\n', i) if '\n' in text[i:] else len(text)
+            last = re.search(r'(?<!\\)\{(?:#[^{}]*|when=[^{}]*)\}\s*\Z', text)
+            if last and i < last.start() < limit:
+                limit = last.start()
+            directive = Directive(text, i, OPEN.match(text, i)[1], limit)
+            found.append(directive)
+            end = directive.end
+            blank(i, end)
+        i = end
+    left = ''.join(plain).rstrip()
+    marker = MARKER.search(left)
+    return left[:marker.start()] if marker else left, found, marker and marker[0]
+
+
+class Document:
+    def __init__(self, path):
+        with open(path, encoding='utf-8') as f:
+            source = f.read().lstrip('\ufeff')
+        front = re.match(r'---[ \t]*\n(.*?)^---[ \t]*(?:\n|\Z)', source, re.S | re.M)
+        self.meta, self.first = {}, 1
+        if front:
+            self.first = source[:front.end()].count('\n') + 1
+            try:
+                self.meta = yaml.load(front[1], yaml.BaseLoader) or {}
+            except yaml.YAMLError:
+                self.meta = None
+            source = source[front.end():]
+        self.diagnostics, self.directives = [], []
+        self.headings, self.anchors = [], []          # (level, id or None, text, line), (id, line)
+        self.read(MD.parse(source), source.split('\n'))
+
+    def report(self, rule, line, level='error'):
+        self.diagnostics.append((rule, level, line))
+
+    def read(self, tokens, lines):
+        stack, paragraphs = [], {}
+        for n, token in enumerate(tokens):
+            if token.nesting == 1:
+                stack.append(token)
+                if token.type == 'list_item_open':
+                    paragraphs[id(token)] = 0
+            elif token.nesting == -1:
+                stack.pop()
+            if token.type != 'inline':
+                continue
+            around = [t.type for t in stack]
+            block, line = around[-1], (token.map or stack[-1].map or stack[-2].map)[0] + self.first
+            plain, found, marker = scan(token.content)
+            for d in found:
+                self.directive(d, line + token.content.count('\n', 0, d.start), block == 'heading_open')
+            identifier = None
+            holders = [t for t in stack if t.type == 'list_item_open']
+            place = block == 'heading_open' or block == 'paragraph_open' and self.headings \
+                and 'blockquote_open' not in around
+            if place and block == 'paragraph_open' and holders:
+                paragraphs[id(holders[-1])] += 1
+                place = paragraphs[id(holders[-1])] == 1
+            if marker and place and marker.startswith('{#') and (block == 'heading_open' or plain.strip()):
+                identifier = marker[2:-1].split(' when=')[0]
+                last = line + token.content.rstrip().count('\n')
+                if 'when=' not in identifier and not ID.match(identifier):
+                    self.report('anchor-format', last)
+                    identifier = None
+                elif block != 'heading_open':
+                    self.anchors.append((identifier, last))
+            if block == 'heading_open' and len(stack) == 1:
+                self.headings.append((int(stack[-1].tag[1]), identifier, self.heading_text(token.content, marker), line))
+
+    @staticmethod
+    def heading_text(content, marker):
+        text = re.sub(r'<!--.*?-->', '', content, flags=re.S).rstrip()
+        return (text[:-len(marker)] if marker else text).strip().replace('\n', ' ')
+
+    def directive(self, d, line, heading):
+        if heading:
+            return
+        if d.repeated and not d.malformed:
+            self.report('directive-duplicate-param', line)
+        elif d.malformed:
+            self.report('directive-malformed', line)
+        elif d.name not in NAMES:
+            self.report('directive-unknown', line)
+        elif d.name == 'def' and d.value and not ID.match(d.value):
+            self.report('anchor-format', line)
+        else:
+            self.directives.append((d, line))
+
+    def check(self):
+        """Diagnostics for RULES, as (rule, level, line), for the file read on its own."""
+        level = 0
+        for depth, _, _, line in self.headings:
+            if depth > level + 1:
+                self.report('heading-skip', line)
+            level = depth
+        files = (self.meta or {}).get('attachments')
+        attached = {a.get('id') for a in files if isinstance(a, dict)} if isinstance(files, list) else set()
+        taken, explicit = set(attached), [(i, line) for _, i, _, line in self.headings if i] + self.anchors
+        for identifier, line in sorted(explicit, key=lambda x: x[1]):
+            if identifier in taken and identifier not in attached:
+                self.report('anchor-duplicate', line)
+            taken.add(identifier)
+        for _, identifier, text, line in self.headings:
+            if not identifier:
+                name, number = slug(text), 2
+                while name in taken:
+                    if number == 2:
+                        self.report('anchor-autogen-collision', line, 'warning')
+                    name, number = f'{slug(text)}-{number}', number + 1
+                taken.add(name)
+        terms = {d.value for d, _ in self.directives if d.name == 'def' and d.value}
+        for d, line in self.directives:
+            if d.name == 'ref' and d.value in attached:
+                self.report('ref-targets-attachment', line)
+            elif d.name == 'ref' and d.value not in taken:
+                self.report('ref-broken', line)
+            elif d.name == 'attach' and d.value not in attached:
+                self.report('attach-undeclared', line)
+            elif d.name == 'term' and d.value not in terms and not any(
+                    x.name == 'def' and not x.value for x, _ in self.directives):
+                self.report('term-undefined', line)
+        return sorted(set(self.diagnostics), key=lambda x: (x[2], x[0]))
+
+
+def one_file(document):
+    """Whether the document can be judged on its own: no other file, no template."""
+    meta = document.meta
+    if not isinstance(meta, dict) or {'amends', 'questions', 'translations'} & set(meta):
+        return False
+    files = meta.get('attachments') or []
+    text = any(isinstance(a, dict) and str(a.get('file')).endswith(('.lgd', '.legaldown', '.legal.md')) for a in files)
+    return not text and not any(d.name in ('include', 'choose') for d, _ in document.directives)
+
+
+def main():
+    if sys.argv[1:]:
+        for path in sys.argv[1:]:
+            for rule, level, line in Document(path).check():
+                print(f'{path}:{line}: {level}: {rule}')
+        return 0
+    wrong = checked = skipped = 0
+    cases = []
+    for path in sorted(glob.glob(os.path.join(ROOT, 'fixtures/*valid/**/*expected.json'), recursive=True)):
+        with open(path, encoding='utf-8') as f:
+            case = json.load(f)
+        entry = os.path.join(os.path.dirname(path), case.get('entry') or os.path.basename(path)[:-13] + 'lgd')
+        cases.append((entry, case))
+    cases += [(p, None) for p in sorted(glob.glob(os.path.join(ROOT, 'examples/**/*.lgd'), recursive=True))]
+    for entry, case in cases:
+        document = Document(entry)
+        if not one_file(document) or case is None and not document.meta:
+            skipped += 1
+            continue
+        checked += 1
+        found = set(document.check())
+        expected = {(d['rule'], d['level'], d.get('line')) for d in case['diagnostics']} if case else set()
+        for rule, level, line in sorted(expected - found, key=str):
+            if rule in RULES and not (line is None and any(f[0] == rule for f in found)):
+                wrong += 1
+                print(f'{os.path.relpath(entry, ROOT)}:{line}: {rule} is expected, not found')
+        if case is None or case.get('exhaustive') or '/valid/' in entry:
+            for rule, level, line in sorted(found - expected):
+                if level == 'error' or case and case.get('exhaustive'):
+                    wrong += 1
+                    print(f'{os.path.relpath(entry, ROOT)}:{line}: {rule} is found, not expected')
+    print(f'{checked} documents checked against {len(RULES)} rules, {wrong} differences; '
+          f'{skipped} left out (several files, amendments, translations, templates)')
+    return 1 if wrong else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

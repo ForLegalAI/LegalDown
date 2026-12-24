@@ -320,9 +320,8 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting.
 This repository, except the examples, is released under
 Creative Commons Attribution 4.0 International (CC BY 4.0).
 
-The documents in [`examples/`](examples), and their copies in §18 of the
-specification, are released under CC0 1.0: use them in your own contracts
-without attribution. See [LICENSE](LICENSE).
+The documents in [`examples/`](examples) are released under CC0 1.0: use them
+in your own contracts without attribution. See [LICENSE](LICENSE).
 
 These licenses do not govern software implementations of the specification.
 Parsers, renderers, editors, and other tools implementing LegalDown

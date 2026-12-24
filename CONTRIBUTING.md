@@ -63,9 +63,6 @@ A specification change usually touches more than the specification. Before openi
 - [ ] **[`README.md`](README.md)** — if the change affects the introductory material or examples
 - [ ] **[`examples/`](examples)** — if the change adds a feature, add or extend an example, and
       update the feature-coverage table in [`examples/README.md`](examples/README.md)
-- [ ] **§18 ↔ `examples/simple/` stay byte-identical** — three documents claim the specification's
-      §18 fenced blocks and the files in `examples/simple/` are the same text. If you edit either,
-      edit both
 - [ ] **[`CHANGELOG.md`](CHANGELOG.md)** — a dated entry under `[Unreleased]` (format below)
 - [ ] **The spec's `Revision:` date** — bump it when `spec/legaldown-spec.md` changes
 - [ ] **[`fixtures/`](fixtures)** — a fixture per new or changed rule (see below); if the change
@@ -115,6 +112,8 @@ When you **add or change a validation rule**:
   (`{"answers": "answers.yaml"}` or `{"final": true}`)
 - Run `python fixtures/verify.py`, which checks the corpus is self-consistent and that every rule
   id in §16 is accounted for
+- Run `python tools/reader.py`, which reads the fixtures and examples and compares what it finds with what
+  they expect. It knows only the rules listed at its top (needs `pip install markdown-it-py pyyaml`)
 
 When you **change how assembly works** (§15.7), add or update a case in `fixtures/assembly/` — a
 template, an answers set, and the exact output a conforming assembler must produce. Assembly is
@@ -140,9 +139,8 @@ specified to be byte-identical across implementations, so these cases are compar
 ## Licensing
 
 The specification is licensed under [CC BY 4.0](LICENSE). By contributing, you agree that your
-contribution is licensed under the same terms. Examples, in [`examples/`](examples) and §18 of the
-specification, are released under CC0 1.0, so that anyone can copy them into a contract; by
-contributing one, you agree to that.
+contribution is licensed under the same terms. The documents in [`examples/`](examples) are released
+under CC0 1.0, so that anyone can copy them into a contract; by contributing one, you agree to that.
 
 These licenses cover this repository's contents. They do **not** cover
 software that implements LegalDown — parsers, validators, renderers, and editors may be released

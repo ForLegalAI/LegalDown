@@ -8,8 +8,7 @@ conforming validator must produce.
 
 Two tiers:
 
-- **[`simple/`](simple)** — the specification's §18 examples, verbatim (kept byte-identical to the
-  fenced blocks in §18). Start here.
+- **[`simple/`](simple)** — a contract, a notice, a policy, and an amendment. Start here.
 - **[`advanced/`](advanced)** — larger documents exercising the full feature surface: includes,
   attachments, anchors below heading level, bilingual pairs, and templates.
 

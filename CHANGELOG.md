@@ -81,6 +81,28 @@ will be recorded here with a migration note.
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
 > `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
 
+### Shorter specification: repetition removed
+
+Many rules stood in the specification two or three times. Each now stands in one place. No rule, level, or
+document changes.
+
+#### Changed
+
+- **§13.4, §13.5** The steps for rendering each directive repeated §6, §7, §10, and §15. What only they said, the
+  markers for directives that cannot be rendered, is now one table in §13.5.
+- **§16** Rows that restated a rule at length now name it and point to its section.
+- **§17.2 to §17.4** The three levels are described by what separates them, not by lists of sections.
+- **§18** The examples are no longer printed in the specification. They are in `examples/`.
+
+#### Removed
+
+- **§6.3, §12.3, §14.3** They repeated §13.3, §12.2 and §12.4, and §14.2. The other sections keep their numbers.
+
+#### Added
+
+- `tools/reader.py`: a small reader that checks some of the fixtures and examples against the specification
+  while it changes.
+
 ### Examples, README, and licence
 
 Some examples were wrong as contracts, and some samples in the README and the LLM reference did not work when
