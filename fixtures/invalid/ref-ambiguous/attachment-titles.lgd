@@ -1,0 +1,16 @@
+---
+title: Fixture
+attachments:
+  - id: annex-services
+    title: Annex
+    file: attachment-titles/services.lgd
+  - id: annex-prices
+    title: Annex
+    file: attachment-titles/prices.lgd
+---
+
+# Scope {#scope}
+
+See {{attach: annex-services}} and {{attach: annex-prices}}.
+
+Section {{ref: hosting}} applies.

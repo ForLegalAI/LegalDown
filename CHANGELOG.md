@@ -39,9 +39,61 @@ will be recorded here with a migration note.
 > attachment, and a reference into one reads "Section 2 (Schedule A: Services)" instead of
 > "Schedule A: Services, Section 2". *Migration:* do not write the title next to such a reference.
 >
+> A reference to a paragraph is now an Error when the style template does not number paragraphs
+> (`ref-not-enumerated`); it used to print the number of the whole section. *Migration:* number the
+> paragraphs, refer to the section, or make the paragraph a subsection or a list item.
+>
 > A fractional number of months or years is now an Error (`duration-invalid-value`), and style
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
 > `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
+
+### References to list items and paragraphs
+
+Two lists in one section both begin with (a), so "Termination under 1(a)" could mean two clauses, and no
+tool said so. When paragraphs were numbered, the reference left the paragraph out: "čl. 5 odst. 2 písm. a)"
+could not be printed. Where a style did not number the target, the reference named the whole section
+instead, which changes what the contract says.
+
+#### Added
+
+- **§13.3** A table defines what a reference prints for a section, a paragraph, and a list item.
+- **§13.3** A reference that fits two places draws a Warning.
+- **§13.1, §13.2** All five heading levels of each numbering scheme, list levels 4 and 5, and what
+  follows (z).
+
+#### Changed
+
+- **§13.3** When paragraphs are numbered, an item's designation begins with the paragraph before its list:
+  5.2(a).
+- **§13.2** A list that holds the target of a reference is always enumerated, whatever the style.
+- **§13.3** A reference to a paragraph without a number is an Error and prints `[BROKEN REF: id]`.
+- **§13.2** Numbers of the form 5.1, 5.2, … are used for paragraphs or list items, not both, and run
+  through the whole section. In a section with subsections, which need these numbers, paragraphs are
+  numbered (1), (2), ….
+- **§13.2** Under the mixed scheme, lists continue the sequence of the headings, so 1(a)(a) becomes
+  1(a)(i).
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `ref-ambiguous` | — | New Warning: the printed designation of a reference fits two places |
+| `ref-not-enumerated` | Warning, for items and paragraphs | Error, for paragraphs only |
+
+#### For implementers
+
+The released renderer (0.9.0) needs `ref-ambiguous`, the Error for paragraphs, and the paragraph number in
+item references. It repeats the list sequence after three levels instead of five. Its built-in
+`continental` style gives list items numbers of the form 1.1 in sections that have subsections, and
+begins again at 1.1 in every list of a section; both are no longer allowed. The released validator
+(0.6.0) needs `ref-ambiguous`.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §6.3, §13.1, §13.2, §13.3, §13.8, §16.3, §17.2, §17.3
+- `llm/legaldown-spec-llm.md`
+- `fixtures/invalid/ref-ambiguous`, `fixtures/invalid/ref-not-enumerated`,
+  `fixtures/valid/anchors-and-refs`, `fixtures/coverage.json`, `fixtures/README.md`
 
 ### Attachments follow the rules of the main body
 

@@ -660,9 +660,7 @@ Renderers MUST:
 4. Create a hyperlink to the target section in formats that support hyperlinking (HTML, PDF, DOCX)
 5. If the target identifier does not exist, insert `[BROKEN REF: identifier]` in output and emit a validation error
 
-When the target is an **item or paragraph anchor** (§5.7), the rendered designation is the containing section's number followed by the item's enumeration path or the paragraph's number under the active style template (e.g., "3.1(a)", "3.1(b)(ii)", "5.2" — §13.2). If the active style template does not enumerate the containing list or does not number paragraphs, the renderer MUST fall back to the containing section's number alone and emit a validation Warning. Before the first heading of an attachment there is no such number; §13.8 says what is rendered there.
-
-Rendering under the "None" numbering scheme and between the main body and attachments is defined in §13.3.
+When the target is an **item or paragraph anchor** (§5.7), the designation continues with the item's enumeration path or the paragraph's number, such as "3.1(a)", "3.1(b)(ii)", or "5.2". §13.3 defines all designations, including those under the "None" numbering scheme and between the main body and attachments. A reference to a paragraph that the active style template does not number is an Error, and one whose designation fits two places draws a Warning.
 
 ### 6.4 Attachment References
 
@@ -1466,74 +1464,72 @@ Because LegalDown source contains no hardcoded numbers, renderers MUST generate 
 
 **Supported numbering schemes:**
 
-**Decimal (default):**
-```
-1. First Provision
-   1.1 Subprovision
-       1.1.1 Further Detail
-   1.2 Another Subprovision
-2. Second Provision
-```
+| Heading level | Decimal (default) | Legal outline | Mixed | None |
+|---|---|---|---|---|
+| 1 | 1. | I. | 1. | — |
+| 2 | 1.1 | A. | (a) | — |
+| 3 | 1.1.1 | 1. | (i) | — |
+| 4 | 1.1.1.1 | a. | (A) | — |
+| 5 | 1.1.1.1.1 | (i) | (1) | — |
+| Reference to a level 5 heading | 1.1.1.1.1 | I.A.1.a(i) | 1(a)(i)(A)(1) | The heading text |
 
-**Legal outline:**
-```
-I. First Provision
-   A. Subprovision
-      1. Further Detail
-         a. Even Further
-   B. Another Subprovision
-```
-
-**Mixed legal style:**
-```
-1. First Provision
-   (a) Subprovision
-       (i) Further Detail
-   (b) Another Subprovision
-```
-
-**None (heading text only):**
-```
-First Provision
-   Subprovision
-       Further Detail
-```
+Under the outline and mixed schemes, a heading shows only the last part of its number. A reference (§13.3) joins the parts of all levels, with a period between two parts that have no parentheses, and without a final period. Under the None scheme, headings have no number.
 
 Numbering scheme MUST be configurable per render job and SHOULD be specifiable in the style template or renderer configuration file (§13.7). Default scheme is decimal.
 
 ### 13.2 List Enumeration
 
-Renderers SHOULD convert Markdown lists to legal enumeration based on nesting level and the active style template. The default enumeration sequence, shared by all built-in numbering schemes (§13.1), is:
+Renderers SHOULD convert Markdown lists to legal enumeration based on nesting level and the active style template. The default enumeration is:
 
-| List Level | Default enumeration |
+| List level | Default enumeration |
 |---|---|
 | 1st level | (a), (b), (c) |
 | 2nd level | (i), (ii), (iii) |
 | 3rd level | (A), (B), (C) |
+| 4th level | (1), (2), (3) |
+| 5th level | (I), (II), (III) |
 
-Style templates MAY define different sequences per level (§13.7). This behavior MUST be configurable and MAY be disabled to preserve plain bullet points.
+Deeper levels begin again with (a). After (z) come (aa), (ab), and so on. Under the mixed scheme (§13.1), whose headings use the same sequence, a list continues where the heading of its section stops: in a section numbered 1(a), the first list level is (i).
+
+Style templates MAY define different sequences per level (§13.7). This behavior MUST be configurable and MAY be disabled to preserve plain bullet points. A list that holds the target of a `{{ref:}}`, directly or in a nested list, MUST be enumerated even then, because the reference needs a designation.
 
 This section does not apply to lists inside block quotes, which are reproduced as written (§8.4).
 
-**Ordered lists.** Renderers MUST renumber ordered list items sequentially at render time — the numbers written in source are not authoritative, consistent with §1.2 — and MAY apply the active enumeration scheme to ordered lists the same way as to unordered lists.
+**Ordered lists.** Renderers MUST renumber ordered list items sequentially at render time — the numbers written in source are not authoritative, consistent with §1.2. By default they keep Arabic numbers (1., 2., 3.); a style template MAY apply the enumeration of unordered lists to them.
 
-**Section-qualified decimal items.** As an alternative to letter and roman markers, a style template MAY render first-level list items as section-qualified decimal numbers (5.1, 5.2, …) — the continental drafting convention for numbered, untitled provisions.
+**Paragraph numbering.** A style template MAY number the top-level paragraphs within each section, either as 5.1, 5.2, … or as (1), (2), …. Paragraph numbering is off by default. Together with item and paragraph anchors (§5.7), it lets `{{ref:}}` target untitled numbered provisions ("čl. 5 odst. 2" style) without fake headings.
 
-**Paragraph numbering.** A style template MAY number the top-level paragraphs within each section (5.1, 5.2, …) for the same purpose. Paragraph numbering is off by default and is a style template setting (§13.7). Together with item and paragraph anchors (§5.7), this lets `{{ref:}}` target untitled numbered provisions ("čl. 5 odst. 2" style) without fake headings.
+**Section-qualified numbers.** Numbers of the form 5.1, 5.2, … consist of the section number, a period, and a count. A style template MAY use this form for top-level paragraphs or for first-level list items, but not for both. The count runs through the whole section, so a second list continues the numbers of the first; the list levels below start with (a). Two rules keep these numbers unique:
+
+- In a section that has subsections, the numbers 5.1, 5.2, … belong to the subsections. There, paragraphs are numbered (1), (2), … instead, and first-level list items take the default enumeration above
+- Where there is no section number, because the scheme is None or the text stands before the first heading of an attachment (§13.8), the count stands alone: 1, 2, …
 
 ### 13.3 Reference Resolution
 
 When rendering `{{ref: id}}`:
 
-1. Locate target section by identifier
-2. Determine the section number generated under the active numbering scheme
-3. Replace directive with the section number (e.g., "3.2")
-4. Create hyperlink to target section in formats supporting links
-5. If target not found, insert `[BROKEN REF: id]` and emit validation error
+1. Locate the target by its identifier
+2. Determine the target's designation under the active numbering scheme and style template, as defined below
+3. Replace the directive with the designation (e.g., "3.2")
+4. Create a hyperlink to the target in formats supporting links
+5. If the target is not found or has no designation, insert `[BROKEN REF: id]` and emit a validation Error (`ref-broken`, `ref-not-enumerated`, §16.3)
 
-For targets that are item or paragraph anchors (§5.7), render the containing section's number plus the item enumeration path or paragraph number under the active style template (e.g., "3.1(a)", "5.2"); when the style template does not enumerate the containing list or number paragraphs, fall back to the containing section's number and emit a validation Warning (§6.3). Before the first heading of an attachment, §13.8 applies instead.
+**Designations:**
 
-**Numbering scheme "None":** under the None scheme (§13.1) there is no section number; `{{ref:}}` MUST instead render the target's heading text, hyperlinked as usual. When the target is an item or paragraph anchor (§5.7), render the containing section's heading text followed by the item enumeration path or paragraph number — e.g., "Termination (a)"; if the style template does not enumerate the containing list or number paragraphs, fall back to the heading text alone with the §6.3 Warning.
+| Target | Designation | Example |
+|---|---|---|
+| Section | Its number with the parts of all levels (§13.1); under the None scheme, its heading text | 3.1 · I.A · Termination |
+| Paragraph | Its number: section-qualified, or in parentheses after the designation of the section | 5.2 · 5(2) · Termination 2 |
+| List item | The designation of the paragraph or section that the list belongs to, then the marker of every item from the first list level down to the target, each in parentheses | 3.1(b)(ii) · 5.2(a) · 3(2) · Termination (a) |
+
+- A list belongs to the last numbered paragraph before it that stands directly in the same section. Where paragraphs are not numbered, or none stands before the list, it belongs to the section
+- The number of a section-qualified item is complete in itself: 5.2 for the item, 5.2(a) for an item nested in it
+- The form of a marker in a reference is a style template setting. By default it is the number or letter in parentheses, for ordered lists too: item 2 of an ordered list in Section 3 is 3(2)
+- After the heading text of the None scheme stands a space
+
+**A paragraph without a number has no designation.** When the active style template does not number paragraphs, a `{{ref:}}` to a paragraph is an Error (`ref-not-enumerated`). Rendering the section number instead would extend the reference from one paragraph to the whole section, and so change what the document says. Number the paragraphs, turn the paragraph into a subsection or a list item, or refer to the section.
+
+**Ambiguous references.** Two lists in one section both begin with (a), so "Section 3(a)" can mean two items. Implementations MUST emit a Warning (`ref-ambiguous`, §16.3) for a `{{ref:}}` whose rendered designation is also that of another section, numbered paragraph, or enumerated list item, whether or not that place has an anchor. The designation includes the title added to a reference between the main body and an attachment (below); without a title, only places in the same scope are compared. To resolve the ambiguity, join the lists, give one of them a subsection of its own, or number the paragraphs.
 
 **References between the main body and attachments:** the main body and each attachment number their sections separately (§13.8), so a number alone would be ambiguous. When a reference and its target lie in different scopes, the renderer MUST add the target's scope in parentheses after the designation: the attachment's `title` when the target lies in an attachment, or the document's `title` when it lies in the main body. The number comes first, so that it follows the author's own word, and no word is generated:
 
@@ -1659,10 +1655,7 @@ Attachments are rendered after the main document body, in the order declared in 
 - The renderer outputs the attachment `title` as the attachment heading — verbatim, with no generated labels
 - A separator (e.g., horizontal rule, page break) SHOULD be inserted before each attachment
 - **Numbering restarts in every attachment.** The `title` is not numbered. The `##` headings of an attachment are numbered as the level 1 headings of the main body are (1, 2, 3, …), its `###` headings as level 2 headings (1.1, 1.2, …), and so on. The main body and other attachments have no effect on these numbers
-- Text before the first heading of an attachment has no section number and, under the None scheme, no heading text. An item or paragraph there is designated by its enumeration path or paragraph number alone, such as "(a)". Whether an attachment has headings is decided after its includes are spliced in:
-  - In an attachment without headings, section-qualified items and numbered paragraphs (§13.2) take plain numbers (1, 2, …)
-  - In an attachment with headings, those would repeat the section numbers. Before the first heading, paragraphs are therefore not numbered, and items take the default list enumeration of §13.2, (a), (b), …
-- Where an item or paragraph before the first heading has no designation, because its list is not enumerated or its paragraph is not numbered, a `{{ref:}}` to it renders the attachment's `title` alone, with the Warning of §6.3
+- Text before the first heading of an attachment has no section number, so the designation of an item or paragraph there is its path or number alone, such as "(a)". For §13.2, the attachment counts there as a section, and its `##` headings as the subsections, once its includes are spliced in
 - **A non-LegalDown attachment is part of the document, so its absence MUST NOT go unnoticed.** In its declared position, the renderer inserts the file's content, if it can, or a **slip sheet**: the attachment's `title` and the last component of its `file` path, and no generated words, which could be in the wrong language. A style template MAY turn slip sheets off; the renderer MUST then emit a Warning that names each attachment left out of the output
 - Below Full, the content of a LegalDown attachment is not read. The renderer inserts the slip sheet in its place, which no style template can turn off, and emits the Warning of §17.5 for each such attachment
 
@@ -2155,7 +2148,8 @@ Validators MUST categorize issues at three levels:
 |---|---|---|
 | `ref-broken` | All `{{ref: id}}` point to existing sections | Error |
 | `ref-targets-attachment` | `{{ref: id}}` targets an attachment id — attachments are referenced with `{{attach:}}` (§5.6) | Error |
-| `ref-not-enumerated` | `{{ref: id}}` targets an item or paragraph anchor whose containing list or paragraphs the active style template does not enumerate (renders as the containing section number; style-template-dependent — evaluated from the Rendering level, §17.3) | Warning |
+| `ref-not-enumerated` | `{{ref: id}}` targets a paragraph that the active style template does not number (§13.3; depends on the style template, so it is evaluated from the Rendering level, §17.3) | Error |
+| `ref-ambiguous` | The rendered designation of a `{{ref: id}}` is also that of another section, numbered paragraph, or enumerated list item (§13.3). A renderer checks this under the active style template, a validator without one under the defaults of §13. In a template, it is checked after assembly | Warning |
 | `term-undefined` | All `{{term: id}}` point to declared definitions | Error |
 | `definition-circular` | Circular definitions detected (scoped to each definition's containing paragraph, see §7.2) | Warning |
 | `definition-used-before-declaration` | Definitions used before declaration | Info |
@@ -2360,7 +2354,7 @@ Scope: everything that can be determined from the document file alone. A Core im
 - Recognition and validation of all directives in §11.1: cross-references (§6), definitions and term references (§7), field specs (§10), attachment references (§6.4), and inline choices (§15.5)
 - Template constructs (§15.2–§15.6): questions, conditions, alternatives and reference safety, and drafting notes
 - Standard text formatting (§8) and tables (§9)
-- Validation (§16): §16.1–§16.6, §16.9, and the template rows of §16.12 in full except where they read include fragments or attachment files (plus the final-check rows when the implementation offers the final option, §15.9), with two rows excluded — the §16.3 row on refs to non-enumerated item/paragraph anchors, which depends on the active style template and is therefore evaluated from the Rendering level (§17.3), and the §16.6 `supersedes.file` existence row, which requires opening another file and is therefore Full (§17.4) — plus the rows of §16.7, §16.8, §16.10, and §16.11 that need only the document itself:
+- Validation (§16): §16.1–§16.6, §16.9, and the template rows of §16.12 in full except where they read include fragments or attachment files (plus the final-check rows when the implementation offers the final option, §15.9), with two rows excluded — the §16.3 row `ref-not-enumerated`, which depends on the active style template and is therefore evaluated from the Rendering level (§17.3), and the §16.6 `supersedes.file` existence row, which requires opening another file and is therefore Full (§17.4) — plus the rows of §16.7, §16.8, §16.10, and §16.11 that need only the document itself:
   - §16.7 — the single-file translation rows: every heading and `{{def:}}` carries an explicit identifier when the document itself is a translation (its `language` differs from its declared `authoritative`), and the auto-generated-identifier Warning when the document declares `translations` without `authoritative`
   - §16.8 — `amends.title` is non-empty; unresolved `{{term:}}` references are handled per §7.5's "original not available" rules (a Core implementation never loads the original, so that branch always applies)
   - §16.10 — attachment `id` uniqueness, attachment `id` collisions with other anchors (§5.6), attachment `title` is non-empty, `{{attach:}}` references a declared id, attachment declared but never referenced
@@ -2379,7 +2373,7 @@ Everything in Core, plus rendering (Section 13) of a single document. A Renderin
 - Comment stripping (§8.6)
 - The template view (§15.8) when rendering a template without answers
 
-List enumeration (§13.2), style templates (§13.7), and signature block generation (§2.2) remain SHOULD. Rendering the content of attachment files (§13.8) is a Full capability; a Rendering implementation resolves `{{attach:}}` to the declared `title` (§6.4) without reading the attachment file, and prints a slip sheet for every attachment whose content it does not insert (§13.8).
+List enumeration (§13.2), style templates (§13.7), and signature block generation (§2.2) remain SHOULD, except that a list holding the target of a `{{ref:}}` is always enumerated (§13.2). Rendering the content of attachment files (§13.8) is a Full capability; a Rendering implementation resolves `{{attach:}}` to the declared `title` (§6.4) without reading the attachment file, and prints a slip sheet for every attachment whose content it does not insert (§13.8).
 
 ### 17.4 Level 3 — Full
 

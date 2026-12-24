@@ -166,7 +166,7 @@ Explicit identifier syntax appended to headings:
 - Cross-references resolve the exact identifier directly
 - Dot-separated hierarchical paths are not used
 
-**Item and paragraph anchors:** `{#id}` may also be placed at the very end of a list item's first paragraph (any list depth, but not in lists inside block quotes/tables) or at the very end of a top-level paragraph directly inside a section (not before the first heading, except in an attachment file, whose title counts as one). Explicit only — never auto-generated. Same format/uniqueness rules; they join the anchor namespace and are targeted with plain `{{ref:}}`. Rendered designation = containing section number + item enumeration path or paragraph number (`3.1(a)`, `3.1(b)(ii)`, `5.2`); if the style template doesn't enumerate that list or number paragraphs, the ref falls back to the section number alone (Warning). Style templates may render first-level items or top-level paragraphs as section-qualified decimals (5.1, 5.2) for continental numbered-paragraph drafting. A `{#id}`-like marker anywhere else is literal text (Warning — likely misplaced); one that holds `when=`, even mistyped (`{when = q}`), is an Error. In templates the same marker also carries conditions: `{#id when=q}` (see Templates).
+**Item and paragraph anchors:** `{#id}` may also be placed at the very end of a list item's first paragraph (any list depth, but not in lists inside block quotes/tables) or at the very end of a top-level paragraph directly inside a section (not before the first heading, except in an attachment file, whose title counts as one). Explicit only — never auto-generated. Same format/uniqueness rules; they join the anchor namespace and are targeted with plain `{{ref:}}`. Rendered designation = section number + item path or paragraph number (`3.1(a)`, `3.1(b)(ii)`, `5.2`; ordered list item 2: `3(2)`); when the style numbers paragraphs, an item's path begins with the paragraph before its list (`5.2(a)`). A list with a referenced item is always enumerated. A ref to a paragraph works only when the style template numbers paragraphs (off by default), otherwise it is an Error: prefer a subsection or list item as the target. Two lists in one section both start at (a), so a ref to an item in either is ambiguous (Warning): give each list its own subsection. A `{#id}`-like marker anywhere else is literal text (Warning — likely misplaced); one that holds `when=`, even mistyped (`{when = q}`), is an Error. In templates the same marker also carries conditions: `{#id when=q}` (see Templates).
 
 **Identifier namespaces:** all identifiers share one format but live in separate namespaces — each directive resolves only against its own:
 - **Anchor:** section identifiers + item/paragraph anchors + attachment ids share one namespace (collisions are Errors); `{{ref:}}` resolves section identifiers and item/paragraph anchors, `{{attach:}}` only attachment ids — a `{{ref:}}` targeting an attachment id is an Error (use `{{attach:}}`)
@@ -448,6 +448,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Two definitions auto-generate the same identifier (omitted ids)
 - Broken `{{ref:}}` or `{{term:}}` targets
 - `{{ref:}}` targeting an attachment id (attachments are referenced with `{{attach:}}`)
+- `{{ref:}}` to a paragraph anchor when the style template does not number paragraphs (the default)
 - Duplicate `{{def:}}` identifiers (within the definitions namespace)
 - Invalid `document_type`, side names, party names, or party `type` values
 - Too few sides or parties for the selected `document_type` (checked only when `sides` is present)
@@ -505,7 +506,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - `{#id}`-like marker outside an anchor position (likely misplaced), after another marker, or repeating an attribute
 - List that looks accidental: directly after paragraph text without a blank line; followed by an unindented text line; an ordered list with one item or not numbered 1, 2, 3… (or all 1); an item that begins with another list (`31. 12. 2026`)
 - Block quote starting with an alert-like marker (`[!...]`) other than `[!DRAFTING]` — a mistyped drafting note would reach the finished document
-- `{{ref:}}` to an item/paragraph anchor the active style template does not enumerate (falls back to section number)
+- `{{ref:}}` whose printed number fits two places, such as item (a) of two lists in one section
 - Duplicate auto-generated section identifiers (implementations append `-2`, `-3` suffixes for rendering)
 - Auto-generated section or definition identifier lost non-transliterable letters or digits (removed punctuation does not warn; explicit id recommended)
 - Defined term wrapped in emphasis markers (`**`, `__`) in source

@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "ref-not-enumerated",
+      "level": "error",
+      "line": 25
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "rendering",
+  "spec": "16.3",
+  "note": "Under the default style, paragraphs have no number, so the reference has nothing to print. Run with the defaults of §13."
+}

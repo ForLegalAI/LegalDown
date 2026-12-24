@@ -1,5 +1,5 @@
 {
-  "total_rules": 121,
+  "total_rules": 122,
   "covered": [
     "amend-def-override",
     "amend-term-undefined",
@@ -94,7 +94,9 @@
     "question-invalid",
     "question-unused",
     "raw-html",
+    "ref-ambiguous",
     "ref-broken",
+    "ref-not-enumerated",
     "ref-targets-attachment",
     "representative-name-empty",
     "side-name-duplicate",
@@ -122,7 +124,6 @@
   ],
   "not_yet_covered": [],
   "not_mechanically_testable": {
-    "ref-not-enumerated": "Depends on the active style template rather than the document; evaluated from the Rendering level (§17.3).",
     "anchor-autogen-collision": "Implementations resolve it silently by appending numeric suffixes; observable only through generated identifiers, not through a diagnostic on a document.",
     "legaldown-version-newer": "Depends on which specification version the implementation supports, not on the document alone."
   },

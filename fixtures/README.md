@@ -115,13 +115,12 @@ The ten `assembly/` cases:
 
 ## Coverage
 
-**118 of the 121 rules in §16 have fixtures.** The remaining three are recorded in
+**120 of the 122 rules in §16 have fixtures.** The remaining two are recorded in
 [`coverage.json`](coverage.json) with a reason, so the corpus never implies coverage it does not
 have:
 
 | Rule | Why there is no fixture |
 |---|---|
-| `ref-not-enumerated` | Depends on the active style template rather than the document; evaluated from the Rendering level (§17.3) |
 | `anchor-autogen-collision` | Implementations resolve it silently by appending numeric suffixes, so it is observable through generated identifiers rather than a diagnostic on a document |
 | `legaldown-version-newer` | Depends on which specification version the implementation supports, not on the document |
 
