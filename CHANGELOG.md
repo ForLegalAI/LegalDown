@@ -57,8 +57,8 @@ will be recorded here with a migration note.
 ### Missing checks
 
 Some requirements had no rule, so nothing reported a party without `legal_name` or a heading with a
-directive in it. Three pairs of rules checked the same thing under different ids, and it was open which one
-applied to two equal anchors in one attachment file.
+directive in it. Skipped heading levels and duplicate anchors each had separate rules for included and
+attached files, and it was open which one applied to two equal anchors in one attachment file.
 
 #### Added
 
