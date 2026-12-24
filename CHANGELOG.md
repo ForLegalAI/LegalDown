@@ -30,14 +30,16 @@ will be recorded here with a migration note.
 > - a badly formed item anchor, definition id, or attachment id, and text such as `{#Late Fees}` at the end
 >   of a heading, list item, or paragraph, which used to be printed (`anchor-format`)
 > - Markdown formatting or a directive in a `label` (`note-invalid`)
-> - frontmatter without a closing `---`, or with repeated keys, tags, anchors, or aliases
+> - a file that begins with a `---` line but has no closing one, or no YAML fields between the two, as where a
+>   rule was meant; frontmatter with repeated keys, tags, anchors, or aliases
 >   (`frontmatter-invalid-yaml`), and a field of the wrong form, such as `title: [Name]`
 >   (`metadata-form-invalid`)
 > - a frontmatter placeholder in a value without quotation marks (`placeholder-in-structural-field`)
 > - a file path with a backslash or a drive letter (`path-not-relative`)
-> - an answers set in which a question is answered twice (`answer-invalid`)
-> - a defined term with an odd number of double quotation marks inside it, or with nothing between its marks
->   (`def-no-quoted-span`)
+> - an answers set in which a question is answered twice (`answer-invalid`), and an answer or default `yes`,
+>   `no`, or `True` for a boolean question (`answer-invalid`, `question-invalid`)
+> - a defined term with nested marks of the same kind, as in `"Company "Alpha" Ltd."`, with an odd number of
+>   double quotation marks inside it, or with nothing between its marks (`def-no-quoted-span`)
 > - in an amendment of a PDF, or of a document named only by title, a `{{term:}}` without a `label` that
 >   the amendment does not define (`term-undefined`); it used to be Info
 > - an attachment file whose headings do not start at `##` (`heading-skip`), or whose content breaks
@@ -56,6 +58,9 @@ will be recorded here with a migration note.
 >
 > The quotation marks around a term are now printed where it is defined. *Migration:* to leave them out, set
 > it in the style template.
+>
+> *Migration:* begin a file with `***` where a rule is meant, write boolean answers as `true` or `false`, and
+> use another kind of quotation marks inside a term.
 >
 > A link whose address does not begin with `https:`, `http:`, `mailto:`, or `tel:` is printed as text without a
 > link. *Migration:* use `{{ref:}}` or `{{attach:}}` for parts of the document.
@@ -112,8 +117,9 @@ document root, and renderers had to turn every address into a link, even `javasc
 
 #### For implementers
 
-Load YAML with the failsafe schema (for example `BaseLoader` in PyYAML or `FAILSAFE_SCHEMA` in js-yaml), and
-check repeated keys, tags, anchors, and aliases, and whether `null` was quoted, on the parsed nodes or events.
+Use a YAML parser that gives access to its events or nodes, such as `parse` and `compose` in PyYAML or the
+`yaml` package for JavaScript. Repeated keys, tags, anchors, aliases, and the difference between `null` and
+`"null"` are lost in the finished values.
 
 - The released tools (validator and assembler 0.6.0, renderer 0.9.0) already read `01234567` and `1.10` in
   frontmatter as written, follow symbolic links before reading, find cycles through them, refuse to write
@@ -121,8 +127,8 @@ check repeated keys, tags, anchors, and aliases, and whether `null` was quoted, 
 - They do not yet report wrongly formed fields, unsafe links, aliases, backslashes in paths, or a missing
   closing line. They report repeated keys and unquoted placeholders in frontmatter under ids of their own
   (`ldv-…`).
-- The assembler takes the last of two answers to one question without a diagnostic. It rejects an amount
-  without quotation marks, and reads `yes` as `true`.
+- The assembler takes the last of two answers to one question without a diagnostic. It rejects
+  amounts and texts that look like numbers when they have no quotation marks, and reads `yes` as `true`.
 - The renderer makes a link of `//host` and of relative addresses. The validator does not accept `.LGD` as
   the extension of an included file.
 
@@ -157,16 +163,17 @@ could change the accepted set, so that one document was valid in one tool and no
 
 | Rule | Before | After |
 |---|---|---|
-| `def-no-quoted-span` | Error for `„…”` and `”…”`; accepted mixed marks after an earlier pair | Accepts the new pairs; Error for mixed marks, which gave a wrong term, and for an empty term |
+| `def-no-quoted-span` | Error for `„…”` and `”…”`; accepted mixed marks after an earlier pair | Accepts the new pairs; Error for nested marks of the same kind and mixed marks, which gave a wrong term, and for an empty term |
 | `def-emphasis` | `**` and `__` | Also `*` and `_`; the markers may stand around the quotation marks |
-| `def-single-quote-ambiguous` | Terms with an apostrophe | Every term in single marks |
+| `def-single-quote-ambiguous` | A term with an apostrophe | A term in single marks that holds `‘` or `’` |
 
 #### For implementers
 
 The released validator (0.6.0) and renderer (0.9.0) need the two new pairs. In `the "Fees" and the „Services"
-{{def: services}}` both take `and the „Services` as the term, without a diagnostic. The validator warns only
-for `**` and `__`, and counts a mark written as `\"`. The renderer leaves the marks out where a term is
-defined and must print them by default.
+{{def: services}}` both take `and the „Services` as the term, without a diagnostic. For
+`"Company "Alpha" Ltd."` they take `Ltd.`. The validator warns of emphasis markers around the quotation marks
+but not inside them, warns of every term in single marks, and counts a mark written as `\"`. The renderer
+leaves the marks out where a term is defined and must print them by default.
 
 #### Files touched
 

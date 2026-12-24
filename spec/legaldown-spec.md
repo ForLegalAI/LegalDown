@@ -90,12 +90,12 @@ A LegalDown document consists of two parts in order:
 LegalDown documents reference external files in several places: `{{include:}}` (§12), `attachments[].file` (§3.9), `amends.file` (§3.8), `supersedes.file` (§3.2), `translations` (§14), and image paths (§8.7). Each path is resolved from the folder of the file it is written in: a path in an include fragment or an attachment file starts from the folder of that fragment or attachment, not from that of the main document. Two paths name the same file when, each resolved from its folder, they are the same path, as `terms.lgd` and `parts/../terms.lgd` are. For the rules about cycles (`include-cycle`, `amends-cycle`), two paths also name the same file when they lead to the same file on disk, for example through a symbolic link. All such paths:
 
 - MUST be relative paths. An absolute path, or any path beginning with a URI scheme (`https://`, `file://`, etc. — a scheme makes the target absolute regardless of filesystem syntax), is a validation Error. Remote resources are therefore never fetched while processing a document
-- MUST separate folders with `/`. A path that contains a backslash or begins with a drive letter (`C:`) is the same Error (`path-not-relative`, §16.2), because it works on one operating system only
+- MUST separate folders with `/`. A path that contains a backslash or begins with a drive letter (`C:`) is the same Error (`path-not-relative`, §16.2), because it works on one operating system only. In an image path, every backslash in the source counts, even one that Markdown reads as an escape
 - Are used as written: `%20` is not read as a space. An image path with spaces is written in angle brackets, `![Plan](<site plan.png>)`
 - MUST resolve to a location within the **document root** when one is configured. The document root is a boundary directory outside which no referenced file may be read; a path that escapes it (e.g., via `../` traversal) is a validation Error
 - This specification defines **no default document root**: when none is configured, the containment check does not run, and paths such as `../shared/definitions.lgd` are valid. Implementations that process documents they do not control — hosted validators, renderers, and services — MUST support configuring a document root and SHOULD require one
-- Both the relative-form check and, when a root is configured, the containment check are syntactic — they resolve the path lexically without reading the filesystem — and apply at Core (§17.2). File **existence** checks remain Full-level (§17.4) per each feature's validation table
-- An implementation that opens a file while a document root is configured MUST first follow all symbolic links, in the path and in the root. If the file they lead to lies outside the root, it MUST NOT read the file and MUST report `path-outside-root`
+- At Core (§17.2), these checks are made on the path as written, without opening anything. File **existence** checks remain Full-level (§17.4) per each feature's validation table
+- With a document root, an implementation MUST NOT read a file, or report whether it exists, unless the file still lies inside the root after every symbolic link in its path and in the root is followed. Otherwise it reports `path-outside-root`
 
 This is a safety boundary for hosted validators and renderers: a document must never be able to read files outside the tree it belongs to.
 
@@ -163,13 +163,11 @@ tags:
 
 **Reading the frontmatter:**
 
-- A file whose first line is `---` begins with frontmatter, which ends at the next line that is `---`. Spaces and tabs after the dashes are ignored
-- The content is a YAML 1.2 map. Every value in it is a text, a list, or a map, and a text is read as it is written, after YAML's own quoting and line folding: `01234567` keeps its zero, `1.10` is not `1.1`, `no` is the language code for Norwegian, and quotation marks around such values are not needed. This is the "failsafe schema" of YAML
-- A field with nothing after the colon, or with an unquoted `null` or `~`, has no value
+- A file whose first line is `---` begins with frontmatter, which ends at the next line that is `---`. Spaces and tabs after the dashes are ignored. This holds for every LegalDown file, so an include fragment or attachment file that begins with `---` breaks `include-has-frontmatter` or `attachment-has-frontmatter`. A file that is to begin with a thematic break writes it as `***`
+- The content is a YAML 1.2 map; content that is empty or holds only comments is an empty map. Every value in it is a text, a list, or a map, and a text is read as it is written, after YAML's own quoting and line folding: `01234567` keeps its zero, `1.10` is not `1.1`, `no` is the language code for Norwegian, and quotation marks around such values are not needed. A field with nothing after the colon, or with an unquoted `null` or `~`, has no value. This is YAML's failsafe schema, with "no value" added
 - Keys are texts, and MUST NOT be repeated within a map. Tags (`!name`), anchors (`&name`), and aliases (`*name`) MUST NOT be used
-- Frontmatter that breaks any of these rules is an Error (`frontmatter-invalid-yaml`, §16.6).
-- A field defined in this section takes a text, except that `sides`, `parties`, `representatives`, `attachments`, and `tags` are lists, `amends`, `translations`, `field_types`, and `questions` are maps, and `supersedes` is a text or a map. The entries of `tags` are texts, and those of the other lists are maps. Any other form, such as `title: [Name]`, is an Error (`metadata-form-invalid`, §16.6)
-- After either Error, validators do not report what merely follows from it, such as a missing title or an undefined party
+- Frontmatter that breaks any of these rules is an Error (`frontmatter-invalid-yaml`, §16.6), reported once, at the first line that breaks one; for a repeated key, that is the later key. The file then has no readable metadata: validators MUST NOT report `frontmatter-absent` or any rule that needs a value from the frontmatter, such as `title-missing` or `party-unknown`. An earlier document (§7.5) or a linked translation (§14) with this Error counts as not read (§17.5)
+- A field defined in §3 takes a text, except that `sides`, `parties`, `representatives`, `attachments`, and `tags` are lists, `amends`, `translations`, `field_types`, and `questions` are maps, and `supersedes` is a text or a map. The entries of `tags` and the values of `translations` and `field_types` are texts, and the entries of the other lists are maps. Any other form, such as `title: [Name]`, is an Error (`metadata-form-invalid`, §16.6). The field then counts neither as present nor as missing: validators MUST NOT report a rule that needs its value, such as `party-unknown` where `sides` has the wrong form
 
 ### 3.2 Standard Metadata Fields
 
@@ -197,7 +195,7 @@ Frontmatter is OPTIONAL as a block (§2.2) but RECOMMENDED (§3.1). The Status c
 | `questions` | OPTIONAL | Map of template question declarations (see Section 15.2) |
 | `tags` | OPTIONAL | Classification tags array |
 
-If `legaldown` is present, it declares the specification version the document was authored against. Implementations MUST emit a Warning when the declared version is newer than the version they implement, and MUST NOT fail solely because the declared version is unknown. When the field is absent, implementations process the document under the version they implement. A newer declared version also softens unknown-directive handling — see §11.5.
+If `legaldown` is present, it declares the specification version the document was authored against. Implementations MUST emit a Warning when the declared version is newer than the version they implement (`0.10` is newer than `0.2`), and MUST NOT fail solely because the declared version is unknown. When the field is absent, implementations process the document under the version they implement. A newer declared version also softens unknown-directive handling — see §11.5.
 
 If `supersedes` is present, it MAY be either a plain string describing the superseded document, or an object with the same fields as `amends` (`title` REQUIRED, `file` OPTIONAL — §3.8). In the object form, `supersedes.file` is a file reference governed by §2.3, and its existence is checked at the Full level (§17.4). Unlike `amends`, a superseded document is never loaded: it is a historical pointer, so no definitions are imported from it.
 
@@ -442,7 +440,7 @@ effective_date: "{{placeholder: effective-date, type=date}}"
 
 **Rules:**
 
-- A placeholder in frontmatter MUST stand in a value in single or double quotation marks, because YAML gives `{` and `: ` a meaning of their own. In any other value it is an Error (`placeholder-in-structural-field`, §16.5), if the frontmatter can be read at all
+- A placeholder in frontmatter MUST stand in a value in single or double quotation marks, because YAML gives `{` and `: ` a meaning of their own. In any other value it is an Error (`placeholder-in-structural-field`, §16.5)
 - Placeholders MAY appear in **value** fields (for example `title`, `legal_name`, `address`, `identification_number`, `effective_date`, `governing_law`). A representative's `name` and `title` (§3.5) are display values, not identifiers, and MAY hold placeholders
 - Placeholders MUST NOT appear in **identifier** or **structural** fields — any side or party `name` (these must satisfy the identifier format; a party `name` is additionally referenced by `{{party:}}`), party `type`, `document_type`, `legaldown`, the `sides`/`parties` array structure, or anywhere inside `questions` (§15.2) — nor in fields with a format of their own that a filled-in value could break: file paths (`attachments[].file`, `amends.file`, `supersedes.file`, `translations` values), attachment `id` and `when`, language codes (`language`, `authoritative`, `translations` keys), and `field_types`
 - Type-specific placeholders follow §10.7 (for example `"{{placeholder: effective-date, type=date}}"`)
@@ -755,8 +753,8 @@ A quoted span is delimited by one of the pairs below. The set is fixed: it does 
 
 - The closing mark is the mark that the directive follows. The opening mark is the nearest one before it, on the same line and in the same table cell, that the table allows for this closing mark. In `„Fees” or ”Costs” {{def:}}`, the term is `Costs`
 - A mark counts only in text that phase 4 of §11.4 leaves as ordinary text: not in a directive, code span, comment, HTML tag, autolink, or link destination or title, and not when written with a backslash (`\"`) or as a character reference (`&quot;`)
-- The directive has no quoted span (`def-no-quoted-span`, §16.4) if there is no opening mark, if only whitespace stands between the marks, or if the text between them holds an odd number of the double marks `"`, `“`, `”`, `„`, `«`, `»`. An odd number shows that marks were mixed: in `the "Fees" and the „Services" {{def: services}}`, the nearest `"` belongs to `"Fees"`, and the term would be wrong. Quotation marks inside a term come in pairs, as in `« Contrat “Alpha” »`; write a single one, such as an inch mark, with a backslash. The diagnostic SHOULD mention mixed marks as a likely cause
-- Double-quote forms are RECOMMENDED. Single-quote forms are accepted, but because the right single quotation mark (U+2019) also serves as an apostrophe, a single-quoted term is easily mis-delimited; validators MUST emit a Warning (`def-single-quote-ambiguous`, §16.4) for every term with single marks.
+- The directive has no quoted span (`def-no-quoted-span`, §16.4) if there is no opening mark, if only whitespace stands between the marks, if the opening mark is `"` or `”` and directly follows a letter, a digit, or one of `.`, `,`, `!`, `?`, `)`, or if the text between them holds an odd number of the double marks `"`, `“`, `”`, `„`, `«`, `»`. The last two show that marks were nested or mixed, so that the term would be wrong: `"Company "Alpha" Ltd." {{def: company}}` would define `Ltd.`, and in `the "Fees" and the „Services" {{def: services}}`, the nearest `"` belongs to `"Fees"`. For quotation marks inside a term, use another pair, as in `« Contrat “Alpha” »`; write a single mark, such as an inch mark, with a backslash. The diagnostic SHOULD name nested or mixed marks as a likely cause
+- Double-quote forms are RECOMMENDED. Single-quote forms are accepted, but because the right single quotation mark (U+2019) also serves as an apostrophe, the wrong mark may be taken, as in `‘Fees’ and clients’ {{def:}}`; validators MUST emit a Warning (`def-single-quote-ambiguous`, §16.4) for a term in single marks that holds `‘` or `’`.
 
 **Identifiers:**
 
@@ -832,7 +830,7 @@ An amendment uses the terms of the agreement it amends without declaring them ag
 - A chain that returns to a document already in it is an Error (`amends-cycle`, §16.8)
 - In a template, an imported definition counts as present under every combination of answers (§15.4)
 
-**Files that were not read.** Where an earlier LegalDown document, or one of its include fragments or LegalDown attachment files, was not read, §17.5 applies to every `{{term:}}` whose identifier is not found, and the following paragraph does not. A document whose frontmatter cannot be parsed counts as not read.
+**Files that were not read.** Where an earlier LegalDown document, or one of its include fragments or LegalDown attachment files, was not read, §17.5 applies to every `{{term:}}` whose identifier is not found, and the following paragraph does not.
 
 **Terms that cannot be looked up.** The chain can end at a document whose definitions no tool can read: one in another format, such as PDF, or one that `amends` names only by `title`. A `{{term:}}` whose identifier is not found then depends on its `label`:
 
@@ -961,7 +959,7 @@ Write a comment on lines of its own, or after the text it concerns: `The fee is 
 Because LegalDown is based on CommonMark (§1.3), documents may contain constructs to which this specification assigns no legal-drafting semantics. They are handled as follows:
 
 - **Raw HTML** (inline or block), other than comments (§8.6): ignored for rendered output by default — renderers MUST NOT emit it into output — and a validation Warning is emitted. An HTML block is ignored as a whole, including any text in it: a clause on the lines directly between `<div>` and `</div>` is not rendered. Of inline HTML only the tags are ignored, and the text between them is rendered. Implementations MAY support the extended-table exception of §9.2 as a documented extension. The Warning fires whenever raw HTML is present, whether or not an extension processes it: it reports that the construct does not render portably, which remains true for every implementation that lacks the extension
-- **Links** (`[text](url)` and autolinks, `<https://example.com>`): the address MUST begin with `https:`, `http:`, `mailto:`, or `tel:`, in any letter case; an autolink MAY also be an e-mail address. Renderers MUST render such links as hyperlinks in formats that support linking. For any other address, such as `javascript:…`, `//host/page`, or `terms.html`, they MUST print only the text, and validators MUST emit a Warning (`link-address-invalid`, §16.2); refer to other parts of the document with `{{ref:}}` and `{{attach:}}`. This keeps a document from running code or opening files on the reader's computer. For all links, in print-oriented output, style templates MAY additionally render the URL visibly (e.g., in parentheses or a note). A bare URL without angle brackets is plain text, as in CommonMark.
+- **Links** (`[text](url)` and autolinks, `<https://example.com>`): the address MUST begin with `https:`, `http:`, `mailto:`, or `tel:`, in any letter case; an autolink MAY also be an e-mail address. The address is read as CommonMark does, after backslash escapes and character references. Renderers MUST render such links as hyperlinks in formats that support linking. For any other address, such as `javascript:…`, `//host/page`, or `terms.html`, they MUST print only the text, and validators MUST emit a Warning (`link-address-invalid`, §16.2); refer to other parts of the document with `{{ref:}}` and `{{attach:}}`. This keeps a document from running code or opening files on the reader's computer. In print-oriented output, style templates MAY additionally print the address of a hyperlink (e.g., in parentheses or a note). A bare URL without angle brackets is plain text, as in CommonMark.
 - **Link reference definitions** (`[label]: destination`, possibly spread over several lines): an Error (`link-definition`, §16.2). CommonMark leaves a definition out of the output, so a line such as `[Note]: TBC`, meant as text, would disappear without notice. Write links inline, as `[text](url)`, and escape the bracket where the line is text: `\[Note]: TBC`. A line such as `[Note]: see the annex` is ordinary text, because what follows the colon is not a destination
 - **Images** (`![alt](path)`): valid. The path follows the file-reference rules of §2.3; the image is rendered where the output format supports images and replaced by its alt text where it does not, or by `[NOT PROCESSED: image path]` where there is no alt text. A renderer that cannot load the file prints the same and emits the Warning `content-not-rendered` (§16.9). A missing image file is an Error (`image-file-missing`, §16.2), checked at the Full level (§17.4)
 
@@ -1363,7 +1361,7 @@ A character reference never forms part of a directive or marker: `&#123;&#123;` 
 
 **Escaping a literal `{{`:** LegalDown inherits CommonMark backslash escapes for punctuation, so escaping the first brace (`\{`) prevents the sequence from forming a directive opener — `\{{ref: x}}` renders as the literal text `{{ref: x}}`.
 
-**Opener commitment:** In a recognized context, an unescaped `{{` immediately followed by a `name` and `:` begins a directive; if the directive cannot be completed according to the grammar on the same line (in a table, within the same cell), or its quoted value is not terminated, it is malformed — a validation Error (§16.2). A malformed directive extends to the end of its line (in a table, of its cell), but not over a marker (§5.2) that ends its heading, paragraph, or list item. An unescaped `{{` **not** followed by a `name` and `:` is literal text; validators MUST emit a Warning, since stray double braces usually indicate a typo.
+**Opener commitment:** In a recognized context, an unescaped `{{` immediately followed by a `name` and `:` begins a directive; if the directive cannot be completed according to the grammar on the same line (in a table, within the same cell), or its quoted value is not terminated, it is malformed — a validation Error (§16.2). A malformed directive extends to the end of its line (in a table, of its cell), but not over a marker (§5.2, §5.7, §15.3) that ends its heading, paragraph, or list item. An unescaped `{{` **not** followed by a `name` and `:` is literal text; validators MUST emit a Warning, since stray double braces usually indicate a typo.
 
 ### 11.5 General Directive Rules
 
@@ -1640,7 +1638,7 @@ Implementations SHOULD support:
 | HTML | RECOMMENDED | Web viewing with interactive hyperlinks |
 | Plain text | OPTIONAL | Stripped output for comparison |
 
-Text that comes from the document, its frontmatter, or an answers set MUST be escaped for the output format. A party named `<b>Acme</b>` is printed with these characters, and nothing in a document can become code in the output.
+Text that comes from the document, its frontmatter, or an answers set MUST be escaped for the output format, and for any format used on the way to it. A file path that is written into the output as an address is percent-encoded, so that it still names the same file. A party named `<b>Acme</b>` is printed with these characters, and nothing in a document can become code in the output.
 
 ### 13.7 Style Templates
 
@@ -1981,7 +1979,7 @@ HTML comments (§8.6) keep their role: notes to whoever edits the source, never 
 
 #### 15.7.1 Answers Set
 
-An answers set is a YAML or JSON map from question id to answer. It is read like frontmatter (§3.1): values are used as written, a question without a value has no answer, and tags, anchors, aliases, and repeated keys are not allowed. JSON is read in the same way, so that the number `48000.00` keeps its zeros. A file that breaks these rules is an Error (`answer-invalid`, §16.12), and nothing is assembled.
+An answers set is a YAML or JSON map from question id to answer. It is read like frontmatter (§3.1), and the `---` lines MAY be left out: values are used as written, a question without a value has no answer, and tags, anchors, aliases, and repeated keys are not allowed. JSON is read in the same way, so that the number `48000.00` keeps its zeros. A file that breaks these rules is an Error (`answer-invalid`, §16.12), and nothing is assembled.
 
 ```yaml
 fee: "48000.00"
@@ -2151,7 +2149,7 @@ Validators MUST categorize issues at three levels:
 | `brace-stray` | Unescaped `{{` in body or heading text that is not followed by a directive name and `:`, or a directive in an autolink or a link or image destination or title, where it is not recognized (§11.4) | Warning |
 | `value-curly-quote` | Unquoted directive value begins with a typographic quotation mark (possible auto-curled quote) | Warning |
 | `path-not-relative` | File-reference paths are relative, and carry no URI scheme, drive letter, or backslash (§2.3) | Error |
-| `path-outside-root` | File-reference paths resolve within the document root, when one is configured; at Full, also after symbolic links are followed (§2.3) | Error |
+| `path-outside-root` | File-reference paths resolve within the document root, when one is configured; where a file is read or looked for, also after symbolic links are followed (§2.3) | Error |
 | `image-file-missing` | The file of every image exists (§8.7; Full level, §17.4) | Error |
 | `comment-malformed` | Every comment is closed, and an HTML block that begins with `<!--` holds only comments and whitespace (§8.6) | Error |
 | `list-suspicious` | No list outside block quotes looks accidental: it does not directly follow paragraph text, no text line is joined to an item without indentation, an ordered list has more than one item and is numbered 1, 2, 3, … or all 1, and no item begins with another list or contains a heading (§8.2) | Warning |
@@ -2181,7 +2179,7 @@ Validators MUST categorize issues at three levels:
 | `def-autogen-collision` | Two definitions auto-generate the same identifier (omitted ids; alternatives in a template excepted, §15.4) | Error |
 | `def-lossy-slug` | Auto-derived definition identifier lost non-transliterable letters or digits (§5.3 — explicit id recommended) | Warning |
 | `def-emphasis` | No emphasis markers (`*`, `_`, `**`, `__`) stand inside or around the quotation marks of a defined term (§7.2) | Warning |
-| `def-single-quote-ambiguous` | No term is delimited by single marks, which are easily confused with an apostrophe (U+2019) (§7.2) | Warning |
+| `def-single-quote-ambiguous` | No term in single marks holds `‘` or `’`, which may be an apostrophe or a mark of its own (§7.2) | Warning |
 | `def-unreferenced` | Declared definitions never referenced with `{{term:}}` (may yield false positives when §7.4 automatic term recognition is enabled) | Warning |
 
 ### 16.5 Field Spec Validation
