@@ -83,7 +83,7 @@ A LegalDown document consists of two parts in order:
 1. **Frontmatter** (OPTIONAL) — YAML metadata block
 2. **Body** (REQUIRED) — Document content in LegalDown markup
 
-> **Note:** Signature blocks are NOT defined in LegalDown markup, and their generation is **implementation-defined** in this version of the specification. Renderers SHOULD generate signature blocks automatically from frontmatter — for contracts from all sides, for unilateral acts from the issuer side, for collective acts from the issuer side and `adopted_by` — but the content and layout of generated blocks (signing lines, representatives, dates, places, capacities) are left to the implementation and its style template (§13.7). Where an implementation generates signature blocks, party `legal_name` MUST appear on them (§3.6).
+> **Note:** Signature blocks are NOT defined in LegalDown markup, and their generation is **implementation-defined** in this version of the specification. Renderers SHOULD generate signature blocks automatically from frontmatter — for contracts from all sides, for unilateral acts from the issuer side, for collective acts from the issuer side and `adopted_by` — but the content and layout of generated blocks (signing lines, representatives, dates, places, capacities) are left to the implementation and its style template (§13.7). Where an implementation generates signature blocks, party `legal_name` MUST appear on them.
 
 ### 2.3 File References
 
@@ -218,7 +218,7 @@ A side is only a grouping, for display and for `{{side:}}` (§10.8). It does not
 
 | Field | Status | Description |
 |---|---|---|
-| `name` | REQUIRED | Identifier (§5.2); unique across sides |
+| `name` | REQUIRED | In the identifier format (§5.2); unique across sides |
 | `label` | OPTIONAL | Display name (free-form Unicode, any language) |
 | `parties` | REQUIRED | Non-empty array of party objects |
 
@@ -241,7 +241,7 @@ Each party object describes an individual or organization that appears in the do
 
 | Field | Status | Description |
 |---|---|---|
-| `name` | REQUIRED | Identifier (§5.2); unique across ALL parties in the document |
+| `name` | REQUIRED | In the identifier format (§5.2); unique across ALL parties in the document |
 | `label` | OPTIONAL | Display name (free-form Unicode) |
 | `type` | REQUIRED | `natural_person` for an individual, also one who acts as a trader; `legal_entity` for every other party |
 | `legal_name` | REQUIRED | Full legal name as it appears on official documents |
@@ -342,7 +342,7 @@ amends:
   title: Master Service Agreement
   file: ../original/msa.lgd
 effective_date: 2026-06-01
-# sides as in the agreement (§3.3)
+# sides: declared here in full, as in any document (§3.3)
 language: en
 ---
 ```
@@ -747,7 +747,7 @@ In the last example, the defined term is "Services", and the label prints its si
 **Rules:**
 
 - Renderers MUST replace the directive with the `label`, if there is one, and otherwise with the defined term (§7.2), linked to the definition in formats that support it
-6. If the definition is not found, insert `[UNDEFINED: id]` and emit a validation error, except where §7.5 (amendments) or §17.5 (files not read) provides otherwise
+- If the definition is not found, insert `[UNDEFINED: id]` and emit a validation error, except where §7.5 (amendments) or §17.5 (files not read) provides otherwise
 
 ### 7.4 Optional Automatic Term Recognition
 
@@ -1031,7 +1031,7 @@ Notices under this Agreement shall be delivered to {{party: beta-industries}}.
 
 **Rules:**
 
-- The `party-name` value MUST be an identifier (§5.2)
+- The `party-name` value MUST follow the identifier format (§5.2)
 - The directive MUST resolve against a party `name` in the frontmatter `sides[].parties[]` arrays
 - The optional `label` parameter specifies display text for rendering; if omitted, the renderer MUST use the party's `label` and fall back to `legal_name`. It SHOULD be a name or a role of the same party, because no rule notices a label that names another one
 - Renderers MUST format the resolved party reference according to the active locale or style template settings
@@ -1067,7 +1067,7 @@ The service level response time shall not exceed {{duration: 4, unit=H, note=Cri
 - With the units `MO` and `Y`, the value MUST be a whole number written without a decimal point. Write one and a half years as `{{duration: 18, unit=MO}}`
 - `D` means calendar days. For business days, write the period as text ("ten business days"), and define the term
 - Renderers MUST NOT convert a duration to another unit or change its value: 30 days is not 1 month, and 24 hours is not 1 day
-- The `unit` parameter is REQUIRED and MUST be one of: `S`, `MIN`, `H`, `D`, `W`, `MO`, `Y`. The bare unit `M` is deliberately not defined — in ISO 8601 it can denote months or minutes; validators MUST reject it with a diagnostic suggesting `MIN` (minutes) or `MO` (months)
+- The `unit` parameter is REQUIRED and MUST be one of: `S`, `MIN`, `H`, `D`, `W`, `MO`, `Y`. The bare unit `M` is deliberately not defined — in ISO 8601 it can denote months or minutes; validators MUST reject it with a diagnostic suggesting `MIN` (minutes) or `MO` (months). A missing unit is the same Error as an unrecognized one (`duration-invalid-unit`, §16.5)
 - A renderer cannot know the grammatical case that a sentence needs. Czech, for example, has "4 hodiny" but "do 4 hodin". Where the printed form does not fit, write the duration as ordinary text
 - Renderers MUST format the duration according to the active locale or style template settings (e.g., "12 months", "30 days", "4 hours", "1 year")
 
@@ -1128,10 +1128,10 @@ Governed by the laws of {{placeholder: governing-jurisdiction}}.
 
 **Rules:**
 
-- The `placeholder-id` value MUST be an identifier (§5.2)
+- The `placeholder-id` value MUST follow the identifier format (§5.2)
 - The `type` parameter is OPTIONAL; if omitted, implementations MUST treat it as the type declared for the placeholder's question (§15.2), or as `text` when no question is declared
 - Implementations MUST support placeholder types `text`, `date`, `money`, and `duration`
-- Additional type-specific parameters MAY be provided when defined for the selected `type`; for `type=money`, `currency` MAY be provided using an ISO 4217 three-letter code; for `type=duration`, `unit` MAY be provided using a unit from §10.5, and an invalid `unit` follows the `{{duration:}}` rule — `[INVALID DURATION UNIT: UNIT]` and a validation Error
+- Additional type-specific parameters MAY be provided when defined for the selected `type`; for `type=money`, `currency` MAY be provided using an ISO 4217 three-letter code; for `type=duration`, `unit` MAY be provided using a unit from §10.5, and an invalid `unit` follows the `{{duration:}}` rule — `[INVALID DURATION UNIT: UNIT]` and a validation Error. A `currency` or `unit` on a placeholder of another type is ignored for rendering and draws the Warning `directive-unknown-param` (§16.2)
 - Multiple occurrences using the same `placeholder-id` refer to the same logical blank
 - All occurrences of the same `placeholder-id` MUST use the same effective `type`
 - The occurrences of a `placeholder-id` that fix a `currency` (for `type=money`) or a `unit` (for `type=duration`) MUST all fix the same one, because one blank cannot hold two currencies or units; a conflict is an Error (`placeholder-type-inconsistent`)
@@ -1159,7 +1159,7 @@ Notices to the {{side: providers}} shall be delivered to each of its parties.
 
 **Rules:**
 
-- The `side-name` value MUST be an identifier (§5.2)
+- The `side-name` value MUST follow the identifier format (§5.2)
 - The directive MUST resolve against a side `name` in the frontmatter `sides[]` array
 - The optional `label` parameter specifies display text for rendering; if omitted, the renderer MUST use the side's `label`, falling back to the §3.6 derivation from `name` (hyphens replaced by spaces, each word capitalized)
 
@@ -1319,7 +1319,7 @@ Include targets use the same file model as LegalDown attachment files (§12.4): 
 - Heading levels are **not** re-based. The combined document MUST satisfy the heading hierarchy rules (§4.1) — a fragment whose headings would skip a level at its insertion point is invalid, and so is one with headings in the preamble. Text after an `{{include:}}` belongs to the last section that the fragment opened
 - A fragment MAY itself contain `{{include:}}` directives; circular includes MUST be detected across the entire include chain and rejected with an error — except in a template, where `{{include:}}` appears only in the template's own body (§15.3)
 - The paragraph of an `{{include:}}` is replaced by its fragment, so it takes no anchor: a marker holding `#id` there is literal text, and the `{{include:}}` does not stand alone. In a template, the paragraph MAY carry a condition that includes or omits the whole fragment (§15.3); a template's fragments are further restricted by §15.3 (included once, no nested includes, conditions, or drafting notes, explicit heading identifiers)
-- A `{{def:}}` inside an included fragment registers a document-wide term, exactly as in attachment files (§7.2, §12.4)
+- A `{{def:}}` inside an included fragment registers a document-wide term, exactly as in attachment files (§12.4)
 
 ### 12.4 Attachment Files
 
@@ -1328,6 +1328,7 @@ LegalDown attachment files are body-only LegalDown content fragments included by
 - For the heading hierarchy (§4.1), the attachment's `title` counts as its level 1 heading. It has no section identifier, because the attachment `id` identifies it; it takes no part in auto-generated identifiers (§5.5); and the rules for heading text do not apply to it. Headings in the file therefore start at `##`, and a `###` before the first `##` skips a level (`heading-skip`, §16.2)
 - Everything in the file lies in a section, so an attachment has no preamble (§4.4): items and top-level paragraphs before the first `##` MAY carry anchors (§5.7)
 - Every check of §16 that concerns body content applies to the file, and its diagnostics name the file and the line in it. Checks that compare identifiers or count uses work on the combined document. Reading the file is a Full capability (§17.4)
+- A `{{def:}}` in the file declares a term for the whole document
 - Its sections are numbered on their own (§13.8)
 
 **Example attachment file (attachments/service-description.lgd):**
@@ -1443,7 +1444,7 @@ Within the same scope, the plain designation is used. Because the title is added
 
 ### 13.4 Values
 
-Every other directive is rendered as its own section defines (§6.4, §7.3, §10, §15.8). A `note` is never printed (§10.1), and values are formatted in the document's language and never converted or rounded.
+Every other directive is rendered as its own section defines (§6.4, §7.3, §10, §15.5, §15.8). A `note` is never printed (§10.1), and values are formatted in the document's language and never converted or rounded.
 
 ### 13.5 Failure Markers
 
@@ -1457,18 +1458,18 @@ A directive that cannot be rendered is replaced by a marker, whatever its `label
 | `date-invalid` | `[INVALID DATE: value]` |
 | `money-invalid-amount` | `[INVALID AMOUNT: amount]` |
 | `duration-invalid-value` | `[INVALID DURATION: value]` |
-| `duration-invalid-unit`, also for a unit on a `{{placeholder:}}` | `[INVALID DURATION UNIT: UNIT]` |
+| `duration-invalid-unit`, also for the `unit` of a `type=duration` placeholder | `[INVALID DURATION UNIT: UNIT]` |
 | `party-name-malformed`; `party-unknown` | `[INVALID PARTY: name]`; `[UNKNOWN PARTY: name]` |
 | `side-name-malformed`; `side-unknown` | `[INVALID SIDE: name]`; `[UNKNOWN SIDE: name]` |
 | `field-type-missing` | `[INVALID FIELD: value]`, or `[INVALID FIELD]` without a value |
-| `placeholder-id-malformed`, `placeholder-type-invalid`, `placeholder-type-inconsistent`, `placeholder-question-mismatch` | `[INVALID PLACEHOLDER: id]`, or `[INVALID PLACEHOLDER]` where no id can be read |
+| `placeholder-id-malformed`, `placeholder-type-invalid`, and `placeholder-type-inconsistent` where the types differ | `[INVALID PLACEHOLDER: id]`, or `[INVALID PLACEHOLDER]` where no id can be read |
 | `choose-invalid` | `[INVALID CHOICE: question-id]`, or `[INVALID CHOICE]` where no id can be read |
 | `directive-unknown` | `[UNKNOWN DIRECTIVE: name]` |
 | `directive-malformed`, `directive-duplicate-param` | `[INVALID DIRECTIVE: name]` |
 
-For targets that may lie in a file that was not read, and for terms of an amendment, §17.5 and §11.5 apply. A Warning, such as an unrecognized currency, never leads to a marker.
+For targets that may lie in a file that was not read, §17.5 applies, and for terms of an amendment, §7.5. An unrecognized currency and an undeclared field type draw a Warning, and the value is printed (§10.3, §10.6).
 
-A `{{placeholder:}}`, also in frontmatter, is rendered as a visible blank such as `[_____]`, or as `[TBD: id]` where the renderer cannot show one.
+A `{{placeholder:}}`, also in frontmatter, is rendered as a visible blank, such as `[_____]`. A renderer that cannot show one MUST print `[TBD: id]`.
 
 ### 13.6 Output Formats
 
@@ -1729,7 +1730,7 @@ To make a fragment conditional, put the condition on its `{{include:}}` paragrap
 
 **Mutual exclusion.** A presence condition is **satisfiable** if some combination of answers makes all its conditions true. This is decided per question: the conditions on a boolean question are satisfiable unless they include both `q` and `!q`; the conditions on a choice question are satisfiable if at least one declared value satisfies all of them. Two units are **mutually exclusive** when the union of their presence conditions is not satisfiable. Defaults (§15.2) play no part: any answer is possible.
 
-**Alternatives.** Every uniqueness requirement of this specification — section identifiers and item/paragraph anchors (§5.2, §5.4, §5.7), attachment ids (§3.9), definition identifiers (§7.2), and the collision handling of auto-generated identifiers (§5.5, §7.2) — applies only between declarations that are **not** mutually exclusive. Mutually exclusive declarations MAY share an identifier; they are **alternatives**, and a reference to the shared identifier resolves to whichever alternative is present after assembly:
+**Alternatives.** Every uniqueness requirement of this specification — section identifiers and item/paragraph anchors (§5.2, §5.6, §5.7), attachment ids (§3.9), definition identifiers (§7.2), and the collision handling of auto-generated identifiers (§5.5, §7.2) — applies only between declarations that are **not** mutually exclusive. Mutually exclusive declarations MAY share an identifier; they are **alternatives**, and a reference to the shared identifier resolves to whichever alternative is present after assembly:
 
 ```markdown
 # Dispute Resolution {#disputes when=forum:courts}
@@ -1965,7 +1966,7 @@ Validators MUST categorize issues at three levels:
 | `heading-skip` | The first heading is level 1, and heading levels do not skip (§4.1), in the combined document (§12.2, §12.4) and in a template for every combination of answers (§15.3) | Error |
 | `heading-not-plain` | Heading text holds no directive and no Markdown formatting (§4.2) | Error |
 | `heading-depth` | Heading depth does not exceed level 5 | Error |
-| `anchor-duplicate` | Anchors are unique within the combined document (§5.6, §15.4). Reported at the later one in document order (§5.5) | Error |
+| `anchor-duplicate` | Section identifiers and item and paragraph anchors are unique within the combined document: the main file, its include fragments, and its LegalDown attachment files (§5.6, §15.4). Reported at the later one in document order (§5.5) | Error |
 | `anchor-misplaced` | No `{#id}`-like marker stands where it is not an anchor (§5.7), or without text before it | Warning |
 | `anchor-autogen-collision` | Auto-generated section identifiers would collide (implementations append numeric suffixes) | Warning |
 | `anchor-lossy-slug` | Auto-generated identifier lost non-transliterable letters or digits (§5.3 — explicit identifier recommended) | Warning |
@@ -1975,7 +1976,7 @@ Validators MUST categorize issues at three levels:
 | `directive-duplicate-param` | No directive contains the same named parameter twice (§11.2) | Error |
 | `directive-unknown` | The directive name is defined by this specification (§11.5; Warning in the cases named there) | Error |
 | `directive-unknown-param` | Named parameter not defined for the directive (ignored for rendering) | Warning |
-| `brace-stray` | No unescaped `{{` stands where it begins no directive (§11.4) | Warning |
+| `brace-stray` | No unescaped `{{` in body or heading text stands where it begins no directive, and no directive stands in an autolink or in a link or image destination or title (§11.4) | Warning |
 | `value-curly-quote` | Unquoted directive value begins with a typographic quotation mark (possible auto-curled quote) | Warning |
 | `path-not-relative` | File-reference paths are relative, and carry no URI scheme, drive letter, or backslash (§2.3) | Error |
 | `path-outside-root` | File-reference paths resolve within the document root, when one is configured; where a file is read or looked for, also after symbolic links are followed (§2.3) | Error |
@@ -2216,7 +2217,7 @@ List enumeration (§13.2), style templates (§13.7), and signature block generat
 
 ### 17.4 Level 3 — Full
 
-Everything in Rendering, plus all processing that reads other files: include fragments (§12.1–§12.2), attachment files (§12.4, §13.8), earlier documents of an amendment (§7.5), linked translations (§14), existence checks for every path in frontmatter, `{{include:}}`, and images, the check of symbolic links with a document root (§2.3), and every check of §16 on the combined document or on these files.
+Everything in Rendering, plus all processing that reads other files: include fragments (§12.1–§12.2), attachment files (§12.4, §13.8), earlier documents of an amendment (§7.5), the checks for circular chains of both, linked translations (§14), existence checks for every path in frontmatter, `{{include:}}`, and images, the check of symbolic links with a document root (§2.3), and every check of §16 on the combined document or on these files.
 
 ### 17.5 Unread Files and Constructs Beyond the Claimed Level
 

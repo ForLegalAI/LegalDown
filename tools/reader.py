@@ -28,8 +28,13 @@ NAMES = set('ref def term date money party side duration field placeholder inclu
 ID = re.compile(r'[a-z][a-z0-9-]*\Z')
 OPEN = re.compile(r'\{\{([a-z]+):')
 PARAM = re.compile(r'([a-z][a-z0-9-]*)=')
-MARKER = re.compile(r'(?<!\\)\{(?:#[^{}]*|when=[^{}]*)\}\Z')
-HTML = re.compile(r'<!--.*?-->|</?[A-Za-z][A-Za-z0-9-]*(?:\s+[^<>]*)?/?>|<[A-Za-z][A-Za-z0-9+.-]*:[^\s<>]*>', re.S)
+MARKER = re.compile(r'(?<!\\)\{(#[^{}]*|when=[^{}]*)\}\Z')
+ATTRIBUTE = re.compile(r'(#)[a-z][a-z0-9-]*\Z|(when=)!?[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)?\Z')
+HTML = re.compile(r'''<!-->|<!--->|<!--.*?-->|<\?.*?\?>|<![A-Za-z][^>]*>|<!\[CDATA\[.*?\]\]>      # comment and others
+    |<[A-Za-z][A-Za-z0-9-]*(?:\s+[A-Za-z_:][\w:.-]*(?:\s*=\s*(?:[^\s"'=<>`]+|'[^']*'|"[^"]*"))?)*\s*/?>   # opening tag
+    |</[A-Za-z][A-Za-z0-9-]*\s*>|<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>|<[\w.+-]+@[\w.-]+>''', re.S | re.X | re.A)
+TARGET = re.compile(r'''\(\s*(?:<(?:[^<>\n\\]|\\.)*>|(?!<)(?:[^\s()\\]|\\.|\((?:[^\s()\\]|\\.)*\))*)      # destination
+    (?:\s+(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\)))?\s*\)''', re.S | re.X)            # title
 MD = MarkdownIt('commonmark').enable('table')
 LETTERS = {'ß': 'ss', 'ẞ': 'ss', 'æ': 'ae', 'Æ': 'ae', 'œ': 'oe', 'Œ': 'oe', 'ø': 'o', 'Ø': 'o', 'đ': 'd', 'Đ': 'd',
            'ð': 'd', 'Ð': 'd', 'þ': 'th', 'Þ': 'th', 'ł': 'l', 'Ł': 'l', 'ħ': 'h', 'Ħ': 'h', 'ı': 'i'}
@@ -88,11 +93,27 @@ class Directive:
         self.malformed, self.end = True, limit
 
 
+def read_marker(text):
+    """The marker that ends a text (§5.2, §15.3): (its length, identifier or None, whether it is badly formed).
+
+    None where the text ends with no marker, or with marker syntax that is only literal text."""
+    marker = MARKER.search(text)
+    before = marker and text[:marker.start()].rstrip()
+    if not before or MARKER.search(before):
+        return None
+    kinds = [ATTRIBUTE.match(a) for a in marker[1].split()]
+    if all(kinds) and len({k[1] or k[2] for k in kinds}) == len(kinds):
+        return len(marker[0]), next((k[0][1:] for k in kinds if k[1]), None), False
+    if marker[1].count('#') == 1 and not re.search(r'\bwhen\s*[=:]', marker[1], re.I):
+        return len(marker[0]), None, True
+    return None
+
+
 def scan(text):
-    """Phases 4 and 5 for one heading, paragraph, or cell: (text left as ordinary text, directives, marker).
+    """Phases 4 and 5 for one heading, paragraph, or cell: (ordinary text, directives, marker).
 
     Everything that is not ordinary text is blanked, so that positions stay the same."""
-    plain, found, i = list(text), [], 0
+    plain, found, brackets, i = list(text), [], 0, 0
 
     def blank(a, b):
         plain[a:b] = [c if c == '\n' else '\0' for c in text[a:b]]
@@ -114,6 +135,13 @@ def scan(text):
             blank(i, end)
             if comment:
                 plain[i:end] = [c if c == '\n' else ' ' for c in text[i:end]]
+        elif text[i] == '[':
+            brackets += 1
+        elif text[i] == ']' and brackets:
+            brackets -= 1
+            if TARGET.match(text, end):
+                end = TARGET.match(text, end).end()
+                blank(i + 1, end)
         elif OPEN.match(text, i):
             limit = text.find('\n', i) if '\n' in text[i:] else len(text)
             last = re.search(r'(?<!\\)\{(?:#[^{}]*|when=[^{}]*)\}\s*\Z', text)
@@ -125,8 +153,7 @@ def scan(text):
             blank(i, end)
         i = end
     left = ''.join(plain).rstrip()
-    marker = MARKER.search(left)
-    return left[:marker.start()] if marker else left, found, marker and marker[0]
+    return left, found, read_marker(left)
 
 
 class Document:
@@ -162,7 +189,7 @@ class Document:
                 continue
             around = [t.type for t in stack]
             block, line = around[-1], (token.map or stack[-1].map or stack[-2].map)[0] + self.first
-            plain, found, marker = scan(token.content)
+            _, found, marker = scan(token.content)
             for d in found:
                 self.directive(d, line + token.content.count('\n', 0, d.start), block == 'heading_open')
             identifier = None
@@ -172,13 +199,11 @@ class Document:
             if place and block == 'paragraph_open' and holders:
                 paragraphs[id(holders[-1])] += 1
                 place = paragraphs[id(holders[-1])] == 1
-            if marker and place and marker.startswith('{#') and (block == 'heading_open' or plain.strip()):
-                identifier = marker[2:-1].split(' when=')[0]
-                last = line + token.content.rstrip().count('\n')
-                if 'when=' not in identifier and not ID.match(identifier):
+            if marker and place:
+                identifier, last = marker[1], line + token.content.rstrip().count('\n')
+                if marker[2]:
                     self.report('anchor-format', last)
-                    identifier = None
-                elif block != 'heading_open':
+                elif identifier and block != 'heading_open':
                     self.anchors.append((identifier, last))
             if block == 'heading_open' and len(stack) == 1:
                 self.headings.append((int(stack[-1].tag[1]), identifier, self.heading_text(token.content, marker), line))
@@ -186,7 +211,7 @@ class Document:
     @staticmethod
     def heading_text(content, marker):
         text = re.sub(r'<!--.*?-->', '', content, flags=re.S).rstrip()
-        return (text[:-len(marker)] if marker else text).strip().replace('\n', ' ')
+        return (text[:-marker[0]] if marker else text).strip().replace('\n', ' ')
 
     def directive(self, d, line, heading):
         if heading:
@@ -255,6 +280,7 @@ def main():
                 print(f'{path}:{line}: {level}: {rule}')
         return 0
     wrong = checked = skipped = 0
+    seen = set()
     cases = []
     for path in sorted(glob.glob(os.path.join(ROOT, 'fixtures/*valid/**/*expected.json'), recursive=True)):
         with open(path, encoding='utf-8') as f:
@@ -270,17 +296,19 @@ def main():
         checked += 1
         found = set(document.check())
         expected = {(d['rule'], d['level'], d.get('line')) for d in case['diagnostics']} if case else set()
+        seen |= {d[0] for d in expected}
         for rule, level, line in sorted(expected - found, key=str):
             if rule in RULES and not (line is None and any(f[0] == rule for f in found)):
                 wrong += 1
                 print(f'{os.path.relpath(entry, ROOT)}:{line}: {rule} is expected, not found')
-        if case is None or case.get('exhaustive') or '/valid/' in entry:
-            for rule, level, line in sorted(found - expected):
-                if level == 'error' or case and case.get('exhaustive'):
-                    wrong += 1
-                    print(f'{os.path.relpath(entry, ROOT)}:{line}: {rule} is found, not expected')
+        for rule, level, line in sorted(found - expected):
+            if (rule, level, None) not in expected:
+                wrong += 1
+                print(f'{os.path.relpath(entry, ROOT)}:{line}: {rule} is found, not expected')
     print(f'{checked} documents checked against {len(RULES)} rules, {wrong} differences; '
           f'{skipped} left out (several files, amendments, translations, templates)')
+    if RULES - seen:
+        print('no checked fixture expects:', ', '.join(sorted(RULES - seen)))
     return 1 if wrong else 0
 
 
