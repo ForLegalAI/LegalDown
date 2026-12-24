@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "full",
+  "requires_level": "core",
   "spec": "15.3",
   "note": "In a template, a fragment is included at most once."
 }

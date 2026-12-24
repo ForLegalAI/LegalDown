@@ -1,7 +1,6 @@
 ---
 title: Notice of Termination
 document_type: unilateral_act
-effective_date: 2026-05-01
 sides:
   - name: issuer
     label: Issuer
@@ -26,7 +25,7 @@ This notice is issued by {{party: acme}} on {{date: 2026-05-01}}.
 
 # Notice {#notice}
 
-{{party: acme, label=the Issuer}} hereby terminates the Services Agreement
+{{party: acme, label=The Issuer}} hereby terminates the Services Agreement
 effective on the {{term: termination-date}}.
 
 # Delivery {#delivery}

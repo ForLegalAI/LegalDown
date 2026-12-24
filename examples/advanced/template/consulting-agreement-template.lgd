@@ -78,7 +78,7 @@ Section {{ref: scope}}.
 
 # Scope of Engagement {#scope}
 
-{{party: acme, label=the Consultant}} shall provide the {{term: consulting-services}},
+{{party: acme, label=The Consultant}} shall provide the {{term: consulting-services}},
 comprising:
 
 - a strategic review of the Client's operations {#scope-review}

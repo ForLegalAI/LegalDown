@@ -9,5 +9,5 @@
   "exhaustive": false,
   "requires_level": "core",
   "spec": "16.6",
-  "note": "date_of_birth must be an ISO 8601 date."
+  "note": "date_of_birth must be a valid date in the form YYYY-MM-DD."
 }

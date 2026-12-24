@@ -31,7 +31,7 @@ sides:
         address: 15 Rue de la Paix, 75002 Paris
         representatives:
           - name: Camille Laurent
-            title: Directrice Générale
+            title: Gérante
 governing_law: France
 language_note: English is the authoritative version for disputes
 ---
@@ -47,7 +47,7 @@ This Service Agreement is entered into on {{date: 2026-07-01}} between {{party: 
 
 # Obligations of the Provider {#provider-obligations}
 
-{{party: acme, label=the Provider}} shall perform the {{term: services}} from the
+{{party: acme, label=The Provider}} shall perform the {{term: services}} from the
 {{term: effective-date}} with reasonable skill and care.
 
 # Fees {#fees}

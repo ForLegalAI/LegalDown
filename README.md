@@ -98,6 +98,9 @@ governing_law: Delaware
 language: en
 ---
 
+This Agreement between {{party: acme}} and {{party: beta}} takes effect on {{date: 2026-02-01}}
+and is governed by the laws of Delaware.
+
 # Definitions {#definitions}
 
 "Confidential Information" {{def: confidential-info}} means any non-public information disclosed
@@ -106,7 +109,7 @@ as confidential or that reasonably should be understood to be confidential.
 
 # Confidentiality Obligations {#confidentiality}
 
-{{party: beta, label=the Receiving Party}} shall protect the
+{{party: beta, label=The Receiving Party}} shall protect the
 {{term: confidential-info}} using at least the same degree of care it uses
 for its own confidential information.
 

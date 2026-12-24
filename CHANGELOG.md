@@ -113,7 +113,8 @@ None.
 - `spec/legaldown-spec.md` §3.2–§3.6, §3.8, §7.3, §7.5, §10.4, §13.7, §14.1, §14.2, §18, §19
 - `llm/legaldown-spec-llm.md`
 - `examples/`: the body now states what only the frontmatter said, such as the governing law, the effective
-  date, and replaced documents; a national identification number is removed
+  date, and replaced documents; a national identification number is removed, and the notice has no
+  `effective_date`, since a notice takes effect when it is received
 - `fixtures/valid/` (`party-details`, `equally-authentic`, `amendment-after-pdf`)
 
 ### Corrections from reading the whole specification
@@ -144,7 +145,8 @@ shows for an unfinished directive, or whether an unquoted comma in a `label` is 
 | Rule | Before | After |
 |---|---|---|
 | `note-invalid` | Error for Markdown formatting and directives | Error for directives only |
-| `directive-malformed` | The grammar of §11.2 | Also its rules on positional values |
+| `directive-malformed` | The grammar of §11.2 | Also its rules on positional values, as the released validator already does |
+| `def-no-quoted-span` | Error where the opening `"` follows a letter, a digit, or one of `.,!?)` | Also after other symbols, as in `"Rule "5%" Cap"` |
 | `anchor-misplaced` | Also a marker on a heading without a space before it | No longer |
 | `ref-broken` | Also a reference to an attachment id | Only `ref-targets-attachment` reports it |
 

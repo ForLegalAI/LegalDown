@@ -29,7 +29,7 @@ title: Document Title                    # REQUIRED
 subtitle: Optional Subtitle             # OPTIONAL
 version: 1.0                            # OPTIONAL
 document_type: contract                 # OPTIONAL: contract | unilateral_act | collective_act
-effective_date: 2026-02-01              # OPTIONAL, ISO 8601
+effective_date: 2026-02-01              # OPTIONAL, YYYY-MM-DD
 field_types:                            # OPTIONAL: custom {{field:}} type declarations
   invoice-id: Invoice identifier
   case-number: Court case reference number
@@ -59,7 +59,7 @@ translations:                           # OPTIONAL
   fr: document-fr.lgd
 authoritative: en                       # OPTIONAL, ISO 639-1; the version that prevails, as the body says; leave out if all are equally authentic
 adopted_by: Board of Directors          # OPTIONAL
-adoption_date: 2026-03-15               # OPTIONAL, ISO 8601
+adoption_date: 2026-03-15               # OPTIONAL, YYYY-MM-DD
 supersedes: Prior policy v1             # OPTIONAL: string, or {title, file} object (file existence checked at Full; never loaded)
 amends:                                  # OPTIONAL: amendment metadata
   title: Original Document Title         # REQUIRED when amends is present
@@ -97,7 +97,7 @@ Frontmatter describes the document and may stay unprinted. Terms that bind the p
 - Custom field type names use the same lowercase identifier format as side and party names and must not be `date`, `money`, `duration`, `party`, or `text` (reserved value-type names)
 - Each side has a unique ASCII `name` (lowercase letter, then lowercase letters/digits/hyphens), optional `label`, and non-empty `parties` array
 - Each party has a unique document-wide ASCII `name` (lowercase letter, then lowercase letters/digits/hyphens), optional `label`, `type`, and `legal_name`
-- Party `type` is explicit: `natural_person` for an individual (also a trader), `legal_entity` for every other party (company, public body, partnership, trust, …)
+- Party `type` is explicit: `natural_person` for an individual (also a trader), `legal_entity` for every other party (for a trust that cannot itself be a party, declare the trustee)
 - A side is only a grouping: write in the body whether its parties are liable jointly
 - A representative may be an entity; `title` can then say who signs for it
 - Renderers should print a parties block (full names, numbers, addresses, representatives) before the preamble; a style template may leave it out where the preamble gives these details. Include no more personal data than identification needs
@@ -243,7 +243,7 @@ The Provider performs marketing services (the "Services" {{def: services}}).
 ```
 
 - `label` is optional; when present, displays that text instead of the defined term (only for grammatical forms of the term; authoring tools may generate the `label` automatically)
-- Unquoted `label` values must not contain commas or `}}`; use the quoted form to include them (`label="Services, as amended"`)
+- Unquoted `label` values must not contain commas or `}}`; use the quoted form to include them (`label="Smith, Jones & Co."`)
 - Undefined references render as `[UNDEFINED: id]`
 
 ### Date
@@ -477,7 +477,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Frontmatter that is not a valid YAML map, has no closing `---`, or uses repeated keys, tags, anchors, or aliases
 - A frontmatter field of the wrong form, such as `title: [Name]`
 - Missing or empty `title` when frontmatter is present
-- Invalid `effective_date`, `adoption_date`, or `date_of_birth` (not a valid ISO 8601 date; placeholders exempt)
+- Invalid `effective_date`, `adoption_date`, or `date_of_birth` (not a valid `YYYY-MM-DD` date; placeholders exempt)
 - Missing or empty required field: side `name` or `parties`; party `name`, `type`, or `legal_name`; attachment `id`, `title`, or `file`; representative `name`
 - Missing image file
 - `{{include:}}` that is not alone in a top-level or preamble paragraph
@@ -537,7 +537,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Document has no frontmatter
 - `sides` absent while frontmatter is present — `document_type` structural constraints cannot be verified (single warning; the per-rule Errors apply only when `sides` is present; a document with no frontmatter draws only the no-frontmatter warning)
 - Invalid ISO 639-1 code in `language`, `authoritative`, or `translations` keys; `authoritative` not among the document's languages
-- Auto-generated identifiers in bilingual linked files when `authoritative` is absent (primary cannot be determined)
+- Auto-generated identifiers in bilingual linked files when `authoritative` is absent, so that there is no primary
 - Declared `legaldown` spec version newer than the implementation supports (implementations must not fail on an unknown version)
 - Unknown currency on `{{money:}}` or `{{placeholder: ..., type=money}}`
 - Amendment declares `{{def:}}` with same id as definition in original LegalDown source
@@ -585,18 +585,18 @@ language: en
 ---
 
 This Mutual Non-Disclosure Agreement (this "Agreement" {{def: agreement}}) is entered into
-between {{party: acme}} and {{party: beta}}.
+between {{party: acme}} and {{party: beta}}. It is governed by the laws of Delaware.
 
 # Definitions {#definitions}
 
 "Confidential Information" {{def: confidential-info}} means any non-public information disclosed
 by one side to the other, whether orally or in writing, that is designated as confidential.
 
-"Effective Date" {{def: effective-date}} means the date first written above.
+"Effective Date" {{def: effective-date}} means {{date: 2026-02-01}}.
 
 # Confidentiality Obligations {#confidentiality}
 
-{{party: beta, label=the Receiving Party}} shall protect the
+{{party: beta, label=The Receiving Party}} shall protect the
 {{term: confidential-info}} using at least the same degree of care it uses
 for its own confidential information.
 

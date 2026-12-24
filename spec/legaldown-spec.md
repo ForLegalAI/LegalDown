@@ -286,7 +286,7 @@ Each party object describes an individual or organization that appears in the do
 |---|---|---|
 | `date_of_birth` | OPTIONAL | Date of birth (`YYYY-MM-DD`) |
 
-`legal_entity` covers companies, public bodies, associations, and also partnerships, trusts, and funds, whether or not the law that governs them treats them as legal persons.
+`legal_entity` does not say that the party has legal personality. Where the applicable law does not allow something to be a party itself, such as a trust that acts through its trustee, declare the person who contracts for it.
 
 A `natural_person` MAY also include `identification_number` (OPTIONAL) when the individual has a registration or national identification number (national ID, birth number, passport, etc.). `identification_number` is the reserved field name for this value across **all** party types — prefer it over a custom field so tooling can locate the identifier consistently. It is never required for a natural person, since not every individual has such a number.
 
@@ -319,7 +319,7 @@ A representative may be an entity, as where a company is the director of another
 
 - Side `label` is used for display; if absent, renderers MUST derive a fallback from the `name` by replacing hyphens with spaces and capitalizing each word (`disclosing-parties` → "Disclosing Parties") — no pluralization or other language-dependent transformation is applied, so providing a `label` is RECOMMENDED
 - Party `label` is used for display; if absent, renderers MUST fall back to `legal_name`
-- Renderers SHOULD print a **parties block** between the title and the preamble. It gives, for each side, the display name of the side and, for each party, the `legal_name` and those of the fields `identification_number`, `date_of_birth`, `address`, and `representatives` that are present. A style template MAY arrange the block differently or leave it out (§13.7)
+- Renderers SHOULD print a **parties block** between the title and the preamble. It gives, for each side, the display name of the side and, for each party, the `legal_name`, the party `label` where it differs (so that a reader learns who "Supplier" is), and those of the fields `identification_number`, `date_of_birth`, `address`, and `representatives` that are present. A style template MAY arrange the block differently or leave it out (§13.7)
 - Where an implementation generates signature blocks (§2.2), party `legal_name` MUST appear on them
 - `{{party: <party-name>}}` resolves against party `name` and renders `label`, falling back to `legal_name`
 
@@ -327,7 +327,7 @@ A parties block may look like this:
 
 ```
 Providers
-    Acme Corporation
+    Acme Corporation (Acme)
     Identification No.: DE-12345678
     Address: 123 Main Street, Dover, DE 19901
     Represented by: John Smith, Chief Executive Officer
@@ -395,7 +395,6 @@ sides:
         representatives:
           - name: Jane Doe
             title: General Counsel
-governing_law: Delaware
 language: en
 ---
 ```
@@ -777,7 +776,7 @@ A quoted span is delimited by one of the pairs below. The set is fixed: it does 
 
 - The closing mark is the mark that the directive follows. The opening mark is the nearest one before it, on the same line and in the same table cell, that the table allows for this closing mark. In `„Fees” or ”Costs” {{def:}}`, the term is `Costs`
 - A mark counts only in text that phase 4 of §11.4 leaves as ordinary text: not in a directive, code span, comment, HTML tag, autolink, or link destination or title, and not when written with a backslash (`\"`) or as a character reference (`&quot;`)
-- The directive has no quoted span (`def-no-quoted-span`, §16.4) if there is no opening mark, if only whitespace stands between the marks, if the opening mark is `"` or `”` and directly follows any character other than whitespace, `(`, `[`, `/`, `-`, `–`, `—`, `'`, `’`, `*`, or `_`, or if the text between them holds an odd number of the double marks `"`, `“`, `”`, `„`, `«`, `»`. The last two show that marks were nested or mixed, so that the term would be wrong: `"Company "Alpha" Ltd." {{def: company}}` would define `Ltd.`, and in `the "Fees" and the „Services" {{def: services}}`, the nearest `"` belongs to `"Fees"`. For quotation marks inside a term, use another pair, as in `« Contrat “Alpha” »`; write a single `"`, such as an inch mark, as `\"`. The diagnostic SHOULD name nested or mixed marks as a likely cause
+- The directive has no quoted span (`def-no-quoted-span`, §16.4) if there is no opening mark, if only whitespace stands between the marks, if the opening mark is `"` or `”` and directly follows, within its block or table cell, any character other than whitespace, `(`, `[`, `/`, `-`, `–`, `—`, `'`, `’`, `*`, or `_`, or if the text between them holds an odd number of the double marks `"`, `“`, `”`, `„`, `«`, `»`. The last two show that marks were nested or mixed, so that the term would be wrong: `"Company "Alpha" Ltd." {{def: company}}` would define `Ltd.`, and in `the "Fees" and the „Services" {{def: services}}`, the nearest `"` belongs to `"Fees"`. For quotation marks inside a term, use another pair, as in `« Contrat “Alpha” »`; write a single `"`, such as an inch mark, as `\"`. The diagnostic SHOULD name nested or mixed marks as a likely cause
 - Double-quote forms are RECOMMENDED. Single-quote forms are accepted, but because the right single quotation mark (U+2019) also serves as an apostrophe, the wrong mark may be taken, as in `‘Fees’ and clients’ {{def:}}`; validators MUST emit a Warning (`def-single-quote-ambiguous`, §16.4) for a term in single marks that holds `‘` or `’`.
 
 **Identifiers:**
@@ -822,7 +821,7 @@ In the last example, the defined term is "Services", and the label prints its si
 
 - The `label` parameter is OPTIONAL
 - When `label` is present, renderers MUST display the label text instead of the defined term
-- The `label` value is plain text and follows §11.3 (e.g., `label="Services, as amended"`)
+- The `label` value is plain text and follows §11.3 (e.g., `label=Service`)
 
 **Rendering:**
 
@@ -1340,8 +1339,6 @@ Any positional value or named-parameter value MAY be enclosed in straight double
 Quoting exists to carry characters that are otherwise directive syntax:
 
 ```markdown
-{{term: services, label="Services, as amended"}}
-
 {{field: "Smith, Jones & Co. v. Doe", type=case-name}}
 
 {{party: sjc, label="Smith, Jones & Co."}}
@@ -1388,7 +1385,7 @@ A character reference never forms part of a directive or marker: `&#123;&#123;` 
 **Opener commitment:** In a recognized context, an unescaped `{{` immediately followed by a `name` and `:` begins a directive. The directive is **malformed**, which is an Error (`directive-malformed`, §16.2), if either:
 
 - it cannot be completed according to the grammar (§11.2) on the same line (in a table, within the same cell), for example because a quoted value is not terminated. It then extends to the end of the line or cell, but not over a marker (§5.2, §5.7, §15.3) that ends its heading, paragraph, or list item; or
-- it is complete, but has a positional value after another value or parameter, usually because of an unquoted comma, as in `{{term: services, label=Services, as amended}}`; or it repeats a parameter, for which the Error is `directive-duplicate-param`. It then ends at its `}}`.
+- it is complete, but has a positional value after another value or parameter, usually because of an unquoted comma, as in `{{party: sjc, label=Smith, Jones & Co.}}`; or it repeats a parameter, for which the Error is `directive-duplicate-param`. It then ends at its `}}`.
 
 A malformed directive has no effect. It declares and uses nothing, no other rule about directives applies to it, and renderers MUST show `[INVALID DIRECTIVE: name]` in place of its whole extent. The rest of the document is checked as if the directive were not there: a term that it was to define is undefined.
 
@@ -1685,7 +1682,7 @@ Renderers SHOULD support external style templates specifying:
 - Table formatting
 - Paragraph spacing and indentation
 - Cover page format
-- Parties block: its layout, and whether it is printed (§3.6)
+- Parties block: its layout, its words (such as "Represented by") in the document's language, and whether it is printed (§3.6)
 - Signature block layout (generation is implementation-defined, §2.2)
 - Locale for value formatting (date order, number and decimal separators, currency display) — within the document's language, and never a default currency (§10.1, §10.3)
 - Labels for template views — drafting notes and conditional units (§15.6, §15.8) — so that they follow the document's language
@@ -1772,7 +1769,7 @@ authoritative: en
 - Without `authoritative`, no version is declared to prevail, and implementations MUST NOT treat one as if it did. This is right where all versions are equally authentic. In that case every heading and `{{def:}}` in every version SHOULD carry an explicit identifier, because there is no primary to take it from
 - Identifiers originate in the primary — including any auto-generated there (§5.3 is deterministic, so tooling can compute them) — and are mirrored into each translation **explicitly**. Updating a translation means mirroring the primary's structural change under the same identifier and translating the text
 - In a translation file and its LegalDown attachment files, every heading and every `{{def:}}` MUST therefore carry an explicit identifier (its counterpart's identifier from the primary). Auto-generation MUST NOT be relied upon in translation files — translated text would produce different identifiers and break the matching rules above
-- When `authoritative` is absent, implementations cannot distinguish the primary from its translations; validators check the linked files symmetrically and MUST emit a Warning about auto-generated identifiers in any linked file
+- When `authoritative` is absent, there is no primary: validators check the linked files symmetrically and MUST emit a Warning about auto-generated identifiers in any linked file
 
 ### 14.3 Bilingual Validation
 
@@ -2283,7 +2280,7 @@ The Warning raised when `sides` is absent has the rule id `sides-absent`.
 
 A required field that is absent, has no value (§3.1), or holds only whitespace or an empty list or map is missing. Only the rule about missing or empty values reports it: `title-missing`, `metadata-field-missing`, or the rule named for the field, such as `representative-name-empty` or `attachment-title-empty` (§16.10). The rules about format, uniqueness, and file existence apply only to values that are present.
 
-Where §3.10 permits a placeholder in a value field, a placeholder value satisfies that field's presence requirement and is **exempt from the field's format checks** above (for example, `effective_date: "{{placeholder: effective-date, type=date}}"` does not fail the ISO 8601 check); the placeholder's own checks (§16.5) apply instead. In a date field the exemption applies only when the placeholder is the whole value and its effective type is `date` (§3.10); otherwise the field's date check applies and reports the Error.
+Where §3.10 permits a placeholder in a value field, a placeholder value satisfies that field's presence requirement and is **exempt from the field's format checks** above (for example, `effective_date: "{{placeholder: effective-date, type=date}}"` does not fail the date check); the placeholder's own checks (§16.5) apply instead. In a date field the exemption applies only when the placeholder is the whole value and its effective type is `date` (§3.10); otherwise the field's date check applies and reports the Error.
 
 ### 16.7 Bilingual Validation (when translations metadata present)
 
@@ -2297,7 +2294,7 @@ Where §3.10 permits a placeholder in a value field, a placeholder value satisfi
 | `translation-language-set-mismatch` | Linked files declare the same set of languages (`language` + `translations` keys) | Error |
 | `translation-template-mismatch` | Linked templates declare the same question ids, types, choice value ids, and defaults (for `text` questions, the same presence of a default), the same placeholder ids with the same effective types and fixed currency or unit, the same set of conditions for every identifier — sections, item and paragraph anchors, attachment ids, alternatives included — with every conditional item and ordinary top-level paragraph carrying an explicit anchor (units of the preamble and `{{include:}}` paragraphs compared in order), the same presence conditions for every definition identifier, and the same `{{choose:}}` parameter names (§14.2) | Error |
 | `translation-implicit-id` | Every heading and `{{def:}}` in a translation file (a linked file whose `language` differs from `authoritative`) and in its LegalDown attachment files carries an explicit identifier | Error |
-| `translation-authoritative-absent` | Auto-generated identifiers used in linked files when `authoritative` is absent (primary cannot be determined) | Warning |
+| `translation-authoritative-absent` | Auto-generated identifiers used in linked files when `authoritative` is absent, so that there is no primary | Warning |
 
 ### 16.8 Amendment Validation (when amends metadata present)
 
@@ -2543,7 +2540,7 @@ reasonable care.
 
 # Use Restrictions {#use}
 
-{{party: beta, label=the Receiving Party}} may use the
+{{party: beta, label=The Receiving Party}} may use the
 {{term: confidential-info}} solely for evaluating a potential business
 relationship with {{party: acme, label=the Disclosing Party}}.
 
@@ -2579,7 +2576,6 @@ available or independently developed by the receiving party.
 ---
 title: Notice of Termination
 document_type: unilateral_act
-effective_date: 2026-05-01
 sides:
   - name: issuer
     label: Issuer
@@ -2604,7 +2600,7 @@ This notice is issued by {{party: acme}} on {{date: 2026-05-01}}.
 
 # Notice {#notice}
 
-{{party: acme, label=the Issuer}} hereby terminates the Services Agreement
+{{party: acme, label=The Issuer}} hereby terminates the Services Agreement
 effective on the {{term: termination-date}}.
 
 # Delivery {#delivery}
@@ -2693,7 +2689,6 @@ sides:
         representatives:
           - name: Jane Doe
             title: General Counsel
-governing_law: Delaware
 language: en
 ---
 

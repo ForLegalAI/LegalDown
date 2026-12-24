@@ -53,7 +53,7 @@ reasonable care.
 
 # Use Restrictions {#use}
 
-{{party: beta, label=the Receiving Party}} may use the
+{{party: beta, label=The Receiving Party}} may use the
 {{term: confidential-info}} solely for evaluating a potential business
 relationship with {{party: acme, label=the Disclosing Party}}.
 
