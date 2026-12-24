@@ -31,3 +31,5 @@ The fee is not refundable. {when=fixed-fee}
 The fee includes travel. { when=fixed-fee }
 
 The fee includes materials. {when: fixed-fee}
+
+The fee includes taxes. {fee when=fixed-fee}

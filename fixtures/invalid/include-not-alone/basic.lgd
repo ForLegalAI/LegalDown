@@ -26,3 +26,5 @@ The fees are as follows: {{include: basic/fees.lgd}}
 {{include: basic/terms.lgd}}
 
 > {{include: basic/terms.lgd}}
+
+{{include: basic/terms.lgd}} {#terms}

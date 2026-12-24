@@ -24,6 +24,6 @@ The Provider and the Client agree as follows.
 
 - the Provider hosts the platform
 
-{{include: include-paths/parts/services.lgd}}
+{{include: include-paths/parts/services.lgd}} <!-- agreed text -->
 
 - the Client provides access

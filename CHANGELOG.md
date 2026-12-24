@@ -20,7 +20,9 @@ will be recorded here with a migration note.
 > - a table row with more cells than the header row (`table-excess-cells`)
 > - `{when=...}` that is not a condition, because of its position, a second marker, a repeated
 >   attribute, or a typing error such as `{when = fixed}` or `{when: fixed}` (`condition-invalid`)
-> - an `{{include:}}` that is not alone in its paragraph (`include-not-alone`)
+> - an `{{include:}}` that is not alone in its paragraph, or that is followed by `{#id}`
+>   (`include-not-alone`)
+> - a reference to a list item before the first heading, which takes no anchor (`ref-broken`)
 > - a document whose first heading is not level 1 (`heading-skip`)
 > - an attachment file whose headings do not start at `##` (`heading-skip`), or whose content breaks
 >   any other rule for the body of a document
@@ -68,6 +70,9 @@ called it literal text.
 
 - **§4.4, §15.3** List items before the first heading may be conditional, but take no anchor, because they
   have no number.
+- **§12.2** An `#id` after an `{{include:}}` is no longer ignored with a Warning. It is text like any
+  other, so the directive does not stand alone.
+- **§8.6, §11.4** A comment may follow a marker or an `{{include:}}`.
 - **§15.3** An `{{include:}}` in a drafting note is reported as `include-not-alone`, as in any block quote,
   and no longer as `template-fragment-invalid`.
 
@@ -80,6 +85,7 @@ called it literal text.
 | `list-suspicious` | — | Also a list item that contains a heading |
 | `template-fragment-invalid` | Also an include in a drafting note | Not for drafting notes |
 | `condition-invalid` | Covered list items before the first heading | Does not cover them |
+| `anchor-misplaced` | Also an `#id` after an `{{include:}}` | Reported as `include-not-alone` |
 
 *Migration:* give every `{{include:}}` a paragraph of its own, with blank lines around it.
 
@@ -91,9 +97,9 @@ before the first heading.
 
 #### Files touched
 
-- `spec/legaldown-spec.md` §2.3, §4.1, §4.4, §5.7, §8.2, §12.2, §14.2, §15.3, §15.7.2, §16.2, §16.7, §16.11,
-  §16.12, §17.2, §17.4
-- `llm/legaldown-spec-llm.md`
+- `spec/legaldown-spec.md` §2.3, §4.1, §4.4, §5.7, §8.2, §8.4, §11.4, §12.2, §12.3, §14.2, §15.3, §15.7.2,
+  §16.2, §16.7, §16.11, §16.12, §17.2, §17.3, §17.4
+- `llm/legaldown-spec-llm.md`, `CONTRIBUTING.md`
 - `fixtures/invalid/{include-not-alone,heading-skip,list-suspicious,anchor-misplaced}`,
   `fixtures/valid/{include-paths,preamble-conditions}`, `fixtures/assembly/removal`,
   `fixtures/coverage.json`, `fixtures/README.md`
@@ -250,7 +256,7 @@ could also bring the marker before it to life.
 - **§15.3** A `{when=...}` that is not a condition is an Error. Before, it drew a Warning, the clause was
   present for every answer, and the marker was printed.
 - **§15.3** The same Error covers mistyped markers such as `{when = fixed}`, `{when: fixed}`, and
-  `{#fee, when=fixed}`, and a condition on a text that becomes a link reference definition when the marker is deleted.
+  `{fee when=fixed}`, and a condition on a text that becomes a link reference definition when the marker is deleted.
 - **§2.1, §15.7.2** The byte order mark and line endings: a byte order mark is ignored, assembly keeps
   existing line endings, and added lines end like the first line of the file.
 

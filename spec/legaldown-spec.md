@@ -88,7 +88,7 @@ A LegalDown document consists of two parts in order:
 
 ### 2.3 File References
 
-LegalDown documents reference external files in several places: `{{include:}}` (§12), `attachments[].file` (§3.9), `amends.file` (§3.8), `supersedes.file` (§3.2), `translations` (§14), and image paths (§8.7). Each path is resolved from the folder of the file it is written in: a path in an include fragment or an attachment file starts from the folder of that fragment or attachment, not from that of the main document. All such paths:
+LegalDown documents reference external files in several places: `{{include:}}` (§12), `attachments[].file` (§3.9), `amends.file` (§3.8), `supersedes.file` (§3.2), `translations` (§14), and image paths (§8.7). Each path is resolved from the folder of the file it is written in: a path in an include fragment or an attachment file starts from the folder of that fragment or attachment, not from that of the main document. Two paths name the same file when they lead to the same location, as `terms.lgd` and `parts/../terms.lgd` do. All such paths:
 
 - MUST be relative paths. An absolute path, or any path beginning with a URI scheme (`https://`, `file://`, etc. — a scheme makes the target absolute regardless of filesystem syntax), is a validation Error. Remote resources are therefore never fetched while processing a document
 - MUST resolve to a location within the **document root** when one is configured. The document root is a boundary directory outside which no referenced file may be read; a path that escapes it (e.g., via `../` traversal) is a validation Error
@@ -458,7 +458,7 @@ LegalDown uses Markdown heading syntax to define legal document hierarchy:
 **Rules:**
 
 - Level 1 (`#`) represents top-level provisions (articles, sections). In an attachment file, the attachment's `title` takes the place of the level 1 heading, and headings start at `##` (§12.4)
-- Only a heading that stands directly in the document opens a section. A heading inside a list item, as in `1. # Fees`, is formatted text without a number and an identifier, as in a block quote (§8.4), and usually a mistake; it draws `list-suspicious` (§8.2)
+- Only a heading that stands directly in the document opens a section, and "heading" in this specification means such a heading. One inside a list item or a block quote (§8.4) is formatted text: it neither begins nor ends a section, has no number and no identifier, and takes no marker, and no rule for headings applies to it. In a list item, as in `1. # Fees`, it is usually a mistake and draws `list-suspicious` (§8.2)
 - The first heading MUST be level 1. In an attachment file, the title takes that place, and in a combined document the rule applies after inclusion (§12.2)
 - Heading levels MUST NOT skip levels — jumping from `#` to `###` without an intervening `##` is invalid
 - The maximum heading depth is 5 (`#####`); level 6 headings (`######`) are invalid
@@ -486,7 +486,7 @@ Body content MAY appear before the first heading. Such content is the document's
 
 - The preamble is valid and unnumbered — section numbering (§13.1) begins at the first heading
 - All body-level directives are valid in the preamble, including `{{def:}}` declarations and field specs
-- Preamble paragraphs and list items have no number, so they cannot carry anchors (§5.7) and cannot be targeted by `{{ref:}}`; in a template they MAY carry a condition (§15.3)
+- The preamble is not a section, so its paragraphs and list items cannot carry anchors (§5.7) and cannot be targeted by `{{ref:}}`; in a template they MAY carry a condition (§15.3)
 - Renderers place the preamble after the title block and before the first numbered provision
 
 ---
@@ -591,7 +591,7 @@ All LegalDown identifiers share one format (§5.2) but live in separate **namesp
 
 **Rules:**
 
-- Section identifiers, item and paragraph anchors (§5.7), and attachment ids share the anchor namespace because all are link targets in rendered output; collisions are Errors (§16.2, §16.10). In a template, uniqueness in the anchor and definition namespaces applies only between declarations that can appear together (§15.4). Within the shared namespace, the directives remain type-specific: `{{ref:}}` MUST resolve only against section identifiers and item/paragraph anchors, and `{{attach:}}` only against attachment ids. A `{{ref:}}` whose target is an attachment id is a broken reference (§6.3); the validator SHOULD suggest `{{attach:}}` in its diagnostic message
+- Section identifiers, item and paragraph anchors (§5.7), and attachment ids share the anchor namespace because all are link targets in rendered output; collisions are Errors (§16.2, §16.10). In a template, uniqueness in the anchor and definition namespaces applies only between declarations that can appear together (§15.4). Within the shared namespace, the directives remain type-specific: `{{ref:}}` MUST resolve only against section identifiers and item/paragraph anchors, and `{{attach:}}` only against attachment ids. A `{{ref:}}` whose target is an attachment id is a broken reference (§13.3); the validator SHOULD suggest `{{attach:}}` in its diagnostic message
 - Definition identifiers are unique **among definitions only**. A definition identifier MAY equal a section identifier — this is common and benign (a "Services" section and a defined term "Services" both auto-generate `services`) and is not a collision
 - Placeholder ids form their own namespace; a placeholder id MAY coincide with any other identifier without relation. Repeated use of the same placeholder id denotes the same logical blank (§10.7)
 - Side names, party names, and field type names are frontmatter namespaces with their own uniqueness rules (§3.3, §3.4, §3.2); they are unrelated to body identifiers
@@ -622,7 +622,7 @@ Provider may suspend the Services if:
 - They are **never auto-generated** — automatic generation (§5.3) applies to headings only; anchors below heading level are always explicit and opt-in
 - The anchor marker is source-only and MUST NOT appear in rendered output
 - The rendered designation of an anchored item or paragraph is produced by the renderer under the active style template (§6.3, §13.2, §13.3) — the source never contains item letters or paragraph numbers
-- A `{#id}`-like marker — or a marker holding a condition, `{when=...}` (§15.3) — in any other position (mid-paragraph, after another marker, in a table cell, on a block quote, before the first heading — except a marker holding only `when=` on a preamble paragraph or list item in a template, §15.3, and the marker of a top-level or preamble paragraph holding only an `{{include:}}`, §12.2) is not an anchor and is treated as literal text; validators SHOULD emit a Warning, since it usually indicates a misplaced anchor. One that holds `when=` is an Error instead (§15.3). Neither applies inside code spans, code blocks, HTML comments, or the other contexts of §11.4, where anchor markers are not recognized at all
+- A `{#id}`-like marker — or a marker holding a condition, `{when=...}` (§15.3) — in any other position (mid-paragraph, after another marker, in a table cell, on a block quote, before the first heading — except a marker holding only `when=` on a preamble paragraph or list item in a template, §15.3) is not an anchor and is treated as literal text; validators SHOULD emit a Warning, since it usually indicates a misplaced anchor. One that holds `when=` is an Error instead (§15.3). Neither applies inside code spans, code blocks, HTML comments, or the other contexts of §11.4, where anchor markers are not recognized at all
 
 ---
 
@@ -909,7 +909,7 @@ Block quotes are used for recitals, WHEREAS clauses, preambles, and quoted text.
 
 - Each item of an ordered list keeps the number and the delimiter (`.` or `)`) written for it in source, even where CommonMark would number it differently
 - Items of an unordered list are rendered with a bullet, not with legal enumeration
-- A heading is formatted text, not a section: it has no number and no identifier, `{{ref:}}` cannot target it, and the heading rules of §4 and the heading checks of §16.2 do not apply to it
+- A heading is formatted text, not a section (§4.1)
 
 Directives inside a block quote are recognized and rendered as elsewhere (§11.4).
 
@@ -1342,7 +1342,7 @@ In those contexts, directive-like text is literal text. In the contexts of the l
 2. **Blocks.** The body is divided into blocks — headings, paragraphs, lists, block quotes, tables, code blocks, HTML blocks — as CommonMark and the GFM table extension define. Directives and markers are ordinary text in this phase: they never change which block a line belongs to.
 3. **Table cells.** A table row is divided into cells at every `|` that is not directly preceded by a backslash, even inside a directive or a code span. In each resulting cell, every `\|` is then replaced by `|` before anything else in the cell is read, so in a table `{{field: "a\|b", type=code}}` has the value `a|b`. A backslash directly before a `|` always escapes it, however many backslashes precede it: `\\|` does not end a cell.
 4. **Inline scan.** The text of each heading, paragraph, and table cell is read from left to right as CommonMark defines, with one addition: an unescaped `{{` followed by a directive name and `:` begins a directive. Among backslash escapes, code spans, HTML comments and tags, autolinks, and directives, **whichever starts first wins**, and the text it covers is not read again, so it can neither open nor close another construct. In ``{{field: a`b, type=code}} and `c` ``, the first backtick belongs to the directive and only `c` is a code span; in `` `{{ref: x}}` `` there is no directive. A backtick that opens no code span, because no matching backtick follows, is ordinary text. The destination and title of a link or image are found where CommonMark finds them, directly after the `]` that closes the link text, and directive-like text there counts as the characters it is written with. So `[rules](<https://example.com/{{ref: scope}}>)` is a link whose destination holds no directive, while `[rules](https://example.com/{{ref: scope}})` is not a link at all, because a destination without angle brackets cannot hold a space; its directive is recognized.
-5. **Markers.** An anchor or condition marker (§5.2, §5.7, §15.3) is recognized at the end of its heading, list item, or paragraph, in text that phase 4 left as ordinary text.
+5. **Markers.** An anchor or condition marker (§5.2, §5.7, §15.3) is recognized at the end of its heading, list item, or paragraph, in text that phase 4 left as ordinary text. Comments after it are ignored, as in `The fee is fixed. {#fee} <!-- agreed -->`.
 6. **Remaining inline constructs** — emphasis and character references — are resolved as CommonMark defines. For the emphasis rules, a directive counts as the characters it is written with, so it begins with the punctuation character `{` and ends with `}`.
 
 A character reference never forms part of a directive or marker: `&#123;&#123;` is literal text.
@@ -1386,13 +1386,11 @@ Include targets use the same file model as LegalDown attachment files (§12.4): 
 - The include target MUST be a LegalDown file (`.lgd`, `.legaldown`, or `.legal.md`); non-LegalDown files cannot be included
 - The included fragment MUST NOT contain YAML frontmatter — the main document's frontmatter applies
 - The included fragment MUST NOT contain a level 1 heading (`#`) — the author writes the surrounding heading in the including document, as in the §12.1 example
-- An `{{include:}}` MUST be the only content of a top-level or preamble paragraph, apart from a marker (below). In a sentence, heading, list item, table, or block quote, or together with a second `{{include:}}` in one paragraph, it is an Error (`include-not-alone`, §16.11) and is not expanded; a renderer shows the marker of §17.5 in its place. Two includes that follow each other are separated by a blank line
-- Include paths are relative to the file that contains the directive (§2.3)
-- Every file is read on its own, as a complete Markdown text. The content of the fragment then takes the place of the paragraph, and the result is the **combined document**. A list, a code block, or any other construct therefore never continues from one file into the next: a list at the end of a fragment and a list after the `{{include:}}` are two lists
+- An `{{include:}}` MUST be the only content of a top-level or preamble paragraph, apart from a marker (below) and comments (§8.6). In a sentence, heading, list item, table, or block quote, or together with a second `{{include:}}` in one paragraph, it is an Error (`include-not-alone`, §16.11) and is not expanded; a renderer shows the marker of §17.5 in its place. Two includes that follow each other are separated by a blank line
+- Every file is read on its own, as a complete Markdown text. The content of the fragment then takes the place of the paragraph, and the result is the **combined document**, on which sections, anchors, and numbering are based. A list, a code block, or any other construct therefore never continues from one file into the next: a list at the end of a fragment and a list after the `{{include:}}` are two lists
 - Heading levels are **not** re-based. The combined document MUST satisfy the heading hierarchy rules (§4.1) — a fragment whose headings would skip a level at its insertion point is invalid, and so is one with headings in the preamble. Text after an `{{include:}}` belongs to the last section that the fragment opened
 - A fragment MAY itself contain `{{include:}}` directives; circular includes MUST be detected across the entire include chain and rejected with an error — except in a template, where `{{include:}}` appears only in the template's own body (§15.3)
-- In a template, the paragraph of an `{{include:}}` MAY carry a condition that includes or omits the whole fragment (§15.3); a template's fragments are further restricted by §15.3 (included once, no nested includes, conditions, or drafting notes, explicit heading identifiers)
-- A top-level or preamble paragraph consisting only of an `{{include:}}` directive MUST NOT carry an anchor (`#id`), in any document: the paragraph is replaced by its fragment, so it is not a reference target. Its marker is still recognized — in a template, a `when=` in it makes the include conditional (§15.3) — but an `#id` in it is ignored, never enters the anchor namespace, and draws `anchor-misplaced` (§16.2)
+- The paragraph of an `{{include:}}` is replaced by its fragment, so it takes no anchor: a marker holding `#id` there is literal text, and the `{{include:}}` does not stand alone. In a template, the paragraph MAY carry a condition that includes or omits the whole fragment (§15.3); a template's fragments are further restricted by §15.3 (included once, no nested includes, conditions, or drafting notes, explicit heading identifiers)
 - A `{{def:}}` inside an included fragment registers a document-wide term, exactly as in attachment files (§7.2, §12.4)
 - Section identifiers in included fragments MUST be unique across the entire combined document, except between alternatives in a template (§15.4)
 - Validation of the combined document (including all inclusions) is REQUIRED (§16.11)
@@ -1401,7 +1399,7 @@ Include targets use the same file model as LegalDown attachment files (§12.4): 
 
 | Aspect | `{{include:}}` | Attachments |
 |---|---|---|
-| Purpose | Inline content insertion at directive position | Structurally distinct appendix to the document |
+| Purpose | Content that takes the place of the directive's paragraph | Structurally distinct appendix to the document |
 | Position in output | Where the directive appears in body | After main body, in declared order |
 | Heading | Author writes it in body | Renderer generates from frontmatter `title` |
 | Metadata | None | `id`, `title`, `file` in frontmatter |
@@ -1497,10 +1495,10 @@ This section does not apply to lists inside block quotes, which are reproduced a
 
 **Paragraph numbering.** A style template MAY number the top-level paragraphs within each section, either as 5.1, 5.2, … or as (1), (2), …. Paragraph numbering is off by default. Together with item and paragraph anchors (§5.7), it lets `{{ref:}}` target untitled numbered provisions ("čl. 5 odst. 2" style) without fake headings.
 
-**Section-qualified numbers.** Numbers of the form 5.1, 5.2, … consist of the section number, a period, and a count. A style template MAY use this form for top-level paragraphs or for first-level list items, but not for both. The count runs through the whole section, so a second list continues the numbers of the first; the list levels below start with (a). Two rules keep these numbers unique:
+**Section-qualified numbers.** Numbers of the form 5.1, 5.2, … consist of the section number, a period, and a count. A style template MAY use this form for top-level paragraphs or for first-level list items, but not for both. The count runs through the whole section, so a second list continues the numbers of the first; the list levels below start with (a). Two rules keep these numbers unique, the first under every scheme:
 
 - In a section that has subsections, the numbers 5.1, 5.2, … belong to the subsections. There, paragraphs are numbered (1), (2), … instead, and first-level list items take the default enumeration above
-- Where there is no section number, because the scheme is None or the text stands in an attachment without headings (§13.8), the count stands alone: 1, 2, …
+- Where there is no section number, because the scheme is None or the text stands in the preamble or in an attachment without headings (§13.8), the count stands alone: 1, 2, …
 
 ### 13.3 Reference Resolution
 
@@ -1655,7 +1653,7 @@ Attachments are rendered after the main document body, in the order declared in 
 - A separator (e.g., horizontal rule, page break) SHOULD be inserted before each attachment
 - **Numbering restarts in every attachment.** The `title` is not numbered. The `##` headings of an attachment are numbered as the level 1 headings of the main body are (1, 2, 3, …), its `###` headings as level 2 headings (1.1, 1.2, …), and so on. The main body and other attachments have no effect on these numbers
 - Text before the first heading of an attachment has no section number, so the designation of an item or paragraph there is its path or number alone, such as "(a)". For §13.2, the attachment counts there as a section, and its `##` headings as the subsections, once its includes are spliced in
-- **A non-LegalDown attachment is part of the document, so its absence MUST NOT go unnoticed.** In its declared position, the renderer inserts the file's content, if it can, or a **slip sheet**: a page that shows, below the title, the last component of the `file` path, and no generated words, which could be in the wrong language. A style template MAY turn slip sheets off; the renderer MUST then emit a Warning that names each attachment left out of the output
+- **A non-LegalDown attachment is part of the document, so its absence MUST NOT go unnoticed.** In its declared position, the renderer inserts the file's content, if it can, or a **slip sheet**: a page or block that shows, below the title, the last component of the `file` path, and no generated words, which could be in the wrong language. A style template MAY turn slip sheets off; the renderer MUST then emit a Warning that names each attachment left out of the output
 - Below Full, the content of a LegalDown attachment is not read. The renderer inserts the slip sheet in its place, which no style template can turn off, and emits the Warning of §17.5 for each such attachment
 
 ---
@@ -1835,10 +1833,10 @@ attribute ::= "#" identifier | "when=" condition
 condition ::= [ "!" ] identifier [ ":" identifier ]
 ```
 
-- Each attribute appears at most once in a marker; writing `#id` first is RECOMMENDED. A marker that repeats an attribute, or that carries `#id` on a preamble paragraph or list item (other than a paragraph holding only an `{{include:}}`, where the `#id` is ignored, §12.2), is not a marker: it is literal text and draws `anchor-misplaced` (§16.2), or `condition-invalid` instead when it holds `when=`
+- Each attribute appears at most once in a marker; writing `#id` first is RECOMMENDED. A marker that repeats an attribute, or that carries `#id` where no anchor is allowed (in the preamble, §4.4, or after an `{{include:}}`, §12.2), is not a marker: it is literal text and draws `anchor-misplaced` (§16.2), or `condition-invalid` instead when it holds `when=`
 - A unit has at most one marker. A marker is likewise literal text, with the same diagnostics, when only spaces, tabs, or a line break separate it from marker syntax before it, or when it has no text before it in its heading, paragraph, or list item. In `The fee is fixed. {#fee} {when=fixed}`, neither part is a marker; write `{#fee when=fixed}`
 - A condition that does not take effect is an Error (`condition-invalid`, §16.12), not a Warning: the text would be present for every answer, with `{when=...}` printed in it. This covers marker syntax holding `when=` that is not a marker under the rules above, that stands outside the positions listed below, or that belongs to a list item beginning on the same line as the item around it (`- - text`). It also covers a condition on a paragraph or list item that would begin with a link reference definition (§8.7) once its `when=` is deleted (§15.7.2 step 3), as `[Note]: TBC {when=draft}` would; write `\[`
-- For that rule, text from an unescaped `{` to the next `}` in the same block, or to the end of the block where none follows, holds `when=` if, after any spaces, it begins with `#` or with `when` in any letter case, and contains `when` followed, after any spaces, by `=` or `:`. A mistyped marker is therefore reported: `{when = fixed}`, `{ when=fixed }`, `{when: fixed}`, `{#fee, when=fixed}`. Directives (`{{...}}`), a brace escaped as `\{`, and the contexts of §11.4 are excluded
+- For that rule, text from an unescaped `{` to the next `}` in the same block, or to the end of the block where none follows, holds `when=` if it contains the word `when`, in any letter case, followed by `=` or `:`, with or without spaces between them. A mistyped marker is therefore reported: `{when = fixed}`, `{When=fixed}`, `{when: fixed}`, `{#fee, when=fixed}`, `{fee when=fixed}`. Directives (`{{...}}`), a brace escaped as `\{`, and the contexts of §11.4 are excluded
 - `{#id}` alone is the anchor marker of §5.2 and §5.7, unchanged
 - A marker holding only `when=` makes the unit conditional without creating an anchor; on a heading, the section identifier is then auto-generated as usual (§5.3)
 - A condition contains no whitespace, quoting, or words, so it reads identically in every document language
@@ -1859,13 +1857,12 @@ The identifier MUST be a declared decision question (§15.2). The `:v` form MUST
 | Unit | Marker position | Included or removed together |
 |---|---|---|
 | Section | After the heading text (§5.2) | The heading and the whole section — all content and subsections up to the next heading of the same or a higher level in the same file, or the end of that file (see Presence below) |
-| List item | End of the item's first paragraph (§5.7) | The item, including its nested blocks. In the preamble, the marker MUST NOT carry `#id` (§4.4) |
-| Top-level paragraph | End of the paragraph (§5.7) | The paragraph |
-| Preamble paragraph | End of the paragraph | The paragraph. The marker MUST NOT carry `#id` (§4.4) |
-| Include | End of a paragraph consisting of a single `{{include:}}` directive | The whole included fragment (§12). The marker MUST NOT carry `#id`: an include paragraph is replaced by its fragment, so it is not an anchor target; an `#id` there is ignored and draws `anchor-misplaced` (§12.2) |
+| List item | End of the item's first paragraph (§5.7) | The item, including its nested blocks |
+| Paragraph | End of a top-level paragraph (§5.7) or a preamble paragraph | The paragraph |
+| Include | End of the paragraph of an `{{include:}}` (§12.2) | The whole included fragment |
 | Attachment | A `when` field on the entry in `attachments` (§3.9), holding a condition as a YAML string — quoted when it begins with `!`, which YAML otherwise reads as a tag: `when: "!schedule"` | The attachment |
 
-A marker holding `when=` in any other position is not a condition; it is literal text and an Error (`condition-invalid`, §16.12).
+In the preamble (§4.4) and on an `{{include:}}`, the marker holds only `when=`, without `#id`. A marker holding `when=` in any other position is not a condition; it is literal text and an Error (`condition-invalid`, §16.12).
 
 **Presence.** The **presence condition** of a unit is the set of conditions that must all be true for it to appear in an assembled document: its own condition, if any, together with the conditions of every unit enclosing it **in the file where it is written** — its ancestor sections and the list items it is nested in — and, for content of an include fragment, the presence condition of the paragraph holding its `{{include:}}` directive, or, for content of an attachment file, the attachment's condition. For this purpose a section extends to the next heading of the same or a higher level in its own file, or to the end of that file, and an `{{include:}}` paragraph counts as one paragraph of the including file, whatever its fragment contains. A unit with an empty presence condition is always present. Directives and definitions are present when the unit containing them is present.
 
@@ -2120,7 +2117,7 @@ Validators MUST categorize issues at three levels:
 | `heading-skip` | The first heading is level 1, and heading levels do not skip; in an attachment file, the title counts as level 1 (§12.4; Full) | Error |
 | `heading-depth` | Heading depth does not exceed level 5 | Error |
 | `anchor-duplicate` | Explicit anchors (section identifiers, item and paragraph anchors) are unique within the anchor namespace (alternatives in a template excepted, §15.4) | Error |
-| `anchor-misplaced` | `{#id}`-like marker outside an anchor position, after another marker, or without text before it (one that holds `when=` is `condition-invalid`, §16.12), or an `#id` in the marker of a top-level or preamble paragraph holding only an `{{include:}}` (ignored, §12.2) (likely misplaced anchor, §5.7; not raised in the contexts of §11.4 where markers are not recognized) | Warning |
+| `anchor-misplaced` | `{#id}`-like marker outside an anchor position, after another marker, or without text before it (one that holds `when=` is `condition-invalid`, §16.12) (likely misplaced anchor, §5.7; not raised in the contexts of §11.4 where markers are not recognized) | Warning |
 | `anchor-autogen-collision` | Auto-generated section identifiers would collide (implementations append numeric suffixes) | Warning |
 | `anchor-lossy-slug` | Auto-generated identifier lost non-transliterable letters or digits (§5.3 — explicit identifier recommended) | Warning |
 | `anchor-format` | Section identifiers follow naming rules | Error |
@@ -2366,6 +2363,7 @@ Everything in Core, plus rendering (Section 13) of a single document. A Renderin
 
 - Section numbering generation (§13.1), configurable per render job
 - Resolution and rendering of all §11.1 directives except `{{include:}}` (Full, §17.4) per §6.3, §7.3, §13.3–§13.5, and §15.8 (for `{{choose:}}`), including all bracketed failure markers (`[BROKEN REF: ...]`, `[UNDEFINED: ...]`, etc.); a Rendering implementation encountering `{{include:}}` follows §17.5
+- The checks `ref-not-enumerated` and `ref-ambiguous` (§16.3), under the active style template
 - Party and side display rules (§3.6)
 - At least one of the RECOMMENDED output formats in §13.6 (PDF, DOCX, or HTML)
 - Comment stripping (§8.6)

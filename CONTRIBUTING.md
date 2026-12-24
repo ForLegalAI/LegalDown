@@ -46,8 +46,8 @@ argument:
   (§17). Roughly: a check needing only the document file is **Core**; one needing the active style
   template or rendered output is **Rendering**; one needing another file is **Full**; one needing
   an answers set belongs to the **Assembly** capability (§17.6). Where a rule sits in a §16 table
-  whose level differs, §17.2 carves it out by name — as it does for the style-template-dependent §16.3
-  row and the `supersedes.file` existence row.
+  whose level differs, §17.2 carves it out by name — as it does for the two §16.3 rows that
+  depend on the style template and the `supersedes.file` existence row.
 
 ---
 
