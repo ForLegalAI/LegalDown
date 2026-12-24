@@ -140,7 +140,7 @@ When `attachments` is present in frontmatter, the document has attached files (s
 **Rules:**
 - Heading levels must not skip (no `#` → `###` without `##`)
 - Maximum depth is 5 (`#####`); `######` is an Error. Setext headings (`===`/`---` underlines) are valid and map to levels 1–2; ATX `#` style recommended
-- Heading text must be plain text only — no numbering, no directives (including `{{choose:}}`), no Markdown formatting; only a trailing `{#id}` / `{#id when=...}` marker may follow it
+- Heading text must be plain text only — no numbering, no directives (including `{{choose:}}`), no Markdown formatting; only a trailing `{#id}` / `{#id when=...}` marker and comments may follow it; escapes and character references are allowed
 - All section numbering is generated at render time — never write numbers in headings
 - The first heading must be level 1 (Error). A heading inside a list item (`1. # Fees`) opens no section (Warning)
 - Content before the first heading is a valid, unnumbered **preamble** — all directives allowed there (including `{{def:}}`), but no anchors and not referenceable; in a template, a preamble paragraph or list item may end with a `{when=...}` condition (no `#id`)
@@ -160,7 +160,7 @@ Explicit identifier syntax appended to headings:
 - Auto-generated if omitted, via a **fully deterministic** algorithm (identical output across implementations): Unicode NFKD + strip combining marks (`é`→`e`, `ř`→`r`) → apply the fixed transliteration table (`ß`→`ss`, `æ`→`ae`, `œ`→`oe`, `ø`→`o`, `đ`/`ð`→`d`, `þ`→`th`, `ł`→`l`, `ħ`→`h`, `ı`→`i` — exhaustive, no other mappings) → remove remaining non-ASCII (Cyrillic/Greek/CJK are removed, **not** romanized) → lowercase → spaces/tabs/underscores to hyphens → remove other characters → collapse hyphen runs → trim hyphens → truncate to 64 chars → trim trailing hyphen → use `section` if empty → prefix `section-` if not starting with a lowercase letter (prefix exempt from the 64-char cap — no re-truncation)
 - If the removal step dropped letters or digits (non-transliterable script), validators warn and recommend an explicit identifier; removed punctuation and symbols (em dashes, curly apostrophes) do not warn. The same applies to auto-derived definition ids
 - Duplicate-collision suffixes (`-2`, `-3`) are appended after the algorithm, in document order, exempt from the 64-char cap; the lowest suffix whose result is not taken by an explicit anchor anywhere or an earlier heading (`Fees`, `Fees`, `Fees 2` → `fees`, `fees-2`, `fees-2-2`); in a template, headings whose conditions can never both hold never collide
-- The trailing marker (`{#id}`, `{when=...}`) is not part of the heading text the algorithm reads
+- The trailing marker (`{#id}`, `{when=...}`) and comments are not part of the heading text the algorithm reads; the rest is read as written in the source (`&amp;` gives `amp`)
 
 **Identifier scope:**
 - Each section identifier must be unique within the document (template alternatives excepted)
@@ -453,7 +453,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - `{{ref:}}` to a paragraph anchor when the style template does not number paragraphs (the default)
 - Duplicate `{{def:}}` identifiers (within the definitions namespace)
 - Invalid `document_type`, side names, party names, or party `type` values
-- Too few sides or parties for the selected `document_type` (checked only when `sides` is present)
+- Too few sides for the selected `document_type` (checked only when `sides` is present)
 - Missing `issuer` side for `unilateral_act` or `collective_act` (checked only when `sides` is present)
 - Heading or `{{def:}}` without an explicit identifier in a translation file (non-authoritative linked file)
 - Invalid `{{date:}}`, `{{money:}}`, or `{{duration:}}` values, or an invalid `unit` on a `type=duration` placeholder
@@ -517,7 +517,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Defined term wrapped in emphasis markers (`**`, `__`) in source
 - Single-quoted term ambiguous with an apostrophe (U+2019)
 - Declared definitions never referenced
-- Linked translations: an item or paragraph anchor whose number differs between languages
+- Linked translations: an item or paragraph anchor that stands in a different place, such as item (a) in one language and item (b) in the other
 - Missing `currency` on `{{money:}}`
 - Undeclared `{{field:}}` type when `field_types` frontmatter is present
 - Attachment declared but never referenced via `{{attach:}}`

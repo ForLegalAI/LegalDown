@@ -1,5 +1,5 @@
 {
-  "total_rules": 126,
+  "total_rules": 125,
   "covered": [
     "amend-def-override",
     "amend-term-undefined",
@@ -79,7 +79,6 @@
     "money-missing-currency",
     "money-unknown-currency",
     "note-invalid",
-    "parties-minimum",
     "party-name-duplicate",
     "party-name-malformed",
     "party-type-invalid",
@@ -121,7 +120,7 @@
     "translation-hierarchy-mismatch",
     "translation-implicit-id",
     "translation-language-set-mismatch",
-    "translation-number-mismatch",
+    "translation-position-mismatch",
     "translation-template-mismatch",
     "value-curly-quote"
   ],

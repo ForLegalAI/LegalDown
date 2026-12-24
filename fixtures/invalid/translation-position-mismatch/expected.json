@@ -2,7 +2,7 @@
   "entry": "doc-en.lgd",
   "diagnostics": [
     {
-      "rule": "translation-number-mismatch",
+      "rule": "translation-position-mismatch",
       "level": "warning"
     }
   ],

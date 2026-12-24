@@ -1,0 +1,12 @@
+{
+  "diagnostics": [
+    {
+      "rule": "metadata-field-missing",
+      "level": "error"
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "16.6",
+  "note": "A unilateral act needs a party, and the only side has none. The side itself counts for sides-minimum and issuer-side-required."
+}

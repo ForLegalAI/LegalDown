@@ -27,6 +27,8 @@ will be recorded here with a migration note.
 > - Markdown formatting, or any directive, in a heading (`heading-not-plain`)
 > - a side without `parties`, a party without `legal_name`, or another required field that is missing
 >   (`metadata-field-missing`), and a missing image file (`image-file-missing`)
+> - a badly formed item anchor, definition id, or attachment id (`anchor-format`)
+> - Markdown formatting or a directive in a `label` (`note-invalid`)
 > - an attachment file whose headings do not start at `##` (`heading-skip`), or whose content breaks
 >   any other rule for the body of a document
 > - linked translations whose attachment ids or attachment files do not match
@@ -35,11 +37,11 @@ will be recorded here with a migration note.
 > - a blank or choice after an unfinished construct, in a table row without outer `|`, or alone on the
 >   first line of a paragraph with an empty phrase (`insertion-boundary`)
 >
-> *Migration:* put comments on lines of their own or after the text they concern. Move a note above
-> the list it concerns, and leave a blank line after every note. Write links inline, as
-> `[text](url)`, or escape the bracket where the line is text. Escape a `|` that belongs to the text
-> of a cell. Write headings as plain text. Write one marker, `{#fee when=fixed}`, instead of `{#fee} {when=fixed}`; the second form no
-> longer makes the clause conditional. Give an optional paragraph a condition, not an empty phrase.
+> *Migration:* put comments on lines of their own or after the text they concern. Move a note above the list
+> it concerns, and leave a blank line after every note. Write links inline, as `[text](url)`, or escape the
+> bracket where the line is text. Escape a `|` that belongs to the text of a cell. Write headings as plain
+> text. Write one marker, `{#fee when=fixed}`, instead of `{#fee} {when=fixed}`; the second form no longer
+> makes the clause conditional. Give an optional paragraph a condition, not an empty phrase.
 >
 > Rendered output changes for lists and headings inside block quotes: they are reproduced as written.
 > *Migration:* move a list that should be enumerated out of the block quote. Numbering restarts in every
@@ -63,18 +65,24 @@ attached files, and it was open which one applied to two equal anchors in one at
 #### Added
 
 - **§4.2, §11.4** Text of a heading: what "plain text" allows. A directive in a heading has no effect.
-- **§14.2** An item or paragraph should have the same number in every language version.
+- **§5.2** A mistyped marker such as `{#Late Fees}` is still a marker: an Error, and not printed.
+- **§14.2** An item or paragraph with an anchor should stand in the same place in every language version.
 
 #### Changed
 
 - **§5.3** An automatic identifier is made from the heading as written in the source, so `&amp;` counts as
-  the letters `amp`.
+  the letters `amp`, and a line break as a space.
+- **§8.7** A renderer that cannot load an image says so with a Warning.
 - **§16.6** Only one rule reports a missing value; rules about its format do not apply to it.
 
 #### Removed
 
 - `include-heading-skip`, `include-anchor-duplicate`, and `attachment-anchor-duplicate`. Their checks are
-  now part of `heading-skip` and `anchor-duplicate`. The ids are retired and not used again (§16.1).
+  now part of `heading-skip` and `anchor-duplicate`.
+- `parties-minimum`. With enough sides, there are too few parties only where a side has none, which
+  `metadata-field-missing` reports.
+
+The four ids are retired and not used again (§16.1).
 
 #### Validation changes
 
@@ -83,29 +91,35 @@ attached files, and it was open which one applied to two equal anchors in one at
 | `heading-not-plain` | — | New Error |
 | `metadata-field-missing` | — | New Error |
 | `image-file-missing` | Check without an id | New Error (Full) |
-| `translation-number-mismatch` | — | New Warning (Full) |
+| `translation-position-mismatch` | — | New Warning (Full) |
 | `anchor-format` | Section identifiers | Also item and paragraph anchors, definition identifiers, attachment ids |
 | `heading-skip` | Included headings had their own rule | Covers the document after inclusion |
 | `anchor-duplicate` | Fragments and attachments had their own rules | Covers all files of the document |
 | `choose-invalid` | Also in a heading | `heading-not-plain` |
+| `note-invalid` | `note` only | Also `label` |
+| `brace-stray` | Body text | Also headings |
 
-*Migration:* a tool configuration that names a removed rule names `heading-skip` or `anchor-duplicate`
-instead.
+*Migration:* a tool configuration that names a removed rule names `heading-skip`, `anchor-duplicate`,
+or `metadata-field-missing` instead.
 
 #### For implementers
 
 The released validator (0.6.0) already applies `anchor-format` to all these identifiers, and reports a
 directive in a heading as `ldv-heading-directive`, which `heading-not-plain` replaces. It accepts formatting
-in headings, a party without `legal_name`, and a side without `parties`. For an attachment without `id` or
-`file` it reports `anchor-format` and `attachment-file-missing`; these become `metadata-field-missing`.
+in headings, a party without `legal_name`, `{#Late Fees}`, and formatting in a `label`. It reports a side
+without `parties` only as `parties-minimum`, when there are too few parties in all. For a party without
+`type` it reports `party-type-invalid`, and for an attachment without `id` or `file` it reports
+`anchor-format` and `attachment-file-missing`; these become `metadata-field-missing`.
+
+The released renderer (0.9.0) resolves directives in headings and must stop doing so.
 
 #### Files touched
 
-- `spec/legaldown-spec.md` §4.2, §5.3, §8.7, §11.4, §12.2, §12.4, §14.2, §14.3, §15.3, §15.5, §16.2, §16.6,
-  §16.7, §16.10, §16.11, §16.12, §17.2, §17.4
+- `spec/legaldown-spec.md` §2.1, §3.2, §4.2, §5.2, §5.3, §8.7, §11.4, §12.2, §12.4, §14.2, §14.3, §15.3,
+  §15.5, §16.2, §16.6, §16.7, §16.10, §16.11, §16.12, §17.2, §17.4
 - `llm/legaldown-spec-llm.md`, `CONTRIBUTING.md`
-- `fixtures/invalid/{heading-not-plain,metadata-field-missing,image-file-missing}`,
-  `fixtures/invalid/{translation-number-mismatch,anchor-format,anchor-duplicate,heading-skip}`,
+- `fixtures/invalid/{heading-not-plain,metadata-field-missing,image-file-missing,note-invalid}`,
+  `fixtures/invalid/{translation-position-mismatch,anchor-format,anchor-duplicate,heading-skip}`,
   `fixtures/coverage.json`, `fixtures/README.md`
 
 ### Files a tool did not read
@@ -128,7 +142,8 @@ attachments.
 - **§13.8, §17.5** An unread LegalDown attachment is shown by its title and the marker, not by a slip
   sheet, which made an incomplete document look complete.
 - **§15.9** The final check covers include fragments and LegalDown attachment files. A document of which a
-  tool did not read every such file cannot pass it, and a renderer refuses it.
+  tool did not read every such file cannot pass it: `check-not-performed` is an Error there, and a renderer
+  refuses it.
 - **§16.1** A Warning must be reported by default; a user may turn it off. Before, the general rule said
   SHOULD and many rules said MUST. The single rules that said SHOULD now say MUST too.
 
@@ -136,7 +151,7 @@ attachments.
 
 | Rule | Before | After |
 |---|---|---|
-| `check-not-performed` | Required by §17.5, without an id | New Warning, once per document; Info where only the existence of files was not checked |
+| `check-not-performed` | Required by §17.5, without an id | New Warning, once per document; Info where only the existence of files was not checked; Error under the final option |
 | `content-not-rendered` | Required by §13.8 and §17.5, without an id | New Warning |
 | `ref-broken`, `term-undefined`, `heading-skip`, `def-unreferenced`, and others | Reported from the main file alone | Not reported where an unread file could change the result |
 | `placeholder-unfilled`, `template-construct-present` | Attachments not mentioned | Also in include fragments and LegalDown attachment files |
@@ -157,7 +172,8 @@ and must add the marker. With `--final` it renders such a document, which it mus
   §16.12, §17.2, §17.3, §17.4, §17.5
 - `llm/legaldown-spec-llm.md`
 - `fixtures/valid/{unread-files,attachment-content,include-paths}`,
-  `fixtures/invalid/{check-not-performed,placeholder-unfilled,attachment-unreferenced}`, `fixtures/coverage.json`, `fixtures/README.md`
+  `fixtures/invalid/{check-not-performed,placeholder-unfilled,attachment-unreferenced}`,
+  `fixtures/coverage.json`, `fixtures/README.md`
 
 ### Included files and headings
 
@@ -201,9 +217,9 @@ called it literal text.
 
 #### For implementers
 
-The released renderer (0.9.0) does not expand includes. The released validator (0.6.0) reads them, each
-file on its own, and already reports a first heading below level 1; it needs `include-not-alone`, the new case of `list-suspicious`, and conditions on list items
-before the first heading.
+The released renderer (0.9.0) does not expand includes. The released validator (0.6.0) reads them, each file
+on its own, and already reports a first heading below level 1; it needs `include-not-alone`, the new case of
+`list-suspicious`, and conditions on list items before the first heading.
 
 #### Files touched
 
@@ -366,8 +382,9 @@ could also bring the marker before it to life.
   literal text.
 - **§15.3** A `{when=...}` that is not a condition is an Error. Before, it drew a Warning, the clause was
   present for every answer, and the marker was printed.
-- **§15.3** The same Error covers mistyped markers such as `{when = fixed}`, `{when: fixed}`, and
-  `{fee when=fixed}`, and a condition on a text that becomes a link reference definition when the marker is deleted.
+- **§15.3** The same Error covers mistyped markers such as `{when = fixed}`, `{when: fixed}`, and `{fee
+  when=fixed}`, and a condition on a text that becomes a link reference definition when the marker is
+  deleted.
 - **§2.1, §15.7.2** The byte order mark and line endings: a byte order mark is ignored, assembly keeps
   existing line endings, and added lines end like the first line of the file.
 

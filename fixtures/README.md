@@ -117,7 +117,7 @@ The ten `assembly/` cases:
 
 ## Coverage
 
-**123 of the 126 rules in §16 have fixtures.** The remaining three are recorded in
+**122 of the 125 rules in §16 have fixtures.** The remaining three are recorded in
 [`coverage.json`](coverage.json) with a reason, so the corpus never implies coverage it does not
 have:
 
