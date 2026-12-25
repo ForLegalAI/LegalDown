@@ -8,21 +8,21 @@
     {
       "rule": "metadata-form-invalid",
       "level": "error",
-      "line": 4
+      "line": 3
+    },
+    {
+      "rule": "metadata-form-invalid",
+      "level": "error",
+      "line": 6
     },
     {
       "rule": "metadata-form-invalid",
       "level": "error",
       "line": 7
-    },
-    {
-      "rule": "metadata-form-invalid",
-      "level": "error",
-      "line": 8
     }
   ],
   "exhaustive": true,
   "requires_level": "core",
-  "spec": "3.1",
-  "note": "A list for a text, a map for a list, and a text for a list and for a map. The missing title, sides, and party that follow from these errors are not reported."
+  "spec": "16.6",
+  "note": "A list for a text, a map for a list, and a text for a list and for a map. The missing title and party that follow from these errors are not reported."
 }

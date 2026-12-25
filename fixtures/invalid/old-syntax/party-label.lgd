@@ -1,0 +1,9 @@
+---
+title: Service Agreement
+parties:
+  - id: acme
+    label: Acme
+    legal_name: Acme Corporation
+---
+
+# Scope {#scope}

@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "rule": "party-unknown",
+      "level": "error",
+      "line": 7
+    },
+    {
+      "rule": "party-unknown",
+      "level": "error",
+      "line": 7
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "16.5",
+  "note": "The value is not an identifier, and the frontmatter lists no parties."
+}

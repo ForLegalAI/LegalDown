@@ -114,6 +114,8 @@ When you **add or change a validation rule**:
   id in §16 is accounted for
 - Run `python tools/reader.py`, which reads the fixtures and examples and compares what it finds with what
   they expect. It knows only the rules listed at its top (needs `pip install markdown-it-py pyyaml`)
+- When a change makes existing documents invalid and a script can convert them, extend `tools/migrate.py` and its
+  tests (`python tools/test_migrate.py`)
 
 When you **change how assembly works** (§15.7), add or update a case in `fixtures/assembly/` — a
 template, an answers set, and the exact output a conforming assembler must produce. Assembly is

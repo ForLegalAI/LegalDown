@@ -3,7 +3,7 @@
     {
       "rule": "definition-used-before-declaration",
       "level": "info",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": true,

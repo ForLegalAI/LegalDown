@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "party-id-duplicate",
+      "level": "error",
+      "line": 6
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "16.6",
+  "note": "Two parties with one identifier. The Error is reported at the later one."
+}

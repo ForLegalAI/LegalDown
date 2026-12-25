@@ -3,7 +3,7 @@
     {
       "rule": "def-single-quote-ambiguous",
       "level": "warning",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": true,

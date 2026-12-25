@@ -1,15 +1,16 @@
 ---
-title: Fixture
+title: Service Agreement
 document_type: contract
 sides:
   - name: providers
+    label: Provider
     parties:
       - name: acme
+        label: Acme
         type: legal_entity
         legal_name: Acme Corporation
-      - name: beta
-        type: legal_entity
-        legal_name: Beta Industries Inc.
 ---
 
-# Scope {#scope}
+# Services {#services}
+
+{{party: acme}} performs the services.

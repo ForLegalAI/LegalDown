@@ -1,6 +1,5 @@
 ---
 title: Fixture
-document_type: contract
 questions:
   client-short-name:
     type: text
@@ -8,19 +7,15 @@ questions:
   by-courier:
     type: boolean
     prompt: Is delivery by courier permitted?
-sides:
-  - name: providers
-    label: Provider
-    parties:
-      - name: acme
-        type: legal_entity
-        legal_name: Acme Corporation
-  - name: clients
-    label: Client
-    parties:
-      - name: beta
-        type: legal_entity
-        legal_name: Beta Industries Inc.
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
 ---
 
 # Notices {#notices}

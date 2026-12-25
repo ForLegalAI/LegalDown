@@ -3,7 +3,7 @@
     {
       "rule": "path-not-relative",
       "level": "error",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": false,

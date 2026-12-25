@@ -1,0 +1,11 @@
+---
+title: Fixture
+parties:
+  - id: acme
+    side: Clients
+    legal_name: Acme Corporation
+---
+
+# Scope {#scope}
+
+The {{side: clients}} pay the fee.

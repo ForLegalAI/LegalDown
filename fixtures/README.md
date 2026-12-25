@@ -74,7 +74,7 @@ that pinned message strings would fail conformant validators. Only rule id, seve
 are normative.
 
 **`exhaustive` defaults to `false`** because a document that violates one rule frequently trips
-adjacent advisory checks — an unreferenced definition, an absent `sides` block. Cases that are
+adjacent advisory checks — an unreferenced definition, a paragraph without a heading. Cases that are
 genuinely isolated set it to `true`.
 
 ## Running the corpus

@@ -3,7 +3,7 @@
     {
       "rule": "template-fragment-invalid",
       "level": "error",
-      "line": 29
+      "line": 24
     }
   ],
   "exhaustive": false,

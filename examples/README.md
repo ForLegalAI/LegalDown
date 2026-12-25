@@ -16,19 +16,19 @@ Two tiers:
 
 ## simple/
 
-| Example | Document type | Shows |
-|---|---|---|
-| [`nda/mutual-nda.lgd`](simple/nda/mutual-nda.lgd) | `contract` | Two sides, definitions (sectioned and inline), `{{term:}}`, `{{party:}}`, `{{date:}}`, attachments (LegalDown + PDF), `{{attach:}}` |
-| [`notice/termination-notice.lgd`](simple/notice/termination-notice.lgd) | `unilateral_act` | `issuer` and `addressee` sides, a definition whose body is a `{{date:}}`, `{{party:}}` with `label` |
-| [`policy/remote-work-policy.lgd`](simple/policy/remote-work-policy.lgd) | `collective_act` | `adopted_by`, `adoption_date`, `supersedes` (string form) |
-| [`amendment/first-amendment.lgd`](simple/amendment/first-amendment.lgd) | `contract` (an amendment) | `amends` metadata; definitions imported from the amended NDA (§7.5) — `{{term: agreement}}` and `{{term: confidential-info}}` resolve without redeclaration |
+| Example | Shows |
+|---|---|
+| [`nda/mutual-nda.lgd`](simple/nda/mutual-nda.lgd) | Two parties, definitions (sectioned and inline), `{{term:}}`, `{{party:}}`, `{{date:}}`, attachments (LegalDown + PDF), `{{attach:}}` |
+| [`notice/termination-notice.lgd`](simple/notice/termination-notice.lgd) | An addressee who does not sign (`signs: false`), a definition whose body is a `{{date:}}` |
+| [`policy/remote-work-policy.lgd`](simple/policy/remote-work-policy.lgd) | A document of one party, `adopted_by`, `adoption_date`, `supersedes` (string form) |
+| [`amendment/first-amendment.lgd`](simple/amendment/first-amendment.lgd) | `amends` metadata; definitions imported from the amended NDA (§7.5) — `{{term: agreement}}` and `{{term: confidential-info}}` resolve without redeclaration |
 
 ## advanced/
 
 | Example | Shows |
 |---|---|
-| [`msa/`](advanced/msa) | The flagship contract: multi-party sides, a `natural_person` party, `field_types` + `{{field:}}`, `{{side:}}`, item and paragraph anchors, `{{include:}}`, two LegalDown attachments + one PDF, recitals, tables, `supersedes` object form |
-| [`amendment/`](advanced/amendment) | Amends the MSA above; declares its own definitions while using imported ones |
+| [`msa/`](advanced/msa) | The flagship contract: several parties in one role, a `natural_person` party, `field_types` + `{{field:}}`, item and paragraph anchors, `{{include:}}`, two LegalDown attachments + one PDF, recitals, tables, `supersedes` object form |
+| [`amendment/`](advanced/amendment) | Amends the MSA above; declares its own definitions while using imported ones, among them the roles of the parties |
 | [`bilingual/`](advanced/bilingual) | An en/fr pair: `translations`, `authoritative`, explicit identifiers throughout, French guillemet term delimiters (§7.2) |
 | [`czech/`](advanced/czech) | A services agreement in Czech with numbered paragraphs, so that references read "čl. 2 odst. 2", a reference into the attachment, and `style.yaml`, the style for [`legaldown-render`](https://github.com/ForLegalAI/legaldown-render) that prints it this way (the specification does not define a style format, §13.7) |
 | [`template/`](advanced/template) | A template (§15): `questions`, optional and alternative sections, a conditional item, paragraph, and attachment, `{{choose:}}`, drafting notes, and `{{placeholder:}}` in frontmatter and body — with an answers set (`consulting-agreement.answers.yaml`) to assemble it with |
@@ -41,9 +41,10 @@ Where to find a live example of each feature. Section numbers refer to the speci
 
 | Feature | § | Example |
 |---|---|---|
-| Frontmatter, sides and parties | 3.2–3.5 | every example |
+| Frontmatter, parties | 3.2–3.5 | every example |
+| Role of a party as a defined term | 3.3, 7.2 | every contract, `simple/notice`, `simple/policy` |
 | `natural_person` party, `date_of_birth` | 3.4 | `advanced/msa` |
-| Multiple parties on one side | 3.3 | `advanced/msa` (three Clients) |
+| Several parties grouped with `side` | 3.3 | `advanced/msa` (three Clients) |
 | Multiple representatives | 3.5 | `advanced/msa` |
 | `field_types` declarations | 3.2 | `advanced/msa` |
 | `amends` metadata | 3.8 | `simple/amendment`, `advanced/amendment` |
@@ -65,7 +66,7 @@ Where to find a live example of each feature. Section numbers refer to the speci
 | Definitions — sectioned, inline, auto-derived id | 7.2 | `advanced/msa` (`acceptance-criteria` omits its id) |
 | Definitions introduced in an amendment | 7.5 | `advanced/amendment` (`personal-data`) |
 | Definition import from an amended original | 7.5 | `simple/amendment`, `advanced/amendment` — both use the original's terms without redeclaring them |
-| `{{term:}}` with `label` (inflected form) | 7.3 | `advanced/msa` (`Deliverables`) |
+| `{{term:}}` with `label` (inflected form) | 7.3 | `advanced/msa` (`Deliverables`), `advanced/czech` |
 | Guillemets and Czech quotation marks around terms | 7.2 | `advanced/bilingual` (fr), `advanced/czech` |
 | Emphasis, code spans | 8.1 | `advanced/msa` (§ Interpretation) |
 | Lists — unordered, nested, ordered | 8.2–8.3 | `advanced/msa`, attachment `service-description` |
@@ -76,11 +77,11 @@ Where to find a live example of each feature. Section numbers refer to the speci
 | Tables | 9.1 | `advanced/msa`, attachment `pricing` |
 | `{{date:}}` | 10.2 | every example except `advanced/template`, which uses `{{placeholder: …, type=date}}` instead |
 | `{{money:}}` with `currency` and `note` | 10.3 | `advanced/msa` fragments: `includes/payment-terms.lgd`, `attachments/pricing.lgd` |
-| `{{party:}}` with `label` | 10.4 | `simple/notice`, `advanced/msa` |
+| `{{party:}}` | 10.4 | every contract, `simple/notice`, `simple/policy` |
+| Party that does not sign | 3.3 | `simple/notice` |
 | `{{duration:}}` — all seven units | 10.5 | `advanced/msa` and its fragments cover `S`, `MIN`, `H`, `D`, `W`, `MO`; `simple/amendment` covers `Y` |
 | `{{field:}}` custom typed values | 10.6 | `advanced/msa` (`ticket-id`), include (`invoice-id`) |
 | `{{placeholder:}}` — text, date, money, duration | 10.7 | `advanced/template` |
-| `{{side:}}` collective reference | 10.8 | `advanced/msa` |
 | `{{include:}}` body-only fragment | 12.1–12.2 | `advanced/msa` (`includes/payment-terms.lgd`) |
 | Attachment files (body-only, no `#`) | 12.4 | `simple/nda`, `advanced/msa` |
 | Bilingual primary/translation pair | 14 | `advanced/bilingual` |

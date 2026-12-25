@@ -3,7 +3,7 @@
     {
       "rule": "list-suspicious",
       "level": "warning",
-      "line": 25
+      "line": 20
     }
   ],
   "exhaustive": false,

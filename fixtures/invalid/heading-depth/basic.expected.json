@@ -3,7 +3,7 @@
     {
       "rule": "heading-depth",
       "level": "error",
-      "line": 29
+      "line": 24
     }
   ],
   "exhaustive": true,

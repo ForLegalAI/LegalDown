@@ -1,6 +1,5 @@
 ---
 title: "Consulting Agreement with {{placeholder: client-name}}"
-document_type: contract
 effective_date: "{{placeholder: effective-date, type=date}}"
 questions:
   client-name:
@@ -24,26 +23,21 @@ questions:
       courts: State courts
       arbitration: ICC arbitration
     default: courts
-sides:
-  - name: consultants
-    label: Consultant
-    parties:
-      - name: acme
-        label: Acme
-        type: legal_entity
-        legal_name: Acme Corporation
-  - name: clients
-    label: Client
-    parties:
-      - name: client
-        type: legal_entity
-        legal_name: "{{placeholder: client-name}}"
+parties:
+  - id: acme
+    side: Consultant
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: client
+    side: Client
+    type: legal_entity
+    legal_name: "{{placeholder: client-name}}"
 governing_law: "{{placeholder: governing-law}}"
 language: en
 ---
 
 This Consulting Agreement (this "Agreement" {{def: agreement}}) is entered into on
-{{placeholder: effective-date, type=date}} between {{party: acme}} and {{party: client}}.
+{{placeholder: effective-date, type=date}} between {{party: acme, label=Acme}} and {{party: client}}.
 
 > [!DRAFTING]
 > For fixed-fee advisory engagements only.

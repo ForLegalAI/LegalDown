@@ -3,7 +3,7 @@
     {
       "rule": "def-duplicate-id",
       "level": "error",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": true,

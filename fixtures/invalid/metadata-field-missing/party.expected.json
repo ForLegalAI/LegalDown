@@ -1,0 +1,16 @@
+{
+  "diagnostics": [
+    {
+      "rule": "metadata-field-missing",
+      "level": "error"
+    },
+    {
+      "rule": "metadata-field-missing",
+      "level": "error"
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "3.4",
+  "note": "A party without id and a party without legal_name."
+}

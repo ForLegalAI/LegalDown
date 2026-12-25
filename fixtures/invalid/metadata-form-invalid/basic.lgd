@@ -1,9 +1,8 @@
 ---
 title: [Name]
-document_type: contract
-sides:
-  name: providers
-  label: Provider
+parties:
+  id: acme
+  legal_name: Acme Corporation
 tags: hosting
 amends: Hosting Agreement
 ---

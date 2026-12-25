@@ -1,32 +1,21 @@
 ---
 title: Mutual Non-Disclosure Agreement
-document_type: contract
 effective_date: 2026-02-01
-sides:
-  - name: first-party
-    label: First Party
-    parties:
-      - name: acme
-        label: Acme
-        type: legal_entity
-        legal_name: Acme Corporation
-        identification_number: DE-12345678
-        address: 123 Main Street, Dover, DE 19901
-        representatives:
-          - name: John Smith
-            title: Chief Executive Officer
-  - name: second-party
-    label: Second Party
-    parties:
-      - name: beta
-        label: Beta
-        type: legal_entity
-        legal_name: Beta Industries Inc.
-        identification_number: TX-87654321
-        address: 456 Oak Avenue, Austin, TX 78701
-        representatives:
-          - name: Jane Doe
-            title: General Counsel
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+    identification_number: DE-12345678
+    address: 123 Main Street, Dover, DE 19901
+    representatives:
+      - name: John Smith
+        title: Chief Executive Officer
+  - id: beta
+    legal_name: Beta Industries Inc.
+    identification_number: TX-87654321
+    address: 456 Oak Avenue, Austin, TX 78701
+    representatives:
+      - name: Jane Doe
+        title: General Counsel
 governing_law: Delaware
 language: en
 attachments:
@@ -39,12 +28,13 @@ attachments:
 ---
 
 This Mutual Non-Disclosure Agreement (this "Agreement" {{def: agreement}}) is entered into on
-{{date: 2026-02-01}} between {{party: acme}} and {{party: beta}}.
+{{date: 2026-02-01}} between {{party: acme}} ("Acme" {{def: acme}}) and
+{{party: beta}} ("Beta" {{def: beta}}).
 
 # Definitions {#definitions}
 
 "Confidential Information" {{def: confidential-info}} means any non-public information disclosed by
-one side to the other in connection with evaluating a potential business relationship.
+one party to the other in connection with evaluating a potential business relationship.
 
 # Confidentiality Obligations {#confidentiality}
 
@@ -54,8 +44,8 @@ using at least reasonable care.
 # Use Restrictions {#use}
 
 Each party may use the {{term: confidential-info}} of the other party solely for
-evaluating a potential business relationship between {{party: acme}} and
-{{party: beta}}.
+evaluating a potential business relationship between {{term: acme}} and
+{{term: beta}}.
 
 Categories of {{term: confidential-info}} are described in {{attach: schedule-a}}.
 

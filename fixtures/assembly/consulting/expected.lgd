@@ -1,27 +1,21 @@
 ---
 title: "Consulting Agreement with Northwind Trading s.r.o."
-document_type: contract
 effective_date: "2026-10-01"
-sides:
-  - name: consultants
-    label: Consultant
-    parties:
-      - name: acme
-        label: Acme
-        type: legal_entity
-        legal_name: Acme Corporation
-  - name: clients
-    label: Client
-    parties:
-      - name: client
-        type: legal_entity
-        legal_name: "Northwind Trading s.r.o."
+parties:
+  - id: acme
+    side: Consultant
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: client
+    side: Client
+    type: legal_entity
+    legal_name: "Northwind Trading s.r.o."
 governing_law: "{{placeholder: governing-law}}"
 language: en
 ---
 
 This Consulting Agreement (this "Agreement" {{def: agreement}}) is entered into on
-{{date: 2026-10-01}} between {{party: acme}} and {{party: client}}.
+{{date: 2026-10-01}} between {{party: acme, label=Acme}} and {{party: client}}.
 
 # Definitions {#definitions}
 

@@ -3,7 +3,7 @@
     {
       "rule": "party-type-invalid",
       "level": "error",
-      "line": 7
+      "line": 6
     }
   ],
   "exhaustive": false,

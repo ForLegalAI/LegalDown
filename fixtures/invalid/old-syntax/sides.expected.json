@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "rule": "old-syntax",
+      "level": "error",
+      "line": 3
+    },
+    {
+      "rule": "old-syntax",
+      "level": "error",
+      "line": 4
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "16.13",
+  "note": "The frontmatter of version 0.2. The party is not reported as unknown, because the list of parties exists in its earlier form."
+}

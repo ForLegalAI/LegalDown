@@ -3,27 +3,27 @@
     {
       "rule": "condition-invalid",
       "level": "error",
-      "line": 25
+      "line": 20
     },
     {
       "rule": "condition-invalid",
       "level": "error",
-      "line": 27
+      "line": 22
     },
     {
       "rule": "condition-invalid",
       "level": "error",
-      "line": 31
+      "line": 26
     },
     {
       "rule": "condition-invalid",
       "level": "error",
-      "line": 33
+      "line": 28
     },
     {
       "rule": "condition-invalid",
       "level": "error",
-      "line": 35
+      "line": 30
     }
   ],
   "exhaustive": false,

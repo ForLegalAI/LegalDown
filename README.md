@@ -64,49 +64,38 @@ Below is a short excerpt from a non-disclosure agreement written in LegalDown:
 ```markdown
 ---
 title: Non-Disclosure Agreement
-document_type: contract
-sides:
-  - name: disclosers
-    label: Disclosing Parties
-    parties:
-      - name: acme
-        label: Acme
-        type: legal_entity
-        legal_name: Acme Corporation
-        identification_number: DE-12345678
-        address: 123 Main Street, Dover, DE 19901
-        representatives:
-          - name: John Smith
-            title: Chief Executive Officer
-  - name: recipients
-    label: Receiving Parties
-    parties:
-      - name: beta
-        label: Beta
-        type: legal_entity
-        legal_name: Beta Industries Inc.
-        identification_number: TX-87654321
-        address: 456 Oak Avenue, Austin, TX 78701
-        representatives:
-          - name: Jane Doe
-            title: General Counsel
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+    identification_number: DE-12345678
+    address: 123 Main Street, Dover, DE 19901
+    representatives:
+      - name: John Smith
+        title: Chief Executive Officer
+  - id: beta
+    legal_name: Beta Industries Inc.
+    identification_number: TX-87654321
+    address: 456 Oak Avenue, Austin, TX 78701
+    representatives:
+      - name: Jane Doe
+        title: General Counsel
 effective_date: 2026-02-01
 governing_law: Delaware
 language: en
 ---
 
-This Agreement between {{party: acme}} and {{party: beta}} takes effect on {{date: 2026-02-01}}
-and is governed by the laws of Delaware.
+This Agreement between {{party: acme}} (the "Discloser" {{def: discloser}}) and {{party: beta}}
+(the "Recipient" {{def: recipient}}) takes effect on {{date: 2026-02-01}} and is governed by the laws of Delaware.
 
 # Definitions {#definitions}
 
 "Confidential Information" {{def: confidential-info}} means any non-public information disclosed
-by {{party: acme}} to {{party: beta}}, whether orally or in writing, that is designated
+by the {{term: discloser}} to the {{term: recipient}}, whether orally or in writing, that is designated
 as confidential or that reasonably should be understood to be confidential.
 
 # Confidentiality Obligations {#confidentiality}
 
-{{party: beta, label=The Receiving Party}} shall protect the
+The {{term: recipient}} shall protect the
 {{term: confidential-info}} using at least the same degree of care it uses
 for its own confidential information.
 
@@ -156,12 +145,12 @@ The renderer validates that every referenced term is actually defined,
 links it back to its definition, and formats it consistently throughout
 the document.
 
-**Metadata lives in frontmatter.** Party names, effective dates, and
-document type are declared in a YAML block at the top of the file.
-Parties are organized under named sides, with each side containing a
-`parties` array of party objects with explicit `type` values (`legal_entity`
-or `natural_person`). Structured data stays structured. Terms that bind the
-parties, such as the governing law, still belong in the text.
+**Parties are listed once.** A YAML block at the top of the file, the frontmatter,
+gives the full name, address, and representatives of each party. The text prints
+the name with `{{party: acme}}` and gives the party its role as a defined term,
+as in `{{party: acme}} (the "Provider" {{def: provider}})`. Everyone listed signs,
+except a party marked `signs: false`, such as the addressee of a notice. Terms that
+bind the parties, such as the governing law, still belong in the text.
 
 **Placeholders stay inline.** Write `{{placeholder: closing-date}}` or
 `{{placeholder: fee, type=money, currency=EUR}}` directly in the text when a
@@ -212,8 +201,7 @@ The text after each `←` explains the line and is not part of the syntax.
 # Clause {#id when=question}             ← Optional clause in a template (also q:value, !q)
 {{choose: forum, courts=..., arbitration=...}} ← Inline phrase chosen by a template answer
 > [!DRAFTING]                            ← Drafting note: guidance, removed on assembly
-{{party: acme}}                          ← Inline party reference
-{{side: clients}}                        ← Inline side (collective) reference
+{{party: acme}}                          ← Full name of a party
 {{duration: 30, unit=D}}                 ← Inline duration (S MIN H D W MO Y)
 {{attach: schedule-a}}                   ← Reference a declared attachment
 {{include: schedules/pricing.lgd}}       ← Include an external file

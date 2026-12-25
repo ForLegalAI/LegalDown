@@ -1,6 +1,5 @@
 ---
 title: "Notice to {{placeholder: recipient}}"
-document_type: unilateral_act
 questions:
   recipient:
     type: text
@@ -14,19 +13,16 @@ questions:
   schedule:
     type: boolean
     prompt: Attach the schedule of assets?
-sides:
-  - name: issuer
-    label: Issuer
-    parties:
-      - name: acme
-        type: legal_entity
-        legal_name: Acme Corporation
-  - name: addressees
-    label: Addressee
-    parties:
-      - name: beta
-        type: legal_entity
-        legal_name: '{{placeholder: recipient}}'
+parties:
+  - id: acme
+    side: Issuer
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Addressee
+    signs: false
+    type: legal_entity
+    legal_name: '{{placeholder: recipient}}'
 language: en
 attachments:
   - id: assets

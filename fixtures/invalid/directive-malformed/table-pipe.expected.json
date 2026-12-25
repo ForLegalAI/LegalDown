@@ -3,12 +3,12 @@
     {
       "rule": "directive-malformed",
       "level": "error",
-      "line": 23
+      "line": 18
     },
     {
       "rule": "table-excess-cells",
       "level": "error",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": false,

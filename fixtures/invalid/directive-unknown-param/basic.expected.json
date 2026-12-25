@@ -3,7 +3,7 @@
     {
       "rule": "directive-unknown-param",
       "level": "warning",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": true,

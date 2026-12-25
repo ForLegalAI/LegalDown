@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "metadata-form-invalid",
+      "level": "error",
+      "line": 9
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "3.3",
+  "note": "The only values of signs are true and false."
+}

@@ -3,7 +3,7 @@
     {
       "rule": "placeholder-unknown-currency",
       "level": "warning",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": true,

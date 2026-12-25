@@ -1,43 +1,32 @@
 ---
 legaldown: "0.2"
 title: Service Agreement
-document_type: contract
 effective_date: 2026-07-01
 language: en
 translations:
   fr: service-agreement-fr.lgd
 authoritative: en
-sides:
-  - name: providers
-    label: Provider
-    parties:
-      - name: acme
-        label: Acme
-        type: legal_entity
-        legal_name: Acme Corporation
-        identification_number: DE-12345678
-        address: 123 Main Street, Dover, DE 19901
-        representatives:
-          - name: John Smith
-            title: Chief Executive Officer
-  - name: clients
-    label: Client
-    parties:
-      - name: delta
-        label: Delta
-        type: legal_entity
-        legal_name: Delta SARL
-        identification_number: FR-99887766
-        address: 15 Rue de la Paix, 75002 Paris
-        representatives:
-          - name: Camille Laurent
-            title: Gérante
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+    identification_number: DE-12345678
+    address: 123 Main Street, Dover, DE 19901
+    representatives:
+      - name: John Smith
+        title: Chief Executive Officer
+  - id: delta
+    legal_name: Delta SARL
+    identification_number: FR-99887766
+    address: 15 Rue de la Paix, 75002 Paris
+    representatives:
+      - name: Camille Laurent
+        title: Gérante
 governing_law: France
 language_note: English is the authoritative version for disputes
 ---
 
-This Service Agreement is entered into on {{date: 2026-07-01}} between {{party: acme}} and
-{{party: delta}}.
+This Service Agreement is entered into on {{date: 2026-07-01}} between
+{{party: acme}} (the "Provider" {{def: provider}}) and {{party: delta}} (the "Client" {{def: client}}).
 
 # Definitions {#definitions}
 
@@ -47,12 +36,12 @@ This Service Agreement is entered into on {{date: 2026-07-01}} between {{party: 
 
 # Obligations of the Provider {#provider-obligations}
 
-{{party: acme, label=The Provider}} shall perform the {{term: services}} from the
+The {{term: provider}} shall perform the {{term: services}} from the
 {{term: effective-date}} with reasonable skill and care.
 
 # Fees {#fees}
 
-The Client shall pay {{money: 4500, currency=EUR}} per month, invoiced monthly in arrears and
+The {{term: client}} shall pay {{money: 4500, currency=EUR}} per month, invoiced monthly in arrears and
 payable within {{duration: 30, unit=D}}.
 
 # Term {#term}

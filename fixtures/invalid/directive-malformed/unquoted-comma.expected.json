@@ -3,7 +3,7 @@
     {
       "rule": "directive-malformed",
       "level": "error",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": true,

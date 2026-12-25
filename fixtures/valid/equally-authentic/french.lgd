@@ -3,21 +3,19 @@ title: Fixture
 language: fr
 translations:
   en: main.lgd
-sides:
-  - name: providers
-    parties:
-      - name: acme
-        type: legal_entity
-        legal_name: Acme Corporation
-        representatives:
-          - name: Alpha Holding Ltd.
-            title: "Director, represented by Jane Doe"
-  - name: clients
-    parties:
-      - name: john
-        type: natural_person
-        legal_name: John Novak
-        address: 12 Maple Lane, Austin
+parties:
+  - id: acme
+    side: Providers
+    type: legal_entity
+    legal_name: Acme Corporation
+    representatives:
+      - name: Alpha Holding Ltd.
+        title: "Director, represented by Jane Doe"
+  - id: john
+    side: Clients
+    type: natural_person
+    legal_name: John Novak
+    address: 12 Maple Lane, Austin
 ---
 
 # Prix {#fees-section}

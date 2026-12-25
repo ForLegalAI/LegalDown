@@ -1,13 +1,13 @@
 {
   "diagnostics": [
     {
-      "rule": "issuer-side-required",
+      "rule": "old-syntax",
       "level": "error",
       "line": 5
     }
   ],
   "exhaustive": true,
   "requires_level": "core",
-  "spec": "16.6",
-  "note": "A unilateral act requires a side named issuer."
+  "spec": "16.13",
+  "note": "A party has no label. A short name is defined in the text."
 }

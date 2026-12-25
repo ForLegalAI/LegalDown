@@ -3,7 +3,7 @@
     {
       "rule": "def-lossy-slug",
       "level": "warning",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": false,

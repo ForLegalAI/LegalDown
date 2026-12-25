@@ -3,7 +3,7 @@
     {
       "rule": "condition-never-true",
       "level": "warning",
-      "line": 32
+      "line": 27
     }
   ],
   "exhaustive": true,

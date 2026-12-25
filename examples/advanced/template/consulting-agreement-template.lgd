@@ -1,7 +1,6 @@
 ---
 legaldown: "0.2"
 title: "Consulting Agreement with {{placeholder: client-short-name}}"
-document_type: contract
 effective_date: "{{placeholder: effective-date, type=date}}"
 questions:
   client-short-name:
@@ -28,30 +27,21 @@ questions:
       courts: State courts
       arbitration: ICC arbitration
     default: courts
-sides:
-  - name: consultants                    # identifier — stays concrete
-    label: Consultant
-    parties:
-      - name: acme                       # identifier — stays concrete
-        label: Acme
-        type: legal_entity               # structural — stays concrete
-        legal_name: Acme Corporation
-        identification_number: DE-12345678
-        address: 123 Main Street, Dover, DE 19901
-        representatives:
-          - name: John Smith
-            title: Chief Executive Officer
-  - name: clients
-    label: Client
-    parties:
-      - name: client                     # identifier — stays concrete
-        type: legal_entity               # structural — stays concrete
-        legal_name: "{{placeholder: client-legal-name}}"
-        identification_number: "{{placeholder: client-id}}"
-        address: "{{placeholder: client-address}}"
-        representatives:
-          - name: "{{placeholder: client-signatory}}"
-            title: "{{placeholder: client-signatory-title}}"
+parties:
+  - id: acme                       # identifier — stays concrete
+    legal_name: Acme Corporation
+    identification_number: DE-12345678
+    address: 123 Main Street, Dover, DE 19901
+    representatives:
+      - name: John Smith
+        title: Chief Executive Officer
+  - id: client                     # identifier — stays concrete
+    legal_name: "{{placeholder: client-legal-name}}"
+    identification_number: "{{placeholder: client-id}}"
+    address: "{{placeholder: client-address}}"
+    representatives:
+      - name: "{{placeholder: client-signatory}}"
+        title: "{{placeholder: client-signatory-title}}"
 governing_law: "{{placeholder: governing-law}}"
 language: en
 attachments:
@@ -62,7 +52,8 @@ attachments:
 ---
 
 This Consulting Agreement (this "Agreement" {{def: agreement}}) is entered into on
-{{placeholder: effective-date, type=date}} between {{party: acme}} and {{party: client}}.
+{{placeholder: effective-date, type=date}} between
+{{party: acme}} (the "Consultant" {{def: consultant}}) and {{party: client}} (the "Client" {{def: client}}).
 
 > [!DRAFTING]
 > Use this template for fixed-fee advisory engagements only. For time-and-materials work, use
@@ -74,14 +65,14 @@ This Consulting Agreement (this "Agreement" {{def: agreement}}) is entered into 
 Section {{ref: scope}}.
 
 "Client Data" {{def: client-data}} means personal data processed by
-{{party: acme, label=the Consultant}} on behalf of the Client under the {{term: agreement}}. {when=personal-data}
+the {{term: consultant}} on behalf of the {{term: client}} under the {{term: agreement}}. {when=personal-data}
 
 # Scope of Engagement {#scope}
 
-{{party: acme, label=The Consultant}} shall provide the {{term: consulting-services}},
+The {{term: consultant}} shall provide the {{term: consulting-services}},
 comprising:
 
-- a strategic review of the Client's operations {#scope-review}
+- a strategic review of the {{term: client}}'s operations {#scope-review}
 - a written recommendations report {#scope-report}
 - processing of {{term: client-data}} strictly in accordance with {{attach: dpa}} {#scope-data when=personal-data}
 
@@ -90,7 +81,7 @@ The engagement begins on {{placeholder: effective-date, type=date}} and continue
 
 # Fees {#fees}
 
-The Client shall pay {{placeholder: fee-amount, currency=EUR}} for the
+The {{term: client}} shall pay {{placeholder: fee-amount, currency=EUR}} for the
 {{term: consulting-services}}, payable within {{duration: 30, unit=D}} of invoice.
 
 Expenses are reimbursed only where approved in advance in writing.

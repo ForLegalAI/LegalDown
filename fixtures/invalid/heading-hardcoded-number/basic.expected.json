@@ -3,7 +3,7 @@
     {
       "rule": "heading-hardcoded-number",
       "level": "warning",
-      "line": 19
+      "line": 14
     }
   ],
   "exhaustive": true,

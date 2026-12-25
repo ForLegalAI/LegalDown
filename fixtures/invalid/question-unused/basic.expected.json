@@ -3,7 +3,7 @@
     {
       "rule": "question-unused",
       "level": "warning",
-      "line": 18
+      "line": 13
     }
   ],
   "exhaustive": true,

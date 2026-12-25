@@ -3,12 +3,12 @@
     {
       "rule": "anchor-format",
       "level": "error",
-      "line": 23
+      "line": 18
     },
     {
       "rule": "anchor-format",
       "level": "error",
-      "line": 26
+      "line": 21
     }
   ],
   "exhaustive": false,

@@ -3,7 +3,7 @@
     {
       "rule": "directive-duplicate-param",
       "level": "error",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": false,

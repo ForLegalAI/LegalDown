@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "directive-unknown",
+      "level": "error",
+      "line": 11
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "16.13",
+  "note": "The directive for a side existed until version 0.2. A group of parties is a defined term now."
+}

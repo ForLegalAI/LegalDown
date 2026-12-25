@@ -3,12 +3,12 @@
     {
       "rule": "ref-ambiguous",
       "level": "warning",
-      "line": 32
+      "line": 27
     },
     {
       "rule": "ref-ambiguous",
       "level": "warning",
-      "line": 34
+      "line": 29
     }
   ],
   "exhaustive": false,

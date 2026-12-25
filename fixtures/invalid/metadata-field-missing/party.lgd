@@ -1,0 +1,9 @@
+---
+title: Fixture
+parties:
+  - legal_name: Acme Corporation
+  - id: beta
+    side: Client
+---
+
+# Scope {#scope}

@@ -3,7 +3,7 @@
     {
       "rule": "anchor-format",
       "level": "error",
-      "line": 19
+      "line": 14
     }
   ],
   "exhaustive": true,

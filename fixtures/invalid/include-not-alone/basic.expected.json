@@ -3,7 +3,17 @@
     {
       "rule": "include-not-alone",
       "level": "error",
-      "line": 21
+      "line": 16
+    },
+    {
+      "rule": "include-not-alone",
+      "level": "error",
+      "line": 18
+    },
+    {
+      "rule": "include-not-alone",
+      "level": "error",
+      "line": 20
     },
     {
       "rule": "include-not-alone",
@@ -14,16 +24,6 @@
       "rule": "include-not-alone",
       "level": "error",
       "line": 25
-    },
-    {
-      "rule": "include-not-alone",
-      "level": "error",
-      "line": 28
-    },
-    {
-      "rule": "include-not-alone",
-      "level": "error",
-      "line": 30
     }
   ],
   "exhaustive": false,

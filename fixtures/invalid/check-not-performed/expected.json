@@ -5,13 +5,13 @@
       "rule": "include-file-missing",
       "level": "error",
       "file": "main.lgd",
-      "line": 23
+      "line": 18
     },
     {
       "rule": "check-not-performed",
       "level": "warning",
       "file": "main.lgd",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": true,

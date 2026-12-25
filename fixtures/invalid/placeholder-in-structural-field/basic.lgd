@@ -1,11 +1,8 @@
 ---
 title: Fixture
-sides:
-  - name: "{{placeholder: side-id}}"
-    parties:
-      - name: acme
-        type: legal_entity
-        legal_name: Acme Corporation
+parties:
+  - id: "{{placeholder: party-id}}"
+    legal_name: Acme Corporation
 ---
 
 # Scope {#scope}

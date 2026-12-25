@@ -3,10 +3,6 @@
     {
       "rule": "title-missing",
       "level": "error"
-    },
-    {
-      "rule": "sides-absent",
-      "level": "warning"
     }
   ],
   "exhaustive": true,

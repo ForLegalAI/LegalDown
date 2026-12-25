@@ -1,7 +1,7 @@
 # LegalDown Specification
 ## Version 0.2 DRAFT
 
-**Revision:** 2026-12-24 — change history in [CHANGELOG.md](../CHANGELOG.md)
+**Revision:** 2026-12-25 — change history in [CHANGELOG.md](../CHANGELOG.md)
 
 ---
 
@@ -83,7 +83,7 @@ A LegalDown document consists of two parts in order:
 1. **Frontmatter** (OPTIONAL) — YAML metadata block
 2. **Body** (REQUIRED) — Document content in LegalDown markup
 
-> **Note:** Signature blocks are NOT defined in LegalDown markup, and their generation is **implementation-defined** in this version of the specification. Renderers SHOULD generate signature blocks automatically from frontmatter — for contracts from all sides, for unilateral acts from the issuer side, for collective acts from the issuer side and `adopted_by` — but the content and layout of generated blocks (signing lines, representatives, dates, places, capacities) are left to the implementation and its style template (§13.7). Where an implementation generates signature blocks, party `legal_name` MUST appear on them.
+> **Note:** Signature blocks are NOT defined in LegalDown markup, and their generation is **implementation-defined** in this version of the specification. Renderers SHOULD generate signature blocks automatically from the parties in frontmatter (§3.3), but the content and layout of generated blocks (signing lines, representatives, dates, places, capacities) are left to the implementation and its style template (§13.7). Where an implementation generates signature blocks, they MUST hold a place for every party except those with `signs: false`, with its `legal_name`.
 
 ### 2.3 File References
 
@@ -113,45 +113,35 @@ legaldown: "0.2"
 title: Master Service Agreement
 subtitle: Between Acme Corporation and Beta Industries Inc.
 version: 1.0
-document_type: contract
 effective_date: 2026-02-01
 field_types:
   invoice-id: Invoice identifier
   cadastral-id: Cadastral territory identifier
-sides:
-  - name: providers
-    label: Providers
-    parties:
-      - name: acme-corporation
-        label: Acme
-        type: legal_entity
-        legal_name: Acme Corporation
-        identification_number: DE-12345678
-        address: 123 Main Street, Dover, DE 19901
-        representatives:
-          - name: John Smith
-            title: Chief Executive Officer
-  - name: clients
-    label: Clients
-    parties:
-      - name: beta-industries
-        label: Beta
-        type: legal_entity
-        legal_name: Beta Industries Inc.
-        identification_number: TX-87654321
-        address: 456 Oak Avenue, Austin, TX 78701
-        representatives:
-          - name: Jane Doe
-            title: General Counsel
-      - name: gamma-solutions
-        label: Gamma
-        type: legal_entity
-        legal_name: Gamma Solutions Ltd.
-        identification_number: CA-11223344
-        address: 789 Pine Road, San Jose, CA 95101
-        representatives:
-          - name: Bob Johnson
-            title: Managing Director
+parties:
+  - id: acme
+    side: Provider
+    legal_name: Acme Corporation
+    identification_number: DE-12345678
+    address: 123 Main Street, Dover, DE 19901
+    representatives:
+      - name: John Smith
+        title: Chief Executive Officer
+  - id: beta
+    side: Clients
+    legal_name: Beta Industries Inc.
+    identification_number: TX-87654321
+    address: 456 Oak Avenue, Austin, TX 78701
+    representatives:
+      - name: Jane Doe
+        title: General Counsel
+  - id: gamma
+    side: Clients
+    legal_name: Gamma Solutions Ltd.
+    identification_number: CA-11223344
+    address: 789 Pine Road, San Jose, CA 95101
+    representatives:
+      - name: Bob Johnson
+        title: Managing Director
 governing_law: Delaware
 language: en
 tags:
@@ -167,7 +157,7 @@ tags:
 - The content is a YAML 1.2 map; content that is empty or holds only comments is an empty map. Every value in it is a text, a list, or a map, and a text is read as it is written, after YAML's own quoting and line folding: `01234567` keeps its zero, `1.10` is not `1.1`, `no` is the language code for Norwegian, and quotation marks around such values are not needed. A field with nothing after the colon, or with an unquoted `null` or `~`, has no value. This is YAML's failsafe schema, with "no value" added
 - Keys are texts, and MUST NOT be repeated within a map. Tags (`!name`), anchors (`&name`), and aliases (`*name`) MUST NOT be used
 - Frontmatter that breaks any of these rules is an Error (`frontmatter-invalid-yaml`, §16.6), reported once, at the first line that breaks one; for a repeated key, that is the later key, and for a missing closing line, line 1. The file then has no readable metadata: validators MUST NOT report `frontmatter-absent` or any rule that needs a value from the frontmatter, such as `title-missing`, `party-unknown`, or a reference into an attachment file or an earlier document. An earlier document (§7.5) or a linked translation (§14) with this Error counts as not read (§17.5)
-- A field defined in §3 takes a text, except that `sides`, `parties`, `representatives`, `attachments`, and `tags` are lists, `amends`, `translations`, `field_types`, and `questions` are maps, and `supersedes` is a text or a map. The entries of `tags` and the values of `translations` and `field_types` are texts, and the entries of the other lists are maps. Any other form, such as `title: [Name]`, is an Error (`metadata-form-invalid`, §16.6). The field then counts neither as present nor as missing: validators MUST NOT report a rule that needs its value, such as `party-unknown` where `sides` has the wrong form
+- A field defined in §3 takes a text, except that `parties`, `representatives`, `attachments`, and `tags` are lists, `amends`, `translations`, `field_types`, and `questions` are maps, and `supersedes` is a text or a map. The entries of `tags` and the values of `translations` and `field_types` are texts, and the entries of the other lists are maps. Any other form, such as `title: [Name]`, is an Error (`metadata-form-invalid`, §16.6). The field then counts neither as present nor as missing: validators MUST NOT report a rule that needs its value, such as `party-unknown` where `parties` has the wrong form
 
 ### 3.2 Standard Metadata Fields
 
@@ -181,10 +171,9 @@ Frontmatter is OPTIONAL as a block (§2.2) but RECOMMENDED (§3.1). The Status c
 | `subtitle` | OPTIONAL | Document subtitle |
 | `version` | OPTIONAL | Document version identifier |
 | `legaldown` | OPTIONAL | LegalDown specification version the document targets (e.g., `"0.2"`) |
-| `document_type` | OPTIONAL | Document type. Valid values: `contract`, `unilateral_act`, `collective_act`. Default: `contract` |
 | `effective_date` | OPTIONAL | Date on which the document takes effect, as stated in the body (`YYYY-MM-DD`) |
 | `field_types` | OPTIONAL | Map of custom field type declarations for `{{field:}}` (type name → description) |
-| `sides` | RECOMMENDED | Array of sides, each containing a non-empty `parties` array (see Section 3.3) |
+| `parties` | RECOMMENDED | List of the parties (§3.3) |
 | `governing_law` | OPTIONAL | Applicable law, as stated in the body |
 | `language` | RECOMMENDED | Primary language (ISO 639-1) |
 | `translations` | OPTIONAL | Map of translation files (see Section 14) |
@@ -208,61 +197,56 @@ If `field_types` is present, it MUST be a YAML map where each entry is `type-nam
 - `type-name` values MUST NOT collide with the reserved value-type names `date`, `money`, `duration`, `party`, or `text` (the built-in field specs and placeholder types, reserved so a custom type can never be confused with them)
 - If `field_types` is absent entirely, implementations MUST still accept all `{{field:}}` type names that follow the identifier format
 
-### 3.3 Sides and Parties
+### 3.3 Parties
 
-Parties to a document are organized under **sides**. Each side is a named grouping that contains one or more parties acting together in the document. A contract has at least two sides (for example, "Providers" and "Clients"), and a unilateral or collective act has a side named `issuer` (§16.6).
-
-A side is only a grouping, for display and for `{{side:}}` (§10.8). It does not say that its parties hold their rights or owe their duties jointly, or that one of them acts for the others. Where that is intended, the body says so.
-
-**Side object:**
-
-| Field | Status | Description |
-|---|---|---|
-| `name` | REQUIRED | In the identifier format (§5.2); unique across sides |
-| `label` | OPTIONAL | Display name (free-form Unicode, any language) |
-| `parties` | REQUIRED | Non-empty array of party objects |
+`parties` lists everyone who takes part in the document, each once:
 
 ```yaml
-sides:
-  - name: clients
-    label: Clients
-    parties:
-      - name: john-novak
-        type: natural_person
-        legal_name: John Novak
-        date_of_birth: 1985-03-15
+parties:
+  - id: acme
+    side: Seller
+    legal_name: Acme Corporation
+    address: 123 Main Street, Dover, DE 19901
+  - id: beta
+    side: Buyers
+    legal_name: Beta Industries Inc.
+    address: 456 Oak Avenue, Austin, TX 78701
+  - id: john-novak
+    side: Buyers
+    legal_name: John Novak
+    date_of_birth: 1985-03-15
 ```
 
-### 3.4 Party Structure
+The text introduces each party with `{{party:}}` (§10.4) and gives it its role as a defined term (§7), as lawyers usually write it. The role is then used like every other term:
 
-Each party object describes an individual or organization that appears in the document's structured metadata.
+```markdown
+{{party: acme}} (the "Seller" {{def: seller}}) sells the Shares to {{party: beta}} and {{party: john-novak}}
+(together, the "Buyers" {{def: buyers}}).
 
-**Universal party fields:**
+The {{term: buyers}} are jointly and severally liable to the {{term: seller}} for the Purchase Price.
+```
+
+**Groups.** Parties whose `side` is exactly the same text form one group, for display only. A party without `side` is a group of its own, without a heading, so `side` SHOULD be written for all parties or for none. The groups stand in the order in which their first parties are listed. `side` gives nobody rights or duties: whether the parties of a group are liable jointly, or one of them acts for the others, is said in the body.
+
+**Who signs.** Every listed party signs the document, except one with `signs: false`, such as the addressee of a notice. The only values of `signs` are `true` and `false`; any other is an Error (`metadata-form-invalid`, §16.6).
+
+### 3.4 Party Fields
 
 | Field | Status | Description |
 |---|---|---|
-| `name` | REQUIRED | In the identifier format (§5.2); unique across ALL parties in the document |
-| `label` | OPTIONAL | Display name (free-form Unicode) |
-| `type` | REQUIRED | `natural_person` for an individual, also one who acts as a trader; `legal_entity` for every other party |
+| `id` | REQUIRED | Identifier for `{{party:}}`, in the identifier format (§5.2); unique among the parties |
 | `legal_name` | REQUIRED | Full legal name as it appears on official documents |
+| `side` | OPTIONAL | Plain text that groups parties (§3.3), printed as the heading of the group |
+| `signs` | OPTIONAL | `false` for a party that does not sign (§3.3) |
+| `type` | OPTIONAL | `natural_person` for an individual, also one who acts as a trader; `legal_entity` for every other party |
 | `address` | RECOMMENDED | Address |
+| `identification_number` | OPTIONAL | Registration or identification number, RECOMMENDED for a party that is not an individual |
+| `date_of_birth` | OPTIONAL | Date of birth of an individual (`YYYY-MM-DD`) |
+| `representatives` | OPTIONAL | List of representatives (§3.5), RECOMMENDED for a party that is not an individual |
 
-**Additional fields for `legal_entity`:**
+Where the applicable law does not allow something to be a party itself, such as a trust that acts through its trustee, declare the person who contracts for it.
 
-| Field | Status | Description |
-|---|---|---|
-| `identification_number` | RECOMMENDED | Registration or identification number |
-| `representatives` | RECOMMENDED | Array of representative objects (see Section 3.5) |
-
-**Additional fields for `natural_person`:**
-
-| Field | Status | Description |
-|---|---|---|
-| `date_of_birth` | OPTIONAL | Date of birth (`YYYY-MM-DD`) |
-
-`legal_entity` does not say that the party has legal personality. Where the applicable law does not allow something to be a party itself, such as a trust that acts through its trustee, declare the person who contracts for it.
-
-A `natural_person` MAY also include `identification_number` (OPTIONAL) when the individual has a registration or national identification number (national ID, birth number, passport, etc.). `identification_number` is the reserved field name for this value across **all** party types — prefer it over a custom field so tooling can locate the identifier consistently. It is never required for a natural person, since not every individual has such a number.
+`identification_number` is the field for every such number, also the national identification number of an individual. Prefer it over a field of your own, so that tools find the number.
 
 Include only the personal data that is needed to identify an individual. In many countries that is the date of birth, and in others the address is enough. What the frontmatter holds may be printed (§3.6), and it stays in the file and its version history.
 
@@ -270,7 +254,7 @@ Additional custom fields MAY be included on any party object. Implementations MU
 
 ### 3.5 Representatives
 
-Representatives are those who act on behalf of a party, such as its directors or the holder of a power of attorney. The `representatives` field is an array of representative objects, allowing multiple representatives per party. It is RECOMMENDED for `legal_entity` parties and MAY be used for any party where such information is relevant.
+Representatives are those who act on behalf of a party, such as its directors or the holder of a power of attorney. The `representatives` field is an array of representative objects, allowing multiple representatives per party. It MAY be used for any party.
 
 ```yaml
 representatives:
@@ -289,23 +273,21 @@ representatives:
 
 A representative may be an entity, as where a company is the director of another company. Its `name` is then the name of that entity, and `title` can say who signs for it: `title: "Director, represented by Jane Doe"`.
 
-### 3.6 Rendering Rules
+### 3.6 Parties Block
 
-- Side `label` is used for display; if absent, renderers MUST derive a fallback from the `name` by replacing hyphens with spaces and capitalizing each word (`disclosing-parties` → "Disclosing Parties") — no pluralization or other language-dependent transformation is applied, so providing a `label` is RECOMMENDED
-- Party `label` is used for display; if absent, renderers MUST fall back to `legal_name`
-- Renderers SHOULD print a **parties block** between the title and the preamble. It gives, for each side, the display name of the side and, for each party, the `legal_name`, the party `label` where it differs (so that a reader learns who "Supplier" is), and those of the fields `identification_number`, `date_of_birth`, `address`, and `representatives` that are present. A style template MAY arrange the block differently or leave it out (§13.7)
+Renderers SHOULD print a **parties block** between the title and the preamble. It gives, for each group (§3.3), its `side` as a heading, if there is one, and for each party the `legal_name` and those of the fields `identification_number`, `date_of_birth`, `address`, and `representatives` that are present. A style template MAY arrange the block differently or leave it out (§13.7).
 
 A parties block may look like this:
 
 ```
-Providers
-    Acme Corporation (Acme)
+Provider
+    Acme Corporation
     Identification No.: DE-12345678
     Address: 123 Main Street, Dover, DE 19901
     Represented by: John Smith, Chief Executive Officer
 ```
 
-`{{party:}}` prints only the short display name, so a document needs another place that identifies each party in full. Many contracts do that in the preamble. An author who writes the full details there SHOULD use a style template that leaves the block out, so that they are not printed twice; an author who relies on the block SHOULD make sure that the style template prints it.
+An author who writes the full details in the preamble SHOULD use a style template that leaves the block out, so that they are not printed twice; an author who relies on the block SHOULD make sure that the style template prints it.
 
 ### 3.7 Metadata Extensions
 
@@ -330,7 +312,7 @@ The `amends` object has the following fields:
 - The amendment SHOULD name every earlier amendment in its text, as in "the Agreement, as amended by the First Amendment dated 1 June 2026". The chain in the frontmatter does not replace this
 - The file MAY be a LegalDown file (`.lgd`, `.legaldown`, `.legal.md`) or a non-LegalDown file (`.pdf`, `.docx`, etc.)
 - The amendment document itself follows the same structure rules as any other LegalDown document — all existing features (headings, section identifiers, cross-references, definitions, field specs, etc.) work unchanged
-- An amendment MAY declare its own definitions using `{{def:}}` for new terms introduced by the amendment
+- An amendment MAY declare its own definitions using `{{def:}}` for new terms introduced by the amendment. The roles of the parties (§3.3) come from the earlier document like its other terms; to repeat one in the preamble, write `(the "{{term: provider}}")`
 - **Referencing the original's provisions:** `{{ref:}}` resolves only within the amendment itself (§6); references to the original's sections are written as literal text (e.g., "Section 5.1 of the Agreement"), citing the original's **executed rendering**. Because rendered numbers depend on the style template and its numbering scheme (§13.1, §13.2), parties SHOULD keep the style template used for the executed original, so that such citations remain accurate. Qualified cross-document references are a Roadmap candidate (§19)
 
 **Example:**
@@ -342,7 +324,7 @@ amends:
   title: Master Service Agreement
   file: ../original/msa.lgd
 effective_date: 2026-06-01
-# sides: declared here in full, as in any document (§3.3)
+# parties: declared here in full, as in any document (§3.3)
 language: en
 ---
 ```
@@ -396,22 +378,19 @@ attachments:
 Frontmatter value fields MAY use the `{{placeholder:}}` directive (§10.7) to mark unfilled values. The document is then a draft (§15.1).
 
 ```yaml
-sides:
-  - name: clients              # identifier — stays concrete
-    parties:
-      - name: client           # identifier — stays concrete
-        type: legal_entity     # structural — stays concrete
-        legal_name: "{{placeholder: client-legal-name}}"
-        identification_number: "{{placeholder: client-id}}"
-        address: "{{placeholder: client-address}}"
+parties:
+  - id: client                 # identifier, stays concrete
+    legal_name: "{{placeholder: client-legal-name}}"
+    identification_number: "{{placeholder: client-id}}"
+    address: "{{placeholder: client-address}}"
 effective_date: "{{placeholder: effective-date, type=date}}"
 ```
 
 **Rules:**
 
 - A placeholder in frontmatter MUST stand in a value in single or double quotation marks, because YAML gives `{` and `: ` a meaning of their own. Without them, the frontmatter usually cannot be read, and `frontmatter-invalid-yaml` is the only Error (§3.1). Where it can still be read, as in a block text (`|`), the Error is `placeholder-in-structural-field` (§16.5)
-- Placeholders MAY appear in **value** fields (for example `title`, `legal_name`, `address`, `identification_number`, `effective_date`, `governing_law`). A representative's `name` and `title` (§3.5) are display values, not identifiers, and MAY hold placeholders
-- Placeholders MUST NOT appear in **identifier** or **structural** fields — any side or party `name` (these must satisfy the identifier format; a party `name` is additionally referenced by `{{party:}}`), party `type`, `document_type`, `legaldown`, the `sides`/`parties` array structure, or anywhere inside `questions` (§15.2) — nor in fields with a format of their own that a filled-in value could break: file paths (`attachments[].file`, `amends.file`, `supersedes.file`, `translations` values), attachment `id` and `when`, language codes (`language`, `authoritative`, `translations` keys), and `field_types`
+- Placeholders MAY appear in **value** fields (for example `title`, `legal_name`, `side`, `address`, `identification_number`, `effective_date`, `governing_law`). A representative's `name` and `title` (§3.5) are display values, not identifiers, and MAY hold placeholders
+- Placeholders MUST NOT appear in **identifier** or **structural** fields — a party's `id`, `type`, and `signs`, `legaldown`, the structure of `parties`, or anywhere inside `questions` (§15.2) — nor in fields with a format of their own that a filled-in value could break: file paths (`attachments[].file`, `amends.file`, `supersedes.file`, `translations` values), attachment `id` and `when`, language codes (`language`, `authoritative`, `translations` keys), and `field_types`
 - In a date field (`effective_date`, `adoption_date`, a party's `date_of_birth`), a placeholder MUST be the field's entire value and MUST have effective type `date` — written inline, or declared as a `date` question (§15.2) — so that whatever fills it is a valid date
 - A required field whose value is a placeholder satisfies that field's presence requirement
 
@@ -564,8 +543,7 @@ All LegalDown identifiers share one format (§5.2) but live in separate **namesp
 | Anchor | Section identifiers (§5.2), item and paragraph anchors (§5.7), and attachment ids (§3.9) | Shared — unique across all | `{{ref:}}` (sections, items, paragraphs), `{{attach:}}` (attachment ids only) |
 | Definition | `{{def:}}` identifiers (§7.2) | Unique among definitions | `{{term:}}` |
 | Placeholder | `{{placeholder:}}` ids (§10.7) and `questions` ids (§15.2) | Repeated placeholder ids denote the same logical blank; `questions` keys are unique | `{{placeholder:}}`, conditions (§15.3), `{{choose:}}` (§15.5) |
-| Side | Side `name` values (§3.3) | Unique among sides | `{{side:}}` |
-| Party | Party `name` values (§3.4) | Unique among all parties | `{{party:}}` |
+| Party | Party `id` values (§3.4) | Unique among all parties | `{{party:}}` |
 | Field type | `field_types` keys (§3.2) | Unique keys | `{{field:}}` `type` parameter |
 
 **Rules:**
@@ -1024,33 +1002,30 @@ The monthly fee is {{money: 500, currency=EUR, note=Base monthly service fee}}.
 
 ### 10.4 Party Directive
 
-The `{{party:}}` directive represents a reference to a party declared in frontmatter. It identifies a party by its `name` identifier and allows an optional inline display override for grammatical or stylistic inflection.
+The `{{party:}}` directive prints the `legal_name` of a party declared in frontmatter (§3.3).
 
 **Syntax:**
 
 ```markdown
-{{party: party-name}}
-{{party: party-name, label=text}}
-{{party: party-name, note=text}}
-{{party: party-name, label=text, note=text}}
+{{party: party-id}}
+{{party: party-id, label=text}}
+{{party: party-id, note=text}}
+{{party: party-id, label=text, note=text}}
 ```
 
 **Examples:**
 
 ```markdown
-The Company acts through {{party: acme-corporation, label=the Company}} under this Agreement.
+This Agreement is made between {{party: acme}} (the "Provider" {{def: provider}}) and {{party: beta}}
+(the "Client" {{def: client}}).
 
-Notices under this Agreement shall be delivered to {{party: beta-industries}}.
-
-{{party: acme-corporation, label=the Company, note=Adopting entity}} may amend this Policy from time to time.
+Smlouva byla uzavřena mezi {{party: acme, label=společností Acme Corporation}} a {{party: novak, label=Petrem Novákem}}.
 ```
 
 **Rules:**
 
-- The `party-name` value MUST follow the identifier format (§5.2)
-- The directive MUST resolve against a party `name` in the frontmatter `sides[].parties[]` arrays
-- The optional `label` parameter specifies display text for rendering; if omitted, the renderer MUST use the party's `label` and fall back to `legal_name`. It SHOULD be a name or a role of the same party, because no rule notices a label that names another one
-- Renderers MUST format the resolved party reference according to the active locale or style template settings
+- The `party-id` value MUST be the `id` of a party in the frontmatter `parties` list (`party-unknown`, §16.5)
+- The optional `label` is printed instead of the `legal_name`. It is meant for grammatical forms of the name. It SHOULD be a name or a role of the same party, because no rule notices a label that names another one. For a role or a short name used throughout the document, define a term (§3.3)
 
 ### 10.5 Duration Directive
 
@@ -1152,33 +1127,6 @@ Governed by the laws of {{placeholder: governing-jurisdiction}}.
 - All occurrences of the same `placeholder-id` MUST use the same effective `type`
 - The occurrences of a `placeholder-id` that fix a `currency` (for `type=money`) or a `unit` (for `type=duration`) MUST all fix the same one, because one blank cannot hold two currencies or units; a conflict is an Error (`placeholder-type-inconsistent`)
 
-### 10.8 Side Directive
-
-The `{{side:}}` directive references a **side** declared in frontmatter (§3.3) — the collective grouping of parties — by its `name` identifier, with an optional inline display override. It is the collective counterpart of `{{party:}}` (§10.4).
-
-**Syntax:**
-
-```markdown
-{{side: side-name}}
-{{side: side-name, label=text}}
-{{side: side-name, note=text}}
-{{side: side-name, label=text, note=text}}
-```
-
-**Examples:**
-
-```markdown
-The {{side: clients, label=Clients}} shall be jointly and severally liable for the fees.
-
-Notices to the {{side: providers}} shall be delivered to each of its parties.
-```
-
-**Rules:**
-
-- The `side-name` value MUST follow the identifier format (§5.2)
-- The directive MUST resolve against a side `name` in the frontmatter `sides[]` array
-- The optional `label` parameter specifies display text for rendering; if omitted, the renderer MUST use the side's `label`, falling back to the §3.6 derivation from `name` (hyphens replaced by spaces, each word capitalized)
-
 ---
 
 ## 11. Directives
@@ -1194,8 +1142,7 @@ All LegalDown-specific extensions use double-brace directive syntax `{{directive
 | `{{term: id}}` | Core | Reference a defined term |
 | `{{date: YYYY-MM-DD}}` | Core | Inline date value |
 | `{{money: amount}}` | Core | Inline monetary amount |
-| `{{party: party-name}}` | Core | Inline party reference by name |
-| `{{side: side-name}}` | Core | Inline side (collective) reference by name |
+| `{{party: party-id}}` | Core | Full legal name of a party |
 | `{{duration: value, unit=UNIT}}` | Core | Inline time duration with unit |
 | `{{field: value, type=type-name}}` | Core | Inline custom typed value with pass-through rendering |
 | `{{placeholder: placeholder-id}}` | Core | Inline fillable blank (defaults to `type=text`) |
@@ -1475,8 +1422,7 @@ A directive that cannot be rendered is replaced by a marker, whatever its `label
 | `money-invalid-amount` | `[INVALID AMOUNT: amount]` |
 | `duration-invalid-value` | `[INVALID DURATION: value]` |
 | `duration-invalid-unit`, also for the `unit` of a `type=duration` placeholder | `[INVALID DURATION UNIT: UNIT]` |
-| `party-name-malformed`; `party-unknown` | `[INVALID PARTY: name]`; `[UNKNOWN PARTY: name]` |
-| `side-name-malformed`; `side-unknown` | `[INVALID SIDE: name]`; `[UNKNOWN SIDE: name]` |
+| `party-unknown` | `[UNKNOWN PARTY: id]` |
 | `field-type-missing` | `[INVALID FIELD: value]`, or `[INVALID FIELD]` without a value |
 | `placeholder-id-malformed`, `placeholder-type-invalid`, and `placeholder-type-inconsistent` where the types differ | `[INVALID PLACEHOLDER: id]`, or `[INVALID PLACEHOLDER]` where no id can be read |
 | `choose-invalid` | `[INVALID CHOICE: question-id]`, or `[INVALID CHOICE]` where no id can be read |
@@ -1967,7 +1913,7 @@ Validators MUST categorize issues at three levels:
 - **Warning** — Potential issue that should be reviewed (MUST be reported by default; a user MAY turn off or filter a Warning)
 - **Info** — Suggestion for improvement (MAY be reported)
 
-**Rule identifiers.** Every check in §16.2–§16.12 carries a **rule id** — a stable, lowercase identifier in the same format as every other LegalDown identifier, `[a-z][a-z0-9-]*` (§5.2). Rule ids identify a check independently of where it sits in this document, so that section renumbering never invalidates a reference to a rule.
+**Rule identifiers.** Every check in §16.2–§16.13 carries a **rule id** — a stable, lowercase identifier in the same format as every other LegalDown identifier, `[a-z][a-z0-9-]*` (§5.2). Rule ids identify a check independently of where it sits in this document, so that section renumbering never invalidates a reference to a rule.
 
 - Implementations SHOULD include the rule id in their diagnostic output (§16.9), enabling users to suppress, escalate, or filter a specific check consistently across tools
 - Rule ids are **stable**: once assigned, an id is not renamed or reused for a different check. A check that is removed retires its id permanently
@@ -2035,10 +1981,7 @@ Validators MUST categorize issues at three levels:
 | `money-invalid-amount` | `{{money:}}` amount is a valid, non-negative numeric value | Error |
 | `money-unknown-currency` | `{{money:}}` `currency` parameter is a recognized ISO 4217 code | Warning |
 | `money-missing-currency` | `{{money:}}` has a `currency` parameter | Warning |
-| `party-name-malformed` | `{{party:}}` `party-name` value is non-empty and matches identifier format | Error |
-| `party-unknown` | `{{party:}}` `party-name` references a party declared in frontmatter `sides[].parties[]` | Error |
-| `side-name-malformed` | `{{side:}}` `side-name` value is non-empty and matches identifier format | Error |
-| `side-unknown` | `{{side:}}` `side-name` references a side declared in frontmatter `sides[]` | Error |
+| `party-unknown` | Each `{{party:}}` names the `id` of a party declared in frontmatter (§10.4) | Error |
 | `duration-invalid-value` | `{{duration:}}` value is a positive numeric value, and a whole number for the units `MO` and `Y` (§10.5) | Error |
 | `duration-invalid-unit` | The `unit` of a `{{duration:}}` or a `type=duration` placeholder is one of those of §10.5 | Error |
 | `field-type-key-format` | `field_types` keys follow the identifier format | Error |
@@ -2054,36 +1997,23 @@ Validators MUST categorize issues at three levels:
 
 ### 16.6 Document Metadata Validation
 
-If `document_type` is omitted, validators MUST treat it as `contract` when applying the following checks:
-
-| ID | Rule | `contract` | `unilateral_act` | `collective_act` |
-|---|---|---|---|---|
-| `sides-minimum` | Minimum number of sides | ≥ 2 | ≥ 1 | ≥ 1 |
-| `issuer-side-required` | Side named `issuer` required | No | Yes | Yes |
-| `document-type-invalid` | `document_type` is valid value | Error if not | Error if not | Error if not |
-
-**Severities for the table above:** an invalid `document_type` value is always an **Error**. When `sides` is present, violations of the minimum-sides and `issuer`-side rows are **Errors**. They count the sides that are written, even one with a field missing (`metadata-field-missing`, below). When frontmatter is present but `sides` is absent, has no value, or is an empty list, those structural rows cannot be verified: validators MUST NOT report them as violated and MUST instead emit a single **Warning** stating that the `document_type` constraints cannot be verified without `sides` — keeping `sides` genuinely RECOMMENDED (§3.2) rather than effectively required. A document with no frontmatter at all draws only the no-frontmatter Warning (see the general metadata checks below), not this one.
-
-The Warning raised when `sides` is absent has the rule id `sides-absent`.
-
-**Side and party checks:**
+**Party checks:**
 
 | ID | Check | Level |
 |---|---|---|
-| `party-name-duplicate` | Every party `name` is unique across the entire document | Error |
-| `side-name-duplicate` | Every side `name` is unique | Error |
-| `side-party-name-format` | All side and party `name` values follow the identifier format (§5.2) | Error |
-| `party-type-invalid` | Every party `type` is `legal_entity` or `natural_person` | Error |
+| `party-id-duplicate` | Every party `id` is unique | Error |
+| `party-id-format` | Every party `id` follows the identifier format (§5.2) | Error |
+| `party-type-invalid` | Party `type`, when present, is `legal_entity` or `natural_person` | Error |
 
 **General metadata checks:**
 
 | ID | Check | Level |
 |---|---|---|
 | `frontmatter-invalid-yaml` | Frontmatter, when present, ends with `---` and is a YAML map as §3.1 describes, without repeated keys, tags, anchors, or aliases | Error |
-| `metadata-form-invalid` | Every field defined in §3 has its form: text, list, or map (§3.1). The entries of `questions` are checked by `question-invalid` (§16.12) | Error |
+| `metadata-form-invalid` | Every field defined in §3 has its form: text, list, or map (§3.1), and `signs` is `true` or `false` (§3.3). The entries of `questions` are checked by `question-invalid` (§16.12) | Error |
 | `frontmatter-absent` | Document includes frontmatter (§3.1) | Warning |
 | `title-missing` | `title` is present and non-empty when frontmatter is present | Error |
-| `metadata-field-missing` | Every side has `name` and `parties`, every party has `name`, `type`, and `legal_name`, and every attachment has `id` and `file`, none of them empty (§3.3, §3.4, §3.9) | Error |
+| `metadata-field-missing` | Every party has `id` and `legal_name`, and every attachment has `id` and `file`, none of them empty (§3.4, §3.9) | Error |
 | `metadata-date-invalid` | `effective_date` and `adoption_date`, when present, are valid dates in the form `YYYY-MM-DD` (§10.2) | Error |
 | `date-of-birth-invalid` | Party `date_of_birth`, when present, is a valid date in the form `YYYY-MM-DD` (§10.2) | Error |
 | `language-code-invalid` | `language`, `authoritative`, and `translations` keys, when present, are valid ISO 639-1 codes | Warning |
@@ -2194,6 +2124,20 @@ Final checks — reported only under the final option (§15.9), at Core within t
 |---|---|---|
 | `placeholder-unfilled` | No `{{placeholder:}}` remains, in the body, in frontmatter, in an include fragment, or in a LegalDown attachment file | Error |
 | `template-construct-present` | No `questions` key, condition, `{{choose:}}`, or drafting note remains, in the document or in these files | Error |
+
+### 16.13 Forms of Earlier Versions
+
+| ID | Check | Level |
+|---|---|---|
+| `old-syntax` | No form in the table below is present | Error |
+
+| Earlier form | Now |
+|---|---|
+| `sides` in frontmatter | `parties`, with `side` where parties are grouped (§3.3) |
+| `document_type` in frontmatter | `signs: false` for each party that does not sign (§3.3) |
+| `label` of a party | A defined term in the text (§3.3), or `label=` in `{{party:}}` for a grammatical form |
+
+An earlier form has no effect. It is an Error, although other unknown fields are ignored (§3.7), because the document would otherwise lose what it says without notice. The diagnostic SHOULD name the present form. Where `sides` is present and `parties` is not, validators MUST NOT report `party-unknown`. For the earlier directive `{{side:}}`, which draws `directive-unknown`, the diagnostic SHOULD suggest a defined term.
 
 ---
 

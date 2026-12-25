@@ -3,7 +3,7 @@
     {
       "rule": "drafting-note-invalid",
       "level": "error",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": false,

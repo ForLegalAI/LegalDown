@@ -5,7 +5,7 @@
       "rule": "include-not-legaldown",
       "level": "error",
       "file": "main.lgd",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": false,

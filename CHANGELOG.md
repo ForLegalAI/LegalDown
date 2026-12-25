@@ -25,8 +25,10 @@ will be recorded here with a migration note.
 > - a reference to a list item before the first heading, which takes no anchor (`ref-broken`)
 > - a document whose first heading is not level 1 (`heading-skip`)
 > - Markdown formatting, or any directive, in a heading (`heading-not-plain`)
-> - a side without `parties`, a party without `legal_name`, or another required field that is missing
->   (`metadata-field-missing`), and a missing image file (`image-file-missing`)
+> - `sides`, `document_type`, or a party `label` in frontmatter (`old-syntax`), and `{{side:}}`
+>   (`directive-unknown`)
+> - a party without `legal_name`, or another required field that is missing (`metadata-field-missing`),
+>   and a missing image file (`image-file-missing`)
 > - a badly formed item anchor, definition id, or attachment id, and text such as `{#Late Fees}` at the end
 >   of a heading, list item, or paragraph, which used to be printed (`anchor-format`)
 > - a directive in a `label` (`note-invalid`)
@@ -84,6 +86,60 @@ will be recorded here with a migration note.
 > Headings with the same text no longer receive the automatic identifiers `fees`, `fees-2`, and so on. A
 > reference to one of them is an Error (`ref-broken`). *Migration:* write the identifier at the heading,
 > `# Fees {#fees-2}`.
+>
+> Parties are now one flat list, and `{{party:}}` prints the full legal name instead of the short `label`.
+> *Migration:* `python tools/migrate.py --write FILE` converts a document, with its fragments and attachment files,
+> and keeps the wording of its text. It names every place where a person must decide. The parties block no longer
+> shows short names: define each in the text, as in `{{party: acme}} ("Acme" {{def: acme}})`.
+
+### Parties: one list
+
+A party was an entry in a list inside a side, with an identifier, a short name, and a legal name, and the side had an
+identifier and a name of its own. The text used the short name, and only a generated block said who that was. Now a party
+is one entry with an identifier and a legal name, and the text defines its role, as lawyers usually draft it:
+
+```markdown
+{{party: acme}} (the "Provider" {{def: provider}}) and {{party: beta}} (the "Client" {{def: client}}) agree:
+```
+
+| Version 0.2 | Now |
+|---|---|
+| `sides`, each with `parties` | `parties`; `side: Buyers` on each party of a group |
+| party `name` | `id` |
+| party `label: Provider` | `(the "Provider" {{def: provider}})` once, then `{{term: provider}}` |
+| `{{side: buyers}}` | `(together, the "Buyers" {{def: buyers}})` once, then `{{term: buyers}}` |
+| `document_type: unilateral_act` with the sides `issuer` and `addressee` | `signs: false` on the addressee |
+| `document_type: contract` or `collective_act` | leave out |
+
+#### Added
+
+- **§3.3** `signs: false` marks a party that does not sign. Everyone else listed signs. A power of attorney that the
+  attorney accepts can now be written.
+- **§16.13** `old-syntax` reports forms of earlier versions, which would otherwise be ignored without notice.
+- `tools/migrate.py` converts documents; `tools/test_migrate.py` tests it.
+
+#### Changed
+
+- **§3.3, §3.4** `parties` is a flat list. `id` and `legal_name` are required; `type` is optional. A document may have
+  any number of parties, also a contract with one.
+- **§3.6** The parties block prints `side` as a heading and no short names.
+- **§10.4** `{{party:}}` prints the `legal_name`. `label` is for grammatical forms of the name.
+
+#### Removed
+
+- **§3.2** `document_type`. It only decided how many sides a document needs and who signs.
+- **§10.8** `{{side:}}`. A group of parties is a defined term. The other sections keep their numbers.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `old-syntax` | – | Error |
+| `party-id-format`, `party-id-duplicate` | `side-party-name-format`, `party-name-duplicate` | Error; the new names follow the field `id` |
+| `party-unknown` | Not reported for a badly formed name | Error for every value that is the `id` of no party |
+| `metadata-form-invalid` | – | Error also for `signs` other than `true` or `false` |
+| `metadata-field-missing` | Error for a party without `type` | No longer for that |
+| `document-type-invalid`, `issuer-side-required`, `sides-minimum`, `sides-absent`, `side-name-duplicate`, `side-name-malformed`, `side-unknown`, `party-name-malformed` | Error; `sides-absent` Warning | Removed |
 
 ### Automatic identifiers: references follow their target
 
@@ -165,7 +221,6 @@ copied. Under CC BY, a contract based on an example would have needed an attribu
 - **§10.5** A printed duration may have the wrong grammatical case, as in Czech "do 4 hodiny". It is then
   written as text.
 - **§17.5** A path that breaks a rule is not looked for, so nothing further is reported about it.
-- **§16.6** `sides-minimum` counts the sides as written, also where two have the same name.
 - **§18.4** and `examples/advanced/amendment`: text that an amendment adds stands in a block quote, like text
   it replaces. The numbers of the amendment can then not be taken for those of the new provision.
 - **§8.2** A list with one item, such as `- 5 % on signature`, draws `list-suspicious` also when it is not
@@ -186,7 +241,7 @@ copied. Under CC BY, a contract based on an example would have needed an attribu
 | `def-autogen-collision` | Two automatic identifiers | Also an automatic and a written one, which was not assigned to a rule |
 | `comment-malformed` | — | Also `<!-->` and `<!--->` |
 
-The count of `sides-minimum` is clarified as described above. 104 fixtures are `exhaustive`, so a validator that reports anything else in them fails.
+104 fixtures are `exhaustive`, so a validator that reports anything else in them fails.
 
 #### For implementers
 

@@ -1,35 +1,24 @@
 ---
 title: First Amendment to Mutual Non-Disclosure Agreement
-document_type: contract
 amends:
   title: Mutual Non-Disclosure Agreement
   file: ../nda/mutual-nda.lgd
 effective_date: 2026-06-01
-sides:
-  - name: first-party
-    label: First Party
-    parties:
-      - name: acme
-        label: Acme
-        type: legal_entity
-        legal_name: Acme Corporation
-        identification_number: DE-12345678
-        address: 123 Main Street, Dover, DE 19901
-        representatives:
-          - name: John Smith
-            title: Chief Executive Officer
-  - name: second-party
-    label: Second Party
-    parties:
-      - name: beta
-        label: Beta
-        type: legal_entity
-        legal_name: Beta Industries Inc.
-        identification_number: TX-87654321
-        address: 456 Oak Avenue, Austin, TX 78701
-        representatives:
-          - name: Jane Doe
-            title: General Counsel
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+    identification_number: DE-12345678
+    address: 123 Main Street, Dover, DE 19901
+    representatives:
+      - name: John Smith
+        title: Chief Executive Officer
+  - id: beta
+    legal_name: Beta Industries Inc.
+    identification_number: TX-87654321
+    address: 456 Oak Avenue, Austin, TX 78701
+    representatives:
+      - name: Jane Doe
+        title: General Counsel
 language: en
 ---
 

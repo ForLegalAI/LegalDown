@@ -3,7 +3,7 @@
     {
       "rule": "date-of-birth-invalid",
       "level": "error",
-      "line": 9
+      "line": 8
     }
   ],
   "exhaustive": false,

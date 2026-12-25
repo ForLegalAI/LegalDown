@@ -3,7 +3,7 @@
     {
       "rule": "amend-term-unresolvable",
       "level": "info",
-      "line": 24
+      "line": 19
     }
   ],
   "exhaustive": false,

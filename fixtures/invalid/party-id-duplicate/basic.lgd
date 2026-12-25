@@ -1,0 +1,10 @@
+---
+title: Fixture
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: acme
+    legal_name: Beta Industries Inc.
+---
+
+# Scope {#scope}

@@ -3,7 +3,7 @@
     {
       "rule": "representative-name-empty",
       "level": "error",
-      "line": 10
+      "line": 9
     }
   ],
   "exhaustive": false,

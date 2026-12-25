@@ -3,7 +3,7 @@
     {
       "rule": "definition-circular",
       "level": "warning",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": false,

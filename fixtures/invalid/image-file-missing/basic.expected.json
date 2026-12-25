@@ -3,7 +3,7 @@
     {
       "rule": "image-file-missing",
       "level": "error",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": false,

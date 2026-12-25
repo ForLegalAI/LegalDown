@@ -28,31 +28,26 @@ legaldown: "0.2"                        # OPTIONAL: spec version targeted
 title: Document Title                    # REQUIRED
 subtitle: Optional Subtitle             # OPTIONAL
 version: 1.0                            # OPTIONAL
-document_type: contract                 # OPTIONAL: contract | unilateral_act | collective_act
 effective_date: 2026-02-01              # OPTIONAL, YYYY-MM-DD
 field_types:                            # OPTIONAL: custom {{field:}} type declarations
   invoice-id: Invoice identifier
   case-number: Court case reference number
-sides:                                  # RECOMMENDED
-  - name: providers
-    label: Providers                    # OPTIONAL
-    parties:
-      - name: acme-corporation          # REQUIRED, unique identifier
-        label: Acme                     # OPTIONAL
-        type: legal_entity              # REQUIRED
-        legal_name: Acme Corporation    # REQUIRED
-        identification_number: ID-123   # RECOMMENDED for legal_entity
-        address: Full Address           # RECOMMENDED
-        representatives:                # RECOMMENDED for legal_entity
-          - name: Person Name           # REQUIRED
-            title: Role Title           # OPTIONAL
-  - name: clients
-    parties:
-      - name: john-novak
-        type: natural_person
-        legal_name: John Novak
-        date_of_birth: 1985-03-15       # OPTIONAL; may be printed
-        address: Full Address
+parties:                                # RECOMMENDED: everyone who takes part, each once
+  - id: acme                            # REQUIRED, unique identifier
+    legal_name: Acme Corporation        # REQUIRED
+    side: Provider                      # OPTIONAL: groups parties, printed as a heading
+    identification_number: ID-123       # RECOMMENDED unless the party is an individual
+    address: Full Address               # RECOMMENDED
+    representatives:                    # RECOMMENDED unless the party is an individual
+      - name: Person Name               # REQUIRED
+        title: Role Title               # OPTIONAL
+  - id: john-novak
+    legal_name: John Novak
+    side: Client
+    type: natural_person                # OPTIONAL: natural_person | legal_entity
+    date_of_birth: 1985-03-15           # OPTIONAL; may be printed
+    address: Full Address
+    signs: false                        # OPTIONAL: only for a party that does not sign
 governing_law: Jurisdiction             # OPTIONAL
 language: en                            # RECOMMENDED, ISO 639-1
 translations:                           # OPTIONAL
@@ -89,25 +84,34 @@ tags: [tag1, tag2]                      # OPTIONAL
 
 Frontmatter is optional as a block but recommended: without it the document is valid but untitled (validators warn). REQUIRED/RECOMMENDED/OPTIONAL statuses apply when frontmatter is present; frontmatter must be a YAML map between two `---` lines, without repeated keys, tags (`!x`), anchors (`&x`), or aliases (`*x`) (Error otherwise), `title` must be non-empty, date fields must be valid ISO 8601, and language codes valid ISO 639-1. A `{{placeholder:}}` value satisfies a required field's presence and is exempt from that field's format checks (the placeholder's own checks apply instead); it must stand in a quoted value (Error otherwise).
 
-Every value is read as the text you write: `01234567`, `1.10`, and `no` stay as they are, with or without quotes. A field with nothing after the colon, or with an unquoted `null` or `~`, has no value. A field must have its form (Error otherwise): `sides`, `parties`, `representatives`, `attachments`, and `tags` are lists, `amends`, `translations`, `field_types`, and `questions` are maps, `supersedes` is a text or a map, and all others are texts. Put a text in quotation marks when it begins with a punctuation mark or symbol (such as `[`, `{`, `!`, `&`, `*`, `"`, `@`, `%`, `-`), contains `: ` or ` #`, or is the word `null`. Never begin a fragment, an attachment file, or a body without frontmatter with a `---` line; write `***`.
+Every value is read as the text you write: `01234567`, `1.10`, and `no` stay as they are, with or without quotes. A field with nothing after the colon, or with an unquoted `null` or `~`, has no value. A field must have its form (Error otherwise): `parties`, `representatives`, `attachments`, and `tags` are lists, `amends`, `translations`, `field_types`, and `questions` are maps, `supersedes` is a text or a map, and all others are texts. Put a text in quotation marks when it begins with a punctuation mark or symbol (such as `[`, `{`, `!`, `&`, `*`, `"`, `@`, `%`, `-`), contains `: ` or ` #`, or is the word `null`. Never begin a fragment, an attachment file, or a body without frontmatter with a `---` line; write `***`.
 
 Frontmatter describes the document and may stay unprinted. Terms that bind the parties belong in the body: governing law, effective date, replacement of an earlier document, prevailing language. The fields then repeat them for tools.
 
-### Sides and Parties
+### Parties
 
-- `sides` is an array of side objects
+- `parties` is one flat list. The text introduces each party and gives it its role as a defined term; use the role from then on:
+
+  ```markdown
+  This Agreement is made between {{party: acme}} (the "Provider" {{def: provider}}) and {{party: beta}}
+  (the "Client" {{def: client}}).
+
+  The {{term: provider}} shall perform the Services.
+  ```
+
+- For several parties in one role, define the group: `{{party: beta}} and {{party: john-novak}} (together, the "Buyers" {{def: buyers}})`, and give each of them the same `side: Buyers`
+- `side` only groups parties for display (exactly the same text = one group); write it for all parties or for none. Write in the body whether the parties of a group are liable jointly
+- Every listed party signs, except one with `signs: false`, such as the addressee of a notice. The only values are `true` and `false`
+- `type` is optional: `natural_person` for an individual (also a trader), `legal_entity` for every other party. For a trust that cannot itself be a party, declare the trustee
+- In an amendment, the roles come from the original like its other terms: write `(the "{{term: provider}}")`, not a new `{{def:}}`. If the original does not define them, or is a PDF, the amendment defines them
+- Forms of version 0.2 are Errors: `sides`, `document_type`, a party `label`, `{{side:}}`
 - `field_types`, when present, is a map of `type-name: description` entries for custom `{{field:}}` directives
-- Custom field type names use the same lowercase identifier format as side and party names and must not be `date`, `money`, `duration`, `party`, or `text` (reserved value-type names)
-- Each side has a unique ASCII `name` (lowercase letter, then lowercase letters/digits/hyphens), optional `label`, and non-empty `parties` array
-- Each party has a unique document-wide ASCII `name` (lowercase letter, then lowercase letters/digits/hyphens), optional `label`, `type`, and `legal_name`
-- Party `type` is explicit: `natural_person` for an individual (also a trader), `legal_entity` for every other party (for a trust that cannot itself be a party, declare the trustee)
-- A side is only a grouping: write in the body whether its parties are liable jointly
+- Custom field type names use the same lowercase identifier format as party ids and must not be `date`, `money`, `duration`, `party`, or `text` (reserved value-type names)
 - A representative may be an entity; `title` can then say who signs for it
 - Renderers should print a parties block (full names, numbers, addresses, representatives) before the preamble; a style template may leave it out where the preamble gives these details. Include no more personal data than identification needs
 - Unknown party fields are allowed and must be ignored by implementations
-- Display fallback: side `label` → `name` with hyphens replaced by spaces and each word capitalized (`disclosing-parties` → "Disclosing Parties"; no pluralization — provide a `label`); party `label` → `legal_name`
-- `identification_number` is the reserved field for a registration/national ID — RECOMMENDED for `legal_entity`, OPTIONAL for `natural_person` (not every individual has one); prefer it over a custom field when present
-- Template/draft frontmatter MAY use `{{placeholder:}}` as a **quoted** string in value fields (e.g. `legal_name: "{{placeholder: client-name}}"`), but NOT in identifier/structural fields (any `name`, `type`, `document_type`, `legaldown`, `sides`/`parties` structure, anything inside `questions`); same id in frontmatter and body means the same blank; in a date field (`effective_date`, `adoption_date`, `date_of_birth`) the placeholder must be the whole value and of type `date`; never in file paths (`attachments[].file`, `amends.file`, `supersedes.file`, `translations`), attachment `id`/`when`, language codes, or `field_types`
+- `identification_number` is the field for every registration or national ID; prefer it over a custom field
+- Template/draft frontmatter MAY use `{{placeholder:}}` as a **quoted** string in value fields (e.g. `legal_name: "{{placeholder: client-name}}"`), but NOT in identifier/structural fields (a party's `id`, `type`, and `signs`, `legaldown`, the `parties` structure, anything inside `questions`); same id in frontmatter and body means the same blank; in a date field (`effective_date`, `adoption_date`, `date_of_birth`) the placeholder must be the whole value and of type `date`; never in file paths (`attachments[].file`, `amends.file`, `supersedes.file`, `translations`), attachment `id`/`when`, language codes, or `field_types`
 
 ### Amendments
 
@@ -191,7 +195,7 @@ Explicit identifier syntax appended to headings:
 - **Definitions:** `{{def:}}` ids are unique among definitions only; a definition id may equal a section id (e.g., both `services`) — not a collision
 - **Placeholders / questions:** own namespace; repeated placeholder ids = the same logical blank; a placeholder id equal to a `questions` key is that question; may coincide with any other identifier
 - **Alternatives:** in a template, two anchors or definitions MAY share an id when their conditions can never both hold (see Templates)
-- Side names, party names, and `field_types` keys are frontmatter namespaces with their own uniqueness rules
+- Party ids and `field_types` keys are frontmatter namespaces with their own uniqueness rules
 - Renderers disambiguate output anchors themselves (e.g., `def-services` vs `services`)
 
 ## Directives
@@ -208,7 +212,7 @@ All directives use `{{directive: argument}}` syntax. Case-sensitive, always lowe
 - In a table, write `|` as `\|`, also inside a directive or code span; an unescaped `|` always ends the cell. A row with more cells than the header is an Error, because the excess text would not be rendered
 - Literal `{{` in text: escape the first brace — `\{{ref: x}}` renders as literal `{{ref: x}}` (CommonMark backslash escape)
 - A `{{` followed by a name and `:` that cannot be completed as a directive on the same line is malformed (Error), and so is a directive with an unquoted comma in a `label` or `note`, or with a repeated parameter. It has no effect and renders as `[INVALID DIRECTIVE: name]`; a stray `{{` not followed by `name:` is literal text (Warning)
-- A `label` never suppresses a failure marker — an unresolved target renders its bracketed marker (`[UNKNOWN PARTY:]`, `[UNKNOWN SIDE:]`, `[UNDEFINED:]`, …) even when a `label` was supplied (exception: a `{{term:}}` in an amendment of a PDF, or of a document without `file`)
+- A `label` never suppresses a failure marker — an unresolved target renders its bracketed marker (`[UNKNOWN PARTY:]`, `[UNDEFINED:]`, …) even when a `label` was supplied (exception: a `{{term:}}` in an amendment of a PDF, or of a document without `file`)
 - An unknown directive name is an Error and renders as `[UNKNOWN DIRECTIVE: name]` — it is never printed verbatim into output (pass-through exists only as an explicit non-default permissive mode). If the document declares a `legaldown` version newer than the implementation supports, validators downgrade the Error to a Warning (the directive may come from the newer version)
 
 ### Cross-References
@@ -277,28 +281,13 @@ Value must be valid ISO 8601 (`YYYY-MM-DD`). Optional `note` provides an automat
 ### Party
 
 ```markdown
-{{party: party-name}}
-{{party: party-name, label=Display Text}}
-{{party: party-name, note=Primary signing contact}}
-{{party: party-name, label=Display Text, note=Primary signing contact}}
+{{party: party-id}}
+{{party: party-id, label=Inflected Name}}
+{{party: party-id, note=Primary signing contact}}
 ```
 
-- `party-name`: lowercase ASCII identifier starting with a lowercase ASCII letter, then lowercase letters/digits/hyphens; resolves against `sides[].parties[].name`
-- `label`: optional inline display override
-- Without `label`, render the party `label` and fall back to `legal_name`
-- If the `party-name` does not match any party in frontmatter, render as `[UNKNOWN PARTY: party-name]`
-- `note`: optional plain-text explanation for automation
-
-### Side
-
-```markdown
-{{side: side-name}}
-{{side: side-name, label=the Clients}}
-```
-
-- Collective counterpart of `{{party:}}`: resolves against `sides[].name`
-- Without `label`, renders the side's `label`, falling back to `name` with hyphens→spaces and each word capitalized
-- Empty/malformed → `[INVALID SIDE: side-name]` (Error); unknown → `[UNKNOWN SIDE: side-name]` (Error)
+- Prints the `legal_name` of the party with this `id`; an unknown id is an Error, printed as `[UNKNOWN PARTY: party-id]`
+- `label`: printed instead, for grammatical forms of the name (`{{party: novak, label=Petrem Novákem}}`). For a role or short name, define a term (see Parties)
 - `note`: optional plain-text explanation for automation
 
 ### Duration
@@ -475,25 +464,22 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - `{{ref:}}` targeting an attachment id (attachments are referenced with `{{attach:}}`)
 - `{{ref:}}` to a paragraph anchor when the style template does not number paragraphs (the default)
 - Duplicate `{{def:}}` identifiers (within the definitions namespace)
-- Invalid `document_type`, side names, party names, or party `type` values
-- Too few sides for the selected `document_type`: a contract has at least two, an act at least one (checked only when `sides` is present)
-- Missing `issuer` side for `unilateral_act` or `collective_act` (checked only when `sides` is present)
+- Party `id` that is malformed or used twice; party `type` other than `legal_entity` or `natural_person`; `signs` other than `true` or `false`
+- A form of version 0.2: `sides`, `document_type`, or a party `label`
 - Heading or `{{def:}}` without an explicit identifier in a translation file (non-authoritative linked file)
 - Invalid `{{date:}}`, `{{money:}}`, or `{{duration:}}` values, or an invalid `unit` on a `type=duration` placeholder
-- `{{party:}}` `party-name` is empty, malformed, or does not match any party declared in frontmatter
-- `{{side:}}` `side-name` is empty, malformed, or does not match any side declared in frontmatter
+- `{{party:}}` whose value is the `id` of no party in frontmatter
 - `field_types` keys that are malformed or collide with the reserved value-type names (`date`, `money`, `duration`, `party`, `text`)
 - Missing or malformed `type` on `{{field:}}`
 - Invalid `{{placeholder:}}` identifiers, a `type` other than `text`, `date`, `money`, or `duration`, or repeated uses with inconsistent types or with different fixed currencies/units
-- `{{placeholder:}}` in a frontmatter identifier, structural, or format-checked field (any side or party `name`, party `type`, `document_type`, `legaldown`, `sides`/`parties` structure, anything inside `questions`, file paths, attachment `id`/`when`, language codes, `field_types`), or in a value without quotation marks — a representative's `name` and `title` are display values and MAY hold placeholders
+- `{{placeholder:}}` in a frontmatter identifier, structural, or format-checked field (a party's `id`, `type`, or `signs`, `legaldown`, `parties` structure, anything inside `questions`, file paths, attachment `id`/`when`, language codes, `field_types`), or in a value without quotation marks — a representative's `name` and `title` are display values and MAY hold placeholders
 - Frontmatter that is not a valid YAML map, has no closing `---`, or uses repeated keys, tags, anchors, or aliases
 - A frontmatter field of the wrong form, such as `title: [Name]`
 - Missing or empty `title` when frontmatter is present
 - Invalid `effective_date`, `adoption_date`, or `date_of_birth` (not a valid `YYYY-MM-DD` date; placeholders exempt)
-- Missing or empty required field: side `name` or `parties`; party `name`, `type`, or `legal_name`; attachment `id`, `title`, or `file`; representative `name`
+- Missing or empty required field: party `id` or `legal_name`; attachment `id`, `title`, or `file`; representative `name`
 - Missing image file
 - A directive (`{{name:`) inside a `label` or `note`
-- Two sides or two parties with the same `name`
 - Translation file that does not exist at its declared path
 - `{{include:}}` that is not alone in a top-level or preamble paragraph
 - Include target missing, not a LegalDown file, or part of a circular include chain
@@ -550,7 +536,6 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Undeclared `{{field:}}` type when `field_types` frontmatter is present
 - Attachment declared but never referenced via `{{attach:}}`
 - Document has no frontmatter
-- `sides` absent while frontmatter is present — `document_type` structural constraints cannot be verified (single warning; the per-rule Errors apply only when `sides` is present; a document with no frontmatter draws only the no-frontmatter warning)
 - Invalid ISO 639-1 code in `language`, `authoritative`, or `translations` keys; `authoritative` not among the document's languages
 - Auto-generated identifiers in bilingual linked files when `authoritative` is absent, so that there is no primary
 - Declared `legaldown` spec version newer than the implementation supports (implementations must not fail on an unknown version)
@@ -568,50 +553,40 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 ```markdown
 ---
 title: Non-Disclosure Agreement
-document_type: contract
-sides:
-  - name: disclosers
-    label: Disclosing Parties
-    parties:
-      - name: acme
-        label: Acme
-        type: legal_entity
-        legal_name: Acme Corporation
-        identification_number: DE-12345678
-        address: 123 Main Street, Dover, DE 19901
-        representatives:
-          - name: John Smith
-            title: Chief Executive Officer
-  - name: recipients
-    label: Receiving Parties
-    parties:
-      - name: beta
-        label: Beta
-        type: legal_entity
-        legal_name: Beta Industries Inc.
-        identification_number: TX-87654321
-        address: 456 Oak Avenue, Austin, TX 78701
-        representatives:
-          - name: Jane Doe
-            title: General Counsel
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+    identification_number: DE-12345678
+    address: 123 Main Street, Dover, DE 19901
+    representatives:
+      - name: John Smith
+        title: Chief Executive Officer
+  - id: beta
+    legal_name: Beta Industries Inc.
+    identification_number: TX-87654321
+    address: 456 Oak Avenue, Austin, TX 78701
+    representatives:
+      - name: Jane Doe
+        title: General Counsel
 effective_date: 2026-02-01
 governing_law: Delaware
 language: en
 ---
 
 This Non-Disclosure Agreement (this "Agreement" {{def: agreement}}) is entered into
-between {{party: acme}} and {{party: beta}}. It is governed by the laws of Delaware.
+between {{party: acme}} (the "Discloser" {{def: discloser}}) and {{party: beta}} (the "Recipient" {{def: recipient}}).
+It is governed by the laws of Delaware.
 
 # Definitions {#definitions}
 
 "Confidential Information" {{def: confidential-info}} means any non-public information disclosed
-by {{party: acme}} to {{party: beta}}, whether orally or in writing, that is designated as confidential.
+by the {{term: discloser}} to the {{term: recipient}}, whether orally or in writing, that is designated as confidential.
 
 "Effective Date" {{def: effective-date}} means {{date: 2026-02-01}}.
 
 # Confidentiality Obligations {#confidentiality}
 
-{{party: beta, label=The Receiving Party}} shall protect the
+The {{term: recipient}} shall protect the
 {{term: confidential-info}} using at least the same degree of care it uses
 for its own confidential information.
 

@@ -3,7 +3,7 @@
     {
       "rule": "drafting-note-unrecognized",
       "level": "warning",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": true,

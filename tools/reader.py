@@ -22,9 +22,15 @@ from markdown_it import MarkdownIt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RULES = {'anchor-autogen-collision', 'anchor-duplicate', 'anchor-format', 'attach-undeclared',
-         'directive-duplicate-param', 'directive-malformed', 'directive-unknown', 'heading-skip', 'ref-broken',
-         'ref-targets-attachment', 'term-undefined'}
-NAMES = set('ref def term date money party side duration field placeholder include attach choose'.split())
+         'directive-duplicate-param', 'directive-malformed', 'directive-unknown', 'heading-skip',
+         'metadata-form-invalid', 'old-syntax', 'party-id-duplicate', 'party-id-format', 'party-type-invalid',
+         'party-unknown', 'ref-broken', 'ref-targets-attachment', 'term-undefined'}
+NAMES = set('ref def term date money party duration field placeholder include attach choose'.split())
+LISTS = {'parties', 'representatives', 'attachments', 'tags'}
+MAPS = {'amends', 'translations', 'field_types', 'questions'}
+FIELDS = LISTS | MAPS | set('legaldown title subtitle version language governing_law effective_date adopted_by adoption_date '
+                            'authoritative supersedes'.split())
+PARTY = set('id legal_name side signs type address identification_number date_of_birth representatives'.split())
 ID = re.compile(r'[a-z][a-z0-9-]*\Z')
 OPEN = re.compile(r'\{\{([a-z]+):')
 PARAM = re.compile(r'([a-z][a-z0-9-]*)=')
@@ -161,14 +167,19 @@ class Document:
         with open(path, encoding='utf-8') as f:
             source = f.read().lstrip('\ufeff')
         front = re.match(r'---[ \t]*\n(.*?)^---[ \t]*(?:\n|\Z)', source, re.S | re.M)
-        self.meta, self.first = {}, 1
+        self.meta, self.root, self.first = {}, None, 1
         if front:
             self.first = source[:front.end()].count('\n') + 1
             try:
                 self.meta = yaml.load(front[1], yaml.BaseLoader) or {}
+                self.root = yaml.compose(front[1], yaml.BaseLoader)
+                if any(getattr(e, 'anchor', None) or getattr(e, 'tag', None) for e in yaml.parse(front[1])):
+                    self.meta = None                   # an anchor, alias, or tag (§3.1)
             except yaml.YAMLError:
                 self.meta = None
             source = source[front.end():]
+        elif re.match(r'---[ \t]*\n', source):
+            self.meta = None                           # no closing line
         self.diagnostics, self.directives = [], []
         self.headings, self.anchors = [], []          # (level, id or None, text, line), (id, line)
         self.read(MD.parse(source), source.split('\n'))
@@ -227,8 +238,61 @@ class Document:
         else:
             self.directives.append((d, line))
 
+    def metadata(self):
+        """The form of the fields (§3.1), the parties (§16.6), and earlier forms (§16.13). Returns the party ids or None."""
+        def line(node):
+            return node.start_mark.line + 2
+
+        def form(key, value, kind, known):
+            if isinstance(value, yaml.ScalarNode) and value.style is None and value.value in ('', 'null', '~'):
+                return None
+            if key.value in known and not isinstance(value, kind):
+                self.report('metadata-form-invalid', line(key))
+                return False
+            return True
+
+        def kind(name):
+            return yaml.SequenceNode if name in LISTS else yaml.MappingNode if name in MAPS else \
+                (yaml.ScalarNode, yaml.MappingNode) if name == 'supersedes' else yaml.ScalarNode
+
+        parties, readable = [], True
+        for key, value in self.root.value if isinstance(self.root, yaml.MappingNode) else []:
+            if key.value in ('sides', 'document_type'):
+                self.report('old-syntax', line(key))
+                readable &= key.value != 'sides' or 'parties' in self.meta
+            fits = form(key, value, kind(key.value), FIELDS)
+            if key.value == 'parties':
+                readable = fits is not False
+                parties = value.value if fits else []
+            elif fits and key.value in ('translations', 'field_types'):
+                for k, v in value.value:
+                    form(k, v, yaml.ScalarNode, {k.value})
+        ids = []
+        for party in parties:
+            if not isinstance(party, yaml.MappingNode):
+                self.report('metadata-form-invalid', line(party))
+                continue
+            for key, value in party.value:
+                fits = form(key, value, kind(key.value), PARTY)
+                if key.value == 'label':
+                    self.report('old-syntax', line(key))
+                elif not fits or not isinstance(value, yaml.ScalarNode) or '{{placeholder:' in value.value:
+                    continue
+                elif key.value == 'signs' and value.value not in ('true', 'false'):
+                    self.report('metadata-form-invalid', line(key))
+                elif key.value == 'type' and value.value not in ('legal_entity', 'natural_person'):
+                    self.report('party-type-invalid', line(key))
+                elif key.value == 'id':
+                    if not ID.match(value.value):
+                        self.report('party-id-format', line(key))
+                    if value.value in ids:
+                        self.report('party-id-duplicate', line(key))
+                    ids.append(value.value)
+        return ids if readable and self.meta is not None else None
+
     def check(self):
         """Diagnostics for RULES, as (rule, level, line), for the file read on its own."""
+        parties = self.metadata()
         level = 0
         for depth, _, _, line in self.headings:
             if depth > level + 1:
@@ -253,6 +317,8 @@ class Document:
                 self.report('ref-targets-attachment', line)
             elif d.name == 'ref' and d.value not in taken:
                 self.report('ref-broken', line)
+            elif d.name == 'party' and parties is not None and d.value not in parties:
+                self.report('party-unknown', line)
             elif d.name == 'attach' and d.value not in attached:
                 self.report('attach-undeclared', line)
             elif d.name == 'term' and d.value not in terms and not any(

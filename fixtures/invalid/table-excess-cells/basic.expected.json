@@ -3,7 +3,7 @@
     {
       "rule": "table-excess-cells",
       "level": "error",
-      "line": 24
+      "line": 19
     }
   ],
   "exhaustive": false,

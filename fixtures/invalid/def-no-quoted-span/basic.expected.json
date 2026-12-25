@@ -3,7 +3,7 @@
     {
       "rule": "def-no-quoted-span",
       "level": "error",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": false,

@@ -3,12 +3,12 @@
     {
       "rule": "directive-duplicate-param",
       "level": "error",
-      "line": 21
+      "line": 16
     },
     {
       "rule": "term-undefined",
       "level": "error",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": true,

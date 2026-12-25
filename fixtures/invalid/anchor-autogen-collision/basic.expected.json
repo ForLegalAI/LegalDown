@@ -3,12 +3,12 @@
     {
       "rule": "anchor-autogen-collision",
       "level": "warning",
-      "line": 19
+      "line": 14
     },
     {
       "rule": "anchor-autogen-collision",
       "level": "warning",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": true,

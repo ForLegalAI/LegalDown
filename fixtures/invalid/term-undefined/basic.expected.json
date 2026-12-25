@@ -3,7 +3,7 @@
     {
       "rule": "term-undefined",
       "level": "error",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": true,

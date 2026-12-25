@@ -3,17 +3,17 @@
     {
       "rule": "link-address-invalid",
       "level": "warning",
-      "line": 23
+      "line": 18
     },
     {
       "rule": "link-address-invalid",
       "level": "warning",
-      "line": 25
+      "line": 20
     },
     {
       "rule": "link-address-invalid",
       "level": "warning",
-      "line": 25
+      "line": 20
     }
   ],
   "exhaustive": true,

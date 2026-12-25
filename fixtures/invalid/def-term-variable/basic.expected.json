@@ -3,7 +3,7 @@
     {
       "rule": "def-term-variable",
       "level": "error",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": true,

@@ -3,12 +3,12 @@
     {
       "rule": "def-emphasis",
       "level": "warning",
-      "line": 21
+      "line": 16
     },
     {
       "rule": "def-emphasis",
       "level": "warning",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": true,

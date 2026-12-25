@@ -3,7 +3,7 @@
     {
       "rule": "insertion-boundary",
       "level": "error",
-      "line": 27
+      "line": 22
     }
   ],
   "exhaustive": false,

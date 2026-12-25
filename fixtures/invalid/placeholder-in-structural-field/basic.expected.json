@@ -6,8 +6,8 @@
       "line": 4
     }
   ],
-  "exhaustive": false,
+  "exhaustive": true,
   "requires_level": "core",
-  "spec": "16.5",
-  "note": "A placeholder may not appear in a side name, which is an identifier field."
+  "spec": "16.6",
+  "note": "A placeholder may not appear in the id of a party, which is an identifier."
 }

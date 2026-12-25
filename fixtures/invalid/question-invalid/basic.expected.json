@@ -3,7 +3,7 @@
     {
       "rule": "question-invalid",
       "level": "error",
-      "line": 18
+      "line": 13
     }
   ],
   "exhaustive": false,

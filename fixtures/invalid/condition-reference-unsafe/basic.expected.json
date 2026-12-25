@@ -3,7 +3,7 @@
     {
       "rule": "condition-reference-unsafe",
       "level": "error",
-      "line": 29
+      "line": 24
     }
   ],
   "exhaustive": true,

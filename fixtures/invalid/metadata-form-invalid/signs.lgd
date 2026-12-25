@@ -1,0 +1,12 @@
+---
+title: Termination Notice
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+    signs: true
+  - id: beta
+    legal_name: Beta Industries Inc.
+    signs: no
+---
+
+# Scope {#scope}

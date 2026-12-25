@@ -5,7 +5,7 @@
       "rule": "attach-undeclared",
       "level": "error",
       "file": "main.lgd",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": true,

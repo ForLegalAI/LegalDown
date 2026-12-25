@@ -3,7 +3,7 @@
     {
       "rule": "heading-skip",
       "level": "error",
-      "line": 27
+      "line": 22
     }
   ],
   "exhaustive": false,

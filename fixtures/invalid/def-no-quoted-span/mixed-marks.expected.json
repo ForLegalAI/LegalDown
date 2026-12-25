@@ -3,32 +3,32 @@
     {
       "rule": "def-no-quoted-span",
       "level": "error",
-      "line": 21
+      "line": 16
     },
     {
       "rule": "def-no-quoted-span",
       "level": "error",
-      "line": 23
+      "line": 18
     },
     {
       "rule": "def-no-quoted-span",
       "level": "error",
-      "line": 25
+      "line": 20
     },
     {
       "rule": "def-no-quoted-span",
       "level": "error",
-      "line": 27
+      "line": 22
     },
     {
       "rule": "def-no-quoted-span",
       "level": "error",
-      "line": 29
+      "line": 24
     },
     {
       "rule": "def-no-quoted-span",
       "level": "error",
-      "line": 33
+      "line": 28
     }
   ],
   "exhaustive": true,

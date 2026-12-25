@@ -3,7 +3,7 @@
     {
       "rule": "value-curly-quote",
       "level": "warning",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": true,

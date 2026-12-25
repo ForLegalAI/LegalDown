@@ -3,17 +3,17 @@
     {
       "rule": "heading-not-plain",
       "level": "error",
-      "line": 23
+      "line": 18
     },
     {
       "rule": "heading-not-plain",
       "level": "error",
-      "line": 27
+      "line": 22
     },
     {
       "rule": "heading-not-plain",
       "level": "error",
-      "line": 31
+      "line": 26
     }
   ],
   "exhaustive": true,

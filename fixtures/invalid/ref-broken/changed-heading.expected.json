@@ -3,7 +3,7 @@
     {
       "rule": "ref-broken",
       "level": "error",
-      "line": 25
+      "line": 20
     }
   ],
   "exhaustive": true,

@@ -1,13 +1,13 @@
 {
   "diagnostics": [
     {
-      "rule": "side-name-duplicate",
+      "rule": "party-id-format",
       "level": "error",
-      "line": 10
+      "line": 4
     }
   ],
   "exhaustive": true,
   "requires_level": "core",
   "spec": "16.6",
-  "note": "Two sides declare the same name."
+  "note": "An identifier has only lowercase letters, digits, and hyphens."
 }

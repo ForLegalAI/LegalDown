@@ -3,7 +3,7 @@
     {
       "rule": "drafting-note-def",
       "level": "error",
-      "line": 22
+      "line": 17
     }
   ],
   "exhaustive": false,

@@ -3,7 +3,7 @@
     {
       "rule": "comment-malformed",
       "level": "error",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": false,

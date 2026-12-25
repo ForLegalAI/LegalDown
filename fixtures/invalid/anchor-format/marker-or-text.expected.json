@@ -3,17 +3,17 @@
     {
       "rule": "anchor-format",
       "level": "error",
-      "line": 21
+      "line": 16
     },
     {
       "rule": "anchor-misplaced",
       "level": "warning",
-      "line": 23
+      "line": 18
     },
     {
       "rule": "anchor-misplaced",
       "level": "warning",
-      "line": 25
+      "line": 20
     }
   ],
   "exhaustive": false,
