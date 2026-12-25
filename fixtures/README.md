@@ -32,12 +32,12 @@ fixtures/
     <case>/                    one template assembly (§15.7)
       template.lgd             a template that MUST produce no Errors
       answers.yaml             the answers set
-      case.json                {"requires_level": "full"} — required when the template has include
-                                 fragments, LegalDown attachment files, or translations;
+      case.json                {"requires_level": "full"} — required when the template has included
+                                 files, LegalDown attachment files, or translations;
                                  otherwise optional (default "core")
       expected.lgd             the exact bytes assembly MUST produce — or, when assembly writes
       expected/                  several files, a tree of every output file: template.lgd plus
-                                 each fragment and LegalDown attachment file at its relative path
+                                 each included file and LegalDown attachment file at its relative path
 ```
 
 Directory names are **rule ids** as defined in §16.1 — stable identifiers that survive section
@@ -113,10 +113,10 @@ The twelve `assembly/` cases:
 | `draft-and-line-starts` | An unanswered declared blank keeps its type inline (a draft); an empty `{{choose:}}` at a line start leaves `2.` that is escaped; a line whose only phrase is a space is deleted; trailing spaces of a phrase that ends a line are trimmed |
 | `insertion-positions` | Blanks next to quotation marks, brackets, emphasis marks, and each other in a draft (`&` escaped so that a later answer cannot complete a character reference); a backtick; hard line breaks kept, and an empty line removed, in an address; trailing spaces before an empty phrase; an empty line in a block quote; leading spaces kept; an answer that would begin a nested list; a date at the start of a continuation line, escaped although it could not begin a list there |
 | `removal` | What takes the place of removed text: nothing between items of a list; an empty line where the first item of a list is removed, and before a line that would turn text into a heading; and `<!-- -->` where two lists, or a list and an indented paragraph, would join; a marker on its own line; conditional items before the first heading |
-| `removal-beside-files` | Removed notes and paragraphs before and after an `{{include:}}` and at the start of an attachment file; a list after an `{{include:}}` whose fragment ends with a list; a heading inside a list item, which does not end a removed section |
+| `removal-beside-files` | Removed notes and paragraphs before and after an `{{include:}}` and at the start of an attachment file; a list after an `{{include:}}` whose file ends with a list; a heading inside a list item, which does not end a removed section |
 | `ordered-lists` | Renumbering the remaining items of ordered lists that lose some: a first item directly after paragraph text, `10.` becoming `09.` with its nested list kept, a list numbered all 1, and a quoted list left alone |
 | `marker-lines` | A deleted marker at the start of a line: the indentation stays before a comment, so the nested list stays nested; a line left blank is deleted, with the `\` that ended the line before it |
-| `multi-file` | A kept fragment filled with a blank and a `{{choose:}}`; a removed conditional include (its fragment not written); a conditional attachment file emptied by a removed section (written as zero bytes); a non-LegalDown attachment left out of the output |
+| `multi-file` | A kept included file filled with a blank and a `{{choose:}}`; a removed conditional include (its file not written); a conditional attachment file emptied by a removed section (written as zero bytes); a non-LegalDown attachment left out of the output |
 
 ## Coverage
 

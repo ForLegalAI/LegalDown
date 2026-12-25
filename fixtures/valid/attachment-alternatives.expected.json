@@ -1,0 +1,7 @@
+{
+  "diagnostics": [],
+  "exhaustive": true,
+  "requires_level": "full",
+  "spec": "3.9",
+  "note": "Two versions of one attachment: the same id and number, different files, and conditions that exclude each other."
+}

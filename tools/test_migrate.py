@@ -133,8 +133,14 @@ def main():
     check('CRLF', migrate.convert('\ufeff' + source)[0].count('\r\n'), source.count('\r\n') - 4)
     checks = run('{{include: part.lgd}}\n\nMore text.\n\n{{include: part.lgd}}', part='## A\n\n{{include: x.lgd}}\n')[1]
     check('included files', [c.split(': ', 1)[1].split(';')[0][:50] for c in checks if '.lgd:' in c],
-          ['the file is used twice in the document', 'an included or attached file cannot include anothe',
-           'the text after this include belongs to the last se'])
+          ['the text after this include belongs to the last se', 'the file is used twice in the document',
+           'an included or attached file cannot include anothe'])
+    for include in ('{{include:}}', '{{include: x=1}}', '{{include: scan.pdf}}', '{{include: missing.lgd}}'):
+        body = '{{include: part.lgd}}\n\n' + include
+        checks = [c.split(os.sep)[-1] for c in run(body, part='# A\n')[1]]
+        missing = [f'{include[11:-2]} cannot be read, so its headings are not checked'] if '.' in include else []
+        check('included files: ' + include, [c.split(': ', 1)[1] for c in checks if 'part.lgd:1' in c or 'cannot' in c],
+              ['the heading has the wrong level for the place where the file is included or attached'] + missing)
     front = '''---
 title: Notice
 document_type: unilateral_act

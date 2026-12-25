@@ -1,0 +1,20 @@
+---
+title: Fixture
+questions:
+  extended:
+    type: boolean
+    prompt: Is extended support included?
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
+---
+
+# Support {#support when=extended}
+
+{{include: note-in-fragment/part.lgd}}

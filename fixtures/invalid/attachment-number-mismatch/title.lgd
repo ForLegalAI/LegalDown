@@ -9,6 +9,10 @@ attachments:
     number: 1
     title: "Annex 10: Prices"
     file: prices.pdf
+  - id: annex
+    number: 1
+    title: "Annex 1a: Rates"
+    file: prices.pdf
   - id: data
     number: a
     title: "Příloha B: Data"
@@ -22,4 +26,4 @@ parties:
 
 # Scope {#scope}
 
-Schedule {{attach: services}}, Annex {{attach: prices}}, and příloha {{attach: data}} apply.
+Schedule {{attach: services}}, Annexes {{attach: prices}} and {{attach: annex}}, and příloha {{attach: data}} apply.

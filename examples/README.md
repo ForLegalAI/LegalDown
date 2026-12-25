@@ -57,7 +57,7 @@ Where to find a live example of each feature. Section numbers refer to the speci
 | Heading depth to level 4 | 4.1 | `advanced/msa` (attachment `service-description`) |
 | Explicit section identifiers | 5.2 | every example |
 | Auto-generated identifiers | 5.3 | `advanced/msa` attachment `pricing` (`## Currency and Taxes` → `currency-and-taxes`) |
-| Item and paragraph anchors | 5.7 | `advanced/msa`, its include fragment |
+| Item and paragraph anchors | 5.7 | `advanced/msa`, its included file |
 | `{{ref:}}` to a section | 6.2 | `advanced/msa` attachment `pricing` → `scope-changes` |
 | `{{ref:}}` into an attachment | 13.3 | `advanced/msa` (`service-availability`, and `support`, an item before the attachment's first heading), `advanced/czech` |
 | `{{ref:}}` to a numbered paragraph | 5.7, 13.3 | `advanced/czech` (`odmena-splatnost`), with a style that numbers paragraphs |
@@ -76,13 +76,13 @@ Where to find a live example of each feature. Section numbers refer to the speci
 | Links and images | 8.7 | attachment `service-description` |
 | Tables | 9.1 | `advanced/msa`, attachment `pricing` |
 | `{{date:}}` | 10.2 | every example except `advanced/template`, which uses `{{placeholder: …, type=date}}` instead |
-| `{{money:}}` with `currency` and `note` | 10.3 | `advanced/msa` fragments: `includes/payment-terms.lgd`, `attachments/pricing.lgd` |
+| `{{money:}}` with `currency` and `note` | 10.3 | `advanced/msa`: `includes/payment-terms.lgd`, `attachments/pricing.lgd` |
 | `{{party:}}` | 10.4 | every example except `simple/amendment`; with `label` in `advanced/czech` |
 | Party that does not sign | 3.3 | `simple/notice` |
-| `{{duration:}}` — all seven units | 10.5 | `advanced/msa` and its fragments cover `S`, `MIN`, `H`, `D`, `W`, `MO`; `simple/amendment` covers `Y` |
+| `{{duration:}}` — all seven units | 10.5 | `advanced/msa` and its files cover `S`, `MIN`, `H`, `D`, `W`, `MO`; `simple/amendment` covers `Y` |
 | `{{field:}}` custom typed values | 10.6 | `advanced/msa` (`ticket-id`), include (`invoice-id`) |
 | `{{placeholder:}}` — text, date, money, duration | 10.7 | `advanced/template` |
-| `{{include:}}` body-only fragment | 12.1–12.2 | `advanced/msa` (`includes/payment-terms.lgd`) |
+| `{{include:}}` | 12.1–12.2 | `advanced/msa` (`includes/payment-terms.lgd`) |
 | Attachment files (body-only, no `#`) | 12.4 | `simple/nda`, `advanced/msa` |
 | Bilingual primary/translation pair | 14 | `advanced/bilingual` |
 | Template questions — value and decision | 15.2 | `advanced/template` |
@@ -104,8 +104,8 @@ without attribution. They illustrate the format and are not legal advice. The pa
 
 ## Notes for implementers
 
-- **Attachment and include fragments** carry no frontmatter. Their first heading is `##`: in the
-  fragment because it stands below a `#` heading of the main document, in an attachment because its title counts as
+- **Included files and attachment files** carry no frontmatter. Their first heading is `##`: in the
+  included file because it stands below a `#` heading of the main document, in an attachment because its title counts as
   level 1 (§12.2).
 - **Binary placeholders.** The `.pdf` and `.png` files are minimal but structurally valid — the
   PDFs carry a correct cross-reference table, `/Size`, and `/Length`, so a renderer that opens them

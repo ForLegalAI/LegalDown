@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "fragment-repeated",
+      "level": "error",
+      "line": 16
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "12.2",
+  "note": "Two versions of one attachment need two files, even though only one version remains."
+}

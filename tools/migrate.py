@@ -404,7 +404,8 @@ def one_document(main, named):
     document = reader.Document(main)
     document.join()
     checks += [f'{os.path.join(os.path.dirname(main), name) if name else main}:{line}: {FILES[rule]}'
-               for rule, _, name, line in sorted(document.diagnostics, key=str) if rule in FILES]
+               for rule, _, name, line in sorted(document.diagnostics, key=lambda d: (d[2] or '', d[3], d[0])) if rule in FILES]
+    checks += [f'{main}: {name} cannot be read, so its headings are not checked' for name in document.missing]
     return files, checks
 
 

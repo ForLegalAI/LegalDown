@@ -167,7 +167,7 @@ def scan(text):
 def contains_number(text, number):
     """Whether a title or label contains the number of the attachment (§3.9)."""
     def free(c):
-        return not c or not unicodedata.category(c).startswith('N') and c.upper() == c.lower()
+        return not c or not c.isdecimal() and c.upper() == c.lower()
     return any(free(text[max(m.start() - 1, 0):m.start()]) and free(text[m.end():m.end() + 1])
                for m in re.finditer(re.escape(number), text))
 
@@ -204,7 +204,7 @@ class Document:
         self.diagnostics.append((rule, level) + (line if isinstance(line, tuple) else (self.name, line)))
 
     def read(self, tokens, lines):
-        stack, paragraphs = [], {}
+        stack, paragraphs, note = [], {}, None
         for n, token in enumerate(tokens):
             if token.nesting == 1:
                 stack.append(token)
@@ -212,21 +212,25 @@ class Document:
                     paragraphs[id(token)] = 0
             elif token.nesting == -1:
                 stack.pop()
-            if token.type in ('fence', 'code_block'):
+            if token.type == 'inline' and [t.type for t in stack] == ['blockquote_open', 'paragraph_open'] \
+                    and re.match(r'\[!drafting\]', token.content, re.I):
+                note = stack[0]
+            if token.type in ('fence', 'code_block') and not (stack and stack[0] is note) \
+                    or token.type == 'html_block' and re.sub(r'<!--.*?-->', '', token.content, flags=re.S).strip():
                 self.blocks.append(('text', token.map))
             if token.type != 'inline':
                 continue
             around = [t.type for t in stack]
             block, line = around[-1], (token.map or stack[-1].map or stack[-2].map)[0] + self.first
-            _, found, marker = scan(token.content)
+            left, found, marker = scan(token.content)
+            left = left.replace('\0', '').strip()
             alone = len(found) == 1 and found[0].name == 'include' and not found[0].malformed and len(stack) == 1 \
-                and not token.content[:found[0].start].strip()
+                and found[0].value and (not left or re.fullmatch(r'\{when=[^{}]*\}', left))
             if block == 'heading_open' and len(stack) == 1:
                 self.blocks.append(('heading', int(stack[-1].tag[1]), line))
             elif alone:
                 self.blocks.append(('include', found[0].value, line, len(self.headings)))
-            elif len(stack) and not (self.blocks and self.blocks[-1] == ('text', stack[0].map)) \
-                    and not re.match(r'\[!drafting\]', token.content, re.I):
+            elif stack[0] is not note and (left or found):
                 self.blocks.append(('text', stack[0].map))
             for d in found:
                 self.directive(d, line + token.content.count('\n', 0, d.start), block == 'heading_open')
@@ -338,12 +342,13 @@ class Document:
                 for entry in value.value:
                     if isinstance(entry, yaml.MappingNode):
                         lines = {k.value: k.start_mark.line + 2 for k, _ in entry.value}
-                        texts = {k.value: v.value for k, v in entry.value if isinstance(v, yaml.ScalarNode)}
+                        texts = {k.value: v.value for k, v in entry.value if isinstance(v, yaml.ScalarNode)
+                                 and (v.style or v.value not in ('', 'null', '~'))}
                         yield texts, lines.get('file'), lines.get('number')
 
     def join(self):
-        """Read the included and attached files into this document (§12). False when one does not exist."""
-        used, parts, folder = set(), [], os.path.dirname(self.path)
+        """Read the included and attached files into this document (§12). `missing` names those that cannot be read."""
+        used, parts, folder, self.missing = set(), [], os.path.dirname(self.path), []
 
         def part(name, line, above):
             path = os.path.normpath(os.path.join(folder, name))
@@ -351,52 +356,59 @@ class Document:
                 self.report('fragment-repeated', line)
                 return None
             used.add(path)
-            if not os.path.isfile(path):
-                return False
-            fragment = Document(path, os.path.relpath(path, folder), above)
+            try:
+                if not name.endswith(LEGALDOWN):
+                    raise OSError
+                fragment = Document(path, os.path.relpath(path, folder), above)
+            except (OSError, ValueError):               # ValueError: not UTF-8, or a NUL in the path
+                self.missing.append(name)
+                return None
             if fragment.has_front:
                 fragment.report('fragment-has-frontmatter', 1)
-            for block in fragment.blocks:
-                if block[0] == 'include':
-                    fragment.report('include-nested', block[2])
+            for d, place in fragment.directives:
+                if d.name == 'include':
+                    fragment.report('include-nested', place)
             fragment.own_levels()
             return fragment
 
-        levels, position = [h[0] for h in self.headings], []
-        for n, block in enumerate(self.blocks):
+        levels, sequence = [h[0] for h in self.headings], []
+        for block in self.blocks:
             if block[0] == 'include':
                 found = part(block[1], block[2], levels[block[3] - 1] if block[3] else 0)
-                if found is False:
-                    return False
                 if found:
-                    parts.append((block[3], found))
-                    position.append((n, found))
-        read = dict(position)
-        for n, fragment in position:
-            after = self.blocks[n + 1:n + 2]
-            if fragment.headings and after and (after[0][0] == 'text' or n + 1 in read
-                                                and read[n + 1].blocks and read[n + 1].blocks[0][0] != 'heading'):
-                self.report('include-text-after', self.blocks[n][2], 'warning')
+                    parts.append((block[3], found, block[2]))
+                    sequence += [('file', block[2], found)] + found.blocks
+            else:
+                sequence.append(block)
+        for n, block in enumerate(sequence):
+            if block[0] == 'file' and block[2].headings:
+                own = len(block[2].blocks)
+                after = [b[0] for b in sequence[n + 1 + own:] if b[0] in ('heading', 'text')]
+                if after and after[0] == 'text':
+                    self.report('include-text-after', block[1], 'warning')
         for texts, line, _ in self.attachments():
-            if str(texts.get('file')).endswith(LEGALDOWN):
+            if texts.get('file', '').endswith(LEGALDOWN):
                 found = part(texts['file'], line, 1)
-                if found is False:
-                    return False
                 if found:
-                    parts.append((len(self.headings), found))
+                    parts.append((len(self.headings), found, float('inf')))
         self.own_levels()
-        for at, fragment in reversed(parts):
+        for at, fragment, _ in reversed(parts):
             self.headings[at:at] = fragment.headings
-        for _, fragment in parts:
+        for _, fragment, _ in parts:
             self.anchors += fragment.anchors
             self.directives += fragment.directives
             self.diagnostics += fragment.diagnostics
-        self.order = [None] + [f.name for _, f in parts]
-        return True
+        self.order = {f.name: (line, n) for n, (_, f, line) in enumerate(parts, 1)}
+
+    def position(self, place):
+        """The key of a place (file, line) in document order (§5.5)."""
+        name, line = place
+        return self.order[name] + (line,) if name else (line, 0, 0)
 
     def check(self):
         """Diagnostics for RULES, as (rule, level, file, line). `file` is None for the main file."""
-        if not self.join():
+        self.join()
+        if self.missing:
             return None
         parties = self.metadata()
         attached = {}
@@ -406,7 +418,7 @@ class Document:
             if number and '{{' not in number + title and not contains_number(title, number):
                 self.report('attachment-number-mismatch', line, 'warning')
         taken, explicit = set(attached), [(i, line) for _, i, _, line in self.headings if i] + self.anchors
-        for identifier, line in sorted(explicit, key=lambda x: (self.order.index(x[1][0]), x[1][1])):
+        for identifier, line in sorted(explicit, key=lambda x: self.position(x[1])):
             if identifier in taken and identifier not in attached:
                 self.report('anchor-duplicate', line)
             taken.add(identifier)
@@ -449,7 +461,7 @@ def main():
         for path in sys.argv[1:]:
             found = Document(path).check()
             if found is None:
-                print(f'{path}: an included or attached file does not exist')
+                print(f'{path}: an included or attached file cannot be read')
             for rule, level, name, line in found or []:
                 print(f'{os.path.join(os.path.dirname(path), name) if name else path}:{line}: {level}: {rule}')
         return 0

@@ -1,0 +1,27 @@
+---
+title: Hosting Agreement
+questions:
+  premium:
+    type: boolean
+    prompt: Does the Client buy premium support?
+attachments:
+  - id: support-levels
+    number: A
+    title: "Schedule A: Support"
+    file: attachment-alternatives/support.lgd
+    when: "!premium"
+  - id: support-levels
+    number: A
+    title: "Schedule A: Premium Support"
+    file: attachment-alternatives/premium.lgd
+    when: premium
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Support {#support}
+
+The support levels are in Schedule {{attach: support-levels}}.

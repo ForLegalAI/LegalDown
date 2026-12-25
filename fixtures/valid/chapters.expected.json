@@ -3,5 +3,5 @@
   "exhaustive": true,
   "requires_level": "full",
   "spec": "12.1",
-  "note": "A preamble file without headings, chapters that begin with level 1, one as a setext heading, files below a heading of the main file, and a file below a subsection."
+  "note": "A preamble file without headings, chapters that begin with level 1, one as a setext heading, files below a heading of the main file, and a file below a subsection, in which a heading inside a block quote does not count."
 }

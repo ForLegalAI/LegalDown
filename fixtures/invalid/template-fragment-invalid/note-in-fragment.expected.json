@@ -1,0 +1,14 @@
+{
+  "diagnostics": [
+    {
+      "rule": "template-fragment-invalid",
+      "level": "error",
+      "file": "note-in-fragment/part.lgd",
+      "line": 3
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "full",
+  "spec": "15.3",
+  "note": "In a template, an included file holds no drafting notes."
+}

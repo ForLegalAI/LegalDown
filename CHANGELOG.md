@@ -127,6 +127,7 @@ an included file and an attached file follow the same few rules, and each can be
 - **§12.2** The first heading of an included file is exactly one level below the heading above its `{{include:}}`, and no
   later heading is of a higher level. In an attachment file, the title counts as level 1.
 - **§12.2** A LegalDown file is used once in a document. This applied only to templates.
+- **§12.1, §12.2** An `{{include:}}` in the wrong place, and the second use of a file, are not expanded.
 - **§4.1, §15.3** Every file keeps the heading hierarchy on its own. In a template, it is no longer checked for every
   combination of answers.
 
@@ -153,12 +154,13 @@ every `{{attach:}}` without a `label`, so "Schedule Schedule B: Pricing"; it mus
 
 #### Files touched
 
-- `spec/legaldown-spec.md` §2.3, §3.1, §3.9, §3.10, §4.1, §4.4, §5.5, §6.4, §12, §13.8, §15.3, §15.4, §15.7.4, §16.2,
-  §16.10, §16.11, §16.12, §17.2, §17.3, §17.4, §17.5, §19
+- `spec/legaldown-spec.md` §2.3, §3.1, §3.9, §3.10, §4.1, §4.4, §5.7, §6.4, §12, §13.8, §14.2, §15.3, §15.4, §15.7.4, §16.2,
+  §16.10, §16.11, §16.12, §17.3, §17.4, §17.5, §19; "included file" instead of "include fragment" throughout
 - `llm/legaldown-spec-llm.md`, `README.md`
 - `examples/README.md` and the examples with attachments
 - `tools/{migrate,test_migrate,reader}.py`: the test reader now opens included and attached files
-- `fixtures/`: new directories for the new rules, in place of those of the removed ones; new `valid/{chapters,attachment-numbers}`;
+- `fixtures/`: new directories for the new rules, in place of those of the removed ones; new
+  `valid/{chapters,attachment-numbers,attachment-alternatives}`;
   changed `valid/{include-paths,unread-files}`, `invalid/{heading-skip,check-not-performed,template-fragment-invalid}`,
   `assembly/multi-file`; `coverage.json`, `README.md`
 
@@ -692,7 +694,7 @@ called it literal text.
 
 #### Added
 
-- **§12.2** An `{{include:}}` stands alone in a top-level or preamble paragraph.
+- **§12.1** An `{{include:}}` stands alone in a top-level or preamble paragraph.
 - **§12.2** Every file is read on its own, so a list or code block never continues from one file into the
   next. Assembly therefore needs no special rule for lists next to an `{{include:}}`.
 - **§2.3** A path starts from the folder of the file it is written in.
@@ -702,7 +704,7 @@ called it literal text.
 
 - **§4.4, §15.3** List items before the first heading may be conditional, but take no anchor, because they
   have no number.
-- **§12.2** An `#id` after an `{{include:}}` is no longer ignored with a Warning. It is text like any
+- **§12.1** An `#id` after an `{{include:}}` is no longer ignored with a Warning. It is text like any
   other, so the directive does not stand alone.
 - **§5.3, §5.7, §11.4** A comment may follow a marker or an `{{include:}}`, and is not part of a generated
   identifier.
