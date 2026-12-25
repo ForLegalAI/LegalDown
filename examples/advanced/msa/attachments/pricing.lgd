@@ -12,7 +12,7 @@ The unit price of the tier that a Client reaches in a month applies to all units
 ## Professional Services {#pricing-professional-services}
 
 Development work outside the agreed backlog is charged at
-{{money: 185 USD}} per hour, estimated in advance and invoiced
+{{money: 185 USD}}<!-- blended hourly rate --> per hour, estimated in advance and invoiced
 monthly in arrears.
 
 <!-- The heading below carries no explicit anchor, so its identifier is auto-generated per §5.3,

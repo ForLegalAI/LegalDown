@@ -938,7 +938,7 @@ The **active locale** used for formatting (date order, decimal and grouping sepa
 
 The LegalDown source file is itself the canonical machine-readable representation of a document: the values of all field specs are available by parsing the source. LegalDown defines no export or interchange format. An explanation of a value that is not to be printed is written as a comment (§8.6) or, in a template, as a drafting note (§15.6).
 
-**Numbers.** A number in a value is written with the ASCII digits `0` to `9`, optionally followed by `.` and more digits: `10000`, `10000.50`. It has no leading zeros, except the one in `0` and `0.50`, no grouping separators, and no sign. Implementations MUST read, compare, and print it as decimal text, exactly, and never round it. Where a value is refused because of a character that is easily overlooked, such as a no-break space or a space at the end of a quoted value, the diagnostic SHOULD name it.
+**Numbers.** A number in a value is written with the ASCII digits `0` to `9`, optionally followed by `.` and more digits: `10000`, `10000.50`. It has no leading zeros, except the one in `0` and `0.50`, no grouping separators, and no sign. Implementations MUST handle it as decimal text and never round it. Renderers format it (§10.3) without changing its value. Where a value is refused because of a character that is easily overlooked, such as a no-break space or a space at the end of a quoted value, the diagnostic SHOULD name it.
 
 ### 10.2 Date Directive
 
@@ -1010,7 +1010,7 @@ The cure period shall be {{duration: 2 weeks}}.
 
 **Rules:**
 
-- The value is a number (§10.1) with at least one digit other than `0`, one or more spaces or tabs, and a unit: `second`, `minute`, `hour`, `day`, `week`, `month`, or `year`, in lower case, in the singular or the plural, which mean the same. Without such a number, the Error is `duration-invalid-value`; with a missing or any other unit, it is `duration-invalid-unit` (§16.5)
+- The value is a number (§10.1) with at least one digit other than `0`, one or more spaces or tabs, and a unit: `second`, `minute`, `hour`, `day`, `week`, `month`, or `year`, in lower case, in the singular or the plural, which mean the same. Where the text before the first space or tab, or the whole value if there is none, is not such a number, as in `0 days`, `30days`, or `ten days`, the Error is `duration-invalid-value`, and it is the only one. Otherwise, where what follows is not exactly one of these units, it is `duration-invalid-unit` (§16.5)
 - The unit is a keyword, in English in a document of any language. Renderers print it in the document's language (§10.1): `{{duration: 30 days}}` in a Czech document is printed as "30 dnů"
 - With `month` and `year`, the number MUST be written without a decimal point (`duration-invalid-value`). Write one and a half years as `18 months`
 - `day` means a calendar day. For business days, write the period as text ("ten business days"), and define the term
@@ -1062,7 +1062,7 @@ Governed by the laws of {{placeholder: governing-jurisdiction}}.
 - The `placeholder-id` value MUST follow the identifier format (§5.2)
 - The `type` parameter is OPTIONAL; if omitted, implementations MUST treat it as the type declared for the placeholder's question (§15.2), or as `text` when no question is declared
 - Implementations MUST support placeholder types `text`, `date`, `money`, and `duration`
-- Additional type-specific parameters MAY be provided when defined for the selected `type`; for `type=money`, `currency` MAY be provided using an ISO 4217 code: one that is not recognized draws a Warning, and one that is not three capital letters an Error (`placeholder-unknown-currency`, §16.5); for `type=duration`, `unit` MAY be provided using a unit from §10.5, and any other is an Error (`duration-invalid-unit`, §16.5). A `currency` or `unit` on a placeholder of another type is ignored for rendering and draws the Warning `directive-unknown-param` (§16.2)
+- Additional type-specific parameters MAY be provided when defined for the selected `type`; for `type=money`, `currency` MAY be provided using an ISO 4217 code: one that is not recognized draws a Warning, and one that is not three capital letters an Error (`placeholder-unknown-currency`, §16.5); for `type=duration`, `unit` MAY be provided using a unit from §10.5, and any other is an Error: `old-syntax` for a code of an earlier version (§16.13), otherwise `duration-invalid-unit` (§16.5). A `currency` or `unit` on a placeholder of another type is ignored for rendering and draws the Warning `directive-unknown-param` (§16.2)
 - Multiple occurrences using the same `placeholder-id` refer to the same logical blank
 - All occurrences of the same `placeholder-id` MUST use the same effective `type`
 - The occurrences of a `placeholder-id` that fix a `currency` (for `type=money`) or a `unit` (for `type=duration`) MUST all fix the same one, because one blank cannot hold two currencies or units; a conflict is an Error (`placeholder-type-inconsistent`)
@@ -1384,8 +1384,8 @@ A directive that cannot be rendered is replaced by a marker, whatever its `label
 | `attach-undeclared` | `[UNKNOWN ATTACHMENT: id]` |
 | `term-undefined` | `[UNDEFINED: id]` |
 | `date-invalid` | `[INVALID DATE: value]` |
-| `money-invalid-amount`, `money-missing-currency`, and `old-syntax` in a `{{money:}}` | `[INVALID AMOUNT: value]` |
-| `duration-invalid-value`, `duration-invalid-unit`, and `old-syntax` in a `{{duration:}}` | `[INVALID DURATION: value]` |
+| `money-invalid-amount`, `money-missing-currency`, and `old-syntax` in a `{{money:}}` | `[INVALID AMOUNT: value]`, or `[INVALID AMOUNT]` where the value is empty |
+| `duration-invalid-value`, `duration-invalid-unit`, and `old-syntax` in a `{{duration:}}` | `[INVALID DURATION: value]`, or `[INVALID DURATION]` where the value is empty |
 | `party-unknown` | `[UNKNOWN PARTY: id]`, or `[UNKNOWN PARTY]` where the directive has no value |
 | `text-invalid` | `[INVALID TEXT: value]`, or `[INVALID TEXT]` where the value is empty |
 | `placeholder-id-malformed`, `placeholder-type-invalid`, `placeholder-type-inconsistent` where the types differ, and a `currency` or `unit` that draws an Error | `[INVALID PLACEHOLDER: id]`, or `[INVALID PLACEHOLDER]` where no id can be read |
@@ -1743,7 +1743,7 @@ effective-date: 2026-10-01
 | `text` | A non-empty string without line breaks or other control characters except tabs, and without leading or trailing whitespace (as defined in §15.7.3) |
 | `date` | An ISO 8601 calendar date (`YYYY-MM-DD`) |
 | `money` | The value of a `{{money:}}` (§10.3), such as `48000.00 EUR`, with a recognized currency; or the number alone when every placeholder for the question fixes the same `currency` |
-| `duration` | The value of a `{{duration:}}` (§10.5), such as `6 months`; or the number alone when every placeholder for the question fixes the same `unit` |
+| `duration` | The value of a `{{duration:}}` (§10.5), such as `6 months`; or the number alone when every placeholder for the question fixes the same `unit`, if the number is valid with that unit |
 | `boolean` | `true` or `false`, in lower case |
 | `choice` | One of the question's declared value ids |
 
@@ -1940,7 +1940,7 @@ Validators MUST categorize issues at three levels:
 | `money-unknown-currency` | The code in a `{{money:}}` is a recognized ISO 4217 code | Warning |
 | `money-amount-ambiguous` | No amount looks like one with a point between the thousands, as `12.500 EUR` (§10.3) | Warning |
 | `party-unknown` | Each `{{party:}}` names the `id` of a party declared in frontmatter (§10.4) | Error |
-| `duration-invalid-value` | The value of a `{{duration:}}` begins with a number that is not zero, written without a decimal point for months and years (§10.5) | Error |
+| `duration-invalid-value` | The value of a `{{duration:}}` begins with a number that is not zero, followed by a space or tab or by nothing, and is written without a decimal point for months and years (§10.5) | Error |
 | `duration-invalid-unit` | The unit of a `{{duration:}}` or a `type=duration` placeholder is one of those of §10.5 | Error |
 | `text-invalid` | The value of a `{{text:}}` is not empty and does not hold the beginning of a directive (§10.6) | Error |
 | `placeholder-id-malformed` | `{{placeholder:}}` `placeholder-id` value is non-empty and matches identifier format | Error |

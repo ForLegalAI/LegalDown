@@ -13,6 +13,8 @@ Zero: {{duration: 0 days}}.
 
 Zero with a point: {{duration: 0.0 days}}.
 
+Zero of nothing: {{duration: 0 something}}.
+
 Negative: {{duration: -3 days}}.
 
 In words: {{duration: ten days}}.
@@ -21,6 +23,8 @@ A leading zero: {{duration: 030 days}}.
 
 No space: {{duration: 30days}}.
 
-A decimal comma would separate two values, a slash does not: {{duration: 1/2 day}}.
+A no-break space: {{duration: 30 days}}.
+
+A fraction: {{duration: 1/2 day}}.
 
 Nothing: {{duration:}}.

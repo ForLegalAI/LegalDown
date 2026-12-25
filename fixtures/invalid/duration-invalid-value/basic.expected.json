@@ -39,10 +39,20 @@
       "rule": "duration-invalid-value",
       "level": "error",
       "line": 26
+    },
+    {
+      "rule": "duration-invalid-value",
+      "level": "error",
+      "line": 28
+    },
+    {
+      "rule": "duration-invalid-value",
+      "level": "error",
+      "line": 30
     }
   ],
   "exhaustive": true,
   "requires_level": "core",
   "spec": "10.5",
-  "note": "The value begins with a number that is not zero."
+  "note": "The text before the first space is not a number other than zero. No other rule about the value is reported."
 }

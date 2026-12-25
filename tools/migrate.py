@@ -287,7 +287,10 @@ def place(body, token, cell, offsets, d):
 
 
 def replace(text, edits):
-    for start, end, result in sorted(edits, reverse=True):
+    edits = sorted(edits, reverse=True)
+    if any(second[1] > first[0] for first, second in zip(edits, edits[1:])):
+        raise Stop('two changes in the same place')
+    for start, end, result in edits:
         text = text[:start] + result + text[end:]
     return text
 
@@ -404,6 +407,8 @@ def directive(d, say):
                 say(reason)
                 return None
             text = new
+            if not words:
+                ambiguous(new, say)
     elif name == 'field':
         params.pop('type', None)
         if not (text or '').strip() or reader.OPEN.search(text):
@@ -443,6 +448,43 @@ def meaning(body):
     return result
 
 
+def simple(value_):
+    """Loaded YAML with every map that stands for an amount or a period written as one text."""
+    if isinstance(value_, list):
+        return [simple(v) for v in value_]
+    if not isinstance(value_, dict):
+        return value_
+    for keys in (('amount', 'currency'), ('value', 'unit')):
+        if keys[0] in value_ and set(value_) <= set(keys) and all(isinstance(v, str) for v in value_.values()):
+            return value(value_[keys[0]], value_.get(keys[1]), keys[0] == 'value')[0] or value_
+    return {k: simple(v) for k, v in value_.items()}
+
+
+def compose(text, what):
+    """The YAML tree of a text. Nothing in it may stand in two places."""
+    try:
+        if any(getattr(event, 'anchor', None) for event in yaml.parse(text, yaml.BaseLoader)):
+            raise Stop(f'{what} use YAML anchors (&) or aliases (*); write each value where it belongs')
+        return yaml.compose(text, yaml.BaseLoader)
+    except yaml.YAMLError as error:
+        raise Stop(f'{what} cannot be read') from error
+
+
+def unchanged(old, new, left_out=()):
+    """Stop unless both YAML texts say the same."""
+    try:
+        old, new = (simple(yaml.load(text, yaml.BaseLoader) or {}) for text in (old, new))
+    except (yaml.YAMLError, TypeError) as error:
+        raise Stop('the converted values cannot be read') from error
+    if {k: v for k, v in old.items() if k not in left_out} != new:
+        raise Stop('a value cannot be converted without changing another one; write it as one text by hand')
+
+
+def ambiguous(new, say):
+    if re.match(r'[1-9]\d{0,2}\.\d{3}( |$)', new or '') and new[-3:] not in reader.THREE_DECIMALS:
+        say(f'{new}: check that the point does not separate thousands')
+
+
 def maps(text, pairs, say):
     """Edits that write {amount, currency} and {value, unit} as one text (§15.7.1)."""
     edits = []
@@ -460,6 +502,11 @@ def maps(text, pairs, say):
         if reason:
             say(line, f'{key.value}: {reason}')
             continue
+        if any(v.start_mark.line != v.end_mark.line for _, v in node.value):
+            say(line, f'{key.value}: a value that is not on one line; write "{new}" by hand')
+            continue
+        if not words:
+            ambiguous(new, lambda text, line=line: say(line, text))
         start, end = (node.start_mark.index, node.end_mark.index) if node.flow_style else \
             (key.end_mark.index, max(v.end_mark.index for _, v in node.value))
         comment = '' if node.flow_style else ''.join(re.findall(r'(?:^|\s)(#.*)', text[start:end]))
@@ -469,19 +516,23 @@ def maps(text, pairs, say):
     return edits
 
 
-def convert_values(source, path, checks):
-    """Money, durations, custom fields, and notes (§10) in one file."""
+def convert_values(source, path, checks, original=None):
+    """Money, durations, custom fields, and notes (§10) in one file. Messages give the lines of the original."""
     mark = '\ufeff' if source.startswith('\ufeff') else ''
     breaks = '\r\n' if '\r\n' in source else '\n'
     opening, front, closing, body = split(source[len(mark):].replace('\r\n', '\n'))
 
+    before = ''.join(split((original or source).lstrip('\ufeff').replace('\r\n', '\n'))[:3]).split('\n')
+    now = (opening + front + closing).split('\n')
+
     def say(line, text):
+        if line >= len(now):
+            line += len(before) - len(now)
+        elif before.count(now[line - 1]) == 1:
+            line = before.index(now[line - 1]) + 1
         checks.append(f'{path}:{line}: {text}')
 
-    try:
-        root = yaml.compose(front, yaml.BaseLoader) if front else None
-    except yaml.YAMLError as error:
-        raise Stop('the frontmatter cannot be read') from error
+    root = compose(front, 'the fields of the frontmatter') if front else None
     edits, first = [], opening.count('\n')
     for key, node in root.value if isinstance(root, yaml.MappingNode) else []:
         if key.value == 'questions' and isinstance(node, yaml.MappingNode):
@@ -491,11 +542,16 @@ def convert_values(source, path, checks):
         elif key.value == 'field_types' and not root.flow_style:
             types = [k.value for k, _ in node.value] if isinstance(node, yaml.MappingNode) else []
             last = max([key.end_mark.index] + [x.end_mark.index for pair in (node.value if types else []) for x in pair]
-                       + ([node.end_mark.index] if node.flow_style or isinstance(node, yaml.ScalarNode) else []))
+                       + ([node.end_mark.index] if isinstance(node, yaml.ScalarNode) or node.flow_style else []))
             end = front.find('\n', last - (front[last - 1:last] == '\n'))
             edits.append((key.start_mark.index, end + 1 if end >= 0 else len(front), ''))
-            say(key.start_mark.line + 1 + first, 'field_types removed; its types were: ' + ', '.join(types))
-    front = replace(front, edits)
+            say(key.start_mark.line + 1 + first, 'field_types removed; its types were: ' + (', '.join(types) or 'none'))
+            for comment in re.findall(r'(?:^|\s)(#.*)', front[key.start_mark.index:edits[-1][1]]):
+                say(key.start_mark.line + 1 + first, f'comment removed: {comment}')
+    if edits:
+        new_front = replace(front, edits)
+        unchanged(front, new_front, ['field_types'])
+        front = new_front
 
     def blank(match):
         d, line = reader.Directive(match[0], 0, 'placeholder', len(match[0])), 0
@@ -527,13 +583,15 @@ def convert_answers(path):
     source, checks = read(path), []
     mark = '\ufeff' if source.startswith('\ufeff') else ''
     text = source[len(mark):]
-    try:
-        root = yaml.compose(text, yaml.BaseLoader)
-    except yaml.YAMLError as error:
-        raise Stop('the answers cannot be read') from error
+    plain = re.sub(r'(?:^|(?<=\n))(---|\.\.\.)[ \t]*\r?\n?\Z', '', text)        # a last line --- or ... (§15.7.1)
+    if path.endswith('.json'):
+        plain = plain.replace('\t', ' ')                # the same length, so that the places stay right
+    root = compose(plain, 'the answers')
     if root is not None and not isinstance(root, yaml.MappingNode):
         raise Stop('the answers are not a map')
-    edits = maps(text, root.value if root else [], lambda line, reason: checks.append(f'{path}:{line}: {reason}'))
+    edits = maps(plain, root.value if root else [], lambda line, reason: checks.append(f'{path}:{line}: {reason}'))
+    if edits:
+        unchanged(plain, replace(plain, edits))
     return {path: mark + replace(text, edits)}, checks
 
 
@@ -577,14 +635,17 @@ def one_document(main, named):
     for path in others:
         front = split(read(path).lstrip('\ufeff').replace('\r\n', '\n'))[1]
         if path not in named and (re.search(r'^(sides|document_type)[ \t]*:', front, re.M)
-                                  or re.search(r'\{\{(money|duration|field):[^{}\n]*(currency|unit|type)=', read(path))):
+                                  or re.search(r'\{\{(money|duration|field):[^{}\n]*(currency|unit|type)='
+                                               r'|\{\{(?!choose:)[a-z]+:[^{}\n]*,[ \t]*(note=|unit=(MIN|MO|[SHDWY])\b)'
+                                               r'|(?m:^[ \t]+default:\s*(\{[ \t]*)?(amount|value|currency|unit):)',
+                                               read(path))):
             checks.append(f'{path} belongs to this document and still has the earlier form')
     while queue:
         path = queue.pop(0)
         if path not in files:
             files[path] = convert(read(path), names, checks)[0] if names.parties else read(path)
             queue += linked(path, read(path))[0]
-    files = {path: convert_values(text, path, checks) for path, text in files.items()}
+    files = {path: convert_values(text, path, checks, read(path)) for path, text in files.items()}
     document = reader.Document(main)
     document.join()
     checks += [f'{os.path.join(os.path.dirname(main), name) if name else main}:{line}: {FILES[rule]}'

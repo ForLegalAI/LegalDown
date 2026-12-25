@@ -82,7 +82,7 @@ tags: [tag1, tag2]                      # OPTIONAL
 
 Frontmatter is optional as a block but recommended: without it the document is valid but untitled (validators warn). REQUIRED/RECOMMENDED/OPTIONAL statuses apply when frontmatter is present; frontmatter must be a YAML map between two `---` lines, without repeated keys, tags (`!x`), anchors (`&x`), or aliases (`*x`) (Error otherwise), `title` must be non-empty, date fields must be valid ISO 8601, and language codes valid ISO 639-1. A `{{placeholder:}}` value satisfies a required field's presence and is exempt from that field's format checks (the placeholder's own checks apply instead); it must stand in a quoted value (Error otherwise).
 
-Every value is read as the text you write: `01234567`, `1.10`, and `no` stay as they are, with or without quotes. A field with nothing after the colon, or with an unquoted `null` or `~`, has no value. A field must have its form (Error otherwise): `parties`, `representatives`, `attachments`, and `tags` are lists, `amends`, `translations`, `field_types`, and `questions` are maps, `supersedes` is a text or a map, and all others are texts. Put a text in quotation marks when it begins with a punctuation mark or symbol (such as `[`, `{`, `!`, `&`, `*`, `"`, `@`, `%`, `-`), contains `: ` or ` #`, or is the word `null`. Never begin an included file, an attachment file, or a body without frontmatter with a `---` line; write `***`.
+Every value is read as the text you write: `01234567`, `1.10`, and `no` stay as they are, with or without quotes. A field with nothing after the colon, or with an unquoted `null` or `~`, has no value. A field must have its form (Error otherwise): `parties`, `representatives`, `attachments`, and `tags` are lists, `amends`, `translations`, and `questions` are maps, `supersedes` is a text or a map, and all others are texts. Put a text in quotation marks when it begins with a punctuation mark or symbol (such as `[`, `{`, `!`, `&`, `*`, `"`, `@`, `%`, `-`), contains `: ` or ` #`, or is the word `null`. Never begin an included file, an attachment file, or a body without frontmatter with a `---` line; write `***`.
 
 Frontmatter describes the document and may stay unprinted. Terms that bind the parties belong in the body: governing law, effective date, replacement of an earlier document, prevailing language. The fields then repeat them for tools.
 
@@ -113,12 +113,11 @@ Frontmatter describes the document and may stay unprinted. Terms that bind the p
 - `type` is optional: `natural_person` for an individual (also a trader), `legal_entity` for every other party. For a trust that cannot itself be a party, declare the trustee
 - In an amendment, the roles come from the original like its other terms: write `(the "{{term: provider}}")`, not a new `{{def:}}`. If the original does not define them, or is a PDF, the amendment defines them
 - Forms of the released version 0.2 are Errors: `sides`, `document_type`, a party `label`, `{{side:}}`, `currency=` on `{{money:}}`, `unit=` on `{{duration:}}`, `{{field:}}`
-- Custom field type names use the same lowercase identifier format as party ids and must not be `date`, `money`, `duration`, `party`, or `text` (reserved value-type names)
 - A representative may be an entity; `title` can then say who signs for it
 - Renderers should print a parties block (full names, numbers, addresses, representatives) before the preamble; a style template may leave it out where the preamble gives these details. Include no more personal data than identification needs
 - Unknown party fields are allowed and must be ignored by implementations
 - `identification_number` is the field for every registration or national ID; prefer it over a custom field
-- Template/draft frontmatter MAY use `{{placeholder:}}` as a **quoted** string in value fields (e.g. `legal_name: "{{placeholder: client-name}}"`), but NOT in identifier/structural fields (a party's `id`, `type`, and `signs`, `legaldown`, the `parties` structure, anything inside `questions`); same id in frontmatter and body means the same blank; in a date field (`effective_date`, `adoption_date`, `date_of_birth`) the placeholder must be the whole value and of type `date`; never in file paths (`attachments[].file`, `amends.file`, `supersedes.file`, `translations`), attachment `id`/`when`, language codes, or `field_types`
+- Template/draft frontmatter MAY use `{{placeholder:}}` as a **quoted** string in value fields (e.g. `legal_name: "{{placeholder: client-name}}"`), but NOT in identifier/structural fields (a party's `id`, `type`, and `signs`, `legaldown`, the `parties` structure, anything inside `questions`); same id in frontmatter and body means the same blank; in a date field (`effective_date`, `adoption_date`, `date_of_birth`) the placeholder must be the whole value and of type `date`; never in file paths (`attachments[].file`, `amends.file`, `supersedes.file`, `translations`), attachment `id`/`when`, or language codes
 
 ### Amendments
 
@@ -149,7 +148,7 @@ When `attachments` is present in frontmatter, the document has attached files (s
 - `.lgd`, `.legaldown`, and `.legal.md` files: rendered inline after the main body, content validated like the main body, body-only format without frontmatter. The title counts as the level 1 heading: the first heading is `##`, and there is no `#`. Text before the first `##` may carry `{#id}` anchors. Each attachment numbers its own sections from 1
 - Other file types (`.pdf`, `.docx`, etc.): not validated; the output shows a slip sheet with the title and file name in the declared position, unless the renderer can insert the file
 - Attachments are rendered in declared order after the main body
-- LegalDown attachment files inherit the parent document's context (definitions, field types, metadata)
+- LegalDown attachment files inherit the parent document's context (definitions, metadata)
 - Section identifiers in attachment files must be unique across the entire combined document
 - In a template, `when: <condition>` on an attachment entry makes the whole attachment conditional (see Templates)
 

@@ -10,3 +10,4 @@ parties:
 # Fees {#fees}
 
 The Client pays {{placeholder: fee, type=money, currency=EUR}} within {{placeholder: term, type=duration}}.
+The agreement lasts {{placeholder: length, type=duration, unit=years}}.

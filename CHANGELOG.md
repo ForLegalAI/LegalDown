@@ -31,7 +31,7 @@ will be recorded here with a migration note.
 >   and a missing image file (`image-file-missing`)
 > - a badly formed item anchor, definition id, or attachment id, and text such as `{#Late Fees}` at the end
 >   of a heading, list item, or paragraph, which used to be printed (`anchor-format`)
-> - a directive in a `label` (`note-invalid`)
+> - a directive in a `label` (`label-invalid`)
 > - a file that begins with a `---` line but has no closing one, or has text between the two that is not a YAML
 >   map, as where a rule was meant; frontmatter with repeated keys, tags, anchors, or aliases
 >   (`frontmatter-invalid-yaml`), and a field of the wrong form, such as `title: [Name]`
@@ -125,6 +125,10 @@ The Client pays {{money: 12500 USD}} within {{duration: 30 days}}.
   the blanks fix the rest. Maps are no longer answers.
 - **§15.7.2** Assembly writes one space and the unit in the plural, for `1` in the singular, also in frontmatter,
   where it used to write `6 MO`.
+- **§13.5** An amount without a currency, and an amount or period in the earlier form, print `[INVALID AMOUNT: value]`
+  or `[INVALID DURATION: value]`. A blank whose currency or unit is an Error prints `[INVALID PLACEHOLDER: id]`.
+  `[INVALID DURATION UNIT: UNIT]` and `[INVALID FIELD: value]` are gone, and `[INVALID TEXT: value]` is new.
+- **§10.1** A renderer that does not support the document's language prints `30 days` instead of `30 D`.
 
 #### Removed
 
@@ -155,7 +159,7 @@ validator (0.6.0) and renderer (0.9.0) do not read the present form.
 #### Fixtures
 
 - `fixtures/valid/values`; `fixtures/invalid/{money-amount-ambiguous,text-invalid,label-invalid}`,
-  `old-syntax/values`, four answers files in `answer-invalid`, and cases for every form that is not a value.
+  `old-syntax/values`, six answers files in `answer-invalid`, two defaults in `question-invalid`, and cases for every form that is not a value.
 - `answers-as-written` covers numbers alone, the singular, and amounts and periods in frontmatter.
 - `tools/reader.py` checks these rules, and `tools/migrate.py` converts the values.
 

@@ -29,6 +29,11 @@
       "rule": "duration-invalid-unit",
       "level": "error",
       "line": 22
+    },
+    {
+      "rule": "duration-invalid-unit",
+      "level": "error",
+      "line": 24
     }
   ],
   "exhaustive": true,

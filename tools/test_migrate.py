@@ -92,6 +92,8 @@ questions:
     default: {value: 1, unit: Y}
 ---
 """
+    empty = '---\ntitle: T\nfield_types:\n---\n'
+    check('field_types without a value', migrate.convert_values(empty, 'x', []), '---\ntitle: T\n---\n')
     checks = []
     check('frontmatter', migrate.convert_values(front, 'x', checks), """---
 title: "T {{placeholder: t, type=duration, unit=months}}"
@@ -106,16 +108,24 @@ questions:
 ---
 """)
     check('frontmatter checks', checks,
-          ['x:3: field_types removed; its types were: a, b', 'x:1: note removed from the frontmatter: x'])
+          ['x:3: field_types removed; its types were: a, b', 'x:3: comment removed: # one more',
+           'x:1: note removed from the frontmatter: x'])
     with tempfile.TemporaryDirectory() as folder:
         for name, old, new in (
                 ('a.yaml', 'fee:\n  amount: 1200.00  # net\n  currency: EUR\nterm: {value: 6, unit: MO}\nx:\n  y: 1\n',
                  'fee: 1200.00 EUR\nterm: "6 months"\nx:\n  y: 1\n'),
+                ('b.yaml', '---\nfee: {amount: 5, currency: EUR}\n---\n', '---\nfee: "5 EUR"\n---\n'),
+                ('c.yaml', 'fee: &a {amount: 5, currency: EUR}\ndep: *a\n',
+                 'the answers use YAML anchors (&) or aliases (*); write each value where it belongs'),
+                ('d.yaml', 'fee:\n  amount: 5\n  currency: >-\n    EUR\ny: 1\n',
+                 'fee:\n  amount: 5\n  currency: >-\n    EUR\ny: 1\n'),
+                ('b.json', '{\n\t"fee": {\n\t\t"amount": 5,\n\t\t"currency": "EUR"\n\t}\n}\n', '{\n\t"fee": "5 EUR"\n}\n'),
                 ('a.json', '{"fee": {"amount": 0.50, "currency": "EUR"}, "n": 6}', '{"fee": "0.50 EUR", "n": 6}')):
             path = os.path.join(folder, name)
             with open(path, 'w', encoding='utf-8') as file:
                 file.write(old)
-            check('answers ' + name, migrate.plan([path])[path][0][path], new)
+            got = migrate.plan([path])[path]
+            check('answers ' + name, got if isinstance(got, str) else got[0][path], new)
 
 
 def main():

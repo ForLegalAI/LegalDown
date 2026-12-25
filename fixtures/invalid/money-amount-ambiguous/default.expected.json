@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "money-amount-ambiguous",
+      "level": "warning",
+      "line": 7
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "10.3",
+  "note": "The Warning also applies to a default and to an answer."
+}

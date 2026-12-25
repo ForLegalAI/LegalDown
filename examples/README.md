@@ -79,6 +79,7 @@ Where to find a live example of each feature. Section numbers refer to the speci
 | `{{party:}}` | 10.4 | every example except `simple/amendment`; with `label` in `advanced/czech` |
 | Party that does not sign | 3.3 | `simple/notice` |
 | `{{duration:}}` — all seven units | 10.5 | `advanced/msa` and its files cover seconds to months; `simple/amendment` covers years |
+| Comment that explains a value | 8.6 | `advanced/msa`: `attachments/pricing.lgd` |
 | `{{placeholder:}}` — text, date, money, duration | 10.7 | `advanced/template` |
 | `{{include:}}` | 12.1–12.2 | `advanced/msa` (`includes/payment-terms.lgd`) |
 | Attachment files (body-only, no `#`) | 12.4 | `simple/nda`, `advanced/msa` |

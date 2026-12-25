@@ -17,6 +17,8 @@ Not a unit: {{duration: 10 business days}}.
 
 A capital letter: {{duration: 30 Days}}.
 
+A space at the end: {{duration: "30 days "}}.
+
 A code: {{duration: 3 M}}.
 
 On a blank: {{placeholder: term, type=duration, unit=Monate}}.
