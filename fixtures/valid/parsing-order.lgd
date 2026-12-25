@@ -15,7 +15,7 @@ parties:
 
 A code span hides a directive: `{{ref: no-such-section}}` is literal text.
 
-A directive hides a backtick: {{field: a`b, type=code}} and {{ref: scope}} and {{field: c`d, type=code}}.
+A directive hides a backtick: {{text: a`b}} and {{ref: scope}} and {{text: c`d}}.
 
 A code span that starts first hides the opener: ` {{ref: no-such-section, label=` ends here.
 
@@ -23,8 +23,8 @@ A comment hides a directive <!-- {{ref: no-such-section}} --> but the text after
 
 | Item | Code |
 |---|---|
-| Escaped pipe | {{field: "a\|b", type=code}} |
-| Two backslashes before a pipe | {{field: a\\|b, type=code}} |
+| Escaped pipe | {{text: "a\|b"}} |
+| Two backslashes before a pipe | {{text: a\\|b}} |
 | Escaped pipe in a code span | `{{ref: no\|such}}` |
 
     {{ref: no-such-section}} in an indented code block

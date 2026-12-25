@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "rule": "directive-unknown-param",
+      "level": "warning",
+      "line": 12
+    },
+    {
+      "rule": "directive-unknown-param",
+      "level": "warning",
+      "line": 14
+    },
+    {
+      "rule": "directive-unknown-param",
+      "level": "warning",
+      "line": 16
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "16.13",
+  "note": "A note, which the released version 0.2 allowed, was never printed. The third parameter belongs to another type of blank."
+}

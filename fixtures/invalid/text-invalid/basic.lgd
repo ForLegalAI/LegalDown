@@ -1,0 +1,18 @@
+---
+title: Hosting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Fees {#fees}
+
+Empty: {{text:}}.
+
+Empty in quotation marks: {{text: ""}}.
+
+A space: {{text: " "}}.
+
+A blank that would be printed: {{text: "{{placeholder: name}}"}}.

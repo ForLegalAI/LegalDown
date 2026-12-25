@@ -5,12 +5,13 @@
     python tools/migrate.py FILE...            say what would change
     python tools/migrate.py --write FILE...    change the files
 
-Name the main documents; their include fragments and LegalDown attachment files are converted with them. Name all documents
-that share such a file in one call. A document that needs a person's decision is left as it is, with the reason. "check"
+Name the main documents; their included files and LegalDown attachment files are converted with them. Name all documents
+that share such a file in one call. Name answers files (.yaml, .yml, .json) too. A document that needs a person's decision is left as it is, with the reason. "check"
 marks what a person should look at afterwards.
 
-Converted so far: sides, party labels, document_type, {{side:}} (specification §16.13). Reported, but not changed:
-included and attached files that nest, are used twice, or have headings of the wrong level (§12).
+Converted so far: sides, party labels, document_type, {{side:}}; currency= and unit=, answers and defaults written as maps,
+{{field:}}, field_types, note= (specification §16.13). Reported, but not changed: included and attached files that nest, are
+used twice, or have headings of the wrong level (§12).
 """
 import html
 import json
@@ -24,6 +25,7 @@ import reader
 
 FRONT = re.compile(r'(---[ \t]*\n)(.*?)(^---[ \t]*(?:\n|\Z))', re.S | re.M)
 LEGALDOWN = ('.lgd', '.legaldown', '.legal.md')
+ANSWERS = ('.yaml', '.yml', '.json')
 
 
 FILES = {
@@ -53,7 +55,7 @@ def escaped(text):
 
 def quoted(value):
     """A value as written in a directive (§11.3)."""
-    if re.search(r'[,"“”„«»]|\}\}|^\s|\s$', value):
+    if re.search(r'[,"“”„«»]|\}\}|^\s|\s$', value) or reader.PARAM.match(value):
         return '"' + value.replace('\\', '\\\\').replace('"', '\\"') + '"'
     return value
 
@@ -244,6 +246,11 @@ def compare(old, new, names, kind):
         raise Stop('the frontmatter is written in an unusual way')
 
 
+def bars(text, cell):
+    """Text as it is written in a table cell."""
+    return text.replace('|', '\\|') if cell else text
+
+
 def blocks(body):
     """(inline token, whether it is a table cell, offsets of its lines in the body) for each heading, paragraph, cell."""
     lines, starts, position = body.split('\n'), [0], {}
@@ -261,11 +268,28 @@ def blocks(body):
         first = (token.map or stack[-1].map or stack[-2].map)[0]
         offsets = []
         for number, part in enumerate(token.content.split('\n'), first):
+            part = bars(part, cell)
             column = lines[number].find(part, position.get(number, 0))
             if cell and column >= 0:
                 position[number] = column + len(part)
             offsets.append(starts[number] + column if column >= 0 else None)
         yield token, cell, offsets
+
+
+def place(body, token, cell, offsets, d):
+    """Where a directive stands in the body."""
+    source, line = bars(token.content[d.start:d.end], cell), token.content.count('\n', 0, d.start)
+    before = bars(token.content[token.content.rfind('\n', 0, d.start) + 1:d.start], cell)
+    start = offsets[line] + len(before) if offsets[line] is not None else 0
+    if body[start:start + len(source)] != source:
+        raise Stop(f'{source} was not found in the file')
+    return start, start + len(source)
+
+
+def replace(text, edits):
+    for start, end, result in sorted(edits, reverse=True):
+        text = text[:start] + result + text[end:]
+    return text
 
 
 def convert_body(body, names, checks):
@@ -293,19 +317,11 @@ def convert_body(body, names, checks):
             elif names.new(d) == text:
                 continue
             else:
-                if '{{' in text or cell and '|' in text:
+                if '{{' in text:
                     raise Stop(f'the label "{text}" cannot be written in {source}')
                 result = source[:-2].rstrip() + ', label=' + quoted(text) + '}}'
-            line = token.content.count('\n', 0, d.start)
-            if offsets[line] is None:
-                raise Stop(f'{source} stands in a table cell with \\|')
-            start = offsets[line] + d.start - (token.content.rfind('\n', 0, d.start) + 1)
-            if body[start:start + len(source)] != source:
-                raise Stop(f'{source} was not found in the file')
-            edits.append((start, start + len(source), result))
-    for start, end, result in sorted(edits, reverse=True):
-        body = body[:start] + result + body[end:]
-    return body
+            edits.append((*place(body, token, cell, offsets, d), bars(result, cell)))
+    return replace(body, edits)
 
 
 def printed(body, name_of):
@@ -355,6 +371,172 @@ def convert(source, names=None, checks=None):
     return mark + result.replace('\n', breaks), names
 
 
+def value(number, unit, words):
+    """The present form of an amount or a period, or the reason why a person must write it."""
+    number = number or ''
+    if not reader.NUMBER.fullmatch(number):
+        return None, 'the number is not written with digits, without leading zeros'
+    if unit is None:
+        return number, None
+    if words:
+        if unit not in reader.UNITS:
+            return None, f'the unit {unit} is unknown'
+        unit = reader.UNITS[unit][:-1] if number == '1' else reader.UNITS[unit]
+    elif not re.fullmatch('[A-Z]{3}', unit):
+        return None, f'{unit} is not a currency code of three capital letters; write the amount as ordinary text'
+    return f'{number} {unit}', None
+
+
+def directive(d, say):
+    """The present form of a directive, None where it stays as it is."""
+    params, words = dict(d.params), d.name == 'duration'
+    note = params.pop('note', None) if d.name != 'choose' else None
+    name, text = d.name, d.value
+    if name in ('money', 'duration'):
+        unit = params.pop('unit' if words else 'currency', None)
+        if unit is None:
+            number, rest = reader.amount(text or '')
+            if number and rest is None:
+                say('the duration has no unit' if words else 'the amount has no currency')
+        else:
+            new, reason = value(text, unit, words)
+            if reason:
+                say(reason)
+                return None
+            text = new
+    elif name == 'field':
+        params.pop('type', None)
+        if not (text or '').strip() or reader.OPEN.search(text):
+            say('the {{field:}} is empty or shows a directive')
+            return None
+        name = 'text'
+    elif name == 'placeholder' and params.get('unit') in reader.UNITS and params.get('type') in (None, 'duration'):
+        params['unit'] = reader.UNITS[params['unit']]
+    if (name, text, params) == (d.name, d.value, d.params):
+        return None
+    result = '{{' + name + ': ' + ', '.join(([] if text is None else [quoted(text)]) +
+                                            [f'{k}={quoted(v or "")}' for k, v in params.items()]) + '}}'
+    return result + ('<!-- ' + note.replace('-->', '-- >') + ' -->' if (note or '').strip() else '')
+
+
+def meaning(body):
+    """The text of each block with what its values say, the same for the earlier and the present form."""
+    sign, result = next(c for c in '\u203d\u2042\u2051\u204e' if c not in body), []
+    for token, _, _ in blocks(body):
+        text, found = token.content, []
+        for d in reversed(reader.scan(text)[1]):
+            if d.malformed or d.repeated:
+                continue
+            params = {k: v for k, v in d.params.items() if k != 'note' or d.name == 'choose'}
+            unit = params.pop({'money': 'currency', 'duration': 'unit'}.get(d.name), None)
+            said = f'{d.value} {unit}' if unit is not None else d.value
+            if d.name in ('duration', 'placeholder'):
+                key = said if d.name == 'duration' else params.get('unit')
+                key = re.sub(r'\b(MIN|MO|[SHDWY])$', lambda m: reader.UNITS[m[1]], key or '').removesuffix('s')
+                said, params = (key, params) if d.name == 'duration' else (said, {**params, 'unit': key})
+            if d.name == 'field':
+                params.pop('type', None)
+            text = text[:d.start] + sign + text[d.end:]
+            found.append(str(('text' if d.name == 'field' else d.name, said, sorted(params.items(), key=str))))
+        printed_text = re.sub(r'<!--.*?-->', '', reader.MD.renderInline(text), flags=re.S)
+        result.append(re.sub(sign, lambda _: found.pop(), printed_text))
+    return result
+
+
+def maps(text, pairs, say):
+    """Edits that write {amount, currency} and {value, unit} as one text (§15.7.1)."""
+    edits = []
+    for key, node in pairs:
+        if not isinstance(node, yaml.MappingNode) or not all(
+                isinstance(x, yaml.ScalarNode) for pair in node.value for x in pair):
+            continue
+        parts = {k.value: v.value for k, v in node.value}
+        words = 'value' in parts
+        if len(parts) != len(node.value) or not set(parts) <= ({'value', 'unit'} if words else {'amount', 'currency'}) \
+                or not parts:
+            continue
+        line = text.count('\n', 0, key.start_mark.index) + 1
+        new, reason = value(parts.get('value' if words else 'amount'), parts.get('unit' if words else 'currency'), words)
+        if reason:
+            say(line, f'{key.value}: {reason}')
+            continue
+        start, end = (node.start_mark.index, node.end_mark.index) if node.flow_style else \
+            (key.end_mark.index, max(v.end_mark.index for _, v in node.value))
+        comment = '' if node.flow_style else ''.join(re.findall(r'(?:^|\s)(#.*)', text[start:end]))
+        if comment:
+            say(line, f'comment removed: {comment}')
+        edits.append((start, end, f'"{new}"' if node.flow_style else f': {new}'))
+    return edits
+
+
+def convert_values(source, path, checks):
+    """Money, durations, custom fields, and notes (§10) in one file."""
+    mark = '\ufeff' if source.startswith('\ufeff') else ''
+    breaks = '\r\n' if '\r\n' in source else '\n'
+    opening, front, closing, body = split(source[len(mark):].replace('\r\n', '\n'))
+
+    def say(line, text):
+        checks.append(f'{path}:{line}: {text}')
+
+    try:
+        root = yaml.compose(front, yaml.BaseLoader) if front else None
+    except yaml.YAMLError as error:
+        raise Stop('the frontmatter cannot be read') from error
+    edits, first = [], opening.count('\n')
+    for key, node in root.value if isinstance(root, yaml.MappingNode) else []:
+        if key.value == 'questions' and isinstance(node, yaml.MappingNode):
+            pairs = [pair for _, question in node.value if isinstance(question, yaml.MappingNode)
+                     for pair in question.value if pair[0].value == 'default']
+            edits += maps(front, pairs, lambda line, text: say(line + first, text))
+        elif key.value == 'field_types' and not root.flow_style:
+            types = [k.value for k, _ in node.value] if isinstance(node, yaml.MappingNode) else []
+            last = max([key.end_mark.index] + [x.end_mark.index for pair in (node.value if types else []) for x in pair]
+                       + ([node.end_mark.index] if node.flow_style or isinstance(node, yaml.ScalarNode) else []))
+            end = front.find('\n', last - (front[last - 1:last] == '\n'))
+            edits.append((key.start_mark.index, end + 1 if end >= 0 else len(front), ''))
+            say(key.start_mark.line + 1 + first, 'field_types removed; its types were: ' + ', '.join(types))
+    front = replace(front, edits)
+
+    def blank(match):
+        d, line = reader.Directive(match[0], 0, 'placeholder', len(match[0])), 0
+        new = None if d.malformed or d.repeated else directive(d, lambda text: None)
+        if new and 'note' in d.params:
+            say(1, f'note removed from the frontmatter: {d.params["note"]}')
+        return new.split('<!--')[0] if new else match[0]
+
+    front = re.sub(r'\{\{placeholder:[^{}"\'\n]*\}\}', blank, front)
+    if re.search(r'\{\{placeholder:[^{}\n]*(note=|unit=(MIN|MO|[SHDWY])\b)', front):
+        say(1, 'a blank in the frontmatter still has a note or an earlier unit')
+    edits, lines = [], (opening + front + closing).count('\n') + 1
+    for token, cell, offsets in blocks(body):
+        for d in reader.scan(token.content)[1]:
+            if d.malformed or d.repeated:
+                continue
+            line = lines + (token.map[0] if token.map else 0) + token.content.count('\n', 0, d.start)
+            new = directive(d, lambda text: say(line, f'{token.content[d.start:d.end]}: {text}'))
+            if new:
+                edits.append((*place(body, token, cell, offsets, d), bars(new, cell)))
+    new_body = replace(body, edits)
+    if meaning(body) != meaning(new_body):
+        raise Stop('the converted text would print differently')
+    return mark + (opening + front + closing + new_body).replace('\n', breaks)
+
+
+def convert_answers(path):
+    """({path: new text}, checks) for an answers file."""
+    source, checks = read(path), []
+    mark = '\ufeff' if source.startswith('\ufeff') else ''
+    text = source[len(mark):]
+    try:
+        root = yaml.compose(text, yaml.BaseLoader)
+    except yaml.YAMLError as error:
+        raise Stop('the answers cannot be read') from error
+    if root is not None and not isinstance(root, yaml.MappingNode):
+        raise Stop('the answers are not a map')
+    edits = maps(text, root.value if root else [], lambda line, reason: checks.append(f'{path}:{line}: {reason}'))
+    return {path: mark + replace(text, edits)}, checks
+
+
 def linked(path, source):
     """The existing LegalDown files that a file includes or attaches, and those of its translations and its original."""
     _, front, _, body = split(source.lstrip('\ufeff').replace('\r\n', '\n'))
@@ -394,13 +576,15 @@ def one_document(main, named):
     queue, others = linked(main, read(main))
     for path in others:
         front = split(read(path).lstrip('\ufeff').replace('\r\n', '\n'))[1]
-        if path not in named and re.search(r'^(sides|document_type)[ \t]*:', front, re.M):
+        if path not in named and (re.search(r'^(sides|document_type)[ \t]*:', front, re.M)
+                                  or re.search(r'\{\{(money|duration|field):[^{}\n]*(currency|unit|type)=', read(path))):
             checks.append(f'{path} belongs to this document and still has the earlier form')
     while queue:
         path = queue.pop(0)
         if path not in files:
             files[path] = convert(read(path), names, checks)[0] if names.parties else read(path)
             queue += linked(path, read(path))[0]
+    files = {path: convert_values(text, path, checks) for path, text in files.items()}
     document = reader.Document(main)
     document.join()
     checks += [f'{os.path.join(os.path.dirname(main), name) if name else main}:{line}: {FILES[rule]}'
@@ -415,7 +599,7 @@ def plan(paths):
     named = list(dict.fromkeys(os.path.normpath(p) for p in paths))
     for main in named:
         try:
-            result[main] = one_document(main, named)
+            result[main] = convert_answers(main) if main.endswith(ANSWERS) else one_document(main, named)
         except Stop as stop:
             result[main] = str(stop)
         except Exception as error:                     # a fault of this script must not stop the other documents
@@ -431,7 +615,7 @@ def plan(paths):
     while changed:                                     # a document that stays as it is keeps its parts as they are
         changed, stopped = False, set()
         for main, outcome in result.items():
-            if isinstance(outcome, str):
+            if isinstance(outcome, str) and not main.endswith(ANSWERS):
                 try:
                     stopped |= {main, *linked(main, read(main))[0]}
                 except Stop:
@@ -463,7 +647,7 @@ def main():
                     with open(path, 'w', encoding='utf-8', newline='') as f:
                         f.write(text)
         for note in checks:
-            print(f'{main_path}: check: {note}')
+            print(f'check: {note}' if note.startswith(tuple(files)) else f'{main_path}: check: {note}')
     return 1 if stopped else 0
 
 

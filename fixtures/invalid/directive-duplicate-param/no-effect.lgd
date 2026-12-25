@@ -13,6 +13,6 @@ parties:
 
 # Definitions {#definitions}
 
-"Services" {{def: services, note=a, note=b}} means hosting.
+"Services" {{def: services, label=a, label=b}} means hosting.
 
 The {{term: services}} start today.

@@ -1,0 +1,22 @@
+---
+title: Hosting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Fees {#fees}
+
+The fee is {{money: 500, currency=EUR}}.
+
+The penalty is {{money: -500, currency=EUR}}.
+
+The deposit is {{money: 500 EUR, currency=EUR}}.
+
+The term is {{duration: 24, unit=MO}}.
+
+The notice period is {{duration: 0, unit=M}}.
+
+The renewal is {{placeholder: renewal, type=duration, unit=MO}}.

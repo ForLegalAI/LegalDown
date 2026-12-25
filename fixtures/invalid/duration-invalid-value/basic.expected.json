@@ -3,11 +3,46 @@
     {
       "rule": "duration-invalid-value",
       "level": "error",
+      "line": 12
+    },
+    {
+      "rule": "duration-invalid-value",
+      "level": "error",
+      "line": 14
+    },
+    {
+      "rule": "duration-invalid-value",
+      "level": "error",
       "line": 16
+    },
+    {
+      "rule": "duration-invalid-value",
+      "level": "error",
+      "line": 18
+    },
+    {
+      "rule": "duration-invalid-value",
+      "level": "error",
+      "line": 20
+    },
+    {
+      "rule": "duration-invalid-value",
+      "level": "error",
+      "line": 22
+    },
+    {
+      "rule": "duration-invalid-value",
+      "level": "error",
+      "line": 24
+    },
+    {
+      "rule": "duration-invalid-value",
+      "level": "error",
+      "line": 26
     }
   ],
   "exhaustive": true,
   "requires_level": "core",
-  "spec": "16.5",
-  "note": "Duration values must be positive."
+  "spec": "10.5",
+  "note": "The value begins with a number that is not zero."
 }

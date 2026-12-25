@@ -3,11 +3,76 @@
     {
       "rule": "money-invalid-amount",
       "level": "error",
+      "line": 12
+    },
+    {
+      "rule": "money-invalid-amount",
+      "level": "error",
+      "line": 14
+    },
+    {
+      "rule": "money-invalid-amount",
+      "level": "error",
       "line": 16
+    },
+    {
+      "rule": "money-invalid-amount",
+      "level": "error",
+      "line": 18
+    },
+    {
+      "rule": "money-invalid-amount",
+      "level": "error",
+      "line": 20
+    },
+    {
+      "rule": "money-invalid-amount",
+      "level": "error",
+      "line": 22
+    },
+    {
+      "rule": "money-invalid-amount",
+      "level": "error",
+      "line": 24
+    },
+    {
+      "rule": "money-invalid-amount",
+      "level": "error",
+      "line": 26
+    },
+    {
+      "rule": "money-invalid-amount",
+      "level": "error",
+      "line": 28
+    },
+    {
+      "rule": "money-invalid-amount",
+      "level": "error",
+      "line": 30
+    },
+    {
+      "rule": "money-invalid-amount",
+      "level": "error",
+      "line": 32
+    },
+    {
+      "rule": "money-invalid-amount",
+      "level": "error",
+      "line": 34
+    },
+    {
+      "rule": "money-invalid-amount",
+      "level": "error",
+      "line": 36
+    },
+    {
+      "rule": "money-invalid-amount",
+      "level": "error",
+      "line": 38
     }
   ],
   "exhaustive": true,
   "requires_level": "core",
-  "spec": "16.5",
-  "note": "Amounts must be non-negative."
+  "spec": "10.3",
+  "note": "The value of a money directive is a number, a space, and a currency code of three capital letters."
 }

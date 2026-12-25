@@ -165,9 +165,10 @@ ordinary LegalDown document, byte for byte the same in every tool. A template
 that validates is guaranteed to assemble into a valid document for every valid
 set of answers.
 
-**Custom fields stay structured.** Declare reusable custom value types in
-frontmatter under `field_types`, then reference them inline with
-`{{field: value, type=type-name}}`. Renderers pass the value through as-is.
+**Values read like text.** Write `{{money: 12500 USD}}` and `{{duration: 30 days}}`,
+always with a currency code or an English unit. They print in the format of the
+document's language: "30 dnů" in a Czech contract. Invoice numbers and other
+identifiers are ordinary text.
 
 **Numbering is never in the source.** This is worth repeating. Section
 numbers, list enumeration (a), (b), (i), (ii), and cross-reference text
@@ -194,15 +195,15 @@ The text after each `←` explains the line and is not part of the syntax.
 {{term: term-id, label=Alt Text}}        ← Use a defined term with custom display text
 {{ref: identifier}}                      ← Cross-reference a section
 {{date: 2026-06-01}}                     ← Inline date value
-{{money: 10000, currency=CZK}}          ← Inline monetary amount
-{{field: INV-2026-0042, type=invoice-id}} ← Inline custom typed value
+{{money: 10000 CZK}}                     ← Inline monetary amount
+{{text: 2*3*4 m}}                        ← Text printed exactly as written
 {{placeholder: governing-law}}          ← Inline fillable blank (type from its declared question, else `text`)
 {{placeholder: fee, type=money, currency=EUR}} ← Typed inline blank
 # Clause {#id when=question}             ← Optional clause in a template (also q:value, !q)
 {{choose: forum, courts=..., arbitration=...}} ← Inline phrase chosen by a template answer
 > [!DRAFTING]                            ← Drafting note: guidance, removed on assembly
 {{party: acme}}                          ← Full name of a party
-{{duration: 30, unit=D}}                 ← Inline duration (S MIN H D W MO Y)
+{{duration: 30 days}}                    ← Inline duration (second … year, always in English)
 Schedule {{attach: pricing}}             ← Print the number of an attachment: Schedule B
 {{include: clauses/late-payment.lgd}}    ← Insert a clause from another file
 ```

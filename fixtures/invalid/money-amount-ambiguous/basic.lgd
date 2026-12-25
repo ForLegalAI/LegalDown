@@ -1,0 +1,22 @@
+---
+title: Hosting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Fees {#fees}
+
+A fee of {{money: 12.500 EUR}}.
+
+A fee of {{money: 1.000 JPY}}.
+
+A price of {{money: 0.085 USD}} per unit.
+
+A fee of {{money: 1250.000 EUR}}.
+
+A fee of {{money: 12.50 EUR}}.
+
+A fee of {{money: 12.500 KWD}}.

@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "duration-invalid-value",
+      "level": "error",
+      "line": 12
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "10.5",
+  "note": "Months and years are written without a decimal point, whatever follows it."
+}

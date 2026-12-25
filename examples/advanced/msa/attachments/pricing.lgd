@@ -3,16 +3,16 @@ The fees below apply from the {{term: effective-date}}. They change only by agre
 
 | Service tier | Monthly volume | Unit price |
 |---|---|---:|
-| Standard | 0 – 1,000 units | {{money: 0.50, currency=USD}} |
-| Professional | 1,001 – 5,000 units | {{money: 0.40, currency=USD}} |
-| Enterprise | Over 5,000 units | {{money: 0.30, currency=USD}} |
+| Standard | 0 – 1,000 units | {{money: 0.50 USD}} |
+| Professional | 1,001 – 5,000 units | {{money: 0.40 USD}} |
+| Enterprise | Over 5,000 units | {{money: 0.30 USD}} |
 
 The unit price of the tier that a Client reaches in a month applies to all units used in that month.
 
 ## Professional Services {#pricing-professional-services}
 
 Development work outside the agreed backlog is charged at
-{{money: 185, currency=USD, note=Blended hourly rate}} per hour, estimated in advance and invoiced
+{{money: 185 USD}} per hour, estimated in advance and invoiced
 monthly in arrears.
 
 <!-- The heading below carries no explicit anchor, so its identifier is auto-generated per §5.3,
@@ -26,4 +26,4 @@ applicable on the invoice date.
 ## Annual Review {#pricing-review}
 
 The parties shall review pricing annually. Any increase takes effect no earlier than
-{{duration: 12, unit=MO}} after the {{term: effective-date}} and shall not exceed 3%.
+{{duration: 12 months}} after the {{term: effective-date}} and shall not exceed 3%.

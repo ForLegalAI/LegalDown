@@ -2,12 +2,17 @@
   "diagnostics": [
     {
       "rule": "money-missing-currency",
-      "level": "warning",
-      "line": 16
+      "level": "error",
+      "line": 12
+    },
+    {
+      "rule": "money-missing-currency",
+      "level": "error",
+      "line": 14
     }
   ],
   "exhaustive": true,
   "requires_level": "core",
-  "spec": "16.5",
-  "note": "No currency given. A style template or renderer setting cannot supply one (§10.3)."
+  "spec": "10.3",
+  "note": "No currency given. A style template or renderer setting cannot supply one."
 }

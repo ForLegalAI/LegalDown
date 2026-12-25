@@ -13,4 +13,4 @@ parties:
 
 # Term {#term}
 
-This Agreement lasts {{duration: 18, unit=MO}}. The Provider responds within {{duration: 1.5, unit=H}}.
+This Agreement lasts {{duration: 18 months}}. The Provider responds within {{duration: 1.5 hours}}.

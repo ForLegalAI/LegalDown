@@ -3,11 +3,16 @@
     {
       "rule": "placeholder-unknown-currency",
       "level": "warning",
-      "line": 16
+      "line": 12
+    },
+    {
+      "rule": "placeholder-unknown-currency",
+      "level": "error",
+      "line": 14
     }
   ],
   "exhaustive": true,
   "requires_level": "core",
-  "spec": "16.5",
-  "note": "Unrecognized ISO 4217 code on a money placeholder."
+  "spec": "10.7",
+  "note": "A code that is not recognized draws a Warning. One that is not three capital letters is an Error, because no valid amount could be formed with it."
 }

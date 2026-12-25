@@ -1,16 +1,38 @@
 ---
-title: Fixture
+title: Hosting Agreement
 parties:
   - id: acme
-    side: Provider
-    type: legal_entity
     legal_name: Acme Corporation
   - id: beta
-    side: Client
-    type: legal_entity
     legal_name: Beta Industries Inc.
 ---
 
-# Scope {#scope}
+# Fees {#fees}
 
-Fee of {{money: -500, currency=USD}}.
+Negative: {{money: -500 USD}}.
+
+Spaces between the thousands: {{money: 12 500 USD}}.
+
+A symbol: {{money: $500}}.
+
+The code first: {{money: USD 500}}.
+
+No code: {{money: 500 Kč}}.
+
+Small letters: {{money: 500 usd}}.
+
+Points between the thousands: {{money: 1.250.000 EUR}}.
+
+A leading zero: {{money: 0500 USD}}.
+
+No space: {{money: 500EUR}}.
+
+A no-break space: {{money: 500 EUR}}.
+
+A space at the end: {{money: "500 EUR "}}.
+
+Four letters: {{money: 500 USDT}}.
+
+Two amounts: {{money: 100 EUR 200 EUR}}.
+
+Nothing: {{money:}}.

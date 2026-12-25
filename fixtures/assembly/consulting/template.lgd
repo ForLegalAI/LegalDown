@@ -59,7 +59,7 @@ The Consultant shall provide the {{term: services}}, comprising:
 
 # Fees {#fees}
 
-The Client shall pay {{placeholder: fee, currency=EUR, note=Fixed fee}} for the
+The Client shall pay {{placeholder: fee, currency=EUR}}<!-- Fixed fee --> for the
 {{term: services}}{{choose: personal-data, true=", including data processing", false=""}}.
 
 # Non-Solicitation {#non-solicit when=non-solicit}
@@ -67,7 +67,7 @@ The Client shall pay {{placeholder: fee, currency=EUR, note=Fixed fee}} for the
 > [!DRAFTING]
 > Twelve months is the firm's standard.
 
-For {{duration: 12, unit=MO}} after the engagement ends, neither party shall solicit any
+For {{duration: 12 months}} after the engagement ends, neither party shall solicit any
 employee of the other who was involved in the {{term: services}}.
 
 # Dispute Resolution {#disputes when=forum:courts}

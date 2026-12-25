@@ -1,4 +1,4 @@
-The fee is {{money: 500, currency=EUR}} per month. {#fee}
+The fee is {{money: 500 EUR}} per month. {#fee}
 
 ## Changes {#changes}
 

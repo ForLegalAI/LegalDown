@@ -1,5 +1,5 @@
 ---
-title: "Lease of flat {{placeholder: flat}}"
+title: "Lease of flat {{placeholder: flat}} for {{placeholder: term, unit=years}}, up to {{placeholder: cap, currency=EUR}}"
 questions:
   flat:
     type: text
@@ -10,9 +10,16 @@ questions:
   deposit:
     type: money
     prompt: Deposit
-    default:
-      amount: 500.10
-      currency: EUR
+    default: 500.10 EUR
+  notice:
+    type: duration
+    prompt: Notice period
+  term:
+    type: duration
+    prompt: Term of the lease
+  cap:
+    type: money
+    prompt: Highest amount of repairs per year
   pets:
     type: boolean
     prompt: Are pets allowed?
@@ -33,5 +40,8 @@ parties:
 # Lease {#lease}
 
 The flat is number {{placeholder: flat}}. The rent is {{placeholder: rent}} and the deposit {{placeholder: deposit}}.
+
+The notice period is {{placeholder: notice, unit=months}}, the term {{placeholder: term}}, and the cap {{placeholder: cap}}. The
+lease is renewed for {{placeholder: renewal, type=duration, unit=month}}.
 
 Pets are {{choose: pets, true=allowed, false="not allowed"}}. The access code is {{placeholder: access}}.

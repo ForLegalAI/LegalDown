@@ -15,4 +15,4 @@ parties:
 
 | Item | Code |
 |---|---|
-| Unescaped pipe | {{field: "a|b", type=code}} |
+| Unescaped pipe | {{text: "a|b"}} |

@@ -41,13 +41,13 @@ The {{term: provider}} shall perform the {{term: services}} from the
 
 # Fees {#fees}
 
-The {{term: client}} shall pay {{money: 4500, currency=EUR}} per month, invoiced monthly in arrears and
-payable within {{duration: 30, unit=D}}.
+The {{term: client}} shall pay {{money: 4500 EUR}} per month, invoiced monthly in arrears and
+payable within {{duration: 30 days}}.
 
 # Term {#term}
 
-This agreement continues for {{duration: 12, unit=MO}} from the {{term: effective-date}} and
-renews automatically unless either party gives {{duration: 60, unit=D}} written notice.
+This agreement continues for {{duration: 12 months}} from the {{term: effective-date}} and
+renews automatically unless either party gives {{duration: 60 days}} written notice.
 
 # Governing Law {#governing-law}
 

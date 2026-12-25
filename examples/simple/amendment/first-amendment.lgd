@@ -33,7 +33,7 @@ Section 2 (Confidentiality Obligations) of the {{term: agreement}} is
 amended to read as follows:
 
 > Each party shall protect the {{term: confidential-info}} of the other party
-> using at least reasonable care for {{duration: 5, unit=Y}} from the date of disclosure.
+> using at least reasonable care for {{duration: 5 years}} from the date of disclosure.
 
 # Permitted Disclosures {#amend-permitted}
 
@@ -41,7 +41,7 @@ The following new Section 3a (Permitted Disclosures) is added after Section 3 of
 the {{term: agreement}}:
 
 > A party may disclose {{term: confidential-info}} where required by law,
-> provided it gives the other party {{duration: 10, unit=D}} prior written
+> provided it gives the other party {{duration: 10 days}} prior written
 > notice where lawful to do so.
 
 # Unchanged Provisions {#amend-unchanged}

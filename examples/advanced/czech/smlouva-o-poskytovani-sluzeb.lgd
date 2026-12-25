@@ -39,16 +39,16 @@ odměnu.
 
 # Odměna {#odmena}
 
-Odměna činí {{money: 15000, currency=CZK}} měsíčně.
+Odměna činí {{money: 15000 CZK}} měsíčně.
 
-Odměna je splatná do {{duration: 14, unit=D}} ode dne doručení faktury. {#odmena-splatnost}
+Odměna je splatná do {{duration: 14 days}} ode dne doručení faktury. {#odmena-splatnost}
 
 # Doba trvání {#trvani}
 
 {{term: smlouva}} nabývá účinnosti dne {{date: 2026-09-01}} a uzavírá se na dobu neurčitou.
 
 Každá smluvní strana může {{term: smlouva, label=Smlouvu}} vypovědět i bez uvedení důvodu. Výpovědní
-doba činí {{duration: 2, unit=MO}} a počíná běžet prvním dnem kalendářního měsíce
+doba činí {{duration: 2 months}} a počíná běžet prvním dnem kalendářního měsíce
 následujícího po doručení výpovědi.
 
 {{term: objednatel}} může od {{term: smlouva, label=Smlouvy}} odstoupit, jestliže {{term: poskytovatel}}:
@@ -57,7 +57,7 @@ následujícího po doručení výpovědi.
 - pozbude oprávnění potřebné k poskytování {{term: sluzby, label=Služeb}}.
 
 {{term: poskytovatel}} může od {{term: smlouva, label=Smlouvy}} odstoupit, je-li {{term: objednatel}} v prodlení
-se zaplacením odměny splatné podle čl. {{ref: odmena-splatnost}} déle než {{duration: 30, unit=D}}.
+se zaplacením odměny splatné podle čl. {{ref: odmena-splatnost}} déle než {{duration: 30 days}}.
 
 # Závěrečná ustanovení {#zaverecna}
 

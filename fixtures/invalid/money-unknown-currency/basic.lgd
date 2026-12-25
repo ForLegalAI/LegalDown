@@ -13,4 +13,4 @@ parties:
 
 # Scope {#scope}
 
-Fee of {{money: 500, currency=XYZ}}.
+Fee of {{money: 500 XYZ}}.

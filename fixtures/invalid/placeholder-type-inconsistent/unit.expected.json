@@ -1,0 +1,12 @@
+{
+  "diagnostics": [
+    {
+      "rule": "placeholder-type-inconsistent",
+      "level": "error"
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "10.7",
+  "note": "The singular and the plural are the same unit; months and years are not."
+}

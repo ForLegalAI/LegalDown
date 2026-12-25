@@ -5,8 +5,6 @@ authoritative: en
 translations:
   fr:
     file: contract-fr.lgd
-field_types:
-  invoice-id: [Invoice, number]
 parties:
   - id: acme
     side: Provider

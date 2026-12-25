@@ -4,15 +4,10 @@
       "rule": "metadata-form-invalid",
       "level": "error",
       "line": 6
-    },
-    {
-      "rule": "metadata-form-invalid",
-      "level": "error",
-      "line": 9
     }
   ],
   "exhaustive": false,
   "requires_level": "core",
   "spec": "3.1",
-  "note": "The values of translations and field_types are texts."
+  "note": "The values of translations are texts."
 }

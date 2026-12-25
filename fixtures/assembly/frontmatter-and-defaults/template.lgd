@@ -7,9 +7,7 @@ questions:
   notice-period:
     type: duration
     prompt: Notice period
-    default:
-      value: 30
-      unit: D
+    default: 30 days
   schedule:
     type: boolean
     prompt: Attach the schedule of assets?

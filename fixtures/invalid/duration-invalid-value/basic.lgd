@@ -1,16 +1,26 @@
 ---
-title: Fixture
+title: Hosting Agreement
 parties:
   - id: acme
-    side: Provider
-    type: legal_entity
     legal_name: Acme Corporation
   - id: beta
-    side: Client
-    type: legal_entity
     legal_name: Beta Industries Inc.
 ---
 
-# Scope {#scope}
+# Term {#term}
 
-Within {{duration: 0, unit=D}}.
+Zero: {{duration: 0 days}}.
+
+Zero with a point: {{duration: 0.0 days}}.
+
+Negative: {{duration: -3 days}}.
+
+In words: {{duration: ten days}}.
+
+A leading zero: {{duration: 030 days}}.
+
+No space: {{duration: 30days}}.
+
+A decimal comma would separate two values, a slash does not: {{duration: 1/2 day}}.
+
+Nothing: {{duration:}}.

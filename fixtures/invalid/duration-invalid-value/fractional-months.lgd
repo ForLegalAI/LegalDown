@@ -13,4 +13,4 @@ parties:
 
 # Term {#term}
 
-This Agreement lasts {{duration: 1.5, unit=Y}}.
+This Agreement lasts {{duration: 1.5 years}}.

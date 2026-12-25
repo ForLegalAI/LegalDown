@@ -1,0 +1,19 @@
+{
+  "entry": "values.lgd",
+  "diagnostics": [
+    {
+      "rule": "answer-invalid",
+      "level": "error",
+      "file": "leading-zero.yaml",
+      "line": 1
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "requires_capability": "assembly",
+  "requires_config": {
+    "answers": "leading-zero.yaml"
+  },
+  "spec": "15.7.1",
+  "note": "Some programs read 0500 as another number."
+}

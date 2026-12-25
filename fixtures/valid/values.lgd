@@ -1,0 +1,28 @@
+---
+title: Hosting Agreement
+language: cs
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Fees {#fees}
+
+The fee is {{money: 12500 USD}}, the deposit {{money: 0 EUR}}, the rate {{money: 0.085 EUR}}, and the reserve
+{{money:   5000.50	CZK}}. The cap is {{money: "123456789012345678901234567890.12 EUR"}}.
+
+# Periods {#periods}
+
+The Provider answers within {{duration: 1 second}}, {{duration: 1.5 minutes}}, {{duration: 24 hours}}, {{duration: 1 days}},
+{{duration: 2 week}}, {{duration: 18 months}}, or {{duration: 1 year}}.
+
+# Texts {#texts}
+
+The crate measures {{text: 2*3*4 m}}. The file is {{text: "C:\new, \"old\""}}. The sign is {{text: "{{ }}"}}.
+
+# Blanks {#blanks}
+
+The Client {{placeholder: client}}<!-- full name --> pays **{{placeholder: fee, type=money, currency=EUR}}<!-- net -->** within
+{{placeholder: term, type=duration, unit=days}}<!-- calendar days -->.

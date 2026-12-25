@@ -2,15 +2,11 @@
 title: Fixture
 parties:
   - id: acme
-    side: Provider
-    type: legal_entity
     legal_name: Acme Corporation
   - id: beta
-    side: Client
-    type: legal_entity
     legal_name: Beta Industries Inc.
 ---
 
-# Scope {#scope}
+# Fees {#fees}
 
-Invoice {{field: INV-1}}.
+The Client pays {{placeholder: fee, type=money, currency=EUR}} within {{placeholder: term, type=duration}}.

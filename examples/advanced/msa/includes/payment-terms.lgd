@@ -1,7 +1,7 @@
-Each Client shall pay every invoice within {{duration: 30, unit=D}} of its date. Invoices are numbered in the form
-{{field: INV-2026-0042, type=invoice-id}}.
+Each Client shall pay every invoice within {{duration: 30 days}} of its date. Invoices are numbered in the form
+INV-2026-0042.
 
-The platform fee is {{money: 12500, currency=USD, note=Fixed monthly fee}} per month for each Client.
+The platform fee is {{money: 12500 USD}} per month for each Client.
 Usage is charged in addition, at the unit prices set out in Schedule {{attach: schedule-b}}.
 
 ## Late Payment {#payment-late}
@@ -12,8 +12,8 @@ until payment.
 The Provider shall not suspend the {{term: services}} for late payment unless both of
 these conditions are met:
 
-- the sum has been overdue for more than {{duration: 45, unit=D}} {#suspend-overdue}
-- the Provider has given {{duration: 10, unit=D}} written notice of its intention to suspend {#suspend-notice}
+- the sum has been overdue for more than {{duration: 45 days}} {#suspend-overdue}
+- the Provider has given {{duration: 10 days}} written notice of its intention to suspend {#suspend-notice}
 
 Suspension under Section {{ref: payment-late}} does not relieve the Client of its payment
 obligations.
@@ -21,6 +21,6 @@ obligations.
 ## Invoicing Disputes {#payment-disputes}
 
 A Client disputing an invoice in good faith shall notify the Provider within
-{{duration: 15, unit=D}} of receipt and shall pay all undisputed amounts when due. The parties
+{{duration: 15 days}} of receipt and shall pay all undisputed amounts when due. The parties
 shall escalate any unresolved dispute to their respective representatives within
-{{duration: 5, unit=D}} of that notice.
+{{duration: 5 days}} of that notice.

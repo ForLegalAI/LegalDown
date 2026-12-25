@@ -7,9 +7,6 @@ effective_date: 2026-03-01
 supersedes:
   title: Master Service Agreement (2024)
   file: superseded/msa-2024.pdf
-field_types:
-  invoice-id: Invoice identifier used in Provider billing systems
-  ticket-id: Support ticket reference in the Provider service desk
 parties:
   - id: acme
     side: Provider
@@ -112,7 +109,7 @@ The Provider shall perform the {{term: services}} with the degree of skill and c
 expected of a qualified provider of comparable services.
 
 The Provider shall assign a technical account manager to each Client within
-{{duration: 10, unit=D}} of the {{term: effective-date}}. {#scope-account-manager}
+{{duration: 10 days}} of the {{term: effective-date}}. {#scope-account-manager}
 
 ## Change Requests {#scope-changes}
 
@@ -135,15 +132,15 @@ Schedule {{attach: schedule-b}} from the date stated in the approval.
 # Service Levels {#service-levels}
 
 As part of the support under item {{ref: support}}, the Provider shall acknowledge critical
-incidents within {{duration: 30, unit=MIN}} of receipt and shall restore service within the targets set out below, measured during {{term: business-hours}}.
+incidents within {{duration: 30 minutes}} of receipt and shall restore service within the targets set out below, measured during {{term: business-hours}}.
 
 | Severity | Response target | Restoration target |
 |---|---|---|
-| Critical | {{duration: 30, unit=MIN}} | {{duration: 24, unit=H}} |
-| Major | {{duration: 4, unit=H}} | {{duration: 5, unit=D}} |
-| Minor | Next business day | {{duration: 2, unit=W}} |
+| Critical | {{duration: 30 minutes}} | {{duration: 24 hours}} |
+| Major | {{duration: 4 hours}} | {{duration: 5 days}} |
+| Minor | Next business day | {{duration: 2 weeks}} |
 
-Incidents are tracked by ticket reference, for example {{field: TCK-2026-0417, type=ticket-id}}.
+Incidents are tracked by ticket reference, for example TCK-2026-0417.
 
 The availability of the production environment is governed by Section {{ref: service-availability}}.
 
@@ -166,19 +163,19 @@ No party excludes liability for fraud or for death or personal injury caused by 
 # Term and Termination {#term-and-termination}
 
 The {{term: agreement}} commences on the {{term: effective-date}} and continues for
-{{duration: 24, unit=MO}} unless terminated earlier under this Article. On the {{term: effective-date}}, it
+{{duration: 24 months}} unless terminated earlier under this Article. On the {{term: effective-date}}, it
 replaces the Master Service Agreement (2024) between the parties.
 
 ## Termination for Convenience {#termination-convenience}
 
 The {{term: provider}} or the {{term: clients}} may terminate the {{term: agreement}} on
-{{duration: 90, unit=D}} written notice.
+{{duration: 90 days}} written notice.
 
 ## Termination for Cause {#termination-cause}
 
 A party may terminate immediately if the other party:
 
-- commits a material breach that remains uncured after {{duration: 30, unit=D}}, or {#cause-breach}
+- commits a material breach that remains uncured after {{duration: 30 days}}, or {#cause-breach}
 - becomes insolvent or enters liquidation {#cause-insolvency}
 
 Termination under Section {{ref: cause-breach}} does not affect any accrued right to payment.

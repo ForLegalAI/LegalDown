@@ -21,7 +21,7 @@ This notice is issued by {{party: acme}} to O'Brien "Holdings" Ltd. as addressee
 
 # Notice {#notice}
 
-The notice period is {{duration: 30, unit=D}}.
+The notice period is {{duration: 30 days}}.
 
 The contacts listed in {{attach: contacts}} remain responsible for the assets.
 

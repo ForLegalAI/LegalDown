@@ -27,7 +27,7 @@ Two tiers:
 
 | Example | Shows |
 |---|---|
-| [`msa/`](advanced/msa) | The flagship contract: several parties in one role, a `natural_person` party, `field_types` + `{{field:}}`, item and paragraph anchors, `{{include:}}`, two LegalDown attachments + one PDF, recitals, tables, `supersedes` object form |
+| [`msa/`](advanced/msa) | The flagship contract: several parties in one role, a `natural_person` party, item and paragraph anchors, `{{include:}}`, two LegalDown attachments + one PDF, recitals, tables, `supersedes` object form |
 | [`amendment/`](advanced/amendment) | Amends the MSA above; declares its own definitions while using imported ones, among them the roles of the parties |
 | [`bilingual/`](advanced/bilingual) | An en/fr pair: `translations`, `authoritative`, explicit identifiers throughout, French guillemet term delimiters (§7.2) |
 | [`czech/`](advanced/czech) | A services agreement in Czech with numbered paragraphs, so that references read "čl. 2 odst. 2", a reference into the attachment, and `style.yaml`, the style for [`legaldown-render`](https://github.com/ForLegalAI/legaldown-render) that prints it this way (the specification does not define a style format, §13.7) |
@@ -46,7 +46,6 @@ Where to find a live example of each feature. Section numbers refer to the speci
 | `natural_person` party, `date_of_birth` | 3.4 | `advanced/msa` |
 | Several parties grouped with `side` | 3.3 | `advanced/msa` (three Clients) |
 | Multiple representatives | 3.5 | `advanced/msa` |
-| `field_types` declarations | 3.2 | `advanced/msa` |
 | `amends` metadata | 3.8 | `simple/amendment`, `advanced/amendment` |
 | `supersedes` — string form / object form | 3.2 | `simple/policy` / `advanced/msa` |
 | Attachments (LegalDown and non-LegalDown), `number` | 3.9, 12.4 | `simple/nda`, `advanced/msa` |
@@ -76,11 +75,10 @@ Where to find a live example of each feature. Section numbers refer to the speci
 | Links and images | 8.7 | attachment `service-description` |
 | Tables | 9.1 | `advanced/msa`, attachment `pricing` |
 | `{{date:}}` | 10.2 | every example except `advanced/template`, which uses `{{placeholder: …, type=date}}` instead |
-| `{{money:}}` with `currency` and `note` | 10.3 | `advanced/msa`: `includes/payment-terms.lgd`, `attachments/pricing.lgd` |
+| `{{money:}}` | 10.3 | `advanced/msa`: `includes/payment-terms.lgd`, `attachments/pricing.lgd` |
 | `{{party:}}` | 10.4 | every example except `simple/amendment`; with `label` in `advanced/czech` |
 | Party that does not sign | 3.3 | `simple/notice` |
-| `{{duration:}}` — all seven units | 10.5 | `advanced/msa` and its files cover `S`, `MIN`, `H`, `D`, `W`, `MO`; `simple/amendment` covers `Y` |
-| `{{field:}}` custom typed values | 10.6 | `advanced/msa` (`ticket-id`), include (`invoice-id`) |
+| `{{duration:}}` — all seven units | 10.5 | `advanced/msa` and its files cover seconds to months; `simple/amendment` covers years |
 | `{{placeholder:}}` — text, date, money, duration | 10.7 | `advanced/template` |
 | `{{include:}}` | 12.1–12.2 | `advanced/msa` (`includes/payment-terms.lgd`) |
 | Attachment files (body-only, no `#`) | 12.4 | `simple/nda`, `advanced/msa` |

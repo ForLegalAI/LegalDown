@@ -42,14 +42,14 @@ Le {{term: provider}} exécute les {{term: services}} à compter de la
 
 # Rémunération {#fees}
 
-Le {{term: client}} verse {{money: 4500, currency=EUR}} par mois, facturés mensuellement à terme échu et
-payables sous {{duration: 30, unit=D}}.
+Le {{term: client}} verse {{money: 4500 EUR}} par mois, facturés mensuellement à terme échu et
+payables sous {{duration: 30 days}}.
 
 # Durée {#term}
 
-Le présent contrat est conclu pour une durée de {{duration: 12, unit=MO}} à compter de la
+Le présent contrat est conclu pour une durée de {{duration: 12 months}} à compter de la
 {{term: effective-date}} et se renouvelle par tacite reconduction sauf préavis écrit de
-{{duration: 60, unit=D}} donné par l'une des parties.
+{{duration: 60 days}} donné par l'une des parties.
 
 # Droit applicable {#governing-law}
 

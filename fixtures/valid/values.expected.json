@@ -1,0 +1,7 @@
+{
+  "diagnostics": [],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "10",
+  "note": "Forms of amounts and periods, texts that are printed as written, and comments directly after blanks."
+}

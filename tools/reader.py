@@ -23,12 +23,27 @@ from markdown_it import MarkdownIt
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RULES = {'anchor-autogen-collision', 'anchor-duplicate', 'anchor-format', 'attach-undeclared',
          'attachment-number-mismatch', 'directive-duplicate-param', 'directive-malformed', 'directive-unknown',
-         'fragment-has-frontmatter', 'fragment-heading-level', 'fragment-repeated', 'heading-skip', 'include-nested',
-         'include-text-after', 'metadata-form-invalid', 'old-syntax', 'party-id-duplicate', 'party-id-format', 'party-type-invalid',
-         'party-unknown', 'ref-broken', 'ref-targets-attachment', 'term-undefined'}
-NAMES = set('ref def term date money party duration field placeholder include attach choose'.split())
+         'directive-unknown-param', 'duration-invalid-unit', 'duration-invalid-value', 'fragment-has-frontmatter',
+         'fragment-heading-level', 'fragment-repeated', 'heading-skip', 'include-nested', 'include-text-after',
+         'label-invalid', 'metadata-form-invalid', 'money-amount-ambiguous', 'money-invalid-amount',
+         'money-missing-currency', 'money-unknown-currency', 'old-syntax', 'party-id-duplicate', 'party-id-format',
+         'party-type-invalid', 'party-unknown', 'placeholder-unknown-currency', 'ref-broken', 'ref-targets-attachment',
+         'term-undefined', 'text-invalid'}
+PARAMS = {'ref': {'label'}, 'def': set(), 'term': {'label'}, 'date': set(), 'money': set(), 'party': {'label'},
+          'duration': set(), 'text': set(), 'placeholder': {'type', 'currency', 'unit'}, 'include': set(),
+          'attach': {'label'}, 'choose': None}         # None: any parameter
+NUMBER = re.compile(r'(?:0|[1-9][0-9]*)(?:\.[0-9]+)?')
+UNITS = {'S': 'seconds', 'MIN': 'minutes', 'H': 'hours', 'D': 'days', 'W': 'weeks', 'MO': 'months', 'Y': 'years'}
+WORDS = {word for unit in UNITS.values() for word in (unit, unit[:-1])}
+CURRENCIES = set('''AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF
+    CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG
+    HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD
+    MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF
+    SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS
+    VED VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW ZWG'''.split())      # in general use; enough for the fixtures
+THREE_DECIMALS = set('BHD IQD JOD KWD LYD OMR TND'.split())
 LISTS = {'parties', 'representatives', 'attachments', 'tags'}
-MAPS = {'amends', 'translations', 'field_types', 'questions'}
+MAPS = {'amends', 'translations', 'questions'}
 FIELDS = LISTS | MAPS | set('legaldown title subtitle version language governing_law effective_date adopted_by adoption_date '
                             'authoritative supersedes'.split())
 LEGALDOWN = ('.lgd', '.legaldown', '.legal.md')
@@ -164,6 +179,14 @@ def scan(text):
     return left, found, read_marker(left)
 
 
+def amount(value):
+    """(number, what follows it or None) of an amount or a period; (None, None) when it does not begin with a number."""
+    match = NUMBER.match(value)
+    if not match or match.end() < len(value) and value[match.end()] not in ' \t':
+        return None, None
+    return match[0], value[match.end():].lstrip(' \t') if match.end() < len(value) else None
+
+
 def contains_number(text, number):
     """Whether a title or label contains the number of the attachment (§3.9)."""
     def free(c):
@@ -263,12 +286,56 @@ class Document:
             self.report('directive-duplicate-param', line)
         elif d.malformed:
             self.report('directive-malformed', line)
-        elif d.name not in NAMES:
+        elif d.name not in PARAMS:
             self.report('directive-unknown', line)
         elif d.name == 'def' and d.value and not ID.match(d.value):
             self.report('anchor-format', line)
         else:
             self.directives.append((d, (self.name, line)))
+            self.value(d, line)
+
+    def value(self, d, line):
+        """Values (§10) and parameters."""
+        known, value = PARAMS[d.name], d.value or ''
+        old = {'money': {'currency'}, 'duration': {'unit'}}.get(d.name, set()) & set(d.params)
+        kind = d.params.get('type')
+        typed = {'money': {'currency'}, 'duration': {'unit'}}
+        if known is not None and set(d.params) - known - old \
+                or d.name == 'placeholder' and any(p in d.params and kind and p not in typed.get(kind, ()) for p in
+                                                   ('currency', 'unit')):
+            self.report('directive-unknown-param', line, 'warning')
+        if OPEN.search(d.params.get('label') or '') and known and 'label' in known:
+            self.report('label-invalid', line)
+        if d.name == 'text' and (not value.strip() or OPEN.search(value)):
+            self.report('text-invalid', line)
+        if d.name == 'placeholder' and kind in (None, 'duration') and 'unit' in d.params \
+                and d.params['unit'] not in WORDS:
+            self.report('old-syntax' if d.params['unit'] in UNITS else 'duration-invalid-unit', line)
+        if d.name == 'placeholder' and kind in (None, 'money') and 'currency' in d.params:
+            code = d.params['currency'] or ''
+            if code not in CURRENCIES:
+                self.report('placeholder-unknown-currency', line,
+                            'warning' if re.fullmatch('[A-Z]{3}', code) else 'error')
+        if old:
+            self.report('old-syntax', line)
+        elif d.name == 'money':
+            number, code = amount(value)
+            if number and code is None:
+                self.report('money-missing-currency', line)
+            elif not number or not re.fullmatch('[A-Z]{3}', code):
+                self.report('money-invalid-amount', line)
+            elif code not in CURRENCIES:
+                self.report('money-unknown-currency', line, 'warning')
+            elif re.fullmatch(r'[1-9][0-9]{0,2}\.[0-9]{3}', number) and code not in THREE_DECIMALS:
+                self.report('money-amount-ambiguous', line, 'warning')
+        elif d.name == 'duration':
+            number, unit = amount(value)
+            if not number or not re.search('[1-9]', number):
+                self.report('duration-invalid-value', line)
+            elif unit not in WORDS:
+                self.report('duration-invalid-unit', line)
+            elif '.' in number and unit.rstrip('s') in ('month', 'year'):
+                self.report('duration-invalid-value', line)
 
     def metadata(self):
         """The form of the fields (§3.1), the parties (§16.6), and earlier forms (§16.13). Returns the party ids or None."""
@@ -296,7 +363,7 @@ class Document:
             if key.value == 'parties':
                 readable = fits is not False
                 parties = value.value if fits else []
-            elif fits and key.value in ('translations', 'field_types'):
+            elif fits and key.value == 'translations':
                 for k, v in value.value:
                     form(k, v, yaml.ScalarNode, {k.value})
         ids = []

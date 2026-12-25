@@ -1,7 +1,7 @@
 {
   "diagnostics": [
     {
-      "rule": "note-invalid",
+      "rule": "label-invalid",
       "level": "error",
       "line": 16
     }
@@ -9,5 +9,5 @@
   "exhaustive": false,
   "requires_level": "core",
   "spec": "16.5",
-  "note": "A note holds plain text, so a directive in it would never be read."
+  "note": "A label holds plain text, so the directive in it would be printed as written."
 }

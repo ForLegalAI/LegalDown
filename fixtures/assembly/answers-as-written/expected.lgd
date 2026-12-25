@@ -1,5 +1,5 @@
 ---
-title: "Lease of flat 007"
+title: "Lease of flat 007 for 1 year, up to 900.50 EUR"
 parties:
   - id: acme
     side: Provider
@@ -13,6 +13,9 @@ parties:
 
 # Lease {#lease}
 
-The flat is number 007. The rent is {{money: 1200.00, currency=EUR}} and the deposit {{money: 500.10, currency=EUR}}.
+The flat is number 007. The rent is {{money: 1200.00 EUR}} and the deposit {{money: 500.10 EUR}}.
+
+The notice period is {{duration: 1 month}}, the term {{duration: 1 year}}, and the cap {{money: 900.50 EUR}}. The
+lease is renewed for {{duration: 6 months}}.
 
 Pets are not allowed. The access code is {{placeholder: access, type=text}}.

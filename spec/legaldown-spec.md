@@ -114,9 +114,6 @@ title: Master Service Agreement
 subtitle: Between Acme Corporation and Beta Industries Inc.
 version: 1.0
 effective_date: 2026-02-01
-field_types:
-  invoice-id: Invoice identifier
-  cadastral-id: Cadastral territory identifier
 parties:
   - id: acme
     side: Provider
@@ -157,7 +154,7 @@ tags:
 - The content is a YAML 1.2 map; content that is empty or holds only comments is an empty map. Every value in it is a text, a list, or a map, and a text is read as it is written, after YAML's own quoting and line folding: `01234567` keeps its zero, `1.10` is not `1.1`, `no` is the language code for Norwegian, and quotation marks around such values are not needed. A field with nothing after the colon, or with an unquoted `null` or `~`, has no value. This is YAML's failsafe schema, with "no value" added
 - Keys are texts, and MUST NOT be repeated within a map. Tags (`!name`), anchors (`&name`), and aliases (`*name`) MUST NOT be used
 - Frontmatter that breaks any of these rules is an Error (`frontmatter-invalid-yaml`, §16.6), reported once, at the first line that breaks one; for a repeated key, that is the later key, and for a missing closing line, line 1. The file then has no readable metadata: validators MUST NOT report `frontmatter-absent` or any rule that needs a value from the frontmatter, such as `title-missing`, `party-unknown`, or a reference into an attachment file or an earlier document. An earlier document (§7.5) or a linked translation (§14) with this Error counts as not read (§17.5)
-- A field defined in §3 takes a text, except that `parties`, `representatives`, `attachments`, and `tags` are lists, `amends`, `translations`, `field_types`, and `questions` are maps, and `supersedes` is a text or a map. The entries of `tags` and the values of `translations` and `field_types` are texts, and the entries of the other lists are maps. Any other form, such as `title: [Name]`, is an Error (`metadata-form-invalid`, §16.6). The field then counts neither as present nor as missing: validators MUST NOT report a rule that needs its value, such as `party-unknown` where `parties` has the wrong form
+- A field defined in §3 takes a text, except that `parties`, `representatives`, `attachments`, and `tags` are lists, `amends`, `translations`, and `questions` are maps, and `supersedes` is a text or a map. The entries of `tags` and the values of `translations` are texts, and the entries of the other lists are maps. Any other form, such as `title: [Name]`, is an Error (`metadata-form-invalid`, §16.6). The field then counts neither as present nor as missing: validators MUST NOT report a rule that needs its value, such as `party-unknown` where `parties` has the wrong form
 
 ### 3.2 Standard Metadata Fields
 
@@ -172,7 +169,6 @@ Frontmatter is OPTIONAL as a block (§2.2) but RECOMMENDED (§3.1). The Status c
 | `version` | OPTIONAL | Document version identifier |
 | `legaldown` | OPTIONAL | LegalDown specification version the document targets (e.g., `"0.2"`) |
 | `effective_date` | OPTIONAL | Date on which the document takes effect, as stated in the body (`YYYY-MM-DD`) |
-| `field_types` | OPTIONAL | Map of custom field type declarations for `{{field:}}` (type name → description) |
 | `parties` | RECOMMENDED | List of the parties (§3.3) |
 | `governing_law` | OPTIONAL | Applicable law, as stated in the body |
 | `language` | RECOMMENDED | Primary language (ISO 639-1) |
@@ -189,13 +185,6 @@ Frontmatter is OPTIONAL as a block (§2.2) but RECOMMENDED (§3.1). The Status c
 If `legaldown` is present, it declares the specification version the document was authored against. Implementations MUST emit a Warning when the declared version is newer than the version they implement (`0.10` is newer than `0.2`), and MUST NOT fail solely because the declared version is unknown. When the field is absent, implementations process the document under the version they implement. A newer declared version also softens unknown-directive handling — see §11.5.
 
 If `supersedes` is present, it MAY be either a plain string describing the superseded document, or an object with the same fields as `amends` (`title` REQUIRED, `file` OPTIONAL — §3.8). In the object form, `supersedes.file` is a file reference governed by §2.3, and its existence is checked at the Full level (§17.4). Unlike `amends`, a superseded document is never loaded: it is a historical pointer, so no definitions are imported from it.
-
-If `field_types` is present, it MUST be a YAML map where each entry is `type-name: description`.
-
-- Each `type-name` MUST follow the identifier format `[a-z][a-z0-9-]*`
-- Each description is plain text that describes the custom value type
-- `type-name` values MUST NOT collide with the reserved value-type names `date`, `money`, `duration`, `party`, or `text` (the built-in field specs and placeholder types, reserved so a custom type can never be confused with them)
-- If `field_types` is absent entirely, implementations MUST still accept all `{{field:}}` type names that follow the identifier format
 
 ### 3.3 Parties
 
@@ -397,7 +386,7 @@ effective_date: "{{placeholder: effective-date, type=date}}"
 
 - A placeholder in frontmatter MUST stand in a value in single or double quotation marks, because YAML gives `{` and `: ` a meaning of their own. Without them, the frontmatter usually cannot be read, and `frontmatter-invalid-yaml` is the only Error (§3.1). Where it can still be read, as in a block text (`|`), the Error is `placeholder-in-structural-field` (§16.5)
 - Placeholders MAY appear in **value** fields (for example `title`, `legal_name`, `side`, `address`, the `number` and `title` of an attachment, `identification_number`, `effective_date`, `governing_law`). A representative's `name` and `title` (§3.5) are display values, not identifiers, and MAY hold placeholders
-- Placeholders MUST NOT appear in **identifier** or **structural** fields — a party's `id`, `type`, and `signs`, `legaldown`, the structure of `parties`, or anywhere inside `questions` (§15.2) — nor in fields with a format of their own that a filled-in value could break: file paths (`attachments[].file`, `amends.file`, `supersedes.file`, `translations` values), attachment `id` and `when`, language codes (`language`, `authoritative`, `translations` keys), and `field_types`
+- Placeholders MUST NOT appear in **identifier** or **structural** fields — a party's `id`, `type`, and `signs`, `legaldown`, the structure of `parties`, or anywhere inside `questions` (§15.2) — nor in fields with a format of their own that a filled-in value could break: file paths (`attachments[].file`, `amends.file`, `supersedes.file`, `translations` values), attachment `id` and `when`, language codes (`language`, `authoritative`, `translations` keys)
 - In a date field (`effective_date`, `adoption_date`, a party's `date_of_birth`), a placeholder MUST be the field's entire value and MUST have effective type `date` — written inline, or declared as a `date` question (§15.2) — so that whatever fills it is a valid date
 - A required field whose value is a placeholder satisfies that field's presence requirement
 
@@ -552,7 +541,6 @@ All LegalDown identifiers share one format (§5.2) but live in separate **namesp
 | Definition | `{{def:}}` identifiers (§7.2) | Unique among definitions | `{{term:}}` |
 | Placeholder | `{{placeholder:}}` ids (§10.7) and `questions` ids (§15.2) | Repeated placeholder ids denote the same logical blank; `questions` keys are unique | `{{placeholder:}}`, conditions (§15.3), `{{choose:}}` (§15.5) |
 | Party | Party `id` values (§3.4) | Unique among all parties | `{{party:}}` |
-| Field type | `field_types` keys (§3.2) | Unique keys | `{{field:}}` `type` parameter |
 
 **Rules:**
 
@@ -942,33 +930,22 @@ Standard Markdown tables do not support merged cells or complex formatting. For 
 
 ### 10.1 Purpose
 
-Field specs are typed inline directives that represent structured values — including dates, monetary amounts, pass-through custom values, and fillable placeholders — within the document text. They enable renderers to format values consistently according to locale and style template settings, and validators to verify that values are well-formed.
+Field specs are typed inline directives that represent structured values — including dates, monetary amounts, periods, and fillable placeholders — within the document text. They enable renderers to format values consistently according to locale and style template settings, and validators to verify that values are well-formed.
 
 The **active locale** used for formatting (date order, decimal and grouping separators, etc.) is a render-time setting — part of the style template or renderer configuration (style templates list the locale among their settings, §13.7) — not a frontmatter field. LegalDown documents do not declare a formatting locale. The underlying value (ISO date, numeric amount) is stored canonically, so only its display varies by locale.
 
-**Language of formatted values.** Month names, unit names, and every other word a renderer adds to a value MUST be in the document's `language`, when it is declared (§3.2). The locale chooses only the region and the format within that language, for example American or British date order in an English document. A renderer that is given a locale in another language MUST NOT use it: it warns the user and formats the value for the document's `language`. A renderer that does not support the document's `language` MUST NOT fall back to another language. It renders values in their canonical form — a date as `2026-06-01`, an amount as `10000 EUR`, a duration as `30 D` — and warns the user. These warnings concern the renderer and its settings, not the document, so they have no rule id.
+**Language of formatted values.** Month names, unit names, and every other word a renderer adds to a value MUST be in the document's `language`, when it is declared (§3.2). The locale chooses only the region and the format within that language, for example American or British date order in an English document. A renderer that is given a locale in another language MUST NOT use it: it warns the user and formats the value for the document's `language`. A renderer that does not support the document's `language` MUST NOT fall back to the formats of another one. It renders values as the source writes them — `2026-06-01`, `10000 EUR`, `30 days`, with the English unit in the singular for exactly `1` and in the plural otherwise — and warns the user. These warnings concern the renderer and its settings, not the document, so they have no rule id.
 
-All field specs MAY include an optional `note` parameter to provide a plain-text explanation of the value for automation or machine-processing purposes. The `note` value MUST NOT affect rendered output. It is plain text and follows §11.3.
+The LegalDown source file is itself the canonical machine-readable representation of a document: the values of all field specs are available by parsing the source. LegalDown defines no export or interchange format. An explanation of a value that is not to be printed is written as a comment (§8.6) or, in a template, as a drafting note (§15.6).
 
-The LegalDown source file is itself the canonical machine-readable representation of a document — the raw values of all field specs (and their `note` annotations) are always available by parsing the source. LegalDown defines no export or interchange format.
+**Numbers.** A number in a value is written with the ASCII digits `0` to `9`, optionally followed by `.` and more digits: `10000`, `10000.50`. It has no leading zeros, except the one in `0` and `0.50`, no grouping separators, and no sign. Implementations MUST read, compare, and print it as decimal text, exactly, and never round it. Where a value is refused because of a character that is easily overlooked, such as a no-break space or a space at the end of a quoted value, the diagnostic SHOULD name it.
 
 ### 10.2 Date Directive
 
 The `{{date:}}` directive represents a calendar date inline in document text.
 
-**Syntax:**
-
-```markdown
-{{date: YYYY-MM-DD}}
-{{date: YYYY-MM-DD, note=text}}
-```
-
-**Examples:**
-
 ```markdown
 This Agreement shall terminate on {{date: 2026-06-01}}.
-
-Provider shall deliver the final report no later than {{date: 2027-03-31, note=Final delivery deadline}}.
 ```
 
 **Rules:**
@@ -982,34 +959,19 @@ Provider shall deliver the final report no later than {{date: 2027-03-31, note=F
 
 The `{{money:}}` directive represents a monetary amount inline in document text.
 
-**Syntax:**
-
 ```markdown
-{{money: amount}}
-{{money: amount, note=text}}
-{{money: amount, currency=CODE}}
-{{money: amount, currency=CODE, note=text}}
-```
+Provider shall pay a penalty of {{money: 10000 USD}} for each day of delay.
 
-**Examples:**
-
-```markdown
-Provider shall pay a penalty of {{money: 10000, currency=USD}} for each day of delay.
-
-The total contract value shall not exceed {{money: 1000000, currency=USD}}.
-
-The monthly fee is {{money: 500, currency=EUR, note=Base monthly service fee}}.
+The price is {{money: 0.085 EUR}} per unit.
 ```
 
 **Rules:**
 
-- The amount MUST be a non-negative number, written as digits, optionally followed by `.` and more digits (`10000`, `10000.50`); negative amounts are invalid — express reductions, credits, or deductions in the surrounding prose
-- The amount MUST NOT include grouping separators, currency symbols, or whitespace
-- Renderers MUST NOT round, truncate, or otherwise alter the numeric value. Display formatting — separators, currency symbol, and padding to the currency's conventional minor units (e.g., "10000" → "$10,000.00") — follows the active locale and style template settings per the formatting rule below
-- The optional `currency` parameter specifies the currency using an ISO 4217 three-letter code in capitals (e.g., `USD`, `EUR`, `CZK`, `GBP`)
-- If `currency` is omitted, validators MUST emit a Warning (`money-missing-currency`), and renderers MUST render the amount alone. A style template or renderer configuration MUST NOT supply a currency, because the same source would then state different debts under different styles. LegalDown defines no default currency: it is specified per `{{money:}}` directive
-- If `currency` is not a recognized ISO 4217 code, validators MUST emit a Warning (`money-unknown-currency`), and renderers MUST render the amount followed by the code as written (e.g., "5,000 XBT"), without padding to minor units. The amount is never replaced by a failure marker
-- Renderers MUST format the amount according to the active locale or style template settings (e.g., "$10,000.00", "USD 10,000.00", "€500.00")
+- The value is a number (§10.1), one or more spaces or tabs, and the currency: an ISO 4217 code of three capital letters, such as `USD`, `EUR`, `CZK`, or `GBP`. Anything else, such as `12 500 USD`, `$500`, `USD 500`, or `500 Kč`, is an Error (`money-invalid-amount`, §16.5). Reductions and credits are expressed in the surrounding prose, because an amount cannot be negative
+- A number alone is an Error (`money-missing-currency`): LegalDown has no default currency, and a style template or renderer configuration MUST NOT supply one, because the same source would then state different debts under different styles
+- For three capital letters that are not a recognized ISO 4217 code, validators MUST emit a Warning (`money-unknown-currency`), and renderers MUST render the amount followed by the code as written (e.g., "5,000 XBT"), without padding to minor units. A unit of value with a longer name, such as `USDT`, is written as ordinary text
+- In many countries `12.500` means twelve thousand five hundred. Validators MUST emit a Warning (`money-amount-ambiguous`) for one to three digits that do not begin with `0`, a point, and exactly three digits, in a recognized currency that has fewer than three decimals. Write `12500 EUR` or `12.50 EUR`. The Warning also applies to answers and defaults (§15.7.1)
+- Renderers MUST format the amount according to the active locale or style template settings (e.g., "$10,000.00", "USD 10,000.00", "€500.00"): separators, currency symbol, and padding to the currency's conventional minor units
 
 ### 10.4 Party Directive
 
@@ -1020,8 +982,6 @@ The `{{party:}}` directive prints the `legal_name` of a party declared in frontm
 ```markdown
 {{party: party-id}}
 {{party: party-id, label=text}}
-{{party: party-id, note=text}}
-{{party: party-id, label=text, note=text}}
 ```
 
 **Examples:**
@@ -1040,67 +1000,38 @@ Smlouva byla uzavřena mezi {{party: acme, label=společností Acme Corporation}
 
 ### 10.5 Duration Directive
 
-The `{{duration:}}` directive represents a time duration inline in document text. It specifies a numeric value and a time unit.
-
-**Syntax:**
+The `{{duration:}}` directive represents a period of time inline in document text.
 
 ```markdown
-{{duration: value, unit=UNIT}}
-{{duration: value, unit=UNIT, note=text}}
-```
+This Agreement shall remain in effect for {{duration: 12 months}}.
 
-Where `UNIT` is one of: `S` (seconds), `MIN` (minutes), `H` (hours), `D` (days), `W` (weeks), `MO` (months), `Y` (years).
-
-**Examples:**
-
-```markdown
-This Agreement shall remain in effect for {{duration: 12, unit=MO}}.
-
-The notice period shall be {{duration: 30, unit=D}}.
-
-The cure period shall be {{duration: 2, unit=W}}.
-
-The service level response time shall not exceed {{duration: 4, unit=H, note=Critical incident response target}}.
+The cure period shall be {{duration: 2 weeks}}.
 ```
 
 **Rules:**
 
-- The `value` MUST be a positive number in the form of an amount (§10.3); zero and negative values are not allowed
-- With the units `MO` and `Y`, the value MUST be a whole number written without a decimal point. Write one and a half years as `{{duration: 18, unit=MO}}`
-- `D` means calendar days. For business days, write the period as text ("ten business days"), and define the term
-- Renderers MUST NOT convert a duration to another unit or change its value: 30 days is not 1 month, and 24 hours is not 1 day
-- The `unit` parameter is REQUIRED and MUST be one of: `S`, `MIN`, `H`, `D`, `W`, `MO`, `Y`. The bare unit `M` is deliberately not defined — in ISO 8601 it can denote months or minutes; validators MUST reject it with a diagnostic suggesting `MIN` (minutes) or `MO` (months). A missing unit is the same Error as an unrecognized one (`duration-invalid-unit`, §16.5)
+- The value is a number (§10.1) with at least one digit other than `0`, one or more spaces or tabs, and a unit: `second`, `minute`, `hour`, `day`, `week`, `month`, or `year`, in lower case, in the singular or the plural, which mean the same. Without such a number, the Error is `duration-invalid-value`; with a missing or any other unit, it is `duration-invalid-unit` (§16.5)
+- The unit is a keyword, in English in a document of any language. Renderers print it in the document's language (§10.1): `{{duration: 30 days}}` in a Czech document is printed as "30 dnů"
+- With `month` and `year`, the number MUST be written without a decimal point (`duration-invalid-value`). Write one and a half years as `18 months`
+- `day` means a calendar day. For business days, write the period as text ("ten business days"), and define the term
+- Renderers MUST NOT convert a duration to another unit: 30 days is not 1 month, and 24 hours is not 1 day
 - A renderer cannot know the grammatical case that a sentence needs. Czech, for example, has "4 hodiny" but "do 4 hodin". Where the printed form does not fit, write the duration as ordinary text
 - Renderers MUST format the duration according to the active locale or style template settings (e.g., "12 months", "30 days", "4 hours", "1 year")
 
-### 10.6 Custom Field Directive
+### 10.6 Text Directive
 
-The `{{field:}}` directive represents a custom structured value inline in document text. It uses a caller-defined type name and passes the raw value through unchanged for rendering.
-
-**Syntax:**
+The `{{text:}}` directive prints its value character for character. It is needed only where Markdown would change ordinary text:
 
 ```markdown
-{{field: value, type=type-name}}
-{{field: value, type=type-name, note=text}}
+The crate measures {{text: 2*3*4 m}}.
 ```
 
-**Examples:**
-
-```markdown
-The property {{field: CZ0100000001, type=cadastral-id}} is transferred...
-
-Pursuant to {{field: 25 Cdo 1234/2025, type=case-number}}...
-
-Invoice {{field: INV-2026-0042, type=invoice-id}} remains unpaid.
-```
+Written as ordinary text, `2*3*4` would lose its asterisks and print the 3 in italics.
 
 **Rules:**
 
-- The `value` is REQUIRED
-- After parsing (including removal of value quoting and application of the §11.3 escape sequences), implementations MUST preserve the resulting `value` exactly, with no further trimming, normalization, character escaping/unescaping, or locale-aware formatting
-- The `type` parameter is REQUIRED and MUST follow the identifier format (§5.2)
-- If frontmatter `field_types` is present, the `type` SHOULD match a declaration in `field_types`
-- If `field_types` is absent entirely, implementations MUST accept any `type` value that follows the identifier format without emitting a warning
+- After parsing (§11.3), renderers MUST print the value unchanged. Nothing in it is formatting, a reference, or a value to be formatted
+- A value that is empty or holds only whitespace is an Error (`text-invalid`, §16.5), and so is one that holds the beginning of a directive: `{{`, a name, and `:`
 
 ### 10.7 Placeholder Directive
 
@@ -1113,9 +1044,7 @@ The `{{placeholder:}}` directive represents a fillable inline blank. Placeholder
 {{placeholder: placeholder-id, type=text}}
 {{placeholder: placeholder-id, type=date}}
 {{placeholder: placeholder-id, type=money, currency=EUR}}
-{{placeholder: placeholder-id, type=duration, unit=MO}}
-{{placeholder: placeholder-id, note=text}}
-{{placeholder: placeholder-id, type=money, currency=EUR, note=text}}
+{{placeholder: placeholder-id, type=duration, unit=months}}
 ```
 
 **Examples:**
@@ -1133,7 +1062,7 @@ Governed by the laws of {{placeholder: governing-jurisdiction}}.
 - The `placeholder-id` value MUST follow the identifier format (§5.2)
 - The `type` parameter is OPTIONAL; if omitted, implementations MUST treat it as the type declared for the placeholder's question (§15.2), or as `text` when no question is declared
 - Implementations MUST support placeholder types `text`, `date`, `money`, and `duration`
-- Additional type-specific parameters MAY be provided when defined for the selected `type`; for `type=money`, `currency` MAY be provided using an ISO 4217 three-letter code; for `type=duration`, `unit` MAY be provided using a unit from §10.5, and an invalid `unit` follows the `{{duration:}}` rule — `[INVALID DURATION UNIT: UNIT]` and a validation Error. A `currency` or `unit` on a placeholder of another type is ignored for rendering and draws the Warning `directive-unknown-param` (§16.2)
+- Additional type-specific parameters MAY be provided when defined for the selected `type`; for `type=money`, `currency` MAY be provided using an ISO 4217 code: one that is not recognized draws a Warning, and one that is not three capital letters an Error (`placeholder-unknown-currency`, §16.5); for `type=duration`, `unit` MAY be provided using a unit from §10.5, and any other is an Error (`duration-invalid-unit`, §16.5). A `currency` or `unit` on a placeholder of another type is ignored for rendering and draws the Warning `directive-unknown-param` (§16.2)
 - Multiple occurrences using the same `placeholder-id` refer to the same logical blank
 - All occurrences of the same `placeholder-id` MUST use the same effective `type`
 - The occurrences of a `placeholder-id` that fix a `currency` (for `type=money`) or a `unit` (for `type=duration`) MUST all fix the same one, because one blank cannot hold two currencies or units; a conflict is an Error (`placeholder-type-inconsistent`)
@@ -1152,10 +1081,10 @@ All LegalDown-specific extensions use double-brace directive syntax `{{directive
 | `{{def: id}}` | Core | Mark the preceding quoted term as a definition (`id` optional; auto-derived from the term when omitted) |
 | `{{term: id}}` | Core | Reference a defined term |
 | `{{date: YYYY-MM-DD}}` | Core | Inline date value |
-| `{{money: amount}}` | Core | Inline monetary amount |
+| `{{money: amount CURRENCY}}` | Core | Inline monetary amount |
 | `{{party: party-id}}` | Core | Full legal name of a party |
-| `{{duration: value, unit=UNIT}}` | Core | Inline time duration with unit |
-| `{{field: value, type=type-name}}` | Core | Inline custom typed value with pass-through rendering |
+| `{{duration: number unit}}` | Core | Inline period of time |
+| `{{text: value}}` | Core | Text printed character for character |
 | `{{placeholder: placeholder-id}}` | Core | Inline fillable blank (defaults to `type=text`) |
 | `{{include: path}}` | Full | Include external file |
 | `{{attach: id}}` | Core | Reference a declared attachment |
@@ -1192,19 +1121,19 @@ digit            ::= "0" ... "9"
 - The entire directive MUST appear on a single line
 - A directive takes **at most one positional value**, which MUST precede all named parameters
 - An argument is a **named parameter** if and only if it begins with a `parameter-name` immediately followed by `=` (no intervening spaces or tabs); every other argument is positional. An unquoted positional value whose text would match that pattern MUST be written as a quoted value (§11.3) to avoid misinterpretation
-- Named parameters are **order-insensitive**. The examples in this specification show a conventional order (type-specific parameters first, `note` last), which is RECOMMENDED for readability but not required
+- Named parameters are **order-insensitive**
 - A directive MUST NOT contain the same named parameter more than once — validators MUST report a duplicate as an Error
 - A named parameter whose name is not defined for the directive MUST be ignored for rendering and reported as a validation Warning
 - Which arguments a directive requires or permits — and any constraints on their values beyond this grammar — are defined in that directive's own section (§6, §7, §10, §12, §15.5)
 
 ### 11.3 Value Quoting
 
-Any positional value or named-parameter value MAY be enclosed in straight double quotes (U+0022). Quoting is part of directive syntax, not of the value: after parsing, a quoted and an unquoted spelling of the same value are indistinguishable, and all downstream rules (rendering, `{{field:}}` pass-through preservation) apply to the decoded value.
+Any positional value or named-parameter value MAY be enclosed in straight double quotes (U+0022). Quoting is part of directive syntax, not of the value: after parsing, a quoted and an unquoted spelling of the same value are indistinguishable, and all other rules apply to the decoded value.
 
 Quoting exists to carry characters that are otherwise directive syntax:
 
 ```markdown
-{{field: "Smith, Jones & Co. v. Doe", type=case-name}}
+{{text: "2*3*4 m, crated"}}
 
 {{party: sjc, label="Smith, Jones & Co."}}
 ```
@@ -1213,9 +1142,9 @@ Quoting exists to carry characters that are otherwise directive syntax:
 
 - A value whose first character other than a space or tab is `"` MUST be parsed as a quoted value. If its closing quote is missing, the directive is malformed (§16.2) — it never falls back to an unquoted parse
 - A **quoted** value MAY contain commas, the sequence `}}`, `=`, and leading or trailing spaces (all preserved exactly)
-- Within a quoted value, `\"` denotes a literal double quote and `\\` denotes a literal backslash; the `escape` alternative is matched preferentially over `quoted-char`. A backslash followed by any other character is not an escape sequence — it is an ordinary `quoted-char` and is preserved as written (e.g., `{{field: "C:\Users\doe", type=path}}` is valid, and the value is `C:\Users\doe`)
+- Within a quoted value, `\"` denotes a literal double quote and `\\` denotes a literal backslash; the `escape` alternative is matched preferentially over `quoted-char`. A backslash followed by any other character is not an escape sequence — it is an ordinary `quoted-char` and is preserved as written (e.g., `{{text: "C:\Users\doe"}}` is valid, and the value is `C:\Users\doe`)
 - A quoted value MUST be terminated by a closing `"` on the same line, followed only by optional spaces and tabs and then `,` or `}}`; anything else makes the directive malformed (§16.2)
-- A `label` or `note` is plain text: renderers print a `label` character for character, and `*` or `_` in it is not formatting. Neither may contain a directive; `{{` followed by a name and `:` in it is an Error (`note-invalid`, §16.5)
+- A `label` is plain text: renderers print it character for character, and `*` or `_` in it is not formatting. It cannot contain a directive; `{{` followed by a name and `:` in it is an Error (`label-invalid`, §16.5)
 - Only the straight double quote (U+0022) delimits quoted values. Typographic quotation marks (`“ ” „ « »` etc.) are ordinary value characters — validators MUST emit a Warning when an unquoted value begins with one, since it usually means an editor auto-curled an intended quote
 
 ### 11.4 Recognition Contexts and Escaping
@@ -1237,8 +1166,8 @@ In those contexts, directive-like text is literal text. In the contexts of the l
 
 1. **Frontmatter** is separated from the body (§3.1).
 2. **Blocks.** The body is divided into blocks — headings, paragraphs, lists, block quotes, tables, code blocks, HTML blocks — as CommonMark and the GFM table extension define. Directives and markers are ordinary text in this phase: they never change which block a line belongs to.
-3. **Table cells.** A table row is divided into cells at every `|` that is not directly preceded by a backslash, even inside a directive or a code span. In each resulting cell, every `\|` is then replaced by `|` before anything else in the cell is read, so in a table `{{field: "a\|b", type=code}}` has the value `a|b`. A backslash directly before a `|` always escapes it, however many backslashes precede it: `\\|` does not end a cell.
-4. **Inline scan.** The text of each heading, paragraph, and table cell is read from left to right as CommonMark defines, with one addition: an unescaped `{{` followed by a directive name and `:` begins a directive. Among backslash escapes, code spans, HTML comments and tags, autolinks, and directives, **whichever starts first wins**, and the text it covers is not read again, so it can neither open nor close another construct. In ``{{field: a`b, type=code}} and `c` ``, the first backtick belongs to the directive and only `c` is a code span; in `` `{{ref: x}}` `` there is no directive. A backtick that opens no code span, because no matching backtick follows, is ordinary text. The destination and title of a link or image are found where CommonMark finds them, directly after the `]` that closes the link text, and directive-like text there counts as the characters it is written with. So `[rules](<https://example.com/{{ref: scope}}>)` is a link whose destination holds no directive, while `[rules](https://example.com/{{ref: scope}})` is not a link at all, because a destination without angle brackets cannot hold a space; its directive is recognized.
+3. **Table cells.** A table row is divided into cells at every `|` that is not directly preceded by a backslash, even inside a directive or a code span. In each resulting cell, every `\|` is then replaced by `|` before anything else in the cell is read, so in a table `{{text: "a\|b"}}` has the value `a|b`. A backslash directly before a `|` always escapes it, however many backslashes precede it: `\\|` does not end a cell.
+4. **Inline scan.** The text of each heading, paragraph, and table cell is read from left to right as CommonMark defines, with one addition: an unescaped `{{` followed by a directive name and `:` begins a directive. Among backslash escapes, code spans, HTML comments and tags, autolinks, and directives, **whichever starts first wins**, and the text it covers is not read again, so it can neither open nor close another construct. In ``{{text: a`b}} and `c` ``, the first backtick belongs to the directive and only `c` is a code span; in `` `{{ref: x}}` `` there is no directive. A backtick that opens no code span, because no matching backtick follows, is ordinary text. The destination and title of a link or image are found where CommonMark finds them, directly after the `]` that closes the link text, and directive-like text there counts as the characters it is written with. So `[rules](<https://example.com/{{ref: scope}}>)` is a link whose destination holds no directive, while `[rules](https://example.com/{{ref: scope}})` is not a link at all, because a destination without angle brackets cannot hold a space; its directive is recognized.
 5. **Markers.** An anchor or condition marker (§5.2, §5.7, §15.3) is recognized at the end of its heading or paragraph (in a list item, of the item's first paragraph, §5.7), with or without a space before it, in text that phase 4 left as ordinary text. Comments after it are ignored, as in `The fee is fixed. {#fee} <!-- agreed -->`.
 6. **Remaining inline constructs** — emphasis and character references — are resolved as CommonMark defines. For the emphasis rules, a directive counts as the characters it is written with, so it begins with the punctuation character `{` and ends with `}`.
 
@@ -1274,7 +1203,7 @@ File inclusion inserts the content of another LegalDown file at the position of 
 ```markdown
 # Payment {#payment}
 
-The Client pays within {{duration: 30, unit=D}}.
+The Client pays within {{duration: 30 days}}.
 
 {{include: clauses/late-payment.lgd}}
 
@@ -1298,7 +1227,7 @@ A long contract MAY consist of one file per chapter. The main file then holds th
 
 ### 12.2 Fragments
 
-An included file and a LegalDown attachment file follow the same model: each is a **fragment**, body text without frontmatter, and not a document of its own. It uses the definitions, field types, and metadata of the main document.
+An included file and a LegalDown attachment file follow the same model: each is a **fragment**, body text without frontmatter, and not a document of its own. It uses the definitions and the metadata of the main document.
 
 - It MUST be a LegalDown file (`.lgd`, `.legaldown`, or `.legal.md`). Other formats can only be attached (§12.4)
 - It MUST NOT contain frontmatter (`fragment-has-frontmatter`, §16.11)
@@ -1344,7 +1273,7 @@ Provider shall deliver the following {{term: services}}:
 ## Service Levels {#service-levels}
 
 Provider shall maintain system uptime of 99.9% measured monthly.
-Response time for critical issues shall not exceed {{duration: 4, unit=H}}.
+Response time for critical issues shall not exceed {{duration: 4 hours}}.
 ```
 
 **Non-LegalDown attachment files:**
@@ -1443,7 +1372,7 @@ Within the same scope, the plain designation is used. Because the title is added
 
 ### 13.4 Values
 
-Every other directive is rendered as its own section defines (§6.4, §7.3, §10, §15.5, §15.8). A `note` is never printed (§10.1), and values are formatted in the document's language and never converted or rounded.
+Every other directive is rendered as its own section defines (§6.4, §7.3, §10, §15.5, §15.8). Values are formatted in the document's language and never converted or rounded.
 
 ### 13.5 Failure Markers
 
@@ -1455,17 +1384,16 @@ A directive that cannot be rendered is replaced by a marker, whatever its `label
 | `attach-undeclared` | `[UNKNOWN ATTACHMENT: id]` |
 | `term-undefined` | `[UNDEFINED: id]` |
 | `date-invalid` | `[INVALID DATE: value]` |
-| `money-invalid-amount` | `[INVALID AMOUNT: amount]` |
-| `duration-invalid-value` | `[INVALID DURATION: value]` |
-| `duration-invalid-unit`, also for the `unit` of a `type=duration` placeholder | `[INVALID DURATION UNIT: UNIT]` |
+| `money-invalid-amount`, `money-missing-currency`, and `old-syntax` in a `{{money:}}` | `[INVALID AMOUNT: value]` |
+| `duration-invalid-value`, `duration-invalid-unit`, and `old-syntax` in a `{{duration:}}` | `[INVALID DURATION: value]` |
 | `party-unknown` | `[UNKNOWN PARTY: id]`, or `[UNKNOWN PARTY]` where the directive has no value |
-| `field-type-missing` | `[INVALID FIELD: value]`, or `[INVALID FIELD]` without a value |
-| `placeholder-id-malformed`, `placeholder-type-invalid`, and `placeholder-type-inconsistent` where the types differ | `[INVALID PLACEHOLDER: id]`, or `[INVALID PLACEHOLDER]` where no id can be read |
+| `text-invalid` | `[INVALID TEXT: value]`, or `[INVALID TEXT]` where the value is empty |
+| `placeholder-id-malformed`, `placeholder-type-invalid`, `placeholder-type-inconsistent` where the types differ, and a `currency` or `unit` that draws an Error | `[INVALID PLACEHOLDER: id]`, or `[INVALID PLACEHOLDER]` where no id can be read |
 | `choose-invalid` | `[INVALID CHOICE: question-id]`, or `[INVALID CHOICE]` where no id can be read |
 | `directive-unknown` | `[UNKNOWN DIRECTIVE: name]` |
 | `directive-malformed`, `directive-duplicate-param` | `[INVALID DIRECTIVE: name]` |
 
-For targets that may lie in a file that was not read, §17.5 applies, and for terms of an amendment, §7.5. An unrecognized currency and an undeclared field type draw a Warning, and the value is printed (§10.3, §10.6).
+For targets that may lie in a file that was not read, §17.5 applies, and for terms of an amendment, §7.5. An unrecognized currency draws a Warning, and the value is printed (§10.3).
 
 A `{{placeholder:}}`, also in frontmatter, is rendered as a visible blank, such as `[_____]`. A renderer that cannot show one MUST print `[TBD: id]`.
 
@@ -1778,7 +1706,7 @@ A **drafting note** is guidance for the person using a template — when to use 
 > Twelve months is the firm's standard. Do not extend beyond twenty-four months without
 > partner approval.
 
-For {{duration: 12, unit=MO}} after the engagement ends, neither party shall solicit ...
+For {{duration: 12 months}} after the engagement ends, neither party shall solicit ...
 ```
 
 **Rules:**
@@ -1800,10 +1728,10 @@ HTML comments (§8.6) keep their role: notes to whoever edits the source, never 
 
 #### 15.7.1 Answers Set
 
-An answers set is a YAML or JSON map from question id to answer. It is read like the content of frontmatter (§3.1), and a first line `---` and a last line `---` or `...` are ignored: values are used as written, a question without a value has no answer, and tags, anchors, aliases, and repeated keys are not allowed. JSON is read in the same way, so that the number `48000.00` keeps its zeros. A file that breaks these rules is an Error (`answer-invalid`, §16.12), and nothing is assembled.
+An answers set is a YAML or JSON map from question id to answer. It is read like the content of frontmatter (§3.1), and a first line `---` and a last line `---` or `...` are ignored: values are used as written, a question without a value has no answer, and tags, anchors, aliases, and repeated keys are not allowed. JSON is read in the same way, so that the number `48000.00` keeps its zeros; a text is safer there, because many programs change numbers when they write JSON. A file that breaks these rules is an Error (`answer-invalid`, §16.12), and nothing is assembled.
 
 ```yaml
-fee: "48000.00"
+fee: 48000.00 EUR
 non-solicit: true
 forum: arbitration
 forum-city: Vienna
@@ -1814,8 +1742,8 @@ effective-date: 2026-10-01
 |---|---|
 | `text` | A non-empty string without line breaks or other control characters except tabs, and without leading or trailing whitespace (as defined in §15.7.3) |
 | `date` | An ISO 8601 calendar date (`YYYY-MM-DD`) |
-| `money` | A map `{amount, currency}` — `amount` in §10.3 format, `currency` an ISO 4217 code — or the `amount` alone when every placeholder for the question fixes the same `currency` |
-| `duration` | A map `{value, unit}` — `value` per §10.5, `unit` per §10.5 — or the `value` alone when every placeholder for the question fixes the same `unit` |
+| `money` | The value of a `{{money:}}` (§10.3), such as `48000.00 EUR`, with a recognized currency; or the number alone when every placeholder for the question fixes the same `currency` |
+| `duration` | The value of a `{{duration:}}` (§10.5), such as `6 months`; or the number alone when every placeholder for the question fixes the same `unit` |
 | `boolean` | `true` or `false`, in lower case |
 | `choice` | One of the question's declared value ids |
 
@@ -1840,8 +1768,8 @@ Two terms are used below. A **blank line** is a line that is empty or holds only
 3. **Markers.** In every remaining marker, delete the `when=` attribute together with the whitespace that separated it from the other attribute. A marker left empty (`{}`) is deleted together with the spaces and tabs between it and the text before it; at the start of a line, the indentation stays. If that leaves the line blank or holding only comments, an active `\` that ends the line before it is deleted, and so is the line itself if it is blank; otherwise its start is checked as in §15.7.3 (**Line starts**). On every remaining attachment, delete its `when` entry.
 4. **Choices.** Replace each remaining `{{choose:}}` with the phrase listed for the answer, escaped as in §15.7.3.
 5. **Blanks.** Replace each remaining `{{placeholder:}}` whose question has an answer (step 1):
-   - in the body — `text` by the answer, escaped as in §15.7.3; `date` by `{{date: YYYY-MM-DD}}`; `money` by `{{money: AMOUNT, currency=CODE}}`; `duration` by `{{duration: VALUE, unit=UNIT}}`, taking the currency or unit from the placeholder's parameter or else from the answer. A `note` parameter on the placeholder is appended to the new directive: `, ` and the parameter as written, from `note` to the end of its value; on a `text` placeholder it is dropped
-   - in frontmatter — the directive text inside the quoted scalar is replaced by the answer as plain text: `text` as written; `date` as `YYYY-MM-DD`; `money` as `AMOUNT CODE`; `duration` as `VALUE UNIT`. The result is escaped for the enclosing YAML scalar: in a double-quoted scalar, `\` and `"` become `\\` and `\"`; in a single-quoted scalar, `'` becomes `''`
+   - in the body — `text` by the answer, escaped as in §15.7.3; `date` by `{{date: YYYY-MM-DD}}`; `money` by `{{money: NUMBER CODE}}`; `duration` by `{{duration: NUMBER UNIT}}`: the number as the answer writes it, one space, and the currency or unit from the answer or else from the placeholder. The unit is written in the singular when the number is exactly `1`, and in the plural otherwise
+   - in frontmatter — the directive text inside the quoted scalar is replaced by the answer as plain text: `text` as written; `date` as `YYYY-MM-DD`; `money` as `NUMBER CODE`; `duration` as `NUMBER UNIT`, formed in the same way. The result is escaped for the enclosing YAML scalar: in a double-quoted scalar, `\` and `"` become `\\` and `\"`; in a single-quoted scalar, `'` becomes `''`
 
    Placeholders without an answer stay, and the output is a draft (§15.1); because step 6 deletes `questions`, each one whose type came from its declaration gets that type written inline — `, type=TYPE` inserted directly after its id, unless a `type` is already written — so that it keeps its type, and with it any `currency` or `unit` parameter, in the draft. A body line that held a `{{choose:}}` before step 4 and, after steps 4 and 5, holds nothing but `>` markers, spaces, and tabs is deleted — for example a `{{choose:}}` on its own line whose phrase is `""`. Every other blank line is left to step 7.
 6. **Questions.** Delete the `questions` entry.
@@ -2007,22 +1935,20 @@ Validators MUST categorize issues at three levels:
 | ID | Check | Level |
 |---|---|---|
 | `date-invalid` | `{{date:}}` value is valid ISO 8601 date | Error |
-| `money-invalid-amount` | `{{money:}}` amount is a valid, non-negative numeric value | Error |
-| `money-unknown-currency` | `{{money:}}` `currency` parameter is a recognized ISO 4217 code | Warning |
-| `money-missing-currency` | `{{money:}}` has a `currency` parameter | Warning |
+| `money-invalid-amount` | The value of a `{{money:}}` is a number and a currency code of three capital letters (§10.3) | Error |
+| `money-missing-currency` | The value of a `{{money:}}` is not a number alone | Error |
+| `money-unknown-currency` | The code in a `{{money:}}` is a recognized ISO 4217 code | Warning |
+| `money-amount-ambiguous` | No amount looks like one with a point between the thousands, as `12.500 EUR` (§10.3) | Warning |
 | `party-unknown` | Each `{{party:}}` names the `id` of a party declared in frontmatter (§10.4) | Error |
-| `duration-invalid-value` | `{{duration:}}` value is a positive numeric value, and a whole number for the units `MO` and `Y` (§10.5) | Error |
-| `duration-invalid-unit` | The `unit` of a `{{duration:}}` or a `type=duration` placeholder is one of those of §10.5 | Error |
-| `field-type-key-format` | `field_types` keys follow the identifier format | Error |
-| `field-type-key-reserved` | `field_types` keys do not collide with the reserved value-type names `date`, `money`, `duration`, `party`, `text` | Error |
-| `field-type-missing` | `{{field:}}` `type` parameter is present and matches identifier format | Error |
-| `field-type-undeclared` | `{{field:}}` uses a type declared in `field_types` when `field_types` is present | Warning |
+| `duration-invalid-value` | The value of a `{{duration:}}` begins with a number that is not zero, written without a decimal point for months and years (§10.5) | Error |
+| `duration-invalid-unit` | The unit of a `{{duration:}}` or a `type=duration` placeholder is one of those of §10.5 | Error |
+| `text-invalid` | The value of a `{{text:}}` is not empty and does not hold the beginning of a directive (§10.6) | Error |
 | `placeholder-id-malformed` | `{{placeholder:}}` `placeholder-id` value is non-empty and matches identifier format | Error |
 | `placeholder-type-invalid` | `{{placeholder:}}` `type` parameter, when present, is one of `text`, `date`, `money`, or `duration` | Error |
 | `placeholder-type-inconsistent` | Repeated `{{placeholder:}}` occurrences with the same `placeholder-id` use the same effective `type`, and those that fix a `currency` or `unit` fix the same one (§10.7) | Error |
-| `placeholder-unknown-currency` | `{{placeholder:}}` `currency` parameter for `type=money` is a recognized ISO 4217 code | Warning |
+| `placeholder-unknown-currency` | `{{placeholder:}}` `currency` parameter for `type=money` is a recognized ISO 4217 code | Warning; Error where it is not three capital letters |
 | `placeholder-in-structural-field` | A `{{placeholder:}}` in frontmatter stands in a value field, within quotation marks (§3.10) | Error |
-| `note-invalid` | No `note` or `label` contains the beginning of a directive: `{{`, a name, and `:` (§11.3) | Error |
+| `label-invalid` | No `label` contains the beginning of a directive: `{{`, a name, and `:` (§11.3) | Error |
 
 ### 16.6 Document Metadata Validation
 
@@ -2166,8 +2092,11 @@ Final checks — reported only under the final option (§15.9), at Core within t
 | `sides` in frontmatter | `parties`, with `side` where parties are grouped (§3.3) |
 | `document_type` in frontmatter | `signs: false` for each party that does not sign (§3.3) |
 | `label` of a party | A defined term in the text (§3.3), or `label=` in `{{party:}}` for a grammatical form |
+| `currency` in a `{{money:}}`: `{{money: 500, currency=EUR}}` | `{{money: 500 EUR}}` (§10.3) |
+| `unit` in a `{{duration:}}`: `{{duration: 30, unit=D}}` | `{{duration: 30 days}}` (§10.5) |
+| `unit=S`, `MIN`, `H`, `D`, `W`, `MO`, or `Y` in a `type=duration` placeholder | `unit=seconds`, `minutes`, `hours`, `days`, `weeks`, `months`, or `years` |
 
-An earlier form has no effect. It is an Error, although other unknown fields are ignored (§3.7), because the document would otherwise lose what it says without notice. The diagnostic SHOULD name the present form. `sides` is reported once, at its own line, and nothing inside it is reported. Where `sides` is present and `parties` is not, validators MUST NOT report `party-unknown`. For the earlier directive `{{side:}}`, which draws `directive-unknown`, the diagnostic SHOULD suggest a defined term.
+An earlier form has no effect, and a directive that holds one draws no other rule about its value; §13.5 gives its marker. It is an Error, although other unknown fields are ignored (§3.7), because the document would otherwise lose what it says without notice. The diagnostic SHOULD name the present form. `sides` is reported once, at its own line, and nothing inside it is reported. Where `sides` is present and `parties` is not, validators MUST NOT report `party-unknown`. For the earlier directives `{{side:}}` and `{{field:}}`, which draw `directive-unknown`, the diagnostic SHOULD suggest a defined term and `{{text:}}`. The earlier parameter `note` draws `directive-unknown-param`: it was never printed, so nothing is lost. An answer or `default` in the earlier form, such as `{amount: 500, currency: EUR}`, is not a valid answer (§15.7.1).
 
 ---
 

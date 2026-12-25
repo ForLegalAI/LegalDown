@@ -84,7 +84,7 @@ will be recorded here with a migration note.
 >
 > A fractional number of months or years is now an Error (`duration-invalid-value`), and style
 > templates can no longer supply a default currency. *Migration:* write 1.5 years as
-> `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
+> `{{duration: 18 months}}`, and add the currency to every `{{money:}}`.
 >
 > Headings with the same text no longer receive the automatic identifiers `fees`, `fees-2`, and so on. A
 > reference to one of them is an Error (`ref-broken`). *Migration:* write the identifier at the heading,
@@ -98,6 +98,66 @@ will be recorded here with a migration note.
 > *Migration:* put every `{{include:}}` into the main file, and give a text that is needed twice one place, to which
 > the other refers. Move a heading that continues a section of an included file into that file. `tools/migrate.py`
 > names these places and changes nothing there.
+>
+> Amounts and periods are written `{{money: 12500 USD}}` and `{{duration: 30 days}}`, also in answers and defaults.
+> `{{field:}}`, `field_types`, and `note` are gone. *Migration:* `tools/migrate.py` converts them, answers files
+> included, and names what a person must decide: an amount without a currency, one whose code is not three capital
+> letters, and a number with leading zeros.
+
+### Values are written as they read
+
+A value was split into a number and a parameter, with codes to learn (`MO`, `MIN`), and an answer had a third form, a
+map. A `note` was never printed, and the declared types of `{{field:}}` had no effect. A value now has one form:
+
+```markdown
+The Client pays {{money: 12500 USD}} within {{duration: 30 days}}.
+```
+
+#### Changed
+
+- **§10.1, §10.3** The value of `{{money:}}` is a number, a space, and a currency code. An amount without a currency is
+  an Error. Leading zeros are not allowed.
+- **§10.5, §10.7** The value of `{{duration:}}` is a number, a space, and an English unit from `second` to `year`,
+  singular or plural, in a document of any language. A blank fixes its unit in the same way: `unit=months`.
+- **§10.6** `{{text: 2*3*4 m}}` prints its value exactly as written. It takes the place of `{{field:}}`; an invoice
+  number needs no directive.
+- **§15.7.1** An answer or `default` is written like the value: `48000.00 EUR`, `6 months`, or the number alone where
+  the blanks fix the rest. Maps are no longer answers.
+- **§15.7.2** Assembly writes one space and the unit in the plural, for `1` in the singular, also in frontmatter,
+  where it used to write `6 MO`.
+
+#### Removed
+
+- `note` on every directive. A comment after the directive says the same: `{{date: 2026-06-01}}<!-- closing date -->`.
+- **§3.2** `field_types`. It is ignored like any unknown field.
+
+#### Validation (§16)
+
+| Rule | Before | Now |
+| --- | --- | --- |
+| `money-amount-ambiguous` | – | Warning: a point before exactly three digits, as in `12.500 EUR` |
+| `money-missing-currency` | Warning | Error |
+| `money-invalid-amount` | The number | Also a code that is not three capital letters |
+| `duration-invalid-value`, `duration-invalid-unit` | `unit` codes | English words; no leading zeros |
+| `placeholder-unknown-currency` | Warning | Error for a code that is not three capital letters |
+| `text-invalid` | – | Error: an empty `{{text:}}`, or a directive in it |
+| `label-invalid` | – | Error: a directive in a `label` |
+| `note-invalid` | Error | Removed (`label-invalid`) |
+| `field-type-key-format`, `field-type-key-reserved`, `field-type-missing`, `field-type-undeclared` | Error, Warning | Removed |
+| `old-syntax` | Sides and party labels | Also `currency=` on `{{money:}}`, `unit=` on `{{duration:}}`, and unit codes on blanks |
+
+#### For implementers
+
+A value in the earlier form draws `old-syntax` alone, and no other rule about that value. `{{field:}}` draws
+`directive-unknown`, and a leftover `note` `directive-unknown-param`; both SHOULD name the present form. The released
+validator (0.6.0) and renderer (0.9.0) do not read the present form.
+
+#### Fixtures
+
+- `fixtures/valid/values`; `fixtures/invalid/{money-amount-ambiguous,text-invalid,label-invalid}`,
+  `old-syntax/values`, four answers files in `answer-invalid`, and cases for every form that is not a value.
+- `answers-as-written` covers numbers alone, the singular, and amounts and periods in frontmatter.
+- `tools/reader.py` checks these rules, and `tools/migrate.py` converts the values.
 
 ### Attachment numbers, and one model for included and attached files
 

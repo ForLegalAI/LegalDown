@@ -3,11 +3,36 @@
     {
       "rule": "duration-invalid-unit",
       "level": "error",
+      "line": 12
+    },
+    {
+      "rule": "duration-invalid-unit",
+      "level": "error",
+      "line": 14
+    },
+    {
+      "rule": "duration-invalid-unit",
+      "level": "error",
       "line": 16
+    },
+    {
+      "rule": "duration-invalid-unit",
+      "level": "error",
+      "line": 18
+    },
+    {
+      "rule": "duration-invalid-unit",
+      "level": "error",
+      "line": 20
+    },
+    {
+      "rule": "duration-invalid-unit",
+      "level": "error",
+      "line": 22
     }
   ],
   "exhaustive": true,
   "requires_level": "core",
-  "spec": "16.5",
-  "note": "Bare M is rejected; MIN denotes minutes and MO denotes months."
+  "spec": "10.5",
+  "note": "The units are English words in lower case, in a document of any language."
 }

@@ -18,12 +18,12 @@ parties:
 # Terms {#terms}
 
 The {{term: services}} start on {{date: 2026-03-01}} and run for
-{{duration: 12, unit=MO}}, with a review every {{duration: 2, unit=W}}.
+{{duration: 12 months}}, with a review every {{duration: 2 weeks}}.
 
-The fee is {{money: 1500, currency=EUR, note=Monthly retainer}}, invoiced to
+The fee is {{money: 1500 EUR}}<!-- Monthly retainer -->, invoiced to
 {{party: beta}} by the Provider.
 
-Reference {{field: INV-2026-01, type=invoice-id}} and fill
+Reference {{text: INV-2026-01}} and fill
 {{placeholder: contact-name}} before signature.
 
 See Section {{ref: definitions}} for defined terms.

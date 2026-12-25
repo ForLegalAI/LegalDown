@@ -78,12 +78,12 @@ comprising:
 - processing of {{term: client-data}} strictly in accordance with Schedule {{attach: dpa}} {#scope-data when=personal-data}
 
 The engagement begins on {{placeholder: effective-date, type=date}} and continues for
-{{placeholder: engagement-term, unit=MO}} unless terminated earlier.
+{{placeholder: engagement-term, unit=months}} unless terminated earlier.
 
 # Fees {#fees}
 
 The {{term: client}} shall pay {{placeholder: fee-amount, currency=EUR}} for the
-{{term: consulting-services}}, payable within {{duration: 30, unit=D}} of invoice.
+{{term: consulting-services}}, payable within {{duration: 30 days}} of invoice.
 
 Expenses are reimbursed only where approved in advance in writing.
 
@@ -93,7 +93,7 @@ Expenses are reimbursed only where approved in advance in writing.
 > Twelve months is the firm's standard. Do not extend beyond twenty-four months without partner
 > approval.
 
-During the engagement and for {{duration: 12, unit=MO}} after it ends, neither party shall
+During the engagement and for {{duration: 12 months}} after it ends, neither party shall
 solicit for employment any employee of the other who was involved in the
 {{term: consulting-services}}.
 

@@ -1,0 +1,16 @@
+---
+title: Hosting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Fees {#fees}
+
+Due on {{date: 2026-01-01, note=Closing}}.
+
+Pay {{placeholder: fee, type=money, currency=EUR, note=Fee}}.
+
+Within {{placeholder: name, type=text, unit=days}}.

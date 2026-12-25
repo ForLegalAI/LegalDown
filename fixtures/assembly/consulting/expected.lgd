@@ -30,12 +30,12 @@ The Consultant shall provide the {{term: services}}, comprising:
 
 # Fees {#fees}
 
-The Client shall pay {{money: 48000.00, currency=EUR, note=Fixed fee}} for the
+The Client shall pay {{money: 48000.00 EUR}}<!-- Fixed fee --> for the
 {{term: services}}.
 
 # Non-Solicitation {#non-solicit}
 
-For {{duration: 12, unit=MO}} after the engagement ends, neither party shall solicit any
+For {{duration: 12 months}} after the engagement ends, neither party shall solicit any
 employee of the other who was involved in the {{term: services}}.
 
 # Dispute Resolution {#disputes}

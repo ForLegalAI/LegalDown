@@ -51,13 +51,80 @@ def check(name, got, want):
 check.failed = 0
 
 
+def values(check):
+    """Money, durations, custom fields, notes, and answers (specification §16.13)."""
+    head = '---\ntitle: T\n---\n\n'
+    for old, new in (
+            ('{{money: 500, currency=EUR}}', '{{money: 500 EUR}}'),
+            ('{{money: 500, currency=EUR, note=Net, currency=USD}}', None),
+            ('{{money: 500, note=a --> b, currency=EUR}}', '{{money: 500 EUR}}<!-- a -- > b -->'),
+            ('{{money: 500, currency=eur}}', None),
+            ('{{money: 0500, currency=EUR}}', None),
+            ('{{money: 500 EUR}}', None),
+            ('{{duration: 1, unit=MO}}', '{{duration: 1 month}}'),
+            ('{{duration: 1.5, unit=H}}', '{{duration: 1.5 hours}}'),
+            ('{{duration: 3, unit=M}}', None),
+            ('{{placeholder: t, type=duration, unit=MIN}}', '{{placeholder: t, type=duration, unit=minutes}}'),
+            ('**{{placeholder: t, note="a, b"}}**', '**{{placeholder: t}}<!-- a, b -->**'),
+            ('{{field: "a, b", type=code}}', '{{text: "a, b"}}'),
+            ('{{field: "a=b", type=code}}', '{{text: "a=b"}}'),
+            ('{{field:, type=code}}', None),
+            ('{{choose: q, note=A, unit=D, currency=E}}', None),
+            ('`{{money: 500, currency=EUR}}`', None),
+            ('| a |\n|---|\n| {{field: a\\|b, type=code, note=c\\|d}} |',
+             '| a |\n|---|\n| {{text: a\\|b}}<!-- c\\|d --> |')):
+        check('value ' + old, migrate.convert_values(head + old + '\n', 'x', []), head + (new or old) + '\n')
+    front = """---
+title: "T {{placeholder: t, type=duration, unit=MO, note=x}}"
+field_types:
+  a: A
+  # one more
+  b: B
+
+questions:
+  fee:
+    type: money
+    default:
+      amount: 1200.00
+      currency: EUR
+  term:
+    type: duration
+    default: {value: 1, unit: Y}
+---
+"""
+    checks = []
+    check('frontmatter', migrate.convert_values(front, 'x', checks), """---
+title: "T {{placeholder: t, type=duration, unit=months}}"
+
+questions:
+  fee:
+    type: money
+    default: 1200.00 EUR
+  term:
+    type: duration
+    default: "1 year"
+---
+""")
+    check('frontmatter checks', checks,
+          ['x:3: field_types removed; its types were: a, b', 'x:1: note removed from the frontmatter: x'])
+    with tempfile.TemporaryDirectory() as folder:
+        for name, old, new in (
+                ('a.yaml', 'fee:\n  amount: 1200.00  # net\n  currency: EUR\nterm: {value: 6, unit: MO}\nx:\n  y: 1\n',
+                 'fee: 1200.00 EUR\nterm: "6 months"\nx:\n  y: 1\n'),
+                ('a.json', '{"fee": {"amount": 0.50, "currency": "EUR"}, "n": 6}', '{"fee": "0.50 EUR", "n": 6}')):
+            path = os.path.join(folder, name)
+            with open(path, 'w', encoding='utf-8') as file:
+                file.write(old)
+            check('answers ' + name, migrate.plan([path])[path][0][path], new)
+
+
 def main():
     same = lambda name, body, want, **more: check(name, run(body, **more)[0], want)
     same('names', '{{party: acme}} and {{party: beta}} and {{side: buyers}}.',
          '{{party: acme, label=Acme}} and {{party: beta}} and Buyers.')
     same('label on the directive', '{{party: acme, label=the Seller}} and {{side: sellers, label=Sellers}}',
          '{{party: acme, label=the Seller}} and Sellers')
-    same('note', '{{party: acme, note=x}}', '{{party: acme, note=x, label=Acme}}')
+    same('note', '{{party: acme, note=x}}', '{{party: acme, label=Acme}}<!-- x -->')
     same('a long name before another directive in one block', 'The {{side: sellers}} pay {{party: acme}}.',
          'The Clients and their Affiliates pay {{party: acme, label=Acme}}.', side='Clients and their Affiliates')
     same('Markdown in a side label', '{{side: sellers}} sell', '\\*A\\* \\[b\\](c) \\& D sell', side='"*A* [b](c) & D"')
@@ -80,7 +147,7 @@ def main():
             ('unknown type', dict(extra='document_type: letter\n'), 'document_type "letter" is unknown')):
         check(name, run('{{party: acme}}', **more)[0], reason)
     check('a | in a table', run('| a |\n|---|\n| {{party: acme}} |', label='A|B')[0],
-          'the label "A|B" cannot be written in {{party: acme}}')
+          '| a |\n|---|\n| {{party: acme, label=A\\|B}} |')
     check('unknown party', run('{{party: acmee}}')[0], '{{party: acmee}} names nobody')
     check('a folded side label', run('{{side: sellers}}', side='>-\n      The\n      Sellers')[0], 'The Sellers')
     checks = run('x', label='Supplier')[1]
@@ -170,6 +237,7 @@ parties:
     legal_name: Acme
 ---
 ''')
+    values(check)
     once = migrate.convert(front)[0]
     check('a second run changes nothing', migrate.convert(once)[0], once)
     print('test_migrate:', 'OK' if not check.failed else f'{check.failed} failed')

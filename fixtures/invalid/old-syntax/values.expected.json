@@ -1,0 +1,38 @@
+{
+  "diagnostics": [
+    {
+      "rule": "old-syntax",
+      "level": "error",
+      "line": 12
+    },
+    {
+      "rule": "old-syntax",
+      "level": "error",
+      "line": 14
+    },
+    {
+      "rule": "old-syntax",
+      "level": "error",
+      "line": 16
+    },
+    {
+      "rule": "old-syntax",
+      "level": "error",
+      "line": 18
+    },
+    {
+      "rule": "old-syntax",
+      "level": "error",
+      "line": 20
+    },
+    {
+      "rule": "old-syntax",
+      "level": "error",
+      "line": 22
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "16.13",
+  "note": "Values of the released version 0.2. No other rule about the value is reported for the same directive."
+}
