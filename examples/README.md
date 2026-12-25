@@ -42,7 +42,7 @@ Where to find a live example of each feature. Section numbers refer to the speci
 | Feature | § | Example |
 |---|---|---|
 | Frontmatter, parties | 3.2–3.5 | every example |
-| Role of a party as a defined term | 3.3, 7.2 | every contract, `simple/notice`, `simple/policy` |
+| Role of a party as a defined term | 3.3, 7.2 | every example except `simple/amendment`; `advanced/amendment` uses the roles of the original |
 | `natural_person` party, `date_of_birth` | 3.4 | `advanced/msa` |
 | Several parties grouped with `side` | 3.3 | `advanced/msa` (three Clients) |
 | Multiple representatives | 3.5 | `advanced/msa` |
@@ -77,7 +77,7 @@ Where to find a live example of each feature. Section numbers refer to the speci
 | Tables | 9.1 | `advanced/msa`, attachment `pricing` |
 | `{{date:}}` | 10.2 | every example except `advanced/template`, which uses `{{placeholder: …, type=date}}` instead |
 | `{{money:}}` with `currency` and `note` | 10.3 | `advanced/msa` fragments: `includes/payment-terms.lgd`, `attachments/pricing.lgd` |
-| `{{party:}}` | 10.4 | every contract, `simple/notice`, `simple/policy` |
+| `{{party:}}` | 10.4 | every example except `simple/amendment`; with `label` in `advanced/czech` |
 | Party that does not sign | 3.3 | `simple/notice` |
 | `{{duration:}}` — all seven units | 10.5 | `advanced/msa` and its fragments cover `S`, `MIN`, `H`, `D`, `W`, `MO`; `simple/amendment` covers `Y` |
 | `{{field:}}` custom typed values | 10.6 | `advanced/msa` (`ticket-id`), include (`invoice-id`) |

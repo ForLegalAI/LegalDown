@@ -47,7 +47,6 @@ parties:                                # RECOMMENDED: everyone who takes part, 
     type: natural_person                # OPTIONAL: natural_person | legal_entity
     date_of_birth: 1985-03-15           # OPTIONAL; may be printed
     address: Full Address
-    signs: false                        # OPTIONAL: only for a party that does not sign
 governing_law: Jurisdiction             # OPTIONAL
 language: en                            # RECOMMENDED, ISO 639-1
 translations:                           # OPTIONAL
@@ -101,10 +100,20 @@ Frontmatter describes the document and may stay unprinted. Terms that bind the p
 
 - For several parties in one role, define the group: `{{party: beta}} and {{party: john-novak}} (together, the "Buyers" {{def: buyers}})`, and give each of them the same `side: Buyers`
 - `side` only groups parties for display (exactly the same text = one group); write it for all parties or for none. Write in the body whether the parties of a group are liable jointly
-- Every listed party signs, except one with `signs: false`, such as the addressee of a notice. The only values are `true` and `false`
+- Every listed party signs. Only for one that does not, such as the addressee of a notice, write `signs: false` (the only values are `true` and `false`):
+
+  ```yaml
+  parties:
+    - id: acme
+      legal_name: Acme Corporation
+    - id: beta
+      legal_name: Beta Industries Inc.
+      signs: false                      # receives the notice
+  ```
+
 - `type` is optional: `natural_person` for an individual (also a trader), `legal_entity` for every other party. For a trust that cannot itself be a party, declare the trustee
 - In an amendment, the roles come from the original like its other terms: write `(the "{{term: provider}}")`, not a new `{{def:}}`. If the original does not define them, or is a PDF, the amendment defines them
-- Forms of version 0.2 are Errors: `sides`, `document_type`, a party `label`, `{{side:}}`
+- Forms of the released version 0.2 are Errors: `sides`, `document_type`, a party `label`, `{{side:}}`
 - `field_types`, when present, is a map of `type-name: description` entries for custom `{{field:}}` directives
 - Custom field type names use the same lowercase identifier format as party ids and must not be `date`, `money`, `duration`, `party`, or `text` (reserved value-type names)
 - A representative may be an entity; `title` can then say who signs for it
@@ -465,7 +474,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - `{{ref:}}` to a paragraph anchor when the style template does not number paragraphs (the default)
 - Duplicate `{{def:}}` identifiers (within the definitions namespace)
 - Party `id` that is malformed or used twice; party `type` other than `legal_entity` or `natural_person`; `signs` other than `true` or `false`
-- A form of version 0.2: `sides`, `document_type`, or a party `label`
+- A form of the released version 0.2: `sides`, `document_type`, or a party `label`
 - Heading or `{{def:}}` without an explicit identifier in a translation file (non-authoritative linked file)
 - Invalid `{{date:}}`, `{{money:}}`, or `{{duration:}}` values, or an invalid `unit` on a `type=duration` placeholder
 - `{{party:}}` whose value is the `id` of no party in frontmatter

@@ -4,10 +4,15 @@
       "rule": "metadata-form-invalid",
       "level": "error",
       "line": 9
+    },
+    {
+      "rule": "metadata-form-invalid",
+      "level": "error",
+      "line": 12
     }
   ],
   "exhaustive": true,
   "requires_level": "core",
   "spec": "3.3",
-  "note": "The only values of signs are true and false."
+  "note": "The only values of signs are true and false, as written here."
 }

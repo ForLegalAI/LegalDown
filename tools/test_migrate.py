@@ -34,7 +34,7 @@ def run(body, side='Seller', label='Acme', extra='', **files):
         for name, text in files.items():
             with open(os.path.join(folder, name), 'w', encoding='utf-8', newline='') as f:
                 f.write(text)
-        mains = [os.path.join(folder, n) for n in files if files[n].startswith('---')]
+        mains = [os.path.join(folder, n) for n in files if files[n].startswith('---') and n in ('main.lgd', 'two.lgd')]
         outcome = migrate.plan(mains)[mains[0]]
         if isinstance(outcome, str):
             return outcome, [], {}
@@ -88,6 +88,42 @@ def main():
           ['the parties block no longer shows the short name "Supplier" of Acme Corporation'])
     check('comment', run('x', extra='document_type: contract # default\n', label='Seller')[1],
           ['comment removed from the frontmatter: # default'])
+    same('apostrophe', "{{party: acme}} and {{side: sellers}}", "{{party: acme, label=O'Brien}} and l'Acheteur",
+         label="O'Brien", side="l'Acheteur")
+    same('bold', '**{{side: buyers}}** pay', '**Buyers** pay')
+    same('emphasis that would begin', 'x*{{side: buyers}}*y', 'the converted text would print differently')
+    same('undeclared side with a label', '{{side: zzz, label=Q}}', '{{side: zzz, label=Q}} names nobody')
+    check('note on a side', [c for c in run('The {{side: buyers, note=ask}} pay.')[1] if 'note' in c],
+          ['note removed from {{side: buyers, note=ask}}'])
+    check('group without a definition', any('define the group' in c for c in run('The {{side: buyers}} pay.')[1]), True)
+    for label in ('>-\n          Acme\n          Corp', '"Acme\n          Corp"'):
+        front = run('x', label=label)[2]['main.lgd']
+        check('label on several lines', 'Acme\n' in front or 'Corp"' in front, False)
+    front = run('x', extra='document_type:\n  contract\n')[2]['main.lgd']
+    check('document_type on two lines', front.startswith('---\ntitle: T\nparties:'), True)
+    old = FRONT % ('', 'Seller', 'Acme')
+    for name, text, reason in (
+            ('quoted key', old.replace('- name: acme', '- "name": acme'), 'the party "acme" is written in an unusual way'),
+            ('dash alone', old.replace('- name: acme', '-\n        name: acme'),
+             'the party "acme" is written in an unusual way'),
+            ('no legal_name', old.replace('legal_name: Acme', 'other: Acme'), 'the party "acme" has no legal_name'),
+            ('complex key', old.replace('title: T', '? [a, b]\n: c'), 'the frontmatter has a field whose name is not a text'),
+            ('side directive without sides', '---\ntitle: T\n---\n\n{{side: x}}\n',
+             'the text has a {{side:}}, but the frontmatter has no sides')):
+        try:
+            got = migrate.convert(text)[0]
+        except migrate.Stop as stop:
+            got = str(stop)
+        check(name, got, reason)
+    wide = migrate.convert(old.replace('- name: acme\n        label: Acme\n        type: legal_entity\n        legal',
+                                       '-   name: acme\n          legal'))[0]
+    check('wide dash', '  -   id: acme\n      side: Seller\n      legal_name: Acme Corporation\n' in wide, True)
+    check('fragment with frontmatter', run('{{include: part.lgd}}', part='---\ntitle: P\n---\n\n{{party: acme}}\n')[0],
+          'an included or attached file has frontmatter of its own')
+    done = run('{{party: acme}}\n')[2]['main.lgd']
+    check('a converted document stays', migrate.convert(done)[0], done)
+    check('a file that cannot be read', migrate.plan(['/nowhere/x.lgd'])['/nowhere/x.lgd'],
+          '/nowhere/x.lgd cannot be read as UTF-8 text')
     files = run('{{include: part.lgd}}', part='{{party: acme}} pays the {{side: buyers}}.\n')[2]
     check('fragment', files['part.lgd'], '{{party: acme, label=Acme}} pays the Buyers.\n')
     second = FRONT % ('', 'Seller', 'ACME') + '{{include: part.lgd}}\n'

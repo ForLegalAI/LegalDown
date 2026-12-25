@@ -12,9 +12,8 @@ parties:
 language: en
 ---
 
-This Policy is adopted by the Board of Directors of {{party: acme}}
-(the "Company" {{def: company}}) and takes effect on
-{{date: 2026-04-01}}. It replaces the Remote Work Policy adopted on
+This Policy of {{party: acme}} (the "Company" {{def: company}}) is adopted by its Board of
+Directors and takes effect on {{date: 2026-04-01}}. It replaces the Remote Work Policy adopted on
 {{date: 2025-01-10}}.
 
 # Definitions {#definitions}

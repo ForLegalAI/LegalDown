@@ -26,7 +26,7 @@ language_note: La version anglaise fait foi en cas de litige
 ---
 
 Le présent contrat de prestation de services est conclu le {{date: 2026-07-01}} entre
-{{party: acme}} (le « Prestataire » {{def: provider}}) et {{party: delta}} (le « Client » {{def: client}}).
+{{party: acme}} (ci-après le « Prestataire » {{def: provider}}) et {{party: delta}} (ci-après le « Client » {{def: client}}).
 
 # Définitions {#definitions}
 

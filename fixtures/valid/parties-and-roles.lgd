@@ -1,0 +1,27 @@
+---
+title: Notice of Assignment
+parties:
+  - id: acme
+    side: Sellers
+    legal_name: Acme Corporation
+    signs: true
+  - id: buyer
+    legal_name: John Novak
+    side:
+    signs: false
+    type: natural_person
+  - id: beta
+    side: Sellers
+    legal_name: Beta Industries Inc.
+    vat_payer: yes
+  - id: gamma
+    legal_name: Gamma Solutions Ltd.
+    signs:
+---
+
+{{party: acme}} and {{party: beta}} (together, the "Sellers" {{def: sellers}}) notify {{party: buyer, label=Mr Novak}}
+(the "Buyer" {{def: buyer}}) and {{party: gamma}}.
+
+# Assignment {#assignment}
+
+The {{term: sellers}} assign their claims against the {{term: buyer}}.

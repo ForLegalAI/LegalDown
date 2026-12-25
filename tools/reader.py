@@ -172,6 +172,7 @@ class Document:
             self.first = source[:front.end()].count('\n') + 1
             try:
                 self.meta = yaml.load(front[1], yaml.BaseLoader) or {}
+                self.meta = self.meta if isinstance(self.meta, dict) else None
                 self.root = yaml.compose(front[1], yaml.BaseLoader)
                 if any(getattr(e, 'anchor', None) or getattr(e, 'tag', None) for e in yaml.parse(front[1])):
                     self.meta = None                   # an anchor, alias, or tag (§3.1)
@@ -276,7 +277,7 @@ class Document:
                 fits = form(key, value, kind(key.value), PARTY)
                 if key.value == 'label':
                     self.report('old-syntax', line(key))
-                elif not fits or not isinstance(value, yaml.ScalarNode) or '{{placeholder:' in value.value:
+                elif not fits or not isinstance(value, yaml.ScalarNode) or '{{placeholder:' in value.value or not value.value.strip():
                     continue
                 elif key.value == 'signs' and value.value not in ('true', 'false'):
                     self.report('metadata-form-invalid', line(key))

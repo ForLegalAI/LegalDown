@@ -83,7 +83,7 @@ A LegalDown document consists of two parts in order:
 1. **Frontmatter** (OPTIONAL) — YAML metadata block
 2. **Body** (REQUIRED) — Document content in LegalDown markup
 
-> **Note:** Signature blocks are NOT defined in LegalDown markup, and their generation is **implementation-defined** in this version of the specification. Renderers SHOULD generate signature blocks automatically from the parties in frontmatter (§3.3), but the content and layout of generated blocks (signing lines, representatives, dates, places, capacities) are left to the implementation and its style template (§13.7). Where an implementation generates signature blocks, they MUST hold a place for every party except those with `signs: false`, with its `legal_name`.
+> **Note:** Signature blocks are NOT defined in LegalDown markup, and their generation is **implementation-defined** in this version of the specification. Renderers SHOULD generate signature blocks automatically from the parties in frontmatter (§3.3), but the content and layout of generated blocks (signing lines, representatives, dates, places, capacities) are left to the implementation and its style template (§13.7). Where an implementation generates signature blocks, they MUST hold a place for every party except those with `signs: false`, with its `legal_name`, in the groups of §3.3.
 
 ### 2.3 File References
 
@@ -226,9 +226,9 @@ The text introduces each party with `{{party:}}` (§10.4) and gives it its role 
 The {{term: buyers}} are jointly and severally liable to the {{term: seller}} for the Purchase Price.
 ```
 
-**Groups.** Parties whose `side` is exactly the same text form one group, for display only. A party without `side` is a group of its own, without a heading, so `side` SHOULD be written for all parties or for none. The groups stand in the order in which their first parties are listed. `side` gives nobody rights or duties: whether the parties of a group are liable jointly, or one of them acts for the others, is said in the body.
+**Groups.** Parties whose `side` is exactly the same text form one group, for display only. A party without `side`, or with an empty one, is a group of its own, without a heading, so `side` SHOULD be written for all parties or for none. The groups stand in the order in which their first parties are listed. `side` gives nobody rights or duties: whether the parties of a group are liable jointly, or one of them acts for the others, is said in the body.
 
-**Who signs.** Every listed party signs the document, except one with `signs: false`, such as the addressee of a notice. The only values of `signs` are `true` and `false`; any other is an Error (`metadata-form-invalid`, §16.6).
+**Who signs.** Every listed party signs the document, except one with `signs: false`, such as the addressee of a notice. The only values are `true`, which has no effect, and `false`; any other, such as `no` or `False`, is an Error (`metadata-form-invalid`, §16.6).
 
 ### 3.4 Party Fields
 
@@ -244,7 +244,7 @@ The {{term: buyers}} are jointly and severally liable to the {{term: seller}} fo
 | `date_of_birth` | OPTIONAL | Date of birth of an individual (`YYYY-MM-DD`) |
 | `representatives` | OPTIONAL | List of representatives (§3.5), RECOMMENDED for a party that is not an individual |
 
-Where the applicable law does not allow something to be a party itself, such as a trust that acts through its trustee, declare the person who contracts for it.
+`legal_entity` does not say that the party has legal personality. Where the applicable law does not allow something to be a party itself, such as a trust that acts through its trustee, declare the person who contracts for it.
 
 `identification_number` is the field for every such number, also the national identification number of an individual. Prefer it over a field of your own, so that tools find the number.
 
@@ -312,7 +312,7 @@ The `amends` object has the following fields:
 - The amendment SHOULD name every earlier amendment in its text, as in "the Agreement, as amended by the First Amendment dated 1 June 2026". The chain in the frontmatter does not replace this
 - The file MAY be a LegalDown file (`.lgd`, `.legaldown`, `.legal.md`) or a non-LegalDown file (`.pdf`, `.docx`, etc.)
 - The amendment document itself follows the same structure rules as any other LegalDown document — all existing features (headings, section identifiers, cross-references, definitions, field specs, etc.) work unchanged
-- An amendment MAY declare its own definitions using `{{def:}}` for new terms introduced by the amendment. The roles of the parties (§3.3) come from the earlier document like its other terms; to repeat one in the preamble, write `(the "{{term: provider}}")`
+- An amendment MAY declare its own definitions using `{{def:}}` for new terms introduced by the amendment. The roles of the parties (§3.3) come from the earlier document like its other terms; to repeat one in the preamble, write `(the "{{term: provider}}")`. Where the earlier document defines no roles, or is not a LegalDown file, the amendment defines them itself
 - **Referencing the original's provisions:** `{{ref:}}` resolves only within the amendment itself (§6); references to the original's sections are written as literal text (e.g., "Section 5.1 of the Agreement"), citing the original's **executed rendering**. Because rendered numbers depend on the style template and its numbering scheme (§13.1, §13.2), parties SHOULD keep the style template used for the executed original, so that such citations remain accurate. Qualified cross-document references are a Roadmap candidate (§19)
 
 **Example:**
@@ -1024,7 +1024,7 @@ Smlouva byla uzavřena mezi {{party: acme, label=společností Acme Corporation}
 
 **Rules:**
 
-- The `party-id` value MUST be the `id` of a party in the frontmatter `parties` list (`party-unknown`, §16.5)
+- The `party-id` value MUST be the `id` of a party in the frontmatter `parties` list. A directive without a value, `{{party:}}`, or with one that is not an identifier breaks the same rule (`party-unknown`, §16.5)
 - The optional `label` is printed instead of the `legal_name`. It is meant for grammatical forms of the name. It SHOULD be a name or a role of the same party, because no rule notices a label that names another one. For a role or a short name used throughout the document, define a term (§3.3)
 
 ### 10.5 Duration Directive
@@ -1422,7 +1422,7 @@ A directive that cannot be rendered is replaced by a marker, whatever its `label
 | `money-invalid-amount` | `[INVALID AMOUNT: amount]` |
 | `duration-invalid-value` | `[INVALID DURATION: value]` |
 | `duration-invalid-unit`, also for the `unit` of a `type=duration` placeholder | `[INVALID DURATION UNIT: UNIT]` |
-| `party-unknown` | `[UNKNOWN PARTY: id]` |
+| `party-unknown` | `[UNKNOWN PARTY: id]`, or `[UNKNOWN PARTY]` where the directive has no value |
 | `field-type-missing` | `[INVALID FIELD: value]`, or `[INVALID FIELD]` without a value |
 | `placeholder-id-malformed`, `placeholder-type-invalid`, and `placeholder-type-inconsistent` where the types differ | `[INVALID PLACEHOLDER: id]`, or `[INVALID PLACEHOLDER]` where no id can be read |
 | `choose-invalid` | `[INVALID CHOICE: question-id]`, or `[INVALID CHOICE]` where no id can be read |
@@ -2025,7 +2025,7 @@ Validators MUST categorize issues at three levels:
 
 A required field that is absent, has no value (§3.1), or holds only whitespace or an empty list or map is missing. Only the rule about missing or empty values reports it: `title-missing`, `metadata-field-missing`, or the rule named for the field, such as `representative-name-empty` or `attachment-title-empty` (§16.10). The rules about format, uniqueness, and file existence apply only to values that are present.
 
-Where §3.10 permits a placeholder in a value field, a placeholder value satisfies that field's presence requirement and is **exempt from the field's format checks** above (for example, `effective_date: "{{placeholder: effective-date, type=date}}"` does not fail the date check); the placeholder's own checks (§16.5) apply instead. In a date field the exemption applies only when the placeholder is the whole value and its effective type is `date` (§3.10); otherwise the field's date check applies and reports the Error.
+Where §3.10 permits a placeholder in a value field, a placeholder value satisfies that field's presence requirement and is **exempt from the field's format checks** above (for example, `effective_date: "{{placeholder: effective-date, type=date}}"` does not fail the date check); the placeholder's own checks (§16.5) apply instead. In a date field the exemption applies only when the placeholder is the whole value and its effective type is `date` (§3.10); otherwise the field's date check applies and reports the Error. A field in which §3.10 does not permit a placeholder, such as a party's `id`, draws only `placeholder-in-structural-field`.
 
 ### 16.7 Bilingual Validation (when translations metadata present)
 
@@ -2131,13 +2131,13 @@ Final checks — reported only under the final option (§15.9), at Core within t
 |---|---|---|
 | `old-syntax` | No form in the table below is present | Error |
 
-| Earlier form | Now |
+| Form in the released version 0.2 | Now |
 |---|---|
 | `sides` in frontmatter | `parties`, with `side` where parties are grouped (§3.3) |
 | `document_type` in frontmatter | `signs: false` for each party that does not sign (§3.3) |
 | `label` of a party | A defined term in the text (§3.3), or `label=` in `{{party:}}` for a grammatical form |
 
-An earlier form has no effect. It is an Error, although other unknown fields are ignored (§3.7), because the document would otherwise lose what it says without notice. The diagnostic SHOULD name the present form. Where `sides` is present and `parties` is not, validators MUST NOT report `party-unknown`. For the earlier directive `{{side:}}`, which draws `directive-unknown`, the diagnostic SHOULD suggest a defined term.
+An earlier form has no effect. It is an Error, although other unknown fields are ignored (§3.7), because the document would otherwise lose what it says without notice. The diagnostic SHOULD name the present form. `sides` is reported once, at its own line, and nothing inside it is reported. Where `sides` is present and `parties` is not, validators MUST NOT report `party-unknown`. For the earlier directive `{{side:}}`, which draws `directive-unknown`, the diagnostic SHOULD suggest a defined term.
 
 ---
 

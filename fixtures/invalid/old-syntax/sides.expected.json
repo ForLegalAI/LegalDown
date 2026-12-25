@@ -14,5 +14,5 @@
   "exhaustive": true,
   "requires_level": "core",
   "spec": "16.13",
-  "note": "The frontmatter of version 0.2. The party is not reported as unknown, because the list of parties exists in its earlier form."
+  "note": "The frontmatter of the released version 0.2. Nothing inside sides is reported, and the party is not reported as unknown."
 }

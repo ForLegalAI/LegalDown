@@ -1,0 +1,7 @@
+{
+  "diagnostics": [],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "3.3",
+  "note": "Groups that are not listed together, parties without side, all forms of signs, a field of its own, and a party and a definition with the same identifier."
+}

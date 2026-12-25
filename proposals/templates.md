@@ -8,7 +8,8 @@
 | **Date** | 2026-09-23 |
 
 This is a design proposal, not specification text; it is kept as a record of the design and its
-rationale. The normative text is §15 of [`spec/legaldown-spec.md`](../spec/legaldown-spec.md).
+rationale. The normative text is §15 of [`spec/legaldown-spec.md`](../spec/legaldown-spec.md). The syntax of
+some examples has changed since, for example `sides` and `document_type`.
 
 > **Superseded in detail by the specification.** Review of the specification refined several
 > points after this proposal was accepted, and the specification wins wherever the two differ.

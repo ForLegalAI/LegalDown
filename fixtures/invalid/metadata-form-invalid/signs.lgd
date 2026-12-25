@@ -7,6 +7,9 @@ parties:
   - id: beta
     legal_name: Beta Industries Inc.
     signs: no
+  - id: gamma
+    legal_name: Gamma Solutions Ltd.
+    signs: False
 ---
 
 # Scope {#scope}

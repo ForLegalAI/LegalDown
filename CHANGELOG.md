@@ -102,14 +102,14 @@ is one entry with an identifier and a legal name, and the text defines its role,
 {{party: acme}} (the "Provider" {{def: provider}}) and {{party: beta}} (the "Client" {{def: client}}) agree:
 ```
 
-| Version 0.2 | Now |
+| Released version 0.2 | Now |
 |---|---|
 | `sides`, each with `parties` | `parties`; `side: Buyers` on each party of a group |
 | party `name` | `id` |
 | party `label: Provider` | `(the "Provider" {{def: provider}})` once, then `{{term: provider}}` |
 | `{{side: buyers}}` | `(together, the "Buyers" {{def: buyers}})` once, then `{{term: buyers}}` |
-| `document_type: unilateral_act` with the sides `issuer` and `addressee` | `signs: false` on the addressee |
-| `document_type: contract` or `collective_act` | leave out |
+| `document_type: unilateral_act` or `collective_act` | `signs: false` on every party outside the side `issuer`, such as the addressee |
+| `document_type`, any value | leave out |
 
 #### Added
 
@@ -135,11 +135,11 @@ is one entry with an identifier and a legal name, and the text defines its role,
 | Rule | Before | After |
 |---|---|---|
 | `old-syntax` | – | Error |
-| `party-id-format`, `party-id-duplicate` | `side-party-name-format`, `party-name-duplicate` | Error; the new names follow the field `id` |
-| `party-unknown` | Not reported for a badly formed name | Error for every value that is the `id` of no party |
+| `party-id-format`, `party-id-duplicate` | – | Error |
+| `party-unknown` | Not reported for a missing or badly formed name | Error for every value that is the `id` of no party |
 | `metadata-form-invalid` | – | Error also for `signs` other than `true` or `false` |
 | `metadata-field-missing` | Error for a party without `type` | No longer for that |
-| `document-type-invalid`, `issuer-side-required`, `sides-minimum`, `sides-absent`, `side-name-duplicate`, `side-name-malformed`, `side-unknown`, `party-name-malformed` | Error; `sides-absent` Warning | Removed |
+| `document-type-invalid`, `issuer-side-required`, `sides-minimum`, `sides-absent`, `side-name-duplicate`, `side-name-malformed`, `side-unknown`, `side-party-name-format`, `party-name-duplicate`, `party-name-malformed` | Error; `sides-absent` Warning | Removed |
 
 ### Automatic identifiers: references follow their target
 

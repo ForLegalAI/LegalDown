@@ -7,10 +7,14 @@
     {
       "rule": "metadata-field-missing",
       "level": "error"
+    },
+    {
+      "rule": "metadata-field-missing",
+      "level": "error"
     }
   ],
   "exhaustive": true,
   "requires_level": "core",
-  "spec": "3.4",
-  "note": "A party without id and a party without legal_name."
+  "spec": "16.6",
+  "note": "A party without id, a party without legal_name, and an empty id, for which no format check is reported."
 }

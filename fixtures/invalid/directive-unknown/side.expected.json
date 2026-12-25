@@ -9,5 +9,5 @@
   "exhaustive": true,
   "requires_level": "core",
   "spec": "16.13",
-  "note": "The directive for a side existed until version 0.2. A group of parties is a defined term now."
+  "note": "The directive for a side existed in the released version 0.2. A group of parties is a defined term now."
 }

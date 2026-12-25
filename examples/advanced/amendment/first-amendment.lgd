@@ -46,8 +46,9 @@ language: en
      under §7.5: this amendment uses {{term: agreement}}, {{term: services}}, and the roles of
      the parties without redeclaring them, and so avoids the §16.8 override Warning. -->
 
-The parties hereby amend the Master Service Agreement dated {{date: 2026-03-01}} (the
-"{{term: agreement}}") as follows. Capitalised terms not defined in this amendment have the meaning
+{{party: acme}} (the "{{term: provider}}") and {{party: beta}}, {{party: gamma}}, and
+{{party: john-novak}} (the "{{term: clients}}") hereby amend the Master Service Agreement dated
+{{date: 2026-03-01}} (the "{{term: agreement}}") as follows. Capitalised terms not defined in this amendment have the meaning
 given in the {{term: agreement}}. This amendment takes effect on {{date: 2026-09-01}}.
 
 # Payment Terms {#amend-payment}

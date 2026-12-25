@@ -9,10 +9,15 @@
       "rule": "party-unknown",
       "level": "error",
       "line": 7
+    },
+    {
+      "rule": "party-unknown",
+      "level": "error",
+      "line": 7
     }
   ],
   "exhaustive": true,
   "requires_level": "core",
-  "spec": "16.5",
-  "note": "The value is not an identifier, and the frontmatter lists no parties."
+  "spec": "10.4",
+  "note": "A value that is not an identifier, an identifier where the frontmatter lists no parties, and a directive without a value."
 }

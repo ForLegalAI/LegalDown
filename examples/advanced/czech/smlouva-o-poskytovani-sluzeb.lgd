@@ -22,9 +22,10 @@ attachments:
     file: attachments/rozsah-sluzeb.lgd
 ---
 
-{{party: vzorova-sprava}} (dále jen „Poskytovatel“ {{def: poskytovatel}}) a {{party: petr-svoboda}}
-(dále jen „Objednatel“ {{def: objednatel}}) uzavírají podle § 1746 odst. 2 zákona č. 89/2012 Sb., občanský
-zákoník, ve znění pozdějších předpisů, tuto smlouvu (dále jen „Smlouva“ {{def: smlouva}}).
+Podle § 1746 odst. 2 zákona č. 89/2012 Sb., občanský zákoník, ve znění pozdějších předpisů, se mezi
+{{party: vzorova-sprava, label=společností Vzorová správa s.r.o.}} (dále jen „Poskytovatel“ {{def: poskytovatel}}) a
+{{party: petr-svoboda, label=Petrem Svobodou}} (dále jen „Objednatel“ {{def: objednatel}}) uzavírá tato smlouva
+(dále jen „Smlouva“ {{def: smlouva}}).
 
 # Předmět smlouvy {#predmet}
 

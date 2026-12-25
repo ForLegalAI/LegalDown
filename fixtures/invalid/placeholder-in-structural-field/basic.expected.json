@@ -8,6 +8,6 @@
   ],
   "exhaustive": true,
   "requires_level": "core",
-  "spec": "16.6",
-  "note": "A placeholder may not appear in the id of a party, which is an identifier."
+  "spec": "16.5",
+  "note": "A placeholder may not appear in the id of a party, which is an identifier. No format check is reported for it."
 }
