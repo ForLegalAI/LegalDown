@@ -21,3 +21,5 @@ The Provider shall do the following:
    - keep records
 
    The records are kept for {{duration: 5 years}}.
+3. - send a report {when=audit}
+   - store it

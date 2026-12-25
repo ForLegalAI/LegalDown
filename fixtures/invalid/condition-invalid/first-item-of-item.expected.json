@@ -6,13 +6,13 @@
       "line": 20
     },
     {
-      "rule": "list-suspicious",
-      "level": "warning",
-      "line": 19
+      "rule": "condition-invalid",
+      "level": "error",
+      "line": 24
     }
   ],
   "exhaustive": false,
   "requires_level": "core",
   "spec": "15.3",
-  "note": "The second item begins with a list. If its first item were the only one and were removed, the text after it would leave the list."
+  "note": "The second and the third item begin with a list, on the next line and on the same one. If its first item were the only one and were removed, the text after it could leave the list."
 }

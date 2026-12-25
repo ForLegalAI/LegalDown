@@ -823,7 +823,7 @@ The Provider shall:
     - host the platform
 ```
 
-Validators MUST emit the same Warning for a line that continues a paragraph outside block quotes, is indented by four or more columns, and begins with `-`, `+`, `*`, `1.`, or `1)`, followed by a space or tab. In a list item, the columns are counted from the start of the item's text. It is reported once for a paragraph, at the first such line.
+Validators MUST emit the same Warning for a line that continues a paragraph outside block quotes and begins, after its indentation, with `-`, `+`, `*`, `1.`, or `1)`, then a space or tab, and then text. Such a line would begin a list if it were indented less. Another number, such as the day of a date, is not meant. The Warning is reported once for a paragraph, at the first such line.
 
 ### 8.3 Nested Lists
 
@@ -917,7 +917,7 @@ LegalDown supports GFM tables (§1.3) for pricing schedules, comparison matrices
 
 **Rules:**
 
-- Tables MUST include a header row, and the header row and the separator row MUST each hold an unescaped `|`. Other lines do not form a table, although some Markdown programs read one in `| Fee |` above `---`; that is an underline (§4.1)
+- Tables MUST include a header row, and the header row and the separator row MUST each hold an unescaped `|`. Other lines do not form a table, although some Markdown programs read one in `| Fee |` above `---`, which is an underline (§4.1), or in `Fee` above `|---|` or `:-:`, which is ordinary text
 - A row MUST NOT have more cells than the header row; a violation is an Error (`table-excess-cells`, §16.2). GFM leaves the excess cells out of the output, so their text would disappear without notice. The usual cause is an unescaped `|` in the text of a cell. A row MAY have fewer cells; the missing ones are empty
 - Alignment MAY be specified using colons in the separator row
 - A `|` inside a cell is written `\|`, also within a directive or a code span; an unescaped `|` always ends the cell (§11.4)

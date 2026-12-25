@@ -1,0 +1,26 @@
+---
+title: Hosting Agreement
+questions:
+  audit:
+    type: boolean
+    prompt: Is there an audit?
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Duties {#duties}
+
+The Provider shall do the following:
+
+- report to the Client
+  - on incidents {when=audit}
+  - on changes {#changes when=!audit}
+
+  Each report is given in writing.
+- keep records
+
+  The records are complete.
+  - Older records are archived. {when=audit}

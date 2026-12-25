@@ -573,7 +573,7 @@ def convert_values(source, path, checks, original=None):
             if d.malformed or d.repeated:
                 continue
             line = lines + (token.map[0] if token.map else 0) + token.content.count('\n', 0, d.start)
-            if d.name == 'def' and re.search(r'[’‘›][*_]*[ \t]*$', token.content[:d.start]):
+            if d.name == 'def' and re.search(r'[‘‚‹][^‘‚‹\n]*[’‘›][*_]*[ \t]*\Z', token.content[:d.start]):
                 say(line, 'the term stands in single quotation marks; write double ones')
             new = directive(d, lambda text: say(line, f'{token.content[d.start:d.end]}: {text}'))
             if new:

@@ -147,15 +147,18 @@ Jana Nováková
 #### For implementers
 
 Usual Markdown parsers do not mark these forms, but they can be told apart. A heading that covers more than one line has an
-underline. An indented code block has no fence characters. A fenced block is closed if it has at least two lines and the last
-one, after the prefix of its list item or block quote, holds at most three spaces, the fence character at least as often as
-the opening line, and then only spaces or tabs. A parser that reads a table in `| Fee |` above `---` needs a check before its
-table rule. `tools/reader.py` does all four with markdown-it.
+underline. An indented code block is not opened by a fence line. A fenced block is closed if it has at least two lines and
+the last one, after the prefix of its list item or block quote, holds at most three spaces, the fence character at least as
+often as the opening line, and then only spaces or tabs. That line must lie in the same list item or block quote: some
+parsers, cmark among them, give an extent that is one line too long. Parsers also differ in what they read as a table:
+markdown-it takes `| Fee |` above `---`, and cmark-gfm `Fee` above `|---|` or `:-:`. Both need a check of the first two
+lines. `tools/reader.py` does all this with markdown-it.
 
 #### Fixtures
 
 - `fixtures/invalid/{heading-underlined,code-indented,code-unclosed}`, `list-suspicious/lost-list`,
-  `condition-invalid/first-item-of-item`, `def-no-quoted-span/single-marks`, `fixtures/valid/rules-and-indentation`
+  `condition-invalid/first-item-of-item`, `def-no-quoted-span/single-marks`,
+  `fixtures/valid/{rules-and-indentation,nested-conditions}`
 - Removed: `fixtures/invalid/def-single-quote-ambiguous`
 
 ### Values are written as they read

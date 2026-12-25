@@ -64,7 +64,10 @@ MD = MarkdownIt('commonmark').enable('table')
 
 
 def table_rule(state, start, end, silent, usual=MD.block.ruler.__rules__[MD.block.ruler.__find__('table')].fn):
-    """A table only where its first two lines each hold a `|` (§9.1)."""
+    """A table only where its first two lines each hold a `|` (§9.1), and the first begins no other block."""
+    rules = {rule.name: rule.fn for rule in MD.block.ruler.__rules__}
+    if any(rules[name](state, start, end, True) for name in ('fence', 'blockquote', 'hr', 'list', 'heading', 'html_block')):
+        return False
     return start + 2 <= end and all(re.search(r'(?<!\\)\|', state.src[state.bMarks[n]:state.eMarks[n]])
                                     for n in (start, start + 1)) and usual(state, start, end, silent)
 

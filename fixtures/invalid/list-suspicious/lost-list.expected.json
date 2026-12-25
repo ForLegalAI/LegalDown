@@ -9,10 +9,20 @@
       "rule": "list-suspicious",
       "level": "warning",
       "line": 19
+    },
+    {
+      "rule": "list-suspicious",
+      "level": "warning",
+      "line": 24
+    },
+    {
+      "rule": "list-suspicious",
+      "level": "warning",
+      "line": 27
     }
   ],
   "exhaustive": true,
   "requires_level": "core",
   "spec": "8.2",
-  "note": "Lines that are indented so far that they continue the paragraph and form no list. Reported once for each paragraph."
+  "note": "Lines that are indented so far that they continue the paragraph and form no list, reported once for each paragraph. The item \"with the Client\" is in a list, and the date is ordinary text."
 }

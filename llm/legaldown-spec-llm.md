@@ -530,7 +530,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Link address that does not begin with `https:`, `http:`, `mailto:`, or `tel:`
 - Unquoted directive value beginning with a typographic quotation mark (auto-curled quote)
 - `{#id}`-like marker outside an anchor position (likely misplaced), after another marker, or repeating an attribute
-- List that looks accidental or lost: a line `- …` that continues a paragraph because it is indented by four or more columns; a list directly after paragraph text without a blank line; followed by an unindented text line; a list with one item (unless nested); an ordered list not numbered 1, 2, 3… (or all 1); an item that begins with another list (`31. 12. 2026`) or contains a heading
+- List that looks accidental or lost: a line `- …` or `1. …` that continues a paragraph because it is indented too far; a list directly after paragraph text without a blank line; followed by an unindented text line; a list with one item (unless nested); an ordered list not numbered 1, 2, 3… (or all 1); an item that begins with another list (`31. 12. 2026`) or contains a heading
 - Block quote starting with an alert-like marker (`[!...]`) other than `[!DRAFTING]` — a mistyped drafting note would reach the finished document
 - A check that was not performed (`check-not-performed`): tools that do not read includes, attachments, or other linked files report this instead of an Error when the missing file could change the result (for example a `{{ref:}}` into an attachment). It is not a mistake in the document
 - Rendered output in which something is left out (`content-not-rendered`), shown for example as `[NOT PROCESSED: include path]`

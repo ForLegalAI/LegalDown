@@ -14,5 +14,5 @@
   "exhaustive": true,
   "requires_level": "core",
   "spec": "9.1",
-  "note": "A separator row holds a vertical bar, so neither is a table."
+  "note": "Neither separator line holds a vertical bar, so neither pair is a table."
 }
