@@ -1,7 +1,6 @@
 ---
 legaldown: "0.2"
 title: "Consulting Agreement with {{placeholder: client-short-name}}"
-effective_date: "{{placeholder: effective-date, type=date}}"
 questions:
   client-short-name:
     type: text
@@ -42,7 +41,6 @@ parties:
     representatives:
       - name: "{{placeholder: client-signatory}}"
         title: "{{placeholder: client-signatory-title}}"
-governing_law: "{{placeholder: governing-law}}"
 language: en
 attachments:
   - id: dpa

@@ -1,6 +1,5 @@
 ---
 title: Mutual Non-Disclosure Agreement
-effective_date: 2026-02-01
 parties:
   - id: acme
     legal_name: Acme Corporation
@@ -16,7 +15,6 @@ parties:
     representatives:
       - name: Jane Doe
         title: General Counsel
-governing_law: Delaware
 language: en
 attachments:
   - id: schedule-a

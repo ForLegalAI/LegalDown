@@ -32,7 +32,9 @@ parties:
     side: Client
     type: legal_entity
     legal_name: "{{placeholder: client-name}}"
+    tax_number: '{{placeholder: tax-number}}'
 governing_law: "{{placeholder: governing-law}}"
+tags: [advisory, "{{placeholder: client-name}}"]
 language: en
 ---
 

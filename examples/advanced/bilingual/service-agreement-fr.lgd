@@ -1,7 +1,6 @@
 ---
 legaldown: "0.2"
 title: Contrat de prestation de services
-effective_date: 2026-07-01
 language: fr
 translations:
   en: service-agreement-en.lgd
@@ -21,8 +20,6 @@ parties:
     representatives:
       - name: Camille Laurent
         title: Gérante
-governing_law: France
-language_note: La version anglaise fait foi en cas de litige
 ---
 
 Le présent contrat de prestation de services est conclu le {{date: 2026-07-01}} entre

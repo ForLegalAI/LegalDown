@@ -1,9 +1,5 @@
 ---
 title: Remote Work Policy
-effective_date: 2026-04-01
-adopted_by: Board of Directors of Acme Corporation
-adoption_date: 2026-03-15
-supersedes: Remote Work Policy adopted on 2025-01-10
 parties:
   - id: acme
     legal_name: Acme Corporation
@@ -12,9 +8,9 @@ parties:
 language: en
 ---
 
-This Policy of {{party: acme}} (the "Company" {{def: company}}) is adopted by its Board of
-Directors and takes effect on {{date: 2026-04-01}}. It replaces the Remote Work Policy adopted on
-{{date: 2025-01-10}}.
+This Policy of {{party: acme}} (the "Company" {{def: company}}) was adopted by its Board of
+Directors on {{date: 2026-03-15}} and takes effect on {{date: 2026-04-01}}. It replaces the Remote
+Work Policy adopted on {{date: 2025-01-10}}.
 
 # Definitions {#definitions}
 

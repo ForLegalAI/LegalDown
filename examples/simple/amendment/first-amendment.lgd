@@ -3,7 +3,6 @@ title: First Amendment to Mutual Non-Disclosure Agreement
 amends:
   title: Mutual Non-Disclosure Agreement
   file: ../nda/mutual-nda.lgd
-effective_date: 2026-06-01
 parties:
   - id: acme
     legal_name: Acme Corporation

@@ -1,7 +1,6 @@
 ---
 legaldown: "0.2"
 title: Service Agreement
-effective_date: 2026-07-01
 language: en
 translations:
   fr: service-agreement-fr.lgd
@@ -21,8 +20,6 @@ parties:
     representatives:
       - name: Camille Laurent
         title: Gérante
-governing_law: France
-language_note: English is the authoritative version for disputes
 ---
 
 This Service Agreement is entered into on {{date: 2026-07-01}} between

@@ -88,7 +88,7 @@ A LegalDown document consists of two parts in order:
 
 ### 2.3 File References
 
-LegalDown documents reference external files in several places: `{{include:}}` (§12), `attachments[].file` (§3.9), `amends.file` (§3.8), `supersedes.file` (§3.2), `translations` (§14), and image paths (§8.7). Each path is resolved from the folder of the file it is written in: a path in an included file or an attachment file starts from the folder of that file, not from that of the main document. Two paths name the same file when, each resolved from its folder, they are the same path, as `terms.lgd` and `parts/../terms.lgd` are. For `fragment-repeated` and `amends-cycle`, two paths also name the same file when they lead to the same file on disk, for example through a symbolic link. All such paths:
+LegalDown documents reference external files in several places: `{{include:}}` (§12), `attachments[].file` (§3.9), `amends.file` (§3.8), `translations` (§14), and image paths (§8.7). Each path is resolved from the folder of the file it is written in: a path in an included file or an attachment file starts from the folder of that file, not from that of the main document. Two paths name the same file when, each resolved from its folder, they are the same path, as `terms.lgd` and `parts/../terms.lgd` are. For `fragment-repeated` and `amends-cycle`, two paths also name the same file when they lead to the same file on disk, for example through a symbolic link. All such paths:
 
 - MUST be relative paths. An absolute path, or any path beginning with a URI scheme (`https://`, `file://`, etc. — a scheme makes the target absolute regardless of filesystem syntax), is a validation Error. Remote resources are therefore never fetched while processing a document
 - MUST separate folders with `/`. A path that contains a backslash or begins with a drive letter (`C:`) is the same Error (`path-not-relative`, §16.2), because it works on one operating system only. An image path is first read as Markdown reads it, so that `https&#58;//` is `https://`; but any backslash in its source is this Error, even one that Markdown reads as an escape
@@ -113,8 +113,6 @@ Documents SHOULD include YAML frontmatter as the first element, delimited by tri
 legaldown: "0.2"
 title: Master Service Agreement
 subtitle: Between Acme Corporation and Beta Industries Inc.
-version: 1.0
-effective_date: 2026-02-01
 parties:
   - id: acme
     side: Provider
@@ -140,12 +138,7 @@ parties:
     representatives:
       - name: Bob Johnson
         title: Managing Director
-governing_law: Delaware
 language: en
-tags:
-  - SaaS
-  - B2B
-  - standard
 ---
 ```
 
@@ -155,37 +148,28 @@ tags:
 - The content is a YAML 1.2 map; content that is empty or holds only comments is an empty map. Every value in it is a text, a list, or a map, and a text is read as it is written, after YAML's own quoting and line folding: `01234567` keeps its zero, `1.10` is not `1.1`, `no` is the language code for Norwegian, and quotation marks around such values are not needed. A field with nothing after the colon, or with an unquoted `null` or `~`, has no value. This is YAML's failsafe schema, with "no value" added
 - Keys are texts, and MUST NOT be repeated within a map. Tags (`!name`), anchors (`&name`), and aliases (`*name`) MUST NOT be used
 - Frontmatter that breaks any of these rules is an Error (`frontmatter-invalid-yaml`, §16.6), reported once, at the first line that breaks one; for a repeated key, that is the later key, and for a missing closing line, line 1. The file then has no readable metadata: validators MUST NOT report `frontmatter-absent` or any rule that needs a value from the frontmatter, such as `title-missing`, `party-unknown`, or a reference into an attachment file or an earlier document. An earlier document (§7.5) or a linked translation (§14) with this Error counts as not read (§17.5)
-- A field defined in §3 takes a text, except that `parties`, `representatives`, `attachments`, and `tags` are lists, `amends`, `translations`, and `questions` are maps, and `supersedes` is a text or a map. The entries of `tags` and the values of `translations` are texts, and the entries of the other lists are maps. Any other form, such as `title: [Name]`, is an Error (`metadata-form-invalid`, §16.6). The field then counts neither as present nor as missing: validators MUST NOT report a rule that needs its value, such as `party-unknown` where `parties` has the wrong form
+- A field defined in §3 takes a text, except that `parties`, `representatives`, and `attachments` are lists, whose entries are maps, and `amends`, `translations`, and `questions` are maps. The values of `translations` are texts. Any other form, such as `title: [Name]`, is an Error (`metadata-form-invalid`, §16.6). The field then counts neither as present nor as missing: validators MUST NOT report a rule that needs its value, such as `party-unknown` where `parties` has the wrong form
 
 ### 3.2 Standard Metadata Fields
 
 Frontmatter is OPTIONAL as a block (§2.2) but RECOMMENDED (§3.1). The Status column below applies **when frontmatter is present**: a document without frontmatter is valid, but has no title, parties, or other metadata, and validators MUST emit a Warning (§16.6).
 
-**Frontmatter describes the document; it does not state its terms.** Renderers need not print most of its fields, so the parties may never see them. A term that is to bind them belongs in the body: the governing law, the date on which the document takes effect, the replacement of an earlier document, or the language version that prevails. The fields `governing_law`, `effective_date`, `supersedes`, and `authoritative` then repeat that term for tools, and SHOULD agree with the body. No rule compares the two.
+**Frontmatter describes the document; it does not state its terms.** Renderers need not print most of its fields, so the parties may never see them. A term that is to bind them belongs in the body: the governing law, the date on which the document takes effect, the replacement of an earlier document, or the language version that prevails. The field `authoritative` repeats such a term for tools, and SHOULD agree with the body. No rule compares the two.
 
 | Field | Status | Description |
 |---|---|---|
 | `title` | REQUIRED | Document title |
 | `subtitle` | OPTIONAL | Document subtitle |
-| `version` | OPTIONAL | Document version identifier |
 | `legaldown` | OPTIONAL | LegalDown specification version the document targets (e.g., `"0.2"`) |
-| `effective_date` | OPTIONAL | Date on which the document takes effect, as stated in the body (`YYYY-MM-DD`) |
 | `parties` | RECOMMENDED | List of the parties (§3.3) |
-| `governing_law` | OPTIONAL | Applicable law, as stated in the body |
 | `language` | RECOMMENDED | Primary language (ISO 639-1) |
 | `translations` | OPTIONAL | Map of translation files (see Section 14) |
 | `authoritative` | OPTIONAL | Language of the version that prevails, as stated in the body (ISO 639-1); this version is also the primary document of a translation group (§14.2) |
-| `adopted_by` | OPTIONAL | Body or authority that adopted the document |
-| `adoption_date` | OPTIONAL | Adoption date (`YYYY-MM-DD`) |
-| `supersedes` | OPTIONAL | Prior document or version superseded by this document — a plain string, or an object with the same fields as `amends` (§3.8) |
 | `amends` | OPTIONAL | Object identifying the original document this document amends (see Section 3.8) |
 | `attachments` | OPTIONAL | Array of attachment objects declaring documents attached to this document (see Section 3.9) |
 | `questions` | OPTIONAL | Map of template question declarations (see Section 15.2) |
-| `tags` | OPTIONAL | Classification tags array |
 
 If `legaldown` is present, it declares the specification version the document was authored against. Implementations MUST emit a Warning when the declared version is newer than the version they implement (`0.10` is newer than `0.2`), and MUST NOT fail solely because the declared version is unknown. When the field is absent, implementations process the document under the version they implement. A newer declared version also softens unknown-directive handling — see §11.5.
-
-If `supersedes` is present, it MAY be either a plain string describing the superseded document, or an object with the same fields as `amends` (`title` REQUIRED, `file` OPTIONAL — §3.8). In the object form, `supersedes.file` is a file reference governed by §2.3, and its existence is checked at the Full level (§17.4). Unlike `amends`, a superseded document is never loaded: it is a historical pointer, so no definitions are imported from it.
 
 ### 3.3 Parties
 
@@ -240,7 +224,7 @@ The {{term: buyers}} are jointly and severally liable to the {{term: seller}} fo
 
 Include only the personal data that is needed to identify an individual. In many countries that is the date of birth, and in others the address is enough. What the frontmatter holds may be printed (§3.6), and it stays in the file and its version history.
 
-Additional custom fields MAY be included on any party object. Implementations MUST ignore unknown party fields rather than failing. This allows organizations to include jurisdiction-specific information, tax identifiers, or any other relevant party metadata.
+A party MAY hold other fields, for example a tax number that one jurisdiction requires (§3.7).
 
 ### 3.5 Representatives
 
@@ -279,9 +263,11 @@ Provider
 
 An author who writes the full details in the preamble SHOULD use a style template that leaves the block out, so that they are not printed twice; an author who relies on the block SHOULD make sure that the style template prints it.
 
-### 3.7 Metadata Extensions
+### 3.7 Other Fields
 
-Additional metadata fields in frontmatter are permitted. Implementations MUST ignore unknown metadata fields rather than failing. This allows forward compatibility and custom extensions.
+Frontmatter MAY hold other fields, also inside a party, a representative, an attachment, or `amends`, for contract registers and other programs: for example `effective_date`, `governing_law`, or a file number. This specification gives them no meaning and no form, and implementations MUST NOT fail because of them. Only the earlier forms of §16.13 are not allowed. A renderer MAY print one where its style template says so. §3.1 applies to them as to all frontmatter, and §3.10 to a directive in them.
+
+What is to bind the parties stands in the body (§3.2). No rule compares it with these fields.
 
 ### 3.8 Amendments Metadata
 
@@ -313,7 +299,6 @@ title: First Amendment to Master Service Agreement
 amends:
   title: Master Service Agreement
   file: ../original/msa.lgd
-effective_date: 2026-06-01
 # parties: declared here in full, as in any document (§3.3)
 language: en
 ---
@@ -372,7 +357,7 @@ attachments:
 
 ### 3.10 Placeholders in Frontmatter
 
-Frontmatter value fields MAY use the `{{placeholder:}}` directive (§10.7) to mark unfilled values. The document is then a draft (§15.1).
+The `{{placeholder:}}` directive (§10.7) MAY stand in the values of frontmatter to mark what is not filled in. The document is then a draft (§15.1).
 
 ```yaml
 parties:
@@ -380,16 +365,17 @@ parties:
     legal_name: "{{placeholder: client-legal-name}}"
     identification_number: "{{placeholder: client-id}}"
     address: "{{placeholder: client-address}}"
-effective_date: "{{placeholder: effective-date, type=date}}"
+file_number: "{{placeholder: file-number}}"   # an other field (§3.7)
 ```
 
 **Rules:**
 
-- A placeholder in frontmatter MUST stand in a value in single or double quotation marks, because YAML gives `{` and `: ` a meaning of their own. Without them, the frontmatter usually cannot be read, and `frontmatter-invalid-yaml` is the only Error (§3.1). Where it can still be read, as in a block text (`|`), the Error is `placeholder-in-structural-field` (§16.5)
-- Placeholders MAY appear in **value** fields (for example `title`, `legal_name`, `side`, `address`, the `number` and `title` of an attachment, `identification_number`, `effective_date`, `governing_law`). A representative's `name` and `title` (§3.5) are display values, not identifiers, and MAY hold placeholders
-- Placeholders MUST NOT appear in **identifier** or **structural** fields — a party's `id`, `type`, and `signs`, `legaldown`, the structure of `parties`, or anywhere inside `questions` (§15.2) — nor in fields with a format of their own that a filled-in value could break: file paths (`attachments[].file`, `amends.file`, `supersedes.file`, `translations` values), attachment `id` and `when`, language codes (`language`, `authoritative`, `translations` keys)
-- In a date field (`effective_date`, `adoption_date`, a party's `date_of_birth`), a placeholder MUST be the field's entire value and MUST have effective type `date` — written inline, or declared as a `date` question (§15.2) — so that whatever fills it is a valid date
+- A placeholder in frontmatter MUST stand in a value in single or double quotation marks, because YAML gives `{` and `: ` a meaning of their own. Without them, the frontmatter usually cannot be read, and `frontmatter-invalid-yaml` is the only Error (§3.1). Where it can still be read, as in a block text (`|`), the Error is `placeholder-in-structural-field` (§16.5). A placeholder is recognized as it stands in the source, on one line; in a YAML comment it is ordinary text
+- Placeholders MAY appear in the value of every field that the next rule does not exclude, for example in `title`, `legal_name`, `side`, the `number` and `title` of an attachment, a representative's `name`, and other fields (§3.7), also inside a list or map of such a field
+- Placeholders MUST NOT appear in a key, nor in **identifier** or **structural** fields — a party's `id`, `type`, and `signs`, `legaldown`, the structure of `parties`, or anywhere inside `questions` (§15.2) — nor in fields with a format of their own that a filled-in value could break: file paths (`attachments[].file`, `amends.file`, `translations` values), attachment `id` and `when`, language codes (`language`, `authoritative`, `translations` keys)
+- In a party's `date_of_birth`, a placeholder MUST be the entire value and MUST have effective type `date` — written inline, or declared as a `date` question (§15.2) — so that whatever fills it is a valid date
 - A required field whose value is a placeholder satisfies that field's presence requirement
+- `{{choose:}}` MUST NOT appear in frontmatter (`choose-invalid`, §15.5). Other directives there are ordinary text
 
 ---
 
@@ -708,7 +694,7 @@ A quoted span is delimited by one of the pairs below. The set is fixed: it does 
 
 Authors MAY collect stipulative definitions under a "Definitions" heading, but none is required.
 
-**Scope (for tooling):** A definition records its identifier, term text, and location. LegalDown does not store a separate "definition text." For purposes such as circular-reference detection and optional glossary previews, a definition's scope is the paragraph containing the `{{def:}}` directive. A `{{term:}}` link targets the definition's location (the `{{def:}}` anchor); a generated glossary entry points to the section or clause containing it.
+A `{{term:}}` link leads to the place of the definition, the `{{def:}}` anchor.
 
 ### 7.3 Definition Reference
 
@@ -737,14 +723,6 @@ In the last example, the defined term is "Services", and the label prints its si
 
 - Renderers MUST replace the directive with the `label`, if there is one, and otherwise with the defined term (§7.2), linked to the definition in formats that support it
 - If the definition is not found, insert `[UNDEFINED: id]` and emit a validation error, except where §7.5 (amendments) or §17.5 (files not read) provides otherwise
-
-### 7.4 Optional Automatic Term Recognition
-
-Implementations MAY support automatic recognition of defined terms without explicit `{{term:}}` directives, linking any occurrence of a defined term's text to its definition automatically. When this is enabled:
-
-- Implementations SHOULD make this behavior configurable
-- The feature SHOULD be disabled by default to avoid false positives
-- Explicit `{{term:}}` is RECOMMENDED for precision
 
 ### 7.5 Definition Resolution in Amendments
 
@@ -1128,7 +1106,7 @@ digit            ::= "0" ... "9"
 - A directive takes **at most one positional value**, which MUST precede all named parameters
 - An argument is a **named parameter** if and only if it begins with a `parameter-name` immediately followed by `=` (no intervening spaces or tabs); every other argument is positional. An unquoted positional value whose text would match that pattern MUST be written as a quoted value (§11.3) to avoid misinterpretation
 - Named parameters are **order-insensitive**
-- A directive MUST NOT contain the same named parameter more than once — validators MUST report a duplicate as an Error
+- A directive MUST NOT contain the same named parameter more than once — a directive that does is malformed (§11.4), and the diagnostic SHOULD name the parameter
 - A named parameter whose name is not defined for the directive MUST be ignored for rendering and reported as a validation Warning
 - Which arguments a directive requires or permits — and any constraints on their values beyond this grammar — are defined in that directive's own section (§6, §7, §10, §12, §15.5)
 
@@ -1184,7 +1162,7 @@ A character reference never forms part of a directive or marker: `&#123;&#123;` 
 **Opener commitment:** In a recognized context, an unescaped `{{` immediately followed by a `name` and `:` begins a directive. The directive is **malformed**, which is an Error (`directive-malformed`, §16.2), if either:
 
 - it cannot be completed according to the grammar (§11.2) on the same line (in a table, within the same cell), for example because a quoted value is not terminated. It then extends to the end of the line or cell, but not over a marker (§5.2, §5.7, §15.3) that ends its heading, paragraph, or list item; or
-- it is complete, but has a positional value after another value or parameter, usually because of an unquoted comma, as in `{{party: sjc, label=Smith, Jones & Co.}}`; or it repeats a parameter, for which the Error is `directive-duplicate-param`. It then ends at its `}}`.
+- it is complete, but has a positional value after another value or parameter, usually because of an unquoted comma, as in `{{party: sjc, label=Smith, Jones & Co.}}`; or it repeats a parameter. It then ends at its `}}`.
 
 A malformed directive has no effect. It declares and uses nothing, no other rule about directives applies to it, and renderers MUST show `[INVALID DIRECTIVE: name]` in place of its whole extent. The rest of the document is checked as if the directive were not there: a term that it was to define is undefined.
 
@@ -1195,7 +1173,6 @@ In a recognized context, an unescaped `{{` **not** followed by a `name` and `:` 
 - Directives are case-sensitive — always lowercase
 - A `label` parameter (or any other display override) never suppresses a failure marker: when a directive's target cannot be resolved, the applicable bracketed marker and its validation diagnostic take precedence over the override, so a broken reference can never render as though it resolved. The one exception is a `{{term:}}` in an amendment whose earlier documents end at one that no tool can read, such as a PDF: there the label is displayed (§7.5)
 - An unknown directive (well-formed per §11.2, but with a name this specification does not define) is a validation **Error**. Renderers MUST replace it with `[UNKNOWN DIRECTIVE: name]` — consistent with the other bracketed failure markers — and MUST NOT print the directive source verbatim into rendered output (a typo like `{{trem: services}}` must never leak into an executed document)
-- Implementations MAY offer an explicit, non-default permissive mode that instead emits a Warning and passes unknown directives through as-is (forward compatibility with future directive names)
 - When the document declares a `legaldown` version newer than the implementation supports (§3.2), validators SHOULD report unknown directives as Warnings rather than Errors — they may be constructs introduced by the newer version, and §3.2 promises processing does not fail solely on an unknown version; the `[UNKNOWN DIRECTIVE: name]` rendering marker still applies
 
 ---
@@ -1397,7 +1374,7 @@ A directive that cannot be rendered is replaced by a marker, whatever its `label
 | `placeholder-id-malformed`, `placeholder-type-invalid`, `placeholder-type-inconsistent` where the types differ, and a `currency` or `unit` that draws an Error | `[INVALID PLACEHOLDER: id]`, or `[INVALID PLACEHOLDER]` where no id can be read |
 | `choose-invalid` | `[INVALID CHOICE: question-id]`, or `[INVALID CHOICE]` where no id can be read |
 | `directive-unknown` | `[UNKNOWN DIRECTIVE: name]` |
-| `directive-malformed`, `directive-duplicate-param` | `[INVALID DIRECTIVE: name]` |
+| `directive-malformed` | `[INVALID DIRECTIVE: name]` |
 
 For targets that may lie in a file that was not read, §17.5 applies, and for terms of an amendment, §7.5. An unrecognized currency draws a Warning, and the value is printed (§10.3).
 
@@ -1585,7 +1562,7 @@ questions:
 - Question ids, choice value ids, and — in a template — the ids of undeclared placeholders MUST NOT be `y`, `n`, `yes`, `no`, `on`, `off`, `true`, `false`, or `null`. LegalDown reads them as text (§3.1), but other programs that write or read answers sets may turn them into booleans or null
 - `questions` MUST be written in YAML block style (one key per line), because assembly edits frontmatter line by line (§15.7.2). The same applies to `attachments` in a template: block style, with each entry beginning `- id:`
 - `questions` is a structural field: `{{placeholder:}}` MUST NOT appear anywhere inside it (§3.10)
-- Additional fields on a question declaration are permitted and MUST be ignored, consistent with §3.7
+- Other fields on a question declaration are permitted and MUST be ignored. A placeholder MUST NOT stand in them (§3.10)
 
 **Blanks and decisions.** Question types fall into two groups:
 
@@ -1695,7 +1672,7 @@ The fee is payable within thirty days of invoice{{choose: vat, true=", plus VAT"
 - The positional value MUST be the id of a declared decision question (§15.2)
 - Neither `{{choose:}}` nor `{{placeholder:}}` may appear inside the quoted term that a `{{def:}}` defines (§7.2): the term — and any identifier derived from it — must be the same in every assembled document (`def-term-variable`)
 - For a `choice` question, the named parameters are its value ids; for a `boolean` question, they are `true` and `false`
-- The directive MUST list **every** possible answer exactly once, and MUST NOT list any other parameter — for `{{choose:}}`, an undefined parameter is an Error (`choose-invalid`) rather than the general Warning of §11.2. An empty value (`""`) produces no text; §15.7.3 limits where such a choice may stand. Because every answer must be listed, adding a value to a `choice` question makes each `{{choose:}}` that does not cover it invalid, so no phrase can go missing unnoticed
+- The directive MUST list **every** possible answer, and MUST NOT list any other parameter — for `{{choose:}}`, an undefined parameter is an Error (`choose-invalid`) rather than the general Warning of §11.2. An empty value (`""`) produces no text; §15.7.3 limits where such a choice may stand. Because every answer must be listed, adding a value to a `choice` question makes each `{{choose:}}` that does not cover it invalid, so no phrase can go missing unnoticed
 - Values are plain text, in the document's `language`, and follow §11.3 — quote them when they contain a comma. They are inserted as literal text, so Markdown characters in a value render as written (§15.7.3), and they cannot hold directives: a `{{` inside a value is literal text and draws `brace-stray` (§16.2). A variant that needs a defined term, a reference, or a blank is written as a conditional unit instead (§15.3–§15.4)
 - `{{choose:}}` is recognized wherever directives are recognized in body text (§11.4). It MUST NOT appear in frontmatter, where it is reported as `choose-invalid`, or in headings (§4.2)
 
@@ -1898,7 +1875,6 @@ Validators MUST categorize issues at three levels:
 | `anchor-format` | Section identifiers, item and paragraph anchors, definition identifiers, and attachment ids follow the identifier format (§5.2) | Error |
 | `heading-hardcoded-number` | Headings do not contain hardcoded numbering | Warning |
 | `directive-malformed` | Directives follow the grammar (§11.2–§11.4) | Error |
-| `directive-duplicate-param` | No directive contains the same named parameter twice (§11.2) | Error |
 | `directive-unknown` | The directive name is defined by this specification (§11.5; Warning in the cases named there) | Error |
 | `directive-unknown-param` | Named parameter not defined for the directive (ignored for rendering) | Warning |
 | `brace-stray` | No unescaped `{{` in body or heading text stands where it begins no directive, and no directive stands in an autolink or in a link or image destination or title (§11.4) | Warning |
@@ -1924,8 +1900,6 @@ Validators MUST categorize issues at three levels:
 | `ref-not-enumerated` | `{{ref: id}}` targets a paragraph that the active style template does not number (§13.3; depends on the style template, so it is evaluated from the Rendering level, §17.3) | Error |
 | `ref-ambiguous` | The rendered designation of a `{{ref: id}}` is also that of another section, numbered paragraph, or list item (§13.3; depends on the style template, so it is evaluated from the Rendering level, §17.3). In a template, it is checked after assembly | Warning |
 | `term-undefined` | All `{{term: id}}` point to definitions declared in the document or, in an amendment, imported from an earlier document (§7.5) | Error |
-| `definition-circular` | Circular definitions detected (scoped to each definition's containing paragraph, see §7.2) | Warning |
-| `definition-used-before-declaration` | Definitions used before declaration | Info |
 
 ### 16.4 Definition Validation
 
@@ -1936,7 +1910,7 @@ Validators MUST categorize issues at three levels:
 | `def-autogen-collision` | An automatic definition identifier (omitted id) equals the identifier of another definition, automatic or written (alternatives in a template excepted, §15.4) | Error |
 | `def-lossy-slug` | Auto-derived definition identifier lost non-transliterable letters or digits (§5.3 — explicit id recommended) | Warning |
 | `def-emphasis` | No emphasis markers (`*`, `_`, `**`, `__`) stand inside or around the quotation marks of a defined term (§7.2) | Warning |
-| `def-unreferenced` | Declared definitions never referenced with `{{term:}}` (may yield false positives when §7.4 automatic term recognition is enabled) | Warning |
+| `def-unreferenced` | Declared definitions never referenced with `{{term:}}` | Warning |
 
 ### 16.5 Field Spec Validation
 
@@ -1955,7 +1929,7 @@ Validators MUST categorize issues at three levels:
 | `placeholder-type-invalid` | `{{placeholder:}}` `type` parameter, when present, is one of `text`, `date`, `money`, or `duration` | Error |
 | `placeholder-type-inconsistent` | Repeated `{{placeholder:}}` occurrences with the same `placeholder-id` use the same effective `type`, and those that fix a `currency` or `unit` fix the same one (§10.7) | Error |
 | `placeholder-unknown-currency` | `{{placeholder:}}` `currency` parameter for `type=money` is a recognized ISO 4217 code | Warning; Error where it is not three capital letters |
-| `placeholder-in-structural-field` | A `{{placeholder:}}` in frontmatter stands in a value field, within quotation marks (§3.10) | Error |
+| `placeholder-in-structural-field` | A `{{placeholder:}}` in frontmatter stands in a value within quotation marks, and not in a place that §3.10 excludes | Error |
 | `label-invalid` | No `label` contains the beginning of a directive: `{{`, a name, and `:` (§11.3) | Error |
 
 ### 16.6 Document Metadata Validation
@@ -1977,18 +1951,15 @@ Validators MUST categorize issues at three levels:
 | `frontmatter-absent` | Document includes frontmatter (§3.1) | Warning |
 | `title-missing` | `title` is present and non-empty when frontmatter is present | Error |
 | `metadata-field-missing` | Every party has `id` and `legal_name`, and every attachment has `id` and `file`, none of them empty (§3.4, §3.9) | Error |
-| `metadata-date-invalid` | `effective_date` and `adoption_date`, when present, are valid dates in the form `YYYY-MM-DD` (§10.2) | Error |
 | `date-of-birth-invalid` | Party `date_of_birth`, when present, is a valid date in the form `YYYY-MM-DD` (§10.2) | Error |
 | `language-code-invalid` | `language`, `authoritative`, and `translations` keys, when present, are valid ISO 639-1 codes | Warning |
 | `authoritative-not-declared` | `authoritative`, when present, equals the document `language` or a `translations` key | Warning |
 | `legaldown-version-newer` | `legaldown`, when present, does not declare a version newer than the implementation supports | Warning |
-| `supersedes-title-empty` | `supersedes.title` is non-empty when `supersedes` uses the object form | Error |
-| `supersedes-file-missing` | `supersedes.file` path exists when specified (Full level, §17.4) | Error |
 | `representative-name-empty` | Representative `name` is non-empty | Error |
 
 A required field that is absent, has no value (§3.1), or holds only whitespace or an empty list or map is missing. Only the rule about missing or empty values reports it: `title-missing`, `metadata-field-missing`, or the rule named for the field, such as `representative-name-empty` or `attachment-title-empty` (§16.10). The rules about format, uniqueness, and file existence apply only to values that are present.
 
-Where §3.10 permits a placeholder in a value field, a placeholder value satisfies that field's presence requirement and is **exempt from the field's format checks** above (for example, `effective_date: "{{placeholder: effective-date, type=date}}"` does not fail the date check); the placeholder's own checks (§16.5) apply instead. In a date field the exemption applies only when the placeholder is the whole value and its effective type is `date` (§3.10); otherwise the field's date check applies and reports the Error. A field in which §3.10 does not permit a placeholder, such as a party's `id`, draws only `placeholder-in-structural-field`.
+Where §3.10 permits a placeholder, a placeholder value satisfies that field's presence requirement and is **exempt from the field's format checks** above (for example, `date_of_birth: "{{placeholder: birth-date, type=date}}"` does not fail the date check); the placeholder's own checks (§16.5) apply instead. For `date_of_birth`, the exemption applies only when the placeholder is the whole value and its effective type is `date` (§3.10); otherwise `date-of-birth-invalid` reports the Error. A field in which §3.10 does not permit a placeholder, such as a party's `id`, draws only `placeholder-in-structural-field`.
 
 ### 16.7 Bilingual Validation (when translations metadata present)
 
@@ -2066,7 +2037,7 @@ Template checks (§15) — these rows are Core (§17.2) within the document itse
 | `condition-invalid` | Each condition names a declared decision question and value in the right form, and no text holding `when=` fails to be a condition (§15.3) | Error |
 | `condition-never-true` | Each conditional unit's presence condition is satisfiable (§15.4); otherwise the unit can never appear | Warning |
 | `condition-reference-unsafe` | Each `{{ref:}}`, `{{term:}}`, and `{{attach:}}` outside drafting notes resolves under every combination of answers in which it is present (§15.4) | Error |
-| `choose-invalid` | Each `{{choose:}}` names a declared decision question, lists exactly its possible answers, each once, and appears outside frontmatter (§15.5) | Error |
+| `choose-invalid` | Each `{{choose:}}` names a declared decision question, lists exactly its possible answers, and appears outside frontmatter (§15.5) | Error |
 | `drafting-note-invalid` | Each drafting note stands at the top level of its file, and every line of it begins with `>` (§15.6) | Error |
 | `drafting-note-def` | No `{{def:}}` appears inside a drafting note (§15.6) | Error |
 | `def-term-variable` | No `{{placeholder:}}` or `{{choose:}}` appears inside the quoted term a `{{def:}}` defines (§15.5) | Error |
@@ -2104,7 +2075,7 @@ Final checks — reported only under the final option (§15.9), at Core within t
 | `unit` in a `{{duration:}}`: `{{duration: 30, unit=D}}` | `{{duration: 30 days}}` (§10.5) |
 | `unit=S`, `MIN`, `H`, `D`, `W`, `MO`, or `Y` in a `type=duration` placeholder | `unit=seconds`, `minutes`, `hours`, `days`, `weeks`, `months`, or `years` |
 
-An earlier form has no effect, and a directive that holds one draws no other rule about its value; §13.5 gives its marker. It is an Error, although other unknown fields are ignored (§3.7), because the document would otherwise lose what it says without notice. The diagnostic SHOULD name the present form. `sides` is reported once, at its own line, and nothing inside it is reported. Where `sides` is present and `parties` is not, validators MUST NOT report `party-unknown`. For the earlier directives `{{side:}}` and `{{field:}}`, which draw `directive-unknown`, the diagnostic SHOULD suggest a defined term and `{{text:}}`. The earlier parameter `note` draws `directive-unknown-param`: it was never printed, so nothing is lost. An answer or `default` in the earlier form, such as `{amount: 500, currency: EUR}`, is not a valid answer (§15.7.1). Underlined headings (§4.1), indented code (§8.7), and terms in single quotation marks (§7.2), which version 0.2 also allowed, draw their own rules.
+An earlier form has no effect, and a directive that holds one draws no other rule about its value; §13.5 gives its marker. It is an Error, although other fields are allowed (§3.7), because the document would otherwise lose what it says without notice. The diagnostic SHOULD name the present form. `sides` is reported once, at its own line, and nothing inside it is reported. Where `sides` is present and `parties` is not, validators MUST NOT report `party-unknown`. For the earlier directives `{{side:}}` and `{{field:}}`, which draw `directive-unknown`, the diagnostic SHOULD suggest a defined term and `{{text:}}`. The earlier parameter `note` draws `directive-unknown-param`: it was never printed, so nothing is lost. An answer or `default` in the earlier form, such as `{amount: 500, currency: EUR}`, is not a valid answer (§15.7.1). Underlined headings (§4.1), indented code (§8.7), and terms in single quotation marks (§7.2), which version 0.2 also allowed, draw their own rules.
 
 ---
 
@@ -2125,7 +2096,7 @@ LegalDown defines three cumulative conformance levels. Each level includes every
 - Conformance levels describe **implementation** obligations only. They impose nothing on documents or authors: no construct is ever mandatory in a document, and a document MAY use any LegalDown construct regardless of the conformance level of the implementation that will process it.
 - A claimed level is a floor, not a ceiling. An implementation MAY support individual capabilities from a higher level (for example, a Core validator that also performs bilingual validation per §16.7) without claiming that level.
 - The duty of editing tools to update references (§5.8) does not depend on a level.
-- Within a level's scope, the conformance keywords keep their §1.5 meanings — SHOULD and MAY features (for example, automatic term recognition, §7.4) remain non-mandatory at every level.
+- Within a level's scope, the conformance keywords keep their §1.5 meanings — SHOULD and MAY features remain non-mandatory at every level.
 
 ### 17.2 Level 1 — Core
 
@@ -2144,13 +2115,13 @@ List enumeration (§13.2), style templates (§13.7), and signature block generat
 
 ### 17.4 Level 3 — Full
 
-Everything in Rendering, plus all processing that reads other files: included files (§12.1–§12.2), attachment files (§12.4, §13.8), earlier documents of an amendment (§7.5) and the check for circular chains of them, linked translations (§14), existence checks for every path in frontmatter, `{{include:}}`, and images, the check of symbolic links with a document root (§2.3), and every check of §16 on the combined document or on these files.
+Everything in Rendering, plus all processing that reads other files: included files (§12.1–§12.2), attachment files (§12.4, §13.8), earlier documents of an amendment (§7.5) and the check for circular chains of them, linked translations (§14), existence checks for every path of §2.3, the check of symbolic links with a document root (§2.3), and every check of §16 on the combined document or on these files.
 
 ### 17.5 Unread Files and Constructs Beyond the Claimed Level
 
 A document can extend over several files (§2.3). A file is **unread** when an implementation does not read it, whatever the reason: reading it lies beyond the claimed level, the file does not exist, or a rule forbids opening it. No implementation may present a document with unread files, or with any other construct it does not process, as if it had processed the whole.
 
-**Validators** follow one principle: a check fails only where it fails whatever the unread files contain. Where their content could change the result, the check is **not performed**: the validator MUST NOT report it as failed, and MUST emit the Warning `check-not-performed` (§16.9), which names the unread files or the construct, and the checks concerned. There is exactly one such diagnostic per document. Its level is Info where all that was not checked is whether files exist (an image, a PDF attachment, an `amends.file` that is not LegalDown, `supersedes.file`), Error under the final option in the cases of §15.9, and Warning otherwise. It is reported at the first line that names an unread file, or holds a construct not processed, among those that give it its level; for an unread file of an earlier document (§7.5), that is the line of `amends.file`. With an unread included file or LegalDown attachment file, this concerns in particular:
+**Validators** follow one principle: a check fails only where it fails whatever the unread files contain. Where their content could change the result, the check is **not performed**: the validator MUST NOT report it as failed, and MUST emit the Warning `check-not-performed` (§16.9), which names the unread files or the construct, and the checks concerned. There is exactly one such diagnostic per document. Its level is Info where all that was not checked is whether files exist (an image, a PDF attachment, an `amends.file` that is not LegalDown), Error under the final option in the cases of §15.9, and Warning otherwise. It is reported at the first line that names an unread file, or holds a construct not processed, among those that give it its level; for an unread file of an earlier document (§7.5), that is the line of `amends.file`. With an unread included file or LegalDown attachment file, this concerns in particular:
 
 | Not decided | Because an unread file may |
 |---|---|
@@ -2194,8 +2165,7 @@ Complete documents are in the repository: a contract, a notice, a policy, and an
 Candidates considered during the v0.1 and v0.2 drafts and deliberately deferred. Their absence from this version is a decision, not an oversight:
 
 - **Qualified cross-document references for amendments** — a `{{ref: id, doc=amends}}` form resolving against the imported original (§3.8, §7.5); this version instead provides authoring guidance in §3.8
-- **`{{meta:}}` field insertion** — rendering frontmatter values (e.g., `effective_date`) in body text, removing the duplication between frontmatter and `{{date:}}` directives
-- **Structured `adopted_by` / an organ party type** — so collective acts can reference their adopting body through a directive rather than plain text
+- **An organ as a party type** — so that a collective act can name the body that adopts it through a directive rather than plain text
 - **Attachment numbers counted by the renderer** — so that `number` and `title` (§3.9) need no change when an attachment is inserted
 - **A primary document without a prevailing language** — `authoritative` names both the version that prevails in law and the file from which tools take identifiers. Equally authentic versions cannot name such a file
 - **A structured signature model** — per-representative signing lines, date and place, signing capacities; signature block generation is implementation-defined in this version (§2.2)

@@ -108,6 +108,74 @@ will be recorded here with a migration note.
 > a closing line (`code-unclosed`), and a definition in single quotation marks (`def-no-quoted-span`) are Errors.
 > *Migration:* write headings with `#`, leave an empty line before a rule, move indented text to the left, and write
 > double marks at the definition. `tools/migrate.py` names these places and changes nothing there.
+>
+> `effective_date`, `governing_law`, `version`, `supersedes`, `adopted_by`, `adoption_date`, and `tags` stay allowed in
+> frontmatter, but have no meaning. Placeholders now work in every frontmatter field, also in fields of your own, which the
+> released assembler leaves unfilled. There, a placeholder in a key or in a value without quotation marks is an Error
+> (`placeholder-in-structural-field`). *Migration:* see that the text states every date, law, and replaced document that is
+> to bind the parties, and add quotation marks where they are missing.
+>
+> Tools no longer have a mode that prints unknown directives as they are written.
+
+### Seven metadata fields and rarely used rules are gone
+
+A document stated its date, its law, and the document it replaces twice: in frontmatter and in the text. No rule compared the
+two. The fields remain possible for contract registers, like a file number, but tools give them no meaning:
+
+```yaml
+title: Master Service Agreement
+contract_number: MSA-2026-014
+file_number: "{{placeholder: file-number}}"
+```
+
+#### Changed
+
+- **§3.2, §3.7** `version`, `effective_date`, `governing_law`, `adopted_by`, `adoption_date`, `supersedes`, and `tags` are other
+  fields. They may have any form, and a file that one of them names is not looked for. A renderer may print one where its
+  style template says so.
+- **§3.10** Placeholders may stand in every value within quotation marks, also in other fields and in their lists and maps,
+  except in the places listed there. It was open whether they work in a field that the specification does not know.
+- **§11.4** A directive that repeats a parameter is malformed. Its effect and its marker are the same as before.
+
+#### Removed
+
+- **§7.2** The scope of a definition, which only `definition-circular` used.
+- **§7.4** Automatic recognition of terms. Two tools could show different links in the same contract.
+- **§11.5** The permissive mode. It could print a typing error such as `{{trem: services}}` in a signed contract. An unknown
+  directive is still only a Warning in a document that declares a newer version of LegalDown.
+
+#### Validation (§16)
+
+| Rule | Before | Now |
+| --- | --- | --- |
+| `definition-circular` | Warning | Removed: LegalDown does not know where a definition ends, so the rule was unclear |
+| `definition-used-before-declaration` | Info | Removed: the order is normal, for example in an alphabetical list |
+| `metadata-date-invalid` | Error | Removed |
+| `supersedes-title-empty` | Error | Removed |
+| `supersedes-file-missing` | Error | Removed |
+| `directive-duplicate-param` | Error | Now part of `directive-malformed` |
+| `metadata-form-invalid` | Error | No longer for `tags` and the other six fields |
+| `placeholder-in-structural-field` | Error | Also a key, and a value without quotation marks in an other field |
+
+The six ids are retired and not used again (§16.1).
+
+#### For implementers
+
+- Find a placeholder in the source of a YAML value, not in the value after reading. `"\x7b{placeholder: x}}"` holds none.
+- The released renderer (0.9.0) prints `effective_date` under the title, and `version` if its style says so. That stays allowed,
+  but the date is not compared with the text, so it should not be the default.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §2.3, §3.1, §3.2, §3.4, §3.7, §3.8, §3.10, §7.2, §7.4, §11.2, §11.4, §11.5, §13.5, §15.2, §15.5, §16.2,
+  §16.4–§16.6, §16.12, §16.13, §17.1, §17.4, §17.5, §19
+- `llm/legaldown-spec-llm.md`, `README.md`, `tools/reader.py`
+- `examples/`: the seven fields are removed. The policy now states in its text when it was adopted. `advanced/msa` shows an
+  other field; its placeholder for the replaced agreement is deleted
+- `fixtures/valid/other-fields`, `fixtures/invalid/placeholder-in-structural-field/other-fields`,
+  `fixtures/invalid/choose-invalid/frontmatter`, `fixtures/invalid/directive-malformed/{repeated-param,repeated-param-no-effect}`,
+  `fixtures/assembly/consulting`
+- Removed: the directories of the six rules under `fixtures/invalid/`
 
 ### Text no longer turns into headings or code by accident
 

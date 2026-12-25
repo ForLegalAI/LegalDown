@@ -1,7 +1,7 @@
 {
   "diagnostics": [
     {
-      "rule": "directive-duplicate-param",
+      "rule": "directive-malformed",
       "level": "error",
       "line": 16
     },

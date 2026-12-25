@@ -2,11 +2,7 @@
 legaldown: "0.2"
 title: Master Service Agreement
 subtitle: Between Acme Corporation and the Client Group
-version: "2.0"
-effective_date: 2026-03-01
-supersedes:
-  title: Master Service Agreement (2024)
-  file: superseded/msa-2024.pdf
+contract_number: MSA-2026-014
 parties:
   - id: acme
     side: Provider
@@ -43,7 +39,6 @@ parties:
     legal_name: John Novak
     date_of_birth: 1985-03-15
     address: 12 Maple Lane, Austin, TX 78701
-governing_law: Delaware
 language: en
 attachments:
   - id: schedule-a
@@ -58,10 +53,6 @@ attachments:
     number: 1
     title: "Exhibit 1: Technical Specifications"
     file: attachments/tech-specs.pdf
-tags:
-  - SaaS
-  - B2B
-  - master-agreement
 ---
 
 <!-- Internal note: 2026 rewrite, approved by partner review on 2026-02-14 -->

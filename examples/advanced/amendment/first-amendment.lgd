@@ -4,7 +4,6 @@ title: First Amendment to Master Service Agreement
 amends:
   title: Master Service Agreement
   file: ../msa/master-service-agreement.lgd
-effective_date: 2026-09-01
 parties:
   - id: acme
     side: Provider

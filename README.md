@@ -79,8 +79,6 @@ parties:
     representatives:
       - name: Jane Doe
         title: General Counsel
-effective_date: 2026-02-01
-governing_law: Delaware
 language: en
 ---
 

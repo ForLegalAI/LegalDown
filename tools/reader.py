@@ -22,14 +22,14 @@ from markdown_it import MarkdownIt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RULES = {'anchor-autogen-collision', 'anchor-duplicate', 'anchor-format', 'attach-undeclared',
-         'attachment-number-mismatch', 'code-indented', 'code-unclosed', 'directive-duplicate-param',
-         'directive-malformed', 'directive-unknown',
+         'attachment-number-mismatch', 'code-indented', 'code-unclosed', 'directive-malformed',
+         'directive-unknown',
          'directive-unknown-param', 'duration-invalid-unit', 'duration-invalid-value', 'fragment-has-frontmatter',
          'fragment-heading-level', 'fragment-repeated', 'heading-skip', 'heading-underlined', 'include-nested',
          'include-text-after',
          'label-invalid', 'metadata-form-invalid', 'money-amount-ambiguous', 'money-invalid-amount',
          'money-missing-currency', 'money-unknown-currency', 'old-syntax', 'party-id-duplicate', 'party-id-format',
-         'party-type-invalid', 'party-unknown', 'placeholder-unknown-currency', 'ref-broken', 'ref-targets-attachment',
+         'party-type-invalid', 'party-unknown', 'placeholder-in-structural-field', 'placeholder-unknown-currency', 'ref-broken', 'ref-targets-attachment',
          'term-undefined', 'text-invalid'}
 PARAMS = {'ref': {'label'}, 'def': set(), 'term': {'label'}, 'date': set(), 'money': set(), 'party': {'label'},
           'duration': set(), 'text': set(), 'placeholder': {'type', 'currency', 'unit'}, 'include': set(),
@@ -44,10 +44,13 @@ CURRENCIES = set('''AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD 
     SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS
     VED VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW ZWG'''.split())      # in general use; enough for the fixtures
 THREE_DECIMALS = set('BHD IQD JOD KWD LYD OMR TND'.split())
-LISTS = {'parties', 'representatives', 'attachments', 'tags'}
+LISTS = {'parties', 'representatives', 'attachments'}
 MAPS = {'amends', 'translations', 'questions'}
-FIELDS = LISTS | MAPS | set('legaldown title subtitle version language governing_law effective_date adopted_by adoption_date '
-                            'authoritative supersedes'.split())
+FIELDS = LISTS | MAPS | set('legaldown title subtitle language authoritative'.split())
+# Places in frontmatter that hold no placeholder (§3.10); `*` is an entry of a list or any key.
+NO_BLANK = {('legaldown',), ('language',), ('authoritative',), ('translations', '*'), ('amends', 'file'),
+            ('parties', '*', 'id'), ('parties', '*', 'type'), ('parties', '*', 'signs'),
+            ('attachments', '*', 'id'), ('attachments', '*', 'when'), ('attachments', '*', 'file')}
 LEGALDOWN = ('.lgd', '.legaldown', '.legal.md')
 PARTY = set('id legal_name side signs type address identification_number date_of_birth representatives'.split())
 ID = re.compile(r'[a-z][a-z0-9-]*\Z')
@@ -317,9 +320,7 @@ class Document:
     def directive(self, d, line, heading):
         if heading:
             return
-        if d.repeated and not d.malformed:
-            self.report('directive-duplicate-param', line)
-        elif d.malformed:
+        if d.repeated or d.malformed:
             self.report('directive-malformed', line)
         elif d.name not in PARAMS:
             self.report('directive-unknown', line)
@@ -386,9 +387,10 @@ class Document:
             return True
 
         def kind(name):
-            return yaml.SequenceNode if name in LISTS else yaml.MappingNode if name in MAPS else \
-                (yaml.ScalarNode, yaml.MappingNode) if name == 'supersedes' else yaml.ScalarNode
+            return yaml.SequenceNode if name in LISTS else yaml.MappingNode if name in MAPS else yaml.ScalarNode
 
+        if self.meta is not None:
+            self.blanks(self.root)
         parties, readable = [], True
         for key, value in self.root.value if isinstance(self.root, yaml.MappingNode) else []:
             if key.value in ('sides', 'document_type'):
@@ -423,6 +425,22 @@ class Document:
                         self.report('party-id-duplicate', line(key))
                     ids.append(value.value)
         return ids if readable and self.meta is not None else None
+
+    def blanks(self, node, path=()):
+        """Where a placeholder stands in frontmatter (§3.10), found in the source and not in the decoded value."""
+        if isinstance(node, yaml.MappingNode):
+            for key, value in node.value:
+                self.blanks(key, None)
+                star = path and path[0] == 'translations'
+                self.blanks(value, None if path is None or path == () and key.value == 'questions' else
+                            path + ('*' if star else key.value,))
+        elif isinstance(node, yaml.SequenceNode):
+            for value in node.value:
+                self.blanks(value, None if path is None else path + ('*',))
+        elif node and (path is None or path in NO_BLANK or node.style not in ('"', "'")):
+            source = node.start_mark.buffer.rstrip('\0')[node.start_mark.pointer:node.end_mark.pointer]
+            for m in re.finditer(r'\{\{placeholder:', source):
+                self.report('placeholder-in-structural-field', node.start_mark.line + 2 + source.count('\n', 0, m.start()))
 
     def own_levels(self):
         """The heading levels of this file (§4.1, §12.2)."""

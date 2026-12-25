@@ -1,5 +1,5 @@
 {
-  "total_rules": 121,
+  "total_rules": 115,
   "covered": [
     "amend-def-override",
     "amend-term-unresolvable",
@@ -40,9 +40,6 @@
     "def-no-quoted-span",
     "def-term-variable",
     "def-unreferenced",
-    "definition-circular",
-    "definition-used-before-declaration",
-    "directive-duplicate-param",
     "directive-malformed",
     "directive-unknown",
     "directive-unknown-param",
@@ -74,7 +71,6 @@
     "link-address-invalid",
     "link-definition",
     "list-suspicious",
-    "metadata-date-invalid",
     "metadata-field-missing",
     "metadata-form-invalid",
     "money-amount-ambiguous",
@@ -103,8 +99,6 @@
     "ref-not-enumerated",
     "ref-targets-attachment",
     "representative-name-empty",
-    "supersedes-file-missing",
-    "supersedes-title-empty",
     "table-excess-cells",
     "template-construct-present",
     "template-fragment-invalid",

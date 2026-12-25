@@ -3,7 +3,6 @@ title: [Name]
 parties:
   id: acme
   legal_name: Acme Corporation
-tags: hosting
 amends: Hosting Agreement
 ---
 

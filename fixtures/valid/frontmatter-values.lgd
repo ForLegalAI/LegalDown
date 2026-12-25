@@ -1,8 +1,6 @@
 ---
-title: Fixture
-version: 1.10
+title: 1.10
 language: no
-effective_date: 2026-03-01
 subtitle:
 parties:
   - id: acme

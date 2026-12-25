@@ -1,9 +1,7 @@
 ---
 legaldown: "0.2"
 title: Smlouva o poskytování služeb
-effective_date: 2026-09-01
 language: cs
-governing_law: Česká republika
 parties:
   - id: vzorova-sprava
     legal_name: Vzorová správa s.r.o.

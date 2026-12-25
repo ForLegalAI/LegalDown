@@ -20,14 +20,14 @@ Two tiers:
 |---|---|
 | [`nda/mutual-nda.lgd`](simple/nda/mutual-nda.lgd) | Two parties, definitions (sectioned and inline), `{{term:}}`, `{{party:}}`, `{{date:}}`, attachments (LegalDown + PDF), `{{attach:}}` |
 | [`notice/termination-notice.lgd`](simple/notice/termination-notice.lgd) | An addressee who does not sign (`signs: false`), a definition whose body is a `{{date:}}` |
-| [`policy/remote-work-policy.lgd`](simple/policy/remote-work-policy.lgd) | A document of one party, `adopted_by`, `adoption_date`, `supersedes` (string form) |
+| [`policy/remote-work-policy.lgd`](simple/policy/remote-work-policy.lgd) | A document of one party, adopted by its board; the text names the dates and the policy it replaces |
 | [`amendment/first-amendment.lgd`](simple/amendment/first-amendment.lgd) | `amends` metadata; definitions imported from the amended NDA (§7.5) — `{{term: agreement}}` and `{{term: confidential-info}}` resolve without redeclaration |
 
 ## advanced/
 
 | Example | Shows |
 |---|---|
-| [`msa/`](advanced/msa) | The flagship contract: several parties in one role, a `natural_person` party, item and paragraph anchors, `{{include:}}`, two LegalDown attachments + one PDF, recitals, tables, `supersedes` object form |
+| [`msa/`](advanced/msa) | The flagship contract: several parties in one role, a `natural_person` party, item and paragraph anchors, `{{include:}}`, two LegalDown attachments + one PDF, recitals, tables, an other field (`contract_number`) |
 | [`amendment/`](advanced/amendment) | Amends the MSA above; declares its own definitions while using imported ones, among them the roles of the parties |
 | [`bilingual/`](advanced/bilingual) | An en/fr pair: `translations`, `authoritative`, explicit identifiers throughout, French guillemet term delimiters (§7.2) |
 | [`czech/`](advanced/czech) | A services agreement in Czech with numbered paragraphs, so that references read "čl. 2 odst. 2", a reference into the attachment, and `style.yaml`, the style for [`legaldown-render`](https://github.com/ForLegalAI/legaldown-render) that prints it this way (the specification does not define a style format, §13.7) |
@@ -47,11 +47,10 @@ Where to find a live example of each feature. Section numbers refer to the speci
 | Several parties grouped with `side` | 3.3 | `advanced/msa` (three Clients) |
 | Multiple representatives | 3.5 | `advanced/msa` |
 | `amends` metadata | 3.8 | `simple/amendment`, `advanced/amendment` |
-| `supersedes` — string form / object form | 3.2 | `simple/policy` / `advanced/msa` |
 | Attachments (LegalDown and non-LegalDown), `number` | 3.9, 12.4 | `simple/nda`, `advanced/msa` |
 | Placeholders in frontmatter | 3.10 | `advanced/template` |
 | `legaldown` version declaration | 3.2 | `advanced/*` |
-| Metadata extensions (unknown fields ignored) | 3.7 | `advanced/bilingual` (`language_note`) |
+| Other fields | 3.7 | `advanced/msa` (`contract_number`) |
 | Preamble before the first heading | 4.4 | every example |
 | Heading depth to level 4 | 4.1 | `advanced/msa` (attachment `service-description`) |
 | Explicit section identifiers | 5.2 | every example |

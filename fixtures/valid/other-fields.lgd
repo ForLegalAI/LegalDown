@@ -1,0 +1,29 @@
+---
+title: Fixture
+version: 2
+effective_date: 1 March 2026
+governing_law: [Delaware, New York]
+adopted_by:
+adoption_date: 2026-13-45
+supersedes:
+  file: /no/such/file.pdf
+tags: hosting
+file_number: "{{placeholder: file-number}}"
+register:
+  opened: "{{placeholder: opened, type=date}}"
+  keywords:
+    - '{{placeholder: field}}'
+    - software   # {{placeholder: Not A Blank}}
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+    tax_number: "{{placeholder: tax-number}}"
+    representatives:
+      - name: John Smith
+        email: "{{placeholder: email}}"
+amends_note: none
+---
+
+# Scope {#scope}
+
+The services are provided by {{party: acme}}.

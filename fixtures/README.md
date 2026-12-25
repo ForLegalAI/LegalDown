@@ -105,7 +105,7 @@ The twelve `assembly/` cases:
 
 | Case | Exercises |
 |---|---|
-| `consulting` | Removing conditional sections, an alternative, an item, and a paragraph; stripping `when=` from anchors; `{{choose:}}` for a boolean and a choice; `text`, `date`, and `money` blanks (with a comment) in body and double-quoted frontmatter; decision defaults; removing drafting notes and `questions`; an unanswered blank left in place; blank-line collapse |
+| `consulting` | Removing conditional sections, an alternative, an item, and a paragraph; stripping `when=` from anchors; `{{choose:}}` for a boolean and a choice; `text`, `date`, and `money` blanks (with a comment) in body and frontmatter, also in fields of its own (`tags`, `tax_number`) and in a list; decision defaults; removing drafting notes and `questions`; an unanswered blank left in place; blank-line collapse |
 | `answers-as-written` | Values without quotation marks in an answers set and a default: `007`, `1200.00 EUR`, `500.10 EUR`; a number alone that takes its unit from the blank; one space before a currency or unit, and the singular for `1` only, also in frontmatter; a quoted `"false"`; a `null`, which is no answer (§15.7.1) |
 | `same-headings` | Headings with the same text: two that can appear together, of which neither has an automatic identifier, and two alternatives that share one, with a reference to it (§5.5, §15.4) |
 | `escaping` | §15.7.3 escaping: `{`, emphasis and link characters, `&` before a letter, a heading marker at the start of a list item, and an ordered-list number completed by template text |
@@ -120,7 +120,7 @@ The twelve `assembly/` cases:
 
 ## Coverage
 
-**120 of the 121 rules in §16 have fixtures.** The remaining one is recorded in
+**114 of the 115 rules in §16 have fixtures.** The remaining one is recorded in
 [`coverage.json`](coverage.json) with a reason, so the corpus never implies coverage it does not
 have:
 

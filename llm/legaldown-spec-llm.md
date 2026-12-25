@@ -9,7 +9,7 @@ This reference covers the current draft, which corrects **v0.2** (templates are 
 - Extension: `.lgd` or `.legaldown` (`.legal.md` for Markdown tooling compatibility)
 - Encoding: UTF-8, without a byte order mark
 - Line endings: LF preferred, CRLF accepted
-- File-reference paths (includes, attachments, `amends.file`, `supersedes.file`, `translations`, images) must be **relative** and carry no URI scheme (`https://`, `file://` count as absolute → Error; remote resources are never fetched). When a document root is configured, paths must also resolve inside it (escaping it is an Error); there is **no default root**, so without configuration `../shared/x.lgd` is fine. Both checks are lexical (Core level); existence checks are Full, and with a root a file is read only if it still lies inside after symbolic links are followed. Separate folders with `/`, never `\` (Error); paths are used as written (`%20` is not a space)
+- File-reference paths (includes, attachments, `amends.file`, `translations`, images) must be **relative** and carry no URI scheme (`https://`, `file://` count as absolute → Error; remote resources are never fetched). When a document root is configured, paths must also resolve inside it (escaping it is an Error); there is **no default root**, so without configuration `../shared/x.lgd` is fine. Both checks are lexical (Core level); existence checks are Full, and with a root a file is read only if it still lies inside after symbolic links are followed. Separate folders with `/`, never `\` (Error); paths are used as written (`%20` is not a space)
 
 ## Document Structure
 
@@ -27,8 +27,6 @@ YAML block at the top of the file:
 legaldown: "0.2"                        # OPTIONAL: spec version targeted
 title: Document Title                    # REQUIRED
 subtitle: Optional Subtitle             # OPTIONAL
-version: 1.0                            # OPTIONAL
-effective_date: 2026-02-01              # OPTIONAL, YYYY-MM-DD
 parties:                                # RECOMMENDED: everyone who takes part, each once
   - id: acme                            # REQUIRED, unique identifier
     legal_name: Acme Corporation        # REQUIRED
@@ -44,14 +42,10 @@ parties:                                # RECOMMENDED: everyone who takes part, 
     type: natural_person                # OPTIONAL: natural_person | legal_entity
     date_of_birth: 1985-03-15           # OPTIONAL; may be printed
     address: Full Address
-governing_law: Jurisdiction             # OPTIONAL
 language: en                            # RECOMMENDED, ISO 639-1
 translations:                           # OPTIONAL
   fr: document-fr.lgd
 authoritative: en                       # OPTIONAL, ISO 639-1; the version that prevails, as the body says; leave out if all are equally authentic
-adopted_by: Board of Directors          # OPTIONAL
-adoption_date: 2026-03-15               # OPTIONAL, YYYY-MM-DD
-supersedes: Prior policy v1             # OPTIONAL: string, or {title, file} object (file existence checked at Full; never loaded)
 amends:                                  # OPTIONAL: amendment metadata
   title: Original Document Title         # REQUIRED when amends is present
   file: ../original/document.lgd         # OPTIONAL: relative path to original
@@ -76,15 +70,15 @@ questions:                               # OPTIONAL, templates only: block style
       courts: State courts
       arbitration: ICC arbitration
     default: courts                      # OPTIONAL; must be a valid answer (see Templates)
-tags: [tag1, tag2]                      # OPTIONAL
+file_number: 2026-117                   # any other field is allowed and has no meaning
 ---
 ```
 
-Frontmatter is optional as a block but recommended: without it the document is valid but untitled (validators warn). REQUIRED/RECOMMENDED/OPTIONAL statuses apply when frontmatter is present; frontmatter must be a YAML map between two `---` lines, without repeated keys, tags (`!x`), anchors (`&x`), or aliases (`*x`) (Error otherwise), `title` must be non-empty, date fields must be valid ISO 8601, and language codes valid ISO 639-1. A `{{placeholder:}}` value satisfies a required field's presence and is exempt from that field's format checks (the placeholder's own checks apply instead); it must stand in a quoted value (Error otherwise).
+Frontmatter is optional as a block but recommended: without it the document is valid but untitled (validators warn). REQUIRED/RECOMMENDED/OPTIONAL statuses apply when frontmatter is present; frontmatter must be a YAML map between two `---` lines, without repeated keys, tags (`!x`), anchors (`&x`), or aliases (`*x`) (Error otherwise), `title` must be non-empty, `date_of_birth` must be a valid `YYYY-MM-DD` date, and language codes valid ISO 639-1. A `{{placeholder:}}` value satisfies a required field's presence and is exempt from that field's format checks (the placeholder's own checks apply instead); it must stand in a quoted value (Error otherwise).
 
-Every value is read as the text you write: `01234567`, `1.10`, and `no` stay as they are, with or without quotes. A field with nothing after the colon, or with an unquoted `null` or `~`, has no value. A field must have its form (Error otherwise): `parties`, `representatives`, `attachments`, and `tags` are lists, `amends`, `translations`, and `questions` are maps, `supersedes` is a text or a map, and all others are texts. Put a text in quotation marks when it begins with a punctuation mark or symbol (such as `[`, `{`, `!`, `&`, `*`, `"`, `@`, `%`, `-`), contains `: ` or ` #`, or is the word `null`. Never begin an included file, an attachment file, or a body without frontmatter with a `---` line; write `***`.
+Every value is read as the text you write: `01234567`, `1.10`, and `no` stay as they are, with or without quotes. A field with nothing after the colon, or with an unquoted `null` or `~`, has no value. A field must have its form (Error otherwise): `parties`, `representatives`, and `attachments` are lists, `amends`, `translations`, and `questions` are maps, and the others shown above are texts. Put a text in quotation marks when it begins with a punctuation mark or symbol (such as `[`, `{`, `!`, `&`, `*`, `"`, `@`, `%`, `-`), contains `: ` or ` #`, or is the word `null`. Never begin an included file, an attachment file, or a body without frontmatter with a `---` line; write `***`.
 
-Frontmatter describes the document and may stay unprinted. Terms that bind the parties belong in the body: governing law, effective date, replacement of an earlier document, prevailing language. The fields then repeat them for tools.
+Frontmatter describes the document and may stay unprinted. Terms that bind the parties belong in the body: governing law, effective date, replacement of an earlier document, prevailing language. Do not repeat them in frontmatter; only `authoritative` repeats the prevailing language for tools. Other fields (`file_number`, `effective_date`, `governing_law`) are allowed for a contract register, but tools ignore them.
 
 ### Parties
 
@@ -115,9 +109,8 @@ Frontmatter describes the document and may stay unprinted. Terms that bind the p
 - Forms of the released version 0.2 are Errors: `sides`, `document_type`, a party `label`, `{{side:}}`, `currency=` on `{{money:}}`, `unit=` on `{{duration:}}`, `{{field:}}`
 - A representative may be an entity; `title` can then say who signs for it
 - Renderers should print a parties block (full names, numbers, addresses, representatives) before the preamble; a style template may leave it out where the preamble gives these details. Include no more personal data than identification needs
-- Unknown party fields are allowed and must be ignored by implementations
 - `identification_number` is the field for every registration or national ID; prefer it over a custom field
-- Template/draft frontmatter MAY use `{{placeholder:}}` as a **quoted** string in value fields (e.g. `legal_name: "{{placeholder: client-name}}"`), but NOT in identifier/structural fields (a party's `id`, `type`, and `signs`, `legaldown`, the `parties` structure, anything inside `questions`); same id in frontmatter and body means the same blank; in a date field (`effective_date`, `adoption_date`, `date_of_birth`) the placeholder must be the whole value and of type `date`; never in file paths (`attachments[].file`, `amends.file`, `supersedes.file`, `translations`), attachment `id`/`when`, or language codes
+- Template/draft frontmatter MAY use `{{placeholder:}}` in every **quoted** value (e.g. `legal_name: "{{placeholder: client-name}}"`), also in other fields, but NOT in a key or in identifier/structural fields (a party's `id`, `type`, and `signs`, `legaldown`, the `parties` structure, anything inside `questions`); same id in frontmatter and body means the same blank; in `date_of_birth` the placeholder must be the whole value and of type `date`; never in file paths (`attachments[].file`, `amends.file`, `translations`), attachment `id`/`when`, or language codes
 
 ### Amendments
 
@@ -220,7 +213,7 @@ All directives use `{{directive: argument}}` syntax. Case-sensitive, always lowe
 - Literal `{{` in text: escape the first brace — `\{{ref: x}}` renders as literal `{{ref: x}}` (CommonMark backslash escape)
 - A `{{` followed by a name and `:` that cannot be completed as a directive on the same line is malformed (Error), and so is a directive with an unquoted comma in a `label`, or with a repeated parameter. It has no effect and renders as `[INVALID DIRECTIVE: name]`; a stray `{{` not followed by `name:` is literal text (Warning)
 - A `label` never suppresses a failure marker — an unresolved target renders its bracketed marker (`[UNKNOWN PARTY:]`, `[UNDEFINED:]`, …) even when a `label` was supplied (exception: a `{{term:}}` in an amendment of a PDF, or of a document without `file`)
-- An unknown directive name is an Error and renders as `[UNKNOWN DIRECTIVE: name]` — it is never printed verbatim into output (pass-through exists only as an explicit non-default permissive mode). If the document declares a `legaldown` version newer than the implementation supports, validators downgrade the Error to a Warning (the directive may come from the newer version)
+- An unknown directive name is an Error and renders as `[UNKNOWN DIRECTIVE: name]` — it is never printed verbatim into output. If the document declares a `legaldown` version newer than the implementation supports, validators downgrade the Error to a Warning (the directive may come from the newer version)
 
 ### Cross-References
 
@@ -250,7 +243,7 @@ The Provider performs marketing services (the "Services" {{def: services}}).
 - The `id` follows section-identifier format rules and MUST be unique **among definitions** (definitions are their own namespace — a def id may equal a section id without conflict); it MAY be omitted and is then auto-derived from the term via the §5.3 slug algorithm (`"Services" {{def:}}` → `services`). Explicit ids are recommended and required to break slug collisions
 - A `{{def:}}` MAY appear anywhere in the body — there is no required, single, or first-positioned Definitions section. A top "Definitions" heading is a recommended convention only
 - Definitions MAY be introduced inside attachment files (they register document-wide terms)
-- A definition records (id, term, location); no "definition text" is stored. A `{{term:}}` link targets the definition's location (the `{{def:}}` anchor); a generated glossary entry points to the section/clause containing it
+- A definition records (id, term, location); no "definition text" is stored. A `{{term:}}` link leads to its place
 
 **Reference** a defined term inline:
 
@@ -468,8 +461,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - A directive or Markdown formatting in a heading
 - A line of only `-` or `=` directly under text
 - Text that is code because of its indentation, or a code block without a closing line
-- Malformed directive after a `{{name:` opener (grammar violation, including an unterminated quoted value; renders as `[INVALID DIRECTIVE: name]`)
-- Duplicate named parameter in a directive
+- Malformed directive after a `{{name:` opener (grammar violation, including an unterminated quoted value and a repeated parameter; renders as `[INVALID DIRECTIVE: name]`)
 - `{{def:}}` not immediately preceded by a recognized quoted span, such as after single marks (`‘Services’`), or by one that is empty or has nested marks of the same kind or mixed marks
 - An automatic definition identifier (omitted id) that equals that of another definition
 - Broken `{{ref:}}` or `{{term:}}` targets
@@ -483,11 +475,11 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - `{{text:}}` that is empty or holds a directive
 - `{{party:}}` whose value is the `id` of no party in frontmatter
 - Invalid `{{placeholder:}}` identifiers, a `type` other than `text`, `date`, `money`, or `duration`, or repeated uses with inconsistent types or with different fixed currencies/units
-- `{{placeholder:}}` in a frontmatter identifier, structural, or format-checked field (a party's `id`, `type`, or `signs`, `legaldown`, `parties` structure, anything inside `questions`, file paths, attachment `id`/`when`, language codes), or in a value without quotation marks — a representative's `name` and `title` are display values and MAY hold placeholders
+- `{{placeholder:}}` in a frontmatter identifier, structural, or format-checked field (a party's `id`, `type`, or `signs`, `legaldown`, `parties` structure, anything inside `questions`, file paths, attachment `id`/`when`, language codes), in a key, or in a value without quotation marks — a representative's `name` and `title` are display values and MAY hold placeholders
 - Frontmatter that is not a valid YAML map, has no closing `---`, or uses repeated keys, tags, anchors, or aliases
 - A frontmatter field of the wrong form, such as `title: [Name]`
 - Missing or empty `title` when frontmatter is present
-- Invalid `effective_date`, `adoption_date`, or `date_of_birth` (not a valid `YYYY-MM-DD` date; placeholders exempt)
+- Invalid `date_of_birth` (not a valid `YYYY-MM-DD` date; placeholders exempt)
 - Missing or empty required field: party `id` or `legal_name`; attachment `id`, `title`, or `file`; representative `name`
 - Missing image file
 - A directive (`{{name:`) inside a `label`
@@ -498,8 +490,6 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Mismatched bilingual structure (heading hierarchy, section ids, definition ids, or declared language sets)
 - `amends.title` is empty or missing when `amends` is present
 - `amends.file` path does not exist when specified
-- `supersedes.title` is empty or missing when `supersedes` uses the object form
-- `supersedes.file` path does not exist when specified (Full level)
 - `amends.file` chain that returns to a document already in it
 - Attachment `id` is not unique across document
 - Attachment `id` collides with a section identifier or item/paragraph anchor
@@ -523,7 +513,6 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 
 **Warnings** (should fix):
 - Hardcoded numbering in headings
-- Circular definitions (scoped to each definition's containing paragraph)
 - Raw HTML other than comments in body (printed as plain text)
 - Named parameter not defined for the directive (ignored for rendering)
 - Stray `{{` in body text that is not followed by a directive name and `:`, or a directive inside a link or image destination or title, or an autolink
@@ -555,7 +544,6 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 
 **Info** (suggestions):
 - `{{term:}}` with a `label` in an amendment whose original is not a LegalDown file or has no `file`, so the term cannot be looked up
-- Definition used before its declaration point in the document
 
 ## Minimal Example
 
@@ -577,8 +565,6 @@ parties:
     representatives:
       - name: Jane Doe
         title: General Counsel
-effective_date: 2026-02-01
-governing_law: Delaware
 language: en
 ---
 
