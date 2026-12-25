@@ -1,0 +1,14 @@
+{
+  "diagnostics": [
+    {
+      "rule": "include-nested",
+      "level": "error",
+      "file": "include/part.lgd",
+      "line": 3
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "full",
+  "spec": "12.1",
+  "note": "An included file includes no other file. The main file includes both."
+}

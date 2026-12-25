@@ -1,0 +1,7 @@
+{
+  "diagnostics": [],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "3.9",
+  "note": "Numbers in three languages, a full designation as the number, an attachment without a number, and a number that is still a blank. A file of another format may be used more than once."
+}

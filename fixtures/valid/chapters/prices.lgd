@@ -1,0 +1,5 @@
+The fee is {{money: 500, currency=EUR}} per month. {#fee}
+
+## Changes {#changes}
+
+The fee changes once a year. See Section {{ref: payment}}.

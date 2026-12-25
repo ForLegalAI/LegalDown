@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "heading-skip",
+      "level": "error",
+      "line": 14
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "4.1",
+  "note": "Each file keeps the heading hierarchy on its own. A heading of the main file does not continue a section that the included file opened."
+}

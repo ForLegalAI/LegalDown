@@ -1,0 +1,25 @@
+---
+title: Hosting Agreement
+attachments:
+  - id: services
+    number: C
+    title: "Schedule B: Services"
+    file: services.pdf
+  - id: prices
+    number: 1
+    title: "Annex 10: Prices"
+    file: prices.pdf
+  - id: data
+    number: a
+    title: "Příloha B: Data"
+    file: data.pdf
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Scope {#scope}
+
+Schedule {{attach: services}}, Annex {{attach: prices}}, and příloha {{attach: data}} apply.

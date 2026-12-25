@@ -3,5 +3,5 @@
   "exhaustive": false,
   "requires_level": "core",
   "spec": "17.5",
-  "note": "Read alone, the main file seems to have broken references, an undefined term, a skipped heading level, and an unused question, definition, and attachment. The other files resolve them all, so an implementation that does not read them reports none of these as failed, only check-not-performed."
+  "note": "Read alone, the main file seems to have broken references, an undefined term, and an unused question, definition, and attachment. The other files resolve them all, so an implementation that does not read them reports none of these as failed, only check-not-performed."
 }

@@ -60,9 +60,11 @@ amends:                                  # OPTIONAL: amendment metadata
   file: ../original/document.lgd         # OPTIONAL: relative path to original
 attachments:                             # OPTIONAL: array of attachment objects
   - id: schedule-a                       # REQUIRED: unique identifier
+    number: A                            # OPTIONAL: printed by {{attach:}}; the title contains it too
     title: "Schedule A: Service Description"  # REQUIRED: rendered verbatim
     file: attachments/service-description.lgd # REQUIRED: relative path
   - id: exhibit-1
+    number: 1
     title: "Exhibit 1: Prior Agreements"
     file: attachments/prior-agreements.pdf
     when: personal-data                  # OPTIONAL, templates only: condition (see Templates); quote it when it starts with ! — when: "!schedule"
@@ -144,10 +146,11 @@ When `amends` is present in frontmatter, the document is an amendment to an exis
 
 When `attachments` is present in frontmatter, the document has attached files (schedules, annexes, exhibits) that are integral parts of the document.
 
-- Each attachment has `id` (required, unique identifier), `title` (required, rendered verbatim), and `file` (required, relative path)
+- Each attachment has `id` (required, unique identifier), `title` (required, rendered verbatim), `file` (required, relative path), and `number` (optional text, such as `A` or `1`)
+- `number` is written by you and also stands in the `title` (Warning otherwise). When you insert an attachment, change both at every one that follows; the references then print the new numbers
 - Attachment ids share the same namespace as section identifiers — collisions are not allowed
 - The `title` is author-written; the renderer does not generate labels like "Schedule" or "Annex"
-- `.lgd`, `.legaldown`, and `.legal.md` files: rendered inline after the main body, content validated like the main body, body-only format (must not contain frontmatter or level 1 heading). The title counts as the level 1 heading: start headings at `##`, and text before the first `##` may carry `{#id}` anchors. Each attachment numbers its own sections from 1
+- `.lgd`, `.legaldown`, and `.legal.md` files: rendered inline after the main body, content validated like the main body, body-only format without frontmatter. The title counts as the level 1 heading: the first heading is `##`, and there is no `#`. Text before the first `##` may carry `{#id}` anchors. Each attachment numbers its own sections from 1
 - Other file types (`.pdf`, `.docx`, etc.): not validated; the output shows a slip sheet with the title and file name in the declared position, unless the renderer can insert the file
 - Attachments are rendered in declared order after the main body
 - LegalDown attachment files inherit the parent document's context (definitions, field types, metadata)
@@ -345,19 +348,31 @@ Value must be valid ISO 8601 (`YYYY-MM-DD`). Optional `note` provides an automat
 ### File Inclusion
 
 ```markdown
-{{include: schedules/pricing.lgd}}
+# Payment {#payment}
+
+The Client pays within {{duration: 30, unit=D}}.
+
+{{include: clauses/late-payment.lgd}}
+
+# Term {#term}
 ```
 
-The directive must be alone in a top-level or preamble paragraph (one include per paragraph, blank lines between; only a `{when=...}` marker and comments may follow it): not in a sentence, list item, table, or block quote (Error). Paths in a fragment or attachment file (includes, images) are relative to that file. The target is a **body-only LegalDown fragment** — the same file model as attachment files: must be `.lgd`/`.legaldown`/`.legal.md`, no frontmatter, no level 1 heading (write the surrounding heading in the including document). Each file is parsed on its own, so lists never join across files; there is no heading re-basing — the combined document must not skip heading levels. A `{{def:}}` in a fragment registers a document-wide term; section ids must be unique across the combined document. Fragments may nest further `{{include:}}`s (not in templates — see Templates); circular chains are invalid. In a template, a paragraph holding only the `{{include:}}` may end with `{when=...}` to include or omit the whole fragment; the combined document must then keep a valid heading hierarchy under every combination of answers that decides which conditional includes are present. An include line takes `{when=...}` only, never `#id` (Error).
+- The directive is alone in a top-level or preamble paragraph of the main file (only `{when=...}` and comments may follow it), with a blank line before and after it: not in a sentence, list item, table, or block quote (Error)
+- The target is a `.lgd`/`.legaldown`/`.legal.md` file with body text only, no frontmatter. It contains no `{{include:}}`, and neither does an attachment file. Each file is used once in a document, as an included file or an attachment (Errors)
+- **Heading level:** the first heading of the file is exactly one level below the heading above the `{{include:}}` in the main file (here `##`), and level 1 (`#`) where no heading stands above it; no later heading of the file is of a higher level (Error). Each file also keeps the heading hierarchy on its own: never continue in the main file with a `###` below a `##` that stands in the included file
+- **Do not write text after the `{{include:}}` of a file with headings**: it would belong to the last section of that file (Warning). Write it before the include, or into the file
+- For a long contract, write one file per chapter, each beginning with `#`, and only includes in the main file. A chapter that uses shared clauses keeps its `#` heading in the main file; its parts begin with `##`
+- Paths in an included or attached file (images) start from the folder of that file. Lists never join across files. A `{{def:}}` in the file declares a term for the whole document; identifiers are unique across all files
 
 ### Attachment Reference
 
 ```markdown
-{{attach: attachment-id}}
-{{attach: attachment-id, label=Schedule B}}
+Schedule {{attach: pricing}}
+{{attach: price-list}}
 ```
 
-- Resolves to the attachment `title` from frontmatter; optional `label` overrides the displayed text (for mid-sentence references)
+- Prints the `number` of the attachment; without a number, its `title`; with a `label`, the label (which contains the number, if there is one)
+- **With a number, always write the word yourself**: `Schedule {{attach: pricing}}` → "Schedule B", `v příloze č. {{attach: rozsah}}` → "v příloze č. 1". The directive alone would print "in B". Use the word of the title (Schedule, Exhibit, …). Look up in the frontmatter whether there is a `number`; when you add one, add the word at every `{{attach:}}`
 - Creates a hyperlink to the attachment (rendered section for LegalDown files, external file for others)
 - If the id is not found, renders as `[UNKNOWN ATTACHMENT: id]`
 
@@ -405,9 +420,7 @@ In this order: a section present when a boolean is true; a section present when 
 
 - Only whole units are conditional: a section (with all its subsections), a list item, a top-level paragraph (in the preamble both take `when=` only, no `#id`), a paragraph holding only `{{include:}}`, and an attachment (`attachments[].when`)
 - Nested conditional units need **both** conditions — there is no `and`/`or`. Nesting is read in the file where a unit is written; fragment content inherits the condition of its `{{include:}}` paragraph
-- **Includes in a template:** `{{include:}}` only in the template's own body (not in fragments or attachment files), each fragment included at most once, each LegalDown attachment file used by one `attachments` entry only and never also as a fragment; a fragment may hold placeholders and `{{choose:}}` but **no conditions or drafting notes**. Make a fragment conditional on its `{{include:}}` line or on a section around it
-- All occurrences of one placeholder id that fix a `currency` or `unit` must fix the same one (in any document, not only templates)
-- **Alternatives:** units whose conditions can never both hold MAY share an id; `{{ref:}}` resolves to whichever survives. Two `# Dispute Resolution {#disputes when=forum:...}` sections, one per choice value, make an unconditional `{{ref: disputes}}` valid
+- **Includes in a template:** an included file may hold placeholders and `{{choose:}}` but **no conditions or drafting notes**. Make it conditional on its `{{include:}}` line or on a section around it
 - Every `{{ref:}}`/`{{term:}}`/`{{attach:}}` must resolve under every combination of answers where it is present (Error otherwise); references inside drafting notes are exempt, since notes never reach the output
 
 **Inline choice** — a plain-text phrase chosen by a decision; every possible answer must be listed (`""` = no text):
@@ -455,10 +468,10 @@ These do not exist. Do not invent syntax for them — if a document needs one, e
 
 ## Validation Summary
 
-Every check in the specification carries a stable **rule id** (`heading-skip`, `ref-broken`, `include-cycle`, …) that validators report with each diagnostic; message wording is implementation-defined. The lists below group the checks by severity.
+Every check in the specification carries a stable **rule id** (`heading-skip`, `ref-broken`, `fragment-repeated`, …) that validators report with each diagnostic; message wording is implementation-defined. The lists below group the checks by severity.
 
 **Errors** (must fix):
-- Skipped heading levels, or a first heading that is not level 1, counted after inclusion (in a template: under any combination of answers deciding which conditional includes are present)
+- Skipped heading levels in a file, or a first heading of the main file that is not level 1
 - Heading depth beyond level 5
 - Unknown directive name (renders as `[UNKNOWN DIRECTIVE: name]`)
 - Absolute, URI-scheme, backslash, or root-escaping file-reference path (root check only when a root is configured)
@@ -491,8 +504,8 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - A directive (`{{name:`) inside a `label` or `note`
 - Translation file that does not exist at its declared path
 - `{{include:}}` that is not alone in a top-level or preamble paragraph
-- Include target missing, not a LegalDown file, or part of a circular include chain
-- Included fragment contains frontmatter or a level 1 heading
+- Include target missing or not a LegalDown file
+- Included or attached LegalDown file: with frontmatter, with an `{{include:}}`, used twice in the document, or with headings of the wrong level for its place
 - Mismatched bilingual structure (heading hierarchy, section ids, definition ids, or declared language sets)
 - `amends.title` is empty or missing when `amends` is present
 - `amends.file` path does not exist when specified
@@ -502,8 +515,6 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Attachment `id` is not unique across document
 - Attachment `id` collides with a section identifier or item/paragraph anchor
 - Attachment `file` path does not exist
-- LegalDown attachment file contains frontmatter
-- LegalDown attachment file contains level 1 heading
 - Section identifiers in attachment files are not unique across entire combined document
 - `{{attach:}}` references undeclared attachment id
 - Malformed `questions` entry (bad id, unknown type, `choice` with fewer than two choices, a question, choice value, or undeclared placeholder id that YAML reads as a boolean/null, a `default` that would not be a valid answer, `questions` or a template's `attachments` not in block style)
@@ -517,8 +528,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Drafting note inside a list item or another block quote, or with a line that does not begin with `>`
 - `{{def:}}` inside a drafting note; a `{{placeholder:}}` or `{{choose:}}` inside a defined term's quotes, inside a link/image destination or title, or next to Markdown it could complete or break (see Templates)
 - Linked templates with different questions, non-text defaults, a `text` default present in one language but not another, placeholder types/currencies/units, conditions, or `{{choose:}}` parameter names — or a conditional item or ordinary paragraph without an explicit anchor to match it by (units of the preamble and include lines excepted: they match in order)
-- In a template: `{{include:}}` outside the template's own body, a fragment included twice, an attachment file used by two entries or also as a fragment, or a fragment holding a condition or a drafting note
-- Assembly: an answers set that cannot be read or repeats a key; a needed decision with no answer and no default; an answer of the wrong form, disagreeing with a currency/unit fixed by its placeholder, or a text answer with `{{` used in frontmatter
+- In a template: an included file that holds a condition or a drafting note
 - Under the final option: a remaining placeholder, `questions` key, condition, `{{choose:}}`, or drafting note, also in include fragments and LegalDown attachment files; or such a file that the tool did not read (`check-not-performed`)
 
 **Warnings** (should fix):
@@ -544,6 +554,8 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - Missing `currency` on `{{money:}}`
 - Undeclared `{{field:}}` type when `field_types` frontmatter is present
 - Attachment declared but never referenced via `{{attach:}}`
+- Attachment `number` that its `title`, or the `label` of an `{{attach:}}` to it, does not contain
+- Text after the `{{include:}}` of a file with headings
 - Document has no frontmatter
 - Invalid ISO 639-1 code in `language`, `authoritative`, or `translations` keys; `authoritative` not among the document's languages
 - Auto-generated identifiers in bilingual linked files when `authoritative` is absent, so that there is no primary

@@ -1,0 +1,14 @@
+{
+  "diagnostics": [
+    {
+      "rule": "fragment-heading-level",
+      "level": "error",
+      "file": "too-low/part.lgd",
+      "line": 3
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "full",
+  "spec": "12.2",
+  "note": "The first heading is two levels below the heading above the include."
+}

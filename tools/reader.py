@@ -3,8 +3,8 @@
 
 fixtures/verify.py checks the form of the fixtures, not whether a document really draws the diagnostic that
 its fixture expects. The released validator follows the last released version. This reader fills the gap while
-the specification changes: it reads one file (§11.4, phases 1 to 5) and checks the rules in RULES.
-It is not a validator. It knows few rules and does not open includes, attachments, or earlier documents.
+the specification changes: it reads a document with its included and attached files (§11.4, phases 1 to 5) and
+checks the rules in RULES. It is not a validator. It knows few rules and opens no earlier document or translation.
 
     pip install markdown-it-py pyyaml
     python tools/reader.py              check all fixtures and examples
@@ -22,14 +22,16 @@ from markdown_it import MarkdownIt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RULES = {'anchor-autogen-collision', 'anchor-duplicate', 'anchor-format', 'attach-undeclared',
-         'directive-duplicate-param', 'directive-malformed', 'directive-unknown', 'heading-skip',
-         'metadata-form-invalid', 'old-syntax', 'party-id-duplicate', 'party-id-format', 'party-type-invalid',
+         'attachment-number-mismatch', 'directive-duplicate-param', 'directive-malformed', 'directive-unknown',
+         'fragment-has-frontmatter', 'fragment-heading-level', 'fragment-repeated', 'heading-skip', 'include-nested',
+         'include-text-after', 'metadata-form-invalid', 'old-syntax', 'party-id-duplicate', 'party-id-format', 'party-type-invalid',
          'party-unknown', 'ref-broken', 'ref-targets-attachment', 'term-undefined'}
 NAMES = set('ref def term date money party duration field placeholder include attach choose'.split())
 LISTS = {'parties', 'representatives', 'attachments', 'tags'}
 MAPS = {'amends', 'translations', 'field_types', 'questions'}
 FIELDS = LISTS | MAPS | set('legaldown title subtitle version language governing_law effective_date adopted_by adoption_date '
                             'authoritative supersedes'.split())
+LEGALDOWN = ('.lgd', '.legaldown', '.legal.md')
 PARTY = set('id legal_name side signs type address identification_number date_of_birth representatives'.split())
 ID = re.compile(r'[a-z][a-z0-9-]*\Z')
 OPEN = re.compile(r'\{\{([a-z]+):')
@@ -162,8 +164,19 @@ def scan(text):
     return left, found, read_marker(left)
 
 
+def contains_number(text, number):
+    """Whether a title or label contains the number of the attachment (§3.9)."""
+    def free(c):
+        return not c or not unicodedata.category(c).startswith('N') and c.upper() == c.lower()
+    return any(free(text[max(m.start() - 1, 0):m.start()]) and free(text[m.end():m.end() + 1])
+               for m in re.finditer(re.escape(number), text))
+
+
 class Document:
-    def __init__(self, path):
+    """One file. `above` is the level of the heading above a fragment, None for a main file."""
+
+    def __init__(self, path, name=None, above=None):
+        self.path, self.name, self.above = path, name, above
         with open(path, encoding='utf-8') as f:
             source = f.read().lstrip('\ufeff')
         front = re.match(r'---[ \t]*\n(.*?)^---[ \t]*(?:\n|\Z)', source, re.S | re.M)
@@ -181,12 +194,14 @@ class Document:
             source = source[front.end():]
         elif re.match(r'---[ \t]*\n', source):
             self.meta = None                           # no closing line
-        self.diagnostics, self.directives = [], []
-        self.headings, self.anchors = [], []          # (level, id or None, text, line), (id, line)
+        self.has_front = bool(front) or bool(re.match(r'---[ \t]*(?:\n|\Z)', source))
+        self.diagnostics, self.directives = [], []     # (directive, (file, line))
+        self.headings, self.anchors = [], []           # (level, id or None, text, (file, line)), (id, (file, line))
+        self.blocks = []                               # ('heading', level), ('include', path, line, number), ('text',)
         self.read(MD.parse(source), source.split('\n'))
 
     def report(self, rule, line, level='error'):
-        self.diagnostics.append((rule, level, line))
+        self.diagnostics.append((rule, level) + (line if isinstance(line, tuple) else (self.name, line)))
 
     def read(self, tokens, lines):
         stack, paragraphs = [], {}
@@ -197,16 +212,27 @@ class Document:
                     paragraphs[id(token)] = 0
             elif token.nesting == -1:
                 stack.pop()
+            if token.type in ('fence', 'code_block'):
+                self.blocks.append(('text', token.map))
             if token.type != 'inline':
                 continue
             around = [t.type for t in stack]
             block, line = around[-1], (token.map or stack[-1].map or stack[-2].map)[0] + self.first
             _, found, marker = scan(token.content)
+            alone = len(found) == 1 and found[0].name == 'include' and not found[0].malformed and len(stack) == 1 \
+                and not token.content[:found[0].start].strip()
+            if block == 'heading_open' and len(stack) == 1:
+                self.blocks.append(('heading', int(stack[-1].tag[1]), line))
+            elif alone:
+                self.blocks.append(('include', found[0].value, line, len(self.headings)))
+            elif len(stack) and not (self.blocks and self.blocks[-1] == ('text', stack[0].map)) \
+                    and not re.match(r'\[!drafting\]', token.content, re.I):
+                self.blocks.append(('text', stack[0].map))
             for d in found:
                 self.directive(d, line + token.content.count('\n', 0, d.start), block == 'heading_open')
             identifier = None
             holders = [t for t in stack if t.type == 'list_item_open']
-            place = block == 'heading_open' or block == 'paragraph_open' and self.headings \
+            place = block == 'heading_open' or block == 'paragraph_open' and (self.headings or self.above) \
                 and 'blockquote_open' not in around
             if place and block == 'paragraph_open' and holders:
                 paragraphs[id(holders[-1])] += 1
@@ -216,9 +242,10 @@ class Document:
                 if marker[2]:
                     self.report('anchor-format', last)
                 elif identifier and block != 'heading_open':
-                    self.anchors.append((identifier, last))
+                    self.anchors.append((identifier, (self.name, last)))
             if block == 'heading_open' and len(stack) == 1:
-                self.headings.append((int(stack[-1].tag[1]), identifier, self.heading_text(token.content, marker), line))
+                self.headings.append((int(stack[-1].tag[1]), identifier, self.heading_text(token.content, marker),
+                                      (self.name, line)))
 
     @staticmethod
     def heading_text(content, marker):
@@ -237,7 +264,7 @@ class Document:
         elif d.name == 'def' and d.value and not ID.match(d.value):
             self.report('anchor-format', line)
         else:
-            self.directives.append((d, line))
+            self.directives.append((d, (self.name, line)))
 
     def metadata(self):
         """The form of the fields (§3.1), the parties (§16.6), and earlier forms (§16.13). Returns the party ids or None."""
@@ -291,18 +318,95 @@ class Document:
                     ids.append(value.value)
         return ids if readable and self.meta is not None else None
 
-    def check(self):
-        """Diagnostics for RULES, as (rule, level, line), for the file read on its own."""
-        parties = self.metadata()
+    def own_levels(self):
+        """The heading levels of this file (§4.1, §12.2)."""
         level = 0
-        for depth, _, _, line in self.headings:
-            if depth > level + 1:
+        for n, (depth, _, _, line) in enumerate(self.headings):
+            if self.above is None:
+                if depth > level + 1:
+                    self.report('heading-skip', line)
+            elif n == 0 and depth != self.above + 1 or n and depth < self.headings[0][0]:
+                self.report('fragment-heading-level', line)
+            elif n and depth > level + 1:
                 self.report('heading-skip', line)
             level = depth
-        files = (self.meta or {}).get('attachments')
-        attached = {a.get('id') for a in files if isinstance(a, dict)} if isinstance(files, list) else set()
+
+    def attachments(self):
+        """(attachment, line of `file`, line of `number`) for each entry."""
+        for key, value in self.root.value if isinstance(self.root, yaml.MappingNode) else []:
+            if key.value == 'attachments' and isinstance(value, yaml.SequenceNode):
+                for entry in value.value:
+                    if isinstance(entry, yaml.MappingNode):
+                        lines = {k.value: k.start_mark.line + 2 for k, _ in entry.value}
+                        texts = {k.value: v.value for k, v in entry.value if isinstance(v, yaml.ScalarNode)}
+                        yield texts, lines.get('file'), lines.get('number')
+
+    def join(self):
+        """Read the included and attached files into this document (§12). False when one does not exist."""
+        used, parts, folder = set(), [], os.path.dirname(self.path)
+
+        def part(name, line, above):
+            path = os.path.normpath(os.path.join(folder, name))
+            if path in used:
+                self.report('fragment-repeated', line)
+                return None
+            used.add(path)
+            if not os.path.isfile(path):
+                return False
+            fragment = Document(path, os.path.relpath(path, folder), above)
+            if fragment.has_front:
+                fragment.report('fragment-has-frontmatter', 1)
+            for block in fragment.blocks:
+                if block[0] == 'include':
+                    fragment.report('include-nested', block[2])
+            fragment.own_levels()
+            return fragment
+
+        levels, position = [h[0] for h in self.headings], []
+        for n, block in enumerate(self.blocks):
+            if block[0] == 'include':
+                found = part(block[1], block[2], levels[block[3] - 1] if block[3] else 0)
+                if found is False:
+                    return False
+                if found:
+                    parts.append((block[3], found))
+                    position.append((n, found))
+        read = dict(position)
+        for n, fragment in position:
+            after = self.blocks[n + 1:n + 2]
+            if fragment.headings and after and (after[0][0] == 'text' or n + 1 in read
+                                                and read[n + 1].blocks and read[n + 1].blocks[0][0] != 'heading'):
+                self.report('include-text-after', self.blocks[n][2], 'warning')
+        for texts, line, _ in self.attachments():
+            if str(texts.get('file')).endswith(LEGALDOWN):
+                found = part(texts['file'], line, 1)
+                if found is False:
+                    return False
+                if found:
+                    parts.append((len(self.headings), found))
+        self.own_levels()
+        for at, fragment in reversed(parts):
+            self.headings[at:at] = fragment.headings
+        for _, fragment in parts:
+            self.anchors += fragment.anchors
+            self.directives += fragment.directives
+            self.diagnostics += fragment.diagnostics
+        self.order = [None] + [f.name for _, f in parts]
+        return True
+
+    def check(self):
+        """Diagnostics for RULES, as (rule, level, file, line). `file` is None for the main file."""
+        if not self.join():
+            return None
+        parties = self.metadata()
+        attached = {}
+        for texts, _, line in self.attachments():
+            attached.setdefault(texts.get('id'), []).append(texts)
+            number, title = texts.get('number', '').strip(), texts.get('title', '')
+            if number and '{{' not in number + title and not contains_number(title, number):
+                self.report('attachment-number-mismatch', line, 'warning')
         taken, explicit = set(attached), [(i, line) for _, i, _, line in self.headings if i] + self.anchors
-        for identifier, line in sorted(explicit, key=lambda x: x[1]):
+        for identifier, line in sorted(explicit, key=lambda x: (self.order.index(x[1][0]), x[1][1])):
             if identifier in taken and identifier not in attached:
                 self.report('anchor-duplicate', line)
             taken.add(identifier)
@@ -322,27 +426,32 @@ class Document:
                 self.report('party-unknown', line)
             elif d.name == 'attach' and d.value not in attached:
                 self.report('attach-undeclared', line)
+            elif d.name == 'attach' and d.params.get('label'):
+                numbers = [a.get('number', '').strip() for a in attached[d.value]]
+                if any(n and '{{' not in n + d.params['label'] and not contains_number(d.params['label'], n)
+                       for n in numbers):
+                    self.report('attachment-number-mismatch', line, 'warning')
             elif d.name == 'term' and d.value not in terms and not any(
                     x.name == 'def' and not x.value for x, _ in self.directives):
                 self.report('term-undefined', line)
-        return sorted(set(self.diagnostics), key=lambda x: (x[2], x[0]))
+        return sorted(set(self.diagnostics), key=lambda x: (x[2] or '', x[3], x[0]))
 
 
-def one_file(document):
-    """Whether the document can be judged on its own: no other file, no template."""
+def readable(document):
+    """Whether the reader can judge the document: no earlier document, no translation, no template."""
     meta = document.meta
-    if not isinstance(meta, dict) or {'amends', 'questions', 'translations'} & set(meta):
-        return False
-    files = meta.get('attachments') or []
-    text = any(isinstance(a, dict) and str(a.get('file')).endswith(('.lgd', '.legaldown', '.legal.md')) for a in files)
-    return not text and not any(d.name in ('include', 'choose') for d, _ in document.directives)
+    return isinstance(meta, dict) and not {'amends', 'questions', 'translations'} & set(meta) \
+        and not any(d.name == 'choose' for d, _ in document.directives)
 
 
 def main():
     if sys.argv[1:]:
         for path in sys.argv[1:]:
-            for rule, level, line in Document(path).check():
-                print(f'{path}:{line}: {level}: {rule}')
+            found = Document(path).check()
+            if found is None:
+                print(f'{path}: an included or attached file does not exist')
+            for rule, level, name, line in found or []:
+                print(f'{os.path.join(os.path.dirname(path), name) if name else path}:{line}: {level}: {rule}')
         return 0
     wrong = checked = skipped = 0
     seen = set()
@@ -355,23 +464,25 @@ def main():
     cases += [(p, None) for p in sorted(glob.glob(os.path.join(ROOT, 'examples/**/*.lgd'), recursive=True))]
     for entry, case in cases:
         document = Document(entry)
-        if not one_file(document) or case is None and not document.meta:
+        found = document.check() if readable(document) and (case is not None or document.meta) else None
+        if found is None:
             skipped += 1
             continue
         checked += 1
-        found = set(document.check())
-        expected = {(d['rule'], d['level'], d.get('line')) for d in case['diagnostics']} if case else set()
+        found, main_file = set(found), os.path.basename(entry)
+        expected = {(d['rule'], d['level'], None if d.get('file') == main_file else d.get('file'), d.get('line'))
+                    for d in case['diagnostics']} if case else set()
         seen |= {d[0] for d in expected}
-        for rule, level, line in sorted(expected - found, key=str):
+        for rule, level, name, line in sorted(expected - found, key=str):
             if rule in RULES and not (line is None and any(f[0] == rule for f in found)):
                 wrong += 1
-                print(f'{os.path.relpath(entry, ROOT)}:{line}: {rule} is expected, not found')
-        for rule, level, line in sorted(found - expected):
-            if (rule, level, None) not in expected:
+                print(f'{os.path.relpath(entry, ROOT)}: {name or main_file}:{line}: {rule} is expected, not found')
+        for rule, level, name, line in sorted(found - expected, key=str):
+            if (rule, level, name, None) not in expected:
                 wrong += 1
-                print(f'{os.path.relpath(entry, ROOT)}:{line}: {rule} is found, not expected')
+                print(f'{os.path.relpath(entry, ROOT)}: {name or main_file}:{line}: {rule} is found, not expected')
     print(f'{checked} documents checked against {len(RULES)} rules, {wrong} differences; '
-          f'{skipped} left out (several files, amendments, translations, templates)')
+          f'{skipped} left out (amendments, translations, templates, fragments, missing files)')
     if RULES - seen:
         print('no checked fixture expects:', ', '.join(sorted(RULES - seen)))
     return 1 if wrong else 0

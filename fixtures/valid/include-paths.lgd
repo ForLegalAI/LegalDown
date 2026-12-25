@@ -22,3 +22,5 @@ The Provider and the Client agree as follows.
 {{include: include-paths/parts/services.lgd}} <!-- agreed text -->
 
 - the Client provides access
+
+{{include: include-paths/parts/support.lgd}}

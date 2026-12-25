@@ -1,0 +1,14 @@
+{
+  "diagnostics": [
+    {
+      "rule": "fragment-heading-level",
+      "level": "error",
+      "file": "beside-section/part.lgd",
+      "line": 1
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "full",
+  "spec": "12.2",
+  "note": "The heading would open a section beside Fees instead of a part of it. Below Fees, the first heading is level 3."
+}

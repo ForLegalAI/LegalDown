@@ -1,0 +1,16 @@
+---
+title: Hosting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Payment {#payment}
+
+## Fees {#fees}
+
+The Client pays the fees.
+
+{{include: beside-section/part.lgd}}

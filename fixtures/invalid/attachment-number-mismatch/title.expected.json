@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "rule": "attachment-number-mismatch",
+      "level": "warning",
+      "line": 5
+    },
+    {
+      "rule": "attachment-number-mismatch",
+      "level": "warning",
+      "line": 9
+    },
+    {
+      "rule": "attachment-number-mismatch",
+      "level": "warning",
+      "line": 13
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "3.9",
+  "note": "A number that was changed only in one place, a number that is part of another, and a letter that stands only inside words."
+}

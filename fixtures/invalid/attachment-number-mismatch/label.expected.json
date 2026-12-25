@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "attachment-number-mismatch",
+      "level": "warning",
+      "line": 17
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "3.9",
+  "note": "A label that still holds the number the attachment had before."
+}

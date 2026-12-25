@@ -45,8 +45,11 @@ will be recorded here with a migration note.
 >   double quotation marks inside it, or with nothing between its marks (`def-no-quoted-span`)
 > - in an amendment of a PDF, or of a document named only by title, a `{{term:}}` without a `label` that
 >   the amendment does not define (`term-undefined`); it used to be Info
-> - an attachment file whose headings do not start at `##` (`heading-skip`), or whose content breaks
->   any other rule for the body of a document
+> - an included or attached file that contains an `{{include:}}` (`include-nested`), that is used twice in the
+>   document (`fragment-repeated`), or whose headings do not have the level that its place requires
+>   (`fragment-heading-level`): exactly one below the heading above the `{{include:}}`, and `##` in an attachment
+> - a heading of the main file that continues a section of an included file, as `###` after its `##` (`heading-skip`)
+> - an attachment file whose content breaks any other rule for the body of a document
 > - linked translations whose attachment ids or attachment files do not match
 >   (`translation-anchor-mismatch`, `translation-hierarchy-mismatch`, `translation-def-mismatch`,
 >   `translation-implicit-id`)
@@ -91,6 +94,73 @@ will be recorded here with a migration note.
 > *Migration:* `python tools/migrate.py --write FILE` converts a document, with its fragments and attachment files,
 > and keeps the wording of its text. It names every place where a person must decide. The parties block no longer
 > shows short names: define each in the text, as in `{{party: acme}} ("Acme" {{def: acme}})`.
+>
+> *Migration:* put every `{{include:}}` into the main file, and give a text that is needed twice one place, to which
+> the other refers. Move a heading that continues a section of an included file into that file. `tools/migrate.py`
+> names these places and changes nothing there.
+
+### Attachment numbers, and one model for included and attached files
+
+An attachment had only a title, so a sentence printed "in Schedule B: Pricing" or needed a `label=Schedule B`, which
+nobody corrected when the schedule became C. An attachment can now have a number, written once:
+
+```markdown
+The prices are in Schedule {{attach: pricing}}.
+```
+
+With `number: B` in the entry of the attachment, this prints "in Schedule B". The author writes the word, also in a
+language with cases: `v příloze č. {{attach: rozsah}}`.
+
+Included files could include others, in any depth, and could contain no level 1 heading, so a contract could not
+consist of one file per chapter. Whether heading levels were right depended on which included files were present. Now
+an included file and an attached file follow the same few rules, and each can be checked on its own.
+
+#### Added
+
+- **§3.9, §6.4** `number` of an attachment, a text such as `A`, `1`, or `III`. `{{attach:}}` prints it, otherwise the title.
+- **§12.1** Chapters: an included file may begin with a level 1 heading where no heading of the main file stands above it.
+- **§12.2** A Warning for text after an included file that contains a heading: the text belongs to the last section of
+  that file, which the author of the main file does not see.
+
+#### Changed
+
+- **§12.2** The first heading of an included file is exactly one level below the heading above its `{{include:}}`, and no
+  later heading is of a higher level. In an attachment file, the title counts as level 1.
+- **§12.2** A LegalDown file is used once in a document. This applied only to templates.
+- **§4.1, §15.3** Every file keeps the heading hierarchy on its own. In a template, it is no longer checked for every
+  combination of answers.
+
+#### Removed
+
+- **§12.1** Included files that include other files.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `include-nested`, `fragment-repeated`, `fragment-heading-level` | – | Error |
+| `fragment-has-frontmatter` | `include-has-frontmatter`, `attachment-has-frontmatter` | Error, one rule for both |
+| `attachment-number-mismatch`, `include-text-after` | – | Warning |
+| `heading-skip` | The document after inclusion | Each file on its own |
+| `template-fragment-invalid` | Error also for a file included twice and a nested include | No longer for these |
+| `include-cycle`, `include-has-h1`, `attachment-has-h1`, `include-has-frontmatter`, `attachment-has-frontmatter` | Error | Removed |
+
+#### For implementers
+
+The released validator (0.6.0) knows no `number` and needs the new rules. It no longer has to follow chains of included
+files, or to try combinations of answers for heading levels. The released renderer (0.9.0) prints the title for
+every `{{attach:}}` without a `label`, so "Schedule Schedule B: Pricing"; it must print the number.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §2.3, §3.1, §3.9, §3.10, §4.1, §4.4, §5.5, §6.4, §12, §13.8, §15.3, §15.4, §15.7.4, §16.2,
+  §16.10, §16.11, §16.12, §17.2, §17.3, §17.4, §17.5, §19
+- `llm/legaldown-spec-llm.md`, `README.md`
+- `examples/README.md` and the examples with attachments
+- `tools/{migrate,test_migrate,reader}.py`: the test reader now opens included and attached files
+- `fixtures/`: new directories for the new rules, in place of those of the removed ones; new `valid/{chapters,attachment-numbers}`;
+  changed `valid/{include-paths,unread-files}`, `invalid/{heading-skip,check-not-performed,template-fragment-invalid}`,
+  `assembly/multi-file`; `coverage.json`, `README.md`
 
 ### Parties: one list
 
@@ -530,7 +600,7 @@ The four ids are retired and not used again (§16.1).
 | `image-file-missing` | Check without an id | New Error (Full) |
 | `translation-position-mismatch` | — | New Warning (Full) |
 | `anchor-format` | Section identifiers | Also item and paragraph anchors, definition identifiers, attachment ids |
-| `heading-skip` | Included headings had their own rule | Covers the document after inclusion |
+| `heading-skip` | Included headings had their own rule | Covers them too |
 | `anchor-duplicate` | Fragments and attachments had their own rules | Covers all files of the document |
 | `choose-invalid` | Also in a heading | `heading-not-plain` |
 | `note-invalid` | `note` only | Also `label` |
@@ -591,7 +661,7 @@ attachments.
 |---|---|---|
 | `check-not-performed` | Required by §17.5, without an id | New Warning, once per document; Info where only the existence of files was not checked; Error under the final option |
 | `content-not-rendered` | Required by §13.8 and §17.5, without an id | New Warning |
-| `ref-broken`, `term-undefined`, `heading-skip`, `def-unreferenced`, and others | Reported from the main file alone | Not reported where an unread file could change the result |
+| `ref-broken`, `term-undefined`, `def-unreferenced`, and others | Reported from the main file alone | Not reported where an unread file could change the result |
 | `placeholder-unfilled`, `template-construct-present` | Attachments not mentioned | Also in include fragments and LegalDown attachment files |
 
 #### For implementers
@@ -600,7 +670,7 @@ The released validator (0.6.0) reports skipped checks as `ldv-check-skipped`; th
 already stops at 4,096 combinations. The released renderer (0.9.0) prints `[BROKEN REF: ...]` and
 `[UNDEFINED: ...]` for identifiers in files it does not read, and needs the marker of §17.5 instead.
 
-When an included file is missing, the validator also reports the references into it, and a heading after it,
+When an included file is missing, the validator also reports the references into it
 as Errors; it must stop doing so. The renderer shows an unread LegalDown attachment by its title and path,
 and must add the marker. With `--final` it renders such a document, which it must refuse.
 
@@ -747,7 +817,6 @@ had written. A PDF attachment could be missing from the output without any notic
 
 | Rule | Before | After |
 |---|---|---|
-| `heading-skip` | Did not apply to attachment files | Also a `###` before the first `##` in an attachment file |
 | All other checks of body content | Not stated for attachment files | Apply to them |
 | `translation-anchor-mismatch`, `translation-hierarchy-mismatch`, `translation-def-mismatch`, `translation-implicit-id` | Attachments not mentioned | Also cover attachment ids, their order, and LegalDown attachment files |
 

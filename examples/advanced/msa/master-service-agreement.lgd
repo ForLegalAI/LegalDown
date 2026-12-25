@@ -50,12 +50,15 @@ governing_law: Delaware
 language: en
 attachments:
   - id: schedule-a
+    number: A
     title: "Schedule A: Service Description"
     file: attachments/service-description.lgd
   - id: schedule-b
+    number: B
     title: "Schedule B: Pricing"
     file: attachments/pricing.lgd
   - id: exhibit-1
+    number: 1
     title: "Exhibit 1: Technical Specifications"
     file: attachments/tech-specs.pdf
 tags:
@@ -82,7 +85,7 @@ This Master Service Agreement (this "Agreement" {{def: agreement}}) is entered i
 # Definitions {#definitions}
 
 "Services" {{def: services}} means the software development, hosting, and support services
-described in {{attach: schedule-a, label=Schedule A}}.
+described in Schedule {{attach: schedule-a}}.
 
 "Business Hours" {{def: business-hours}} means 09:00 to 17:00 Eastern Time on any day that is not
 a Saturday, Sunday, or public holiday in the State of Delaware.
@@ -123,8 +126,7 @@ of these conditions are met:
   - approval may not be withheld unreasonably
 
 A change approved under Section {{ref: change-approval}} amends
-{{attach: schedule-b, label=Schedule B}}
-from the date stated in the approval.
+Schedule {{attach: schedule-b}} from the date stated in the approval.
 
 # Payment Terms {#payment-terms}
 
@@ -193,7 +195,7 @@ attention of its Chief Financial Officer.
 
 Notices to a Client shall be sent to that Client at the address stated in this
 {{term: agreement}}, with a copy to {{party: john-novak}} where the notice concerns
-{{attach: exhibit-1}}.
+Exhibit {{attach: exhibit-1}}.
 
 <!-- Major division: the schedules and exhibits declared in frontmatter are appended after this
      point in rendered output (§8.5, §13.8). -->

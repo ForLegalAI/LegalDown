@@ -1,0 +1,5 @@
+## Late Payment {#late-payment}
+
+Overdue amounts bear interest from the date in item {{ref: due}}.
+
+- the invoice is due after {{duration: 30, unit=D}} {#due}

@@ -2,7 +2,7 @@ Each Client shall pay every invoice within {{duration: 30, unit=D}} of its date.
 {{field: INV-2026-0042, type=invoice-id}}.
 
 The platform fee is {{money: 12500, currency=USD, note=Fixed monthly fee}} per month for each Client.
-Usage is charged in addition, at the unit prices set out in {{attach: schedule-b, label=Schedule B}}.
+Usage is charged in addition, at the unit prices set out in Schedule {{attach: schedule-b}}.
 
 ## Late Payment {#payment-late}
 

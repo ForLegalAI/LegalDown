@@ -9,7 +9,8 @@ Name the main documents; their include fragments and LegalDown attachment files 
 that share such a file in one call. A document that needs a person's decision is left as it is, with the reason. "check"
 marks what a person should look at afterwards.
 
-Converted so far: sides, party labels, document_type, {{side:}} (specification §16.13).
+Converted so far: sides, party labels, document_type, {{side:}} (specification §16.13). Reported, but not changed:
+included and attached files that nest, are used twice, or have headings of the wrong level (§12).
 """
 import html
 import json
@@ -23,6 +24,15 @@ import reader
 
 FRONT = re.compile(r'(---[ \t]*\n)(.*?)(^---[ \t]*(?:\n|\Z))', re.S | re.M)
 LEGALDOWN = ('.lgd', '.legaldown', '.legal.md')
+
+
+FILES = {
+    'fragment-heading-level': 'the heading has the wrong level for the place where the file is included or attached',
+    'fragment-repeated': 'the file is used twice in the document; keep one place',
+    'heading-skip': 'the heading skips a level in this file; one that continues a section of an included file moves there',
+    'include-nested': 'an included or attached file cannot include another; include both in the main document',
+    'include-text-after': 'the text after this include belongs to the last section of the included file; move it before the '
+                          'include or into the file'}
 
 
 class Stop(Exception):
@@ -391,6 +401,10 @@ def one_document(main, named):
         if path not in files:
             files[path] = convert(read(path), names, checks)[0] if names.parties else read(path)
             queue += linked(path, read(path))[0]
+    document = reader.Document(main)
+    document.join()
+    checks += [f'{os.path.join(os.path.dirname(main), name) if name else main}:{line}: {FILES[rule]}'
+               for rule, _, name, line in sorted(document.diagnostics, key=str) if rule in FILES]
     return files, checks
 
 

@@ -1,0 +1,14 @@
+{
+  "diagnostics": [
+    {
+      "rule": "fragment-heading-level",
+      "level": "error",
+      "file": "attachment-level-1/schedule.lgd",
+      "line": 1
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "full",
+  "spec": "12.2",
+  "note": "The title of the attachment takes the place of the level 1 heading."
+}

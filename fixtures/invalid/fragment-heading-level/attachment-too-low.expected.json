@@ -1,0 +1,14 @@
+{
+  "diagnostics": [
+    {
+      "rule": "fragment-heading-level",
+      "level": "error",
+      "file": "attachment-too-low/schedule.lgd",
+      "line": 3
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "full",
+  "spec": "12.2",
+  "note": "The title of the attachment counts as level 1, so the first heading is level 2."
+}

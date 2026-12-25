@@ -18,6 +18,7 @@ parties:
     address: Ukázková 2, 602 00 Brno
 attachments:
   - id: priloha-1
+    number: 1
     title: "Příloha č. 1: Rozsah služeb"
     file: attachments/rozsah-sluzeb.lgd
 ---
@@ -30,7 +31,7 @@ Podle § 1746 odst. 2 zákona č. 89/2012 Sb., občanský zákoník, ve znění 
 # Předmět smlouvy {#predmet}
 
 {{term: poskytovatel}} se zavazuje poskytovat {{term: objednatel, label=Objednateli}} služby správy domu na adrese
-Ukázková 2, Brno, uvedené v {{attach: priloha-1, label=příloze č. 1}}
+Ukázková 2, Brno, uvedené v příloze č. {{attach: priloha-1}}
 (dále jen „Služby“ {{def: sluzby}}), a {{term: objednatel}} se zavazuje platit za ně
 odměnu.
 

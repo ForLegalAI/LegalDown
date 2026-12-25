@@ -46,6 +46,7 @@ governing_law: "{{placeholder: governing-law}}"
 language: en
 attachments:
   - id: dpa
+    number: 1
     title: "Schedule 1: Data Processing Terms"
     file: attachments/data-processing.lgd
     when: personal-data
@@ -74,7 +75,7 @@ comprising:
 
 - a strategic review of the {{term: client}}'s operations {#scope-review}
 - a written recommendations report {#scope-report}
-- processing of {{term: client-data}} strictly in accordance with {{attach: dpa}} {#scope-data when=personal-data}
+- processing of {{term: client-data}} strictly in accordance with Schedule {{attach: dpa}} {#scope-data when=personal-data}
 
 The engagement begins on {{placeholder: effective-date, type=date}} and continues for
 {{placeholder: engagement-term, unit=MO}} unless terminated earlier.

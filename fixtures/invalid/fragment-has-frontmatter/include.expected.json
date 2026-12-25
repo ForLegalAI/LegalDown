@@ -1,0 +1,14 @@
+{
+  "diagnostics": [
+    {
+      "rule": "fragment-has-frontmatter",
+      "level": "error",
+      "file": "include/part.lgd",
+      "line": 1
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "full",
+  "spec": "12.2",
+  "note": "An included file is body text and has no frontmatter."
+}

@@ -131,6 +131,10 @@ def main():
           .split('/')[-1], 'part.lgd is shared by documents in which it prints different names')
     source = (FRONT % ('', 'Seller', 'Acme') + '{{party: acme}}\n').replace('\n', '\r\n')
     check('CRLF', migrate.convert('\ufeff' + source)[0].count('\r\n'), source.count('\r\n') - 4)
+    checks = run('{{include: part.lgd}}\n\nMore text.\n\n{{include: part.lgd}}', part='## A\n\n{{include: x.lgd}}\n')[1]
+    check('included files', [c.split(': ', 1)[1].split(';')[0][:50] for c in checks if '.lgd:' in c],
+          ['the file is used twice in the document', 'an included or attached file cannot include anothe',
+           'the text after this include belongs to the last se'])
     front = '''---
 title: Notice
 document_type: unilateral_act

@@ -203,8 +203,8 @@ The text after each `←` explains the line and is not part of the syntax.
 > [!DRAFTING]                            ← Drafting note: guidance, removed on assembly
 {{party: acme}}                          ← Full name of a party
 {{duration: 30, unit=D}}                 ← Inline duration (S MIN H D W MO Y)
-{{attach: schedule-a}}                   ← Reference a declared attachment
-{{include: schedules/pricing.lgd}}       ← Include an external file
+Schedule {{attach: pricing}}             ← Print the number of an attachment: Schedule B
+{{include: clauses/late-payment.lgd}}    ← Insert a clause from another file
 ```
 
 ---

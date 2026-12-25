@@ -11,17 +11,19 @@ parties:
     legal_name: Beta Industries Inc.
 attachments:
   - id: data
+    number: 1
     title: "Schedule 1: Data Processing"
     file: schedules/data.lgd
   - id: prices
+    number: 2
     title: "Schedule 2: Prices"
     file: schedules/prices.pdf
 ---
 
 # Services {#services}
 
-The Provider shall provide the services described below. Prices are set out in {{attach: prices}}.
+The Provider shall provide the services described below. Prices are set out in Schedule {{attach: prices}}.
 
-Personal data is processed as set out in {{attach: data}}.
+Personal data is processed as set out in Schedule {{attach: data}}.
 
 {{include: parts/core.lgd}}

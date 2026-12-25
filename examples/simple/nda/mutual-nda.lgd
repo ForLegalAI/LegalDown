@@ -20,9 +20,11 @@ governing_law: Delaware
 language: en
 attachments:
   - id: schedule-a
+    number: A
     title: "Schedule A: Categories of Confidential Information"
     file: attachments/confidential-categories.lgd
   - id: exhibit-1
+    number: 1
     title: "Exhibit 1: Prior Agreements"
     file: attachments/prior-agreements.pdf
 ---
@@ -47,9 +49,9 @@ Each party may use the {{term: confidential-info}} of the other party solely for
 evaluating a potential business relationship between {{term: acme}} and
 {{term: beta}}.
 
-Categories of {{term: confidential-info}} are described in {{attach: schedule-a}}.
+Categories of {{term: confidential-info}} are described in Schedule {{attach: schedule-a}}.
 
-The {{term: agreement}} supersedes all prior agreements listed in {{attach: exhibit-1}}.
+The {{term: agreement}} supersedes all prior agreements listed in Exhibit {{attach: exhibit-1}}.
 
 # Governing Law {#governing-law}
 

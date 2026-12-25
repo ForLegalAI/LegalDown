@@ -1,0 +1,39 @@
+---
+title: Hosting Agreement
+attachments:
+  - id: services
+    number: A
+    title: "Schedule A: Services"
+    file: attachment-numbers/file.pdf
+  - id: rozsah
+    number: 1
+    title: "Příloha č. 1: Rozsah služeb"
+    file: attachment-numbers/file.pdf
+  - id: annex
+    number: 1
+    title: "附件1：价格"
+    file: attachment-numbers/file.pdf
+  - id: price-list
+    title: Price List
+    number:
+    file: attachment-numbers/file.pdf
+  - id: exhibit
+    number: Exhibit 1
+    title: "Exhibit 1: Prior Agreements"
+    file: attachment-numbers/file.pdf
+  - id: annex-data
+    number: "{{placeholder: annex-number}}"
+    title: "Annex {{placeholder: annex-number}}: Data"
+    file: attachment-numbers/file.pdf
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Scope {#scope}
+
+The services are described in Schedule {{attach: services}}, příloha {{attach: rozsah}}, and 附件{{attach: annex}}.
+The {{attach: price-list}} and {{attach: exhibit}} apply, as does {{attach: services, label=Appendix A}}.
+{{attach: price-list, label=The list}} is updated every year. Annex {{attach: annex-data}} concerns personal data.

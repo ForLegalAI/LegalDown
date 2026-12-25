@@ -17,5 +17,5 @@
   "exhaustive": true,
   "requires_level": "full",
   "spec": "17.5",
-  "note": "The missing fragment may declare the section that is referenced and open the level that seems to be skipped, so neither ref-broken nor heading-skip is reported."
+  "note": "The missing file may declare the section that is referenced, so ref-broken is not reported."
 }

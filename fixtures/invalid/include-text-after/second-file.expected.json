@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "include-text-after",
+      "level": "warning",
+      "line": 12
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "full",
+  "spec": "12.2",
+  "note": "The text of the second file belongs to the last section of the first."
+}

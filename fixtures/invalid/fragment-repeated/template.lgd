@@ -1,0 +1,20 @@
+---
+title: Hosting Agreement
+questions:
+  extended:
+    type: boolean
+    prompt: Is extended support included?
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Support {#support when=!extended}
+
+{{include: template/part.lgd}}
+
+# Extended Support {#extended-support when=extended}
+
+{{include: template/part.lgd}}

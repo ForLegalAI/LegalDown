@@ -49,7 +49,7 @@ Where to find a live example of each feature. Section numbers refer to the speci
 | `field_types` declarations | 3.2 | `advanced/msa` |
 | `amends` metadata | 3.8 | `simple/amendment`, `advanced/amendment` |
 | `supersedes` — string form / object form | 3.2 | `simple/policy` / `advanced/msa` |
-| Attachments (LegalDown and non-LegalDown) | 3.9, 12.4 | `simple/nda`, `advanced/msa` |
+| Attachments (LegalDown and non-LegalDown), `number` | 3.9, 12.4 | `simple/nda`, `advanced/msa` |
 | Placeholders in frontmatter | 3.10 | `advanced/template` |
 | `legaldown` version declaration | 3.2 | `advanced/*` |
 | Metadata extensions (unknown fields ignored) | 3.7 | `advanced/bilingual` (`language_note`) |
@@ -62,7 +62,7 @@ Where to find a live example of each feature. Section numbers refer to the speci
 | `{{ref:}}` into an attachment | 13.3 | `advanced/msa` (`service-availability`, and `support`, an item before the attachment's first heading), `advanced/czech` |
 | `{{ref:}}` to a numbered paragraph | 5.7, 13.3 | `advanced/czech` (`odmena-splatnost`), with a style that numbers paragraphs |
 | `{{ref:}}` to an item anchor | 5.7, 6.3 | `advanced/msa` (`change-approval`, `cause-breach`) |
-| `{{attach:}}`, with and without `label` | 6.4 | `simple/nda`, `advanced/msa` |
+| `{{attach:}}` | 6.4 | `simple/nda`, `advanced/msa`; in Czech in `advanced/czech` |
 | Definitions — sectioned, inline, auto-derived id | 7.2 | `advanced/msa` (`acceptance-criteria` omits its id) |
 | Definitions introduced in an amendment | 7.5 | `advanced/amendment` (`personal-data`) |
 | Definition import from an amended original | 7.5 | `simple/amendment`, `advanced/amendment` — both use the original's terms without redeclaring them |
@@ -104,8 +104,9 @@ without attribution. They illustrate the format and are not legal advice. The pa
 
 ## Notes for implementers
 
-- **Attachment and include fragments** carry no frontmatter and no level 1 heading — the parent
-  document supplies both (§12.2, §12.4).
+- **Attachment and include fragments** carry no frontmatter. Their first heading is `##`: in the
+  fragment because it stands below a `#` heading of the main document, in an attachment because its title counts as
+  level 1 (§12.2).
 - **Binary placeholders.** The `.pdf` and `.png` files are minimal but structurally valid — the
   PDFs carry a correct cross-reference table, `/Size`, and `/Length`, so a renderer that opens them
   gets a parseable one-page document rather than a parse error. They exist so file-existence checks
