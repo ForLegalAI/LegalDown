@@ -1,0 +1,15 @@
+---
+title: Fixture
+file_number: "{{placeholder: file-number}}"
+questions:
+  file-number:
+    type: text
+    prompt: Number in the contract register
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+---
+
+# Fees {#fees}
+
+{{party: acme}} is paid {{money: 500 EUR}}.

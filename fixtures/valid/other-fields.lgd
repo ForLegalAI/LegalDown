@@ -13,7 +13,9 @@ register:
   opened: "{{placeholder: opened, type=date}}"
   keywords:
     - '{{placeholder: field}}'
-    - software   # {{placeholder: Not A Blank}}
+    - software   # {{placeholder: Not A Blank}} {{choose: x}}
+  remark: "Opened by the office. The place is
+    {{placeholder: place}}."
 parties:
   - id: acme
     legal_name: Acme Corporation
@@ -21,9 +23,13 @@ parties:
     representatives:
       - name: John Smith
         email: "{{placeholder: email}}"
-amends_note: none
+attachments:
+  - id: prices
+    title: Prices
+    file: other-fields/prices.lgd
+    received: "{{placeholder: received}}"
 ---
 
 # Scope {#scope}
 
-The services are provided by {{party: acme}}.
+The services are provided by {{party: acme}} at the prices in {{attach: prices}}.

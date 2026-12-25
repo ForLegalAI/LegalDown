@@ -25,6 +25,10 @@ attachments:
     number: "{{placeholder: annex-number}}"
     title: "Annex {{placeholder: annex-number}}: Data"
     file: attachment-numbers/file.pdf
+  - id: levels
+    number: 1.10
+    title: "Schedule 1.10: Service Levels"
+    file: attachment-numbers/file.pdf
 parties:
   - id: acme
     legal_name: Acme Corporation
@@ -37,3 +41,4 @@ parties:
 The services are described in Schedule {{attach: services}}, příloha {{attach: rozsah}}, and 附件{{attach: annex}}.
 The {{attach: price-list}} and {{attach: exhibit}} apply, as does {{attach: services, label=Appendix A}}.
 {{attach: price-list, label=The list}} is updated every year. Annex {{attach: annex-data}} concerns personal data.
+Schedule {{attach: levels}} sets the service levels.

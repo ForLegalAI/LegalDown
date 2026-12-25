@@ -112,7 +112,7 @@ without attribution. They illustrate the format and are not legal advice. The pa
 - **Expected diagnostics.** These documents validate with **no Errors** under any conforming
   implementation (`advanced/czech` with its style, see below). Warnings and Info notes depend on render-time configuration and are expected in
   some setups — for example, `ref-ambiguous` (§16.3) depends on how the style template numbers
-  paragraphs, and a definition used before its declaration point is an Info note. "No Errors" is the portable bar; the rest is configuration-dependent.
+  paragraphs. "No Errors" is the portable bar; the rest is configuration-dependent.
   A tool that does not read attachment files cannot resolve a reference into one, as in `advanced/msa`
   and `advanced/czech`: a validator reports `check-not-performed` for it (§17.5). The released renderer (0.9.0) does not read
   them yet and prints `[BROKEN REF: …]` there.

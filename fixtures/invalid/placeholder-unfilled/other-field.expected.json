@@ -1,0 +1,16 @@
+{
+  "diagnostics": [
+    {
+      "rule": "placeholder-unfilled",
+      "level": "error",
+      "line": 3
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "requires_config": {
+    "final": true
+  },
+  "spec": "3.10",
+  "note": "The final check also counts a blank in a field without a meaning in LegalDown."
+}

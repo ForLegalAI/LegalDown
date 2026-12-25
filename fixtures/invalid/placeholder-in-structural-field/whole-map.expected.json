@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "placeholder-in-structural-field",
+      "level": "error",
+      "line": 3
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "3.10",
+  "note": "A placeholder in the place of a map. Neither its form nor its missing title is reported."
+}

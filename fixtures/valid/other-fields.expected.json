@@ -1,7 +1,7 @@
 {
   "diagnostics": [],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires_level": "full",
   "spec": "3.7",
-  "note": "Fields without a meaning in LegalDown have no form, and the file one of them names is not looked for. They may hold blanks, also inside lists and maps. In a comment, a placeholder is ordinary text."
+  "note": "Fields without a meaning in LegalDown have no form, and the file that supersedes names is not looked for. They may hold blanks, also inside lists and maps. In a comment, a placeholder or choice is ordinary text."
 }

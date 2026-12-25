@@ -49,7 +49,8 @@ MAPS = {'amends', 'translations', 'questions'}
 FIELDS = LISTS | MAPS | set('legaldown title subtitle language authoritative'.split())
 # Places in frontmatter that hold no placeholder (§3.10); `*` is an entry of a list or any key.
 NO_BLANK = {('legaldown',), ('language',), ('authoritative',), ('translations', '*'), ('amends', 'file'),
-            ('parties', '*', 'id'), ('parties', '*', 'type'), ('parties', '*', 'signs'),
+            *((name,) for name in LISTS | MAPS), ('parties', '*'), ('attachments', '*'), ('parties', '*', 'representatives'),
+            ('parties', '*', 'representatives', '*'), ('parties', '*', 'id'), ('parties', '*', 'type'), ('parties', '*', 'signs'),
             ('attachments', '*', 'id'), ('attachments', '*', 'when'), ('attachments', '*', 'file')}
 LEGALDOWN = ('.lgd', '.legaldown', '.legal.md')
 PARTY = set('id legal_name side signs type address identification_number date_of_birth representatives'.split())
@@ -249,6 +250,7 @@ class Document:
         elif re.match(r'---[ \t]*\n', source):
             self.meta = None                           # no closing line
         self.has_front = bool(front) or bool(re.match(r'---[ \t]*(?:\n|\Z)', source))
+        self.with_blank = set()                        # nodes of the frontmatter that hold a placeholder
         self.diagnostics, self.directives = [], []     # (directive, (file, line))
         self.headings, self.anchors = [], []           # (level, id or None, text, (file, line)), (id, (file, line))
         self.blocks = []                               # ('heading', level), ('include', path, line, number), ('text',)
@@ -382,7 +384,8 @@ class Document:
             if isinstance(value, yaml.ScalarNode) and value.style is None and value.value in ('', 'null', '~'):
                 return None
             if key.value in known and not isinstance(value, kind):
-                self.report('metadata-form-invalid', line(key))
+                if id(value) not in self.with_blank:
+                    self.report('metadata-form-invalid', line(key))
                 return False
             return True
 
@@ -406,13 +409,14 @@ class Document:
         ids = []
         for party in parties:
             if not isinstance(party, yaml.MappingNode):
-                self.report('metadata-form-invalid', line(party))
+                if id(party) not in self.with_blank:
+                    self.report('metadata-form-invalid', line(party))
                 continue
             for key, value in party.value:
                 fits = form(key, value, kind(key.value), PARTY)
                 if key.value == 'label':
                     self.report('old-syntax', line(key))
-                elif not fits or not isinstance(value, yaml.ScalarNode) or '{{placeholder:' in value.value or not value.value.strip():
+                elif not fits or not isinstance(value, yaml.ScalarNode) or id(value) in self.with_blank or not value.value.strip():
                     continue
                 elif key.value == 'signs' and value.value not in ('true', 'false'):
                     self.report('metadata-form-invalid', line(key))
@@ -437,10 +441,16 @@ class Document:
         elif isinstance(node, yaml.SequenceNode):
             for value in node.value:
                 self.blanks(value, None if path is None else path + ('*',))
-        elif node and (path is None or path in NO_BLANK or node.style not in ('"', "'")):
+        elif node:
             source = node.start_mark.buffer.rstrip('\0')[node.start_mark.pointer:node.end_mark.pointer]
-            for m in re.finditer(r'\{\{placeholder:', source):
-                self.report('placeholder-in-structural-field', node.start_mark.line + 2 + source.count('\n', 0, m.start()))
+            for match in re.finditer(r'\{\{placeholder:', source):
+                self.with_blank.add(id(node))
+                line = node.start_mark.line + 2 + source.count('\n', 0, match.start())
+                ends = (source + '\n').index('\n', match.start())
+                if path is None or path in NO_BLANK or node.style not in ('"', "'"):
+                    self.report('placeholder-in-structural-field', line)
+                elif Directive(source, match.start(), 'placeholder', ends).malformed:
+                    self.report('directive-malformed', line)
 
     def own_levels(self):
         """The heading levels of this file (§4.1, §12.2)."""
@@ -464,6 +474,7 @@ class Document:
                         lines = {k.value: k.start_mark.line + 2 for k, _ in entry.value}
                         texts = {k.value: v.value for k, v in entry.value if isinstance(v, yaml.ScalarNode)
                                  and (v.style or v.value not in ('', 'null', '~'))}
+                        texts['blank'] = any(id(v) in self.with_blank for k, v in entry.value if k.value in ('number', 'title'))
                         yield texts, lines.get('file'), lines.get('number')
 
     def join(self):
@@ -535,7 +546,7 @@ class Document:
         for texts, _, line in self.attachments():
             attached.setdefault(texts.get('id'), []).append(texts)
             number, title = texts.get('number', '').strip(), texts.get('title', '')
-            if number and '{{' not in number + title and not contains_number(title, number):
+            if number and not texts['blank'] and not contains_number(title, number):
                 self.report('attachment-number-mismatch', line, 'warning')
         taken, explicit = set(attached), [(i, line) for _, i, _, line in self.headings if i] + self.anchors
         for identifier, line in sorted(explicit, key=lambda x: self.position(x[1])):

@@ -78,7 +78,7 @@ Frontmatter is optional as a block but recommended: without it the document is v
 
 Every value is read as the text you write: `01234567`, `1.10`, and `no` stay as they are, with or without quotes. A field with nothing after the colon, or with an unquoted `null` or `~`, has no value. A field must have its form (Error otherwise): `parties`, `representatives`, and `attachments` are lists, `amends`, `translations`, and `questions` are maps, and the others shown above are texts. Put a text in quotation marks when it begins with a punctuation mark or symbol (such as `[`, `{`, `!`, `&`, `*`, `"`, `@`, `%`, `-`), contains `: ` or ` #`, or is the word `null`. Never begin an included file, an attachment file, or a body without frontmatter with a `---` line; write `***`.
 
-Frontmatter describes the document and may stay unprinted. Terms that bind the parties belong in the body: governing law, effective date, replacement of an earlier document, prevailing language. Do not repeat them in frontmatter; only `authoritative` repeats the prevailing language for tools. Other fields (`file_number`, `effective_date`, `governing_law`) are allowed for a contract register, but tools ignore them.
+Frontmatter describes the document and may stay unprinted. Terms that bind the parties belong in the body: governing law, effective date, replacement of an earlier document, prevailing language. Do not repeat them in frontmatter; only `authoritative` repeats the prevailing language for tools. Other fields (`file_number`, `effective_date`, `governing_law`) are allowed for a contract register, but tools give them no meaning.
 
 ### Parties
 
@@ -110,7 +110,7 @@ Frontmatter describes the document and may stay unprinted. Terms that bind the p
 - A representative may be an entity; `title` can then say who signs for it
 - Renderers should print a parties block (full names, numbers, addresses, representatives) before the preamble; a style template may leave it out where the preamble gives these details. Include no more personal data than identification needs
 - `identification_number` is the field for every registration or national ID; prefer it over a custom field
-- Template/draft frontmatter MAY use `{{placeholder:}}` in every **quoted** value (e.g. `legal_name: "{{placeholder: client-name}}"`), also in other fields, but NOT in a key or in identifier/structural fields (a party's `id`, `type`, and `signs`, `legaldown`, the `parties` structure, anything inside `questions`); same id in frontmatter and body means the same blank; in `date_of_birth` the placeholder must be the whole value and of type `date`; never in file paths (`attachments[].file`, `amends.file`, `translations`), attachment `id`/`when`, or language codes
+- Template/draft frontmatter MAY use `{{placeholder:}}` in every **quoted** value (e.g. `legal_name: "{{placeholder: client-name}}"`), also in other fields, but NOT in a key or in identifier/structural fields (a party's `id`, `type`, and `signs`, `legaldown`, a whole list or map such as `parties`, anything inside `questions`); same id in frontmatter and body means the same blank; in `date_of_birth` the placeholder must be the whole value and of type `date`; never in file paths (`attachments[].file`, `amends.file`, `translations`), attachment `id`/`when`, or language codes
 
 ### Amendments
 
@@ -475,7 +475,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - `{{text:}}` that is empty or holds a directive
 - `{{party:}}` whose value is the `id` of no party in frontmatter
 - Invalid `{{placeholder:}}` identifiers, a `type` other than `text`, `date`, `money`, or `duration`, or repeated uses with inconsistent types or with different fixed currencies/units
-- `{{placeholder:}}` in a frontmatter identifier, structural, or format-checked field (a party's `id`, `type`, or `signs`, `legaldown`, `parties` structure, anything inside `questions`, file paths, attachment `id`/`when`, language codes), in a key, or in a value without quotation marks — a representative's `name` and `title` are display values and MAY hold placeholders
+- `{{placeholder:}}` in a frontmatter identifier, structural, or format-checked field (a party's `id`, `type`, or `signs`, `legaldown`, a whole list or map such as `parties`, anything inside `questions`, file paths, attachment `id`/`when`, language codes), in a key, or in a value without quotation marks — a representative's `name` and `title` are display values and MAY hold placeholders
 - Frontmatter that is not a valid YAML map, has no closing `---`, or uses repeated keys, tags, anchors, or aliases
 - A frontmatter field of the wrong form, such as `title: [Name]`
 - Missing or empty `title` when frontmatter is present

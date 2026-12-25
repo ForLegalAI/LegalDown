@@ -111,7 +111,8 @@ will be recorded here with a migration note.
 >
 > `effective_date`, `governing_law`, `version`, `supersedes`, `adopted_by`, `adoption_date`, and `tags` stay allowed in
 > frontmatter, but have no meaning. Placeholders now work in every frontmatter field, also in fields of your own, which the
-> released assembler leaves unfilled. There, a placeholder in a key or in a value without quotation marks is an Error
+> released assembler leaves unfilled. Such a blank is checked like any other, and the final check reports it until it is
+> filled. There, a placeholder in a key or in a value without quotation marks is an Error
 > (`placeholder-in-structural-field`). *Migration:* see that the text states every date, law, and replaced document that is
 > to bind the parties, and add quotation marks where they are missing.
 >
@@ -134,7 +135,8 @@ file_number: "{{placeholder: file-number}}"
   fields. They may have any form, and a file that one of them names is not looked for. A renderer may print one where its
   style template says so.
 - **§3.10** Placeholders may stand in every value within quotation marks, also in other fields and in their lists and maps,
-  except in the places listed there. It was open whether they work in a field that the specification does not know.
+  except in the places listed there, to which a whole list or map such as `parties` now belongs. It was open whether they
+  work in a field that the specification does not know.
 - **§11.4** A directive that repeats a parameter is malformed. Its effect and its marker are the same as before.
 
 #### Removed
@@ -155,26 +157,28 @@ file_number: "{{placeholder: file-number}}"
 | `supersedes-file-missing` | Error | Removed |
 | `directive-duplicate-param` | Error | Now part of `directive-malformed` |
 | `metadata-form-invalid` | Error | No longer for `tags` and the other six fields |
-| `placeholder-in-structural-field` | Error | Also a key, and a value without quotation marks in an other field |
+| `placeholder-in-structural-field` | Error | Also a key, a whole list or map, and a value without quotation marks in an other field |
 
 The six ids are retired and not used again (§16.1).
 
 #### For implementers
 
-- Find a placeholder in the source of a YAML value, not in the value after reading. `"\x7b{placeholder: x}}"` holds none.
+- Find a placeholder or choice in the source of a YAML value, not in the value after reading. `"\x7b{placeholder: x}}"` holds none,
+  and one that YAML would join from two lines is malformed.
 - The released renderer (0.9.0) prints `effective_date` under the title, and `version` if its style says so. That stays allowed,
   but the date is not compared with the text, so it should not be the default.
 
 #### Files touched
 
-- `spec/legaldown-spec.md` §2.3, §3.1, §3.2, §3.4, §3.7, §3.8, §3.10, §7.2, §7.4, §11.2, §11.4, §11.5, §13.5, §15.2, §15.5, §16.2,
-  §16.4–§16.6, §16.12, §16.13, §17.1, §17.4, §17.5, §19
-- `llm/legaldown-spec-llm.md`, `README.md`, `tools/reader.py`
+- `spec/legaldown-spec.md` §2.3, §3.1, §3.2, §3.4, §3.7, §3.8, §3.10, §7.2, §7.4, §11.2, §11.4, §11.5, §13.5, §15.2, §15.5,
+  §16.2–§16.6, §16.12, §16.13, §17.1, §17.4, §17.5, §19
+- `llm/legaldown-spec-llm.md`, `README.md`, `examples/README.md`, `fixtures/README.md`, `fixtures/coverage.json`, `tools/reader.py`
 - `examples/`: the seven fields are removed. The policy now states in its text when it was adopted. `advanced/msa` shows an
   other field; its placeholder for the replaced agreement is deleted
-- `fixtures/valid/other-fields`, `fixtures/invalid/placeholder-in-structural-field/other-fields`,
-  `fixtures/invalid/choose-invalid/frontmatter`, `fixtures/invalid/directive-malformed/{repeated-param,repeated-param-no-effect}`,
-  `fixtures/assembly/consulting`
+- `fixtures/valid/{other-fields,question-in-other-field,frontmatter-values,attachment-numbers}`, `fixtures/assembly/consulting`,
+  `fixtures/invalid/placeholder-in-structural-field/{other-fields,whole-list,whole-map}`,
+  `fixtures/invalid/{choose-invalid/frontmatter,placeholder-unfilled/other-field,metadata-form-invalid/basic}`,
+  `fixtures/invalid/directive-malformed/{repeated-param,repeated-param-no-effect,repeated-answer,frontmatter}`
 - Removed: the directories of the six rules under `fixtures/invalid/`
 
 ### Text no longer turns into headings or code by accident

@@ -1,0 +1,12 @@
+---
+title: "Lease of {{placeholder: flat"
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+    address: "Prague, {{placeholder:
+      street}}"
+---
+
+# Scope {#scope}
+
+{{party: acme}} lets the flat.

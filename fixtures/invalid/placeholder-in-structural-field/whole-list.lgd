@@ -1,0 +1,10 @@
+---
+title: Fixture
+parties: "{{placeholder: parties}}"
+attachments:
+  - "{{placeholder: schedule}}"
+---
+
+# Scope {#scope}
+
+The services are provided by {{party: acme}}.

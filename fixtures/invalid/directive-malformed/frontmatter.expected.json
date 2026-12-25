@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "rule": "directive-malformed",
+      "level": "error",
+      "line": 2
+    },
+    {
+      "rule": "directive-malformed",
+      "level": "error",
+      "line": 6
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "3.10",
+  "note": "A placeholder without its end, and one on two lines, which YAML would join. Neither is a blank that could be filled."
+}

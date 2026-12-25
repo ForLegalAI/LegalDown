@@ -1,0 +1,7 @@
+{
+  "diagnostics": [],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "3.10",
+  "note": "A blank in a field without a meaning in LegalDown is a use of its question."
+}
