@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "rule": "condition-invalid",
+      "level": "error",
+      "line": 20
+    },
+    {
+      "rule": "list-suspicious",
+      "level": "warning",
+      "line": 19
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "15.3",
+  "note": "The second item begins with a list. If its first item were the only one and were removed, the text after it would leave the list."
+}

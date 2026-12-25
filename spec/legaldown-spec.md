@@ -42,10 +42,11 @@ LegalDown is based on [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/), 
 
 LegalDown also restricts CommonMark, so not every CommonMark document is a valid LegalDown document, or renders in full:
 
-- Headings have at most five levels and do not skip levels (§4.1), and heading text is plain text (§4.2)
+- Headings are written with `#`, have at most five levels, and do not skip levels (§4.1), and heading text is plain text (§4.2)
+- Indented code and code blocks without an end are not allowed (§8.7)
 - Raw HTML other than comments has no effect and is printed as written (§8.7)
 - Link reference definitions are not allowed (§8.7)
-- A table row has no more cells than the header row (§9.1)
+- A table row has no more cells than the header row, and the header row and the separator row hold a `|` (§9.1)
 - Image paths are relative file references, never URLs (§2.3)
 
 Some constructs are parsed as CommonMark defines but given a legal meaning: list markers outside block quotes are replaced by legal enumeration at render time (§13.2), and a block quote that begins with `[!DRAFTING]` is a drafting note (§15.6).
@@ -413,7 +414,7 @@ LegalDown uses Markdown heading syntax to define legal document hierarchy:
 - The first heading MUST be level 1. In an included file or an attachment file, §12.2 says which level it has
 - Heading levels MUST NOT skip levels — jumping from `#` to `###` without an intervening `##` is invalid. Each file keeps this rule on its own, as it is written. In an included file or an attachment file, it applies from the first heading on, whose level §12.2 fixes
 - The maximum heading depth is 5 (`#####`); level 6 headings (`######`) are invalid
-- Setext headings (text underlined with `===` or `---`) are valid CommonMark and are treated as level 1 and level 2 headings respectively — they participate in hierarchy, numbering, and identifier generation exactly like ATX headings; ATX (`#`) style is RECOMMENDED
+- Headings are written with `#`. CommonMark also makes a heading of text that stands directly above a line of only `-` or only `=`. In a legal document that is usually an accident: a rule, a signature line, or a single `-` would turn the text above it into an article and change the numbers of all that follow. Such an underline is an Error (`heading-underlined`, §16.2), anywhere in a file, also in a list item or a block quote, and is reported at its line. Implementations MUST read the heading as a paragraph with the same lines, followed by a horizontal rule, in the same place. The diagnostic SHOULD name both corrections: an empty line before `---` where a rule is meant, and `#` where a heading is meant
 - Headings SHOULD be concise and descriptive
 
 ### 4.2 Heading Text
@@ -422,8 +423,6 @@ Heading text MUST be plain text. Backslash escapes, character references such as
 
 - Hardcoded numbering ("1.", "1.1", "Article I"), which draws the Warning `heading-hardcoded-number` (§16.2)
 - Directives of any kind (`{{ref:}}`, `{{placeholder:}}`, etc.), or Markdown formatting: emphasis, code spans, links, images, or raw HTML. Each such heading is an Error (`heading-not-plain`, §16.2), which for raw HTML replaces the Warning `raw-html`
-
-A line break in a Setext heading (§4.1) is rendered as a space.
 
 Section identifiers (anchors) in `{#id}` syntax are permitted after heading text (see Section 5); in a template, the same marker MAY carry a condition, `{#id when=...}` (§15.3). The marker is not part of the heading text.
 
@@ -473,7 +472,7 @@ A marker with a badly formed identifier, such as `{#Late Fees}`, is still a mark
 
 If no explicit identifier is provided, implementations MUST auto-generate one using the following algorithm. The algorithm is **fully deterministic**: two conformant implementations MUST produce the identical identifier for the same input text. It is used for section identifiers and, via §7.2, for auto-derived definition identifiers.
 
-1. Take the heading text as written in the source: the content of the heading as CommonMark delimits it, without the `#` characters or underline that make it a heading. Leave out comments (§8.6) and the marker (`{#id}`, `{when=...}`, §15.3), and count a line break in a Setext heading as a space
+1. Take the heading text as written in the source: the content of the heading as CommonMark delimits it, without the `#` characters. Leave out comments (§8.6) and the marker (`{#id}`, `{when=...}`, §15.3)
 2. Apply Unicode NFKD normalization, then remove all combining marks (Unicode general category `Mn`). This reduces accented Latin letters to their ASCII base letter (e.g., `é` → `e`, `ř` → `r`, `ü` → `u`)
 3. Replace each occurrence of a character in the **transliteration table** below with its ASCII replacement (running after normalization, so that decomposed forms such as `ǿ` → `ø` are caught by the table)
 4. Remove every remaining non-ASCII character. No other transliteration or romanization is applied — text in scripts without an ASCII decomposition (Cyrillic, Greek, CJK, etc.) is removed, not romanized (see the warning rule below)
@@ -695,14 +694,11 @@ A quoted span is delimited by one of the pairs below. The set is fixed: it does 
 | `“` | `„` | `„…“` | U+201E / U+201C |
 | `»` | `«` | `«…»` | U+00AB / U+00BB |
 | `«` | `»` | `»…«` | U+00BB / U+00AB |
-| `’` | `‘` | `‘…’` | U+2018 / U+2019 |
-| `‘` | `‚` | `‚…‘` | U+201A / U+2018 |
-| `›` | `‹` | `‹…›` | U+2039 / U+203A |
 
 - The closing mark is the mark that the directive follows. The opening mark is the nearest one before it, on the same line and in the same table cell, that the table allows for this closing mark. In `„Fees” or ”Costs” {{def:}}`, the term is `Costs`
 - A mark counts only in text that phase 4 of §11.4 leaves as ordinary text: not in a directive, code span, comment, HTML tag, autolink, or link destination or title, and not when written with a backslash (`\"`) or as a character reference (`&quot;`)
 - The directive has no quoted span (`def-no-quoted-span`, §16.4) if there is no opening mark, if only whitespace stands between the marks, if the opening mark is `"` or `”` and directly follows, within its block or table cell, any character other than whitespace, `(`, `[`, `/`, `-`, `–`, `—`, `'`, `’`, `*`, or `_`, or if the text between them holds an odd number of the double marks `"`, `“`, `”`, `„`, `«`, `»`. The last two show that marks were nested or mixed, so that the term would be wrong: `"Company "Alpha" Ltd." {{def: company}}` would define `Ltd.`, and in `the "Fees" and the „Services" {{def: services}}`, the nearest `"` belongs to `"Fees"`. For quotation marks inside a term, use another pair, as in `« Contrat “Alpha” »`; write a single `"`, such as an inch mark, as `\"`. The diagnostic SHOULD name nested or mixed marks as a likely cause
-- Double-quote forms are RECOMMENDED. Single-quote forms are accepted, but because the right single quotation mark (U+2019) also serves as an apostrophe, the wrong mark may be taken, as in `‘Fees’ and clients’ {{def:}}`; validators MUST emit a Warning (`def-single-quote-ambiguous`, §16.4) for a term in single marks that holds `‘` or `’`.
+- Single quotation marks do not define a term, because `’` is also the apostrophe. Inside a term they are ordinary characters, as in `"Client’s Data"`. Where a `{{def:}}` follows a single mark, as in `‘Services’ {{def: services}}`, the diagnostic SHOULD say that double marks are needed
 
 **Identifiers:**
 
@@ -818,7 +814,16 @@ Termination shall proceed as follows:
 - A list that is not inside a list item has only one item, as in `- 5 % on signature`, which would lose its minus sign
 - The numbers written in an ordered list are neither 1, 2, 3, … nor all 1 (leading zeros are ignored)
 - The content of an item begins with another list, as in `31. 12. 2026`
-- An item contains a heading (§4.1), as in `1. # Fees`, or as in a line of text in an item followed by an indented line of `---`
+- An item contains a heading (§4.1), as in `1. # Fees`
+
+The opposite accident is a list that is lost: a line that continues a paragraph and is indented too far is never a list item, so that the text below is printed as "The Provider shall: - host the platform":
+
+```markdown
+The Provider shall:
+    - host the platform
+```
+
+Validators MUST emit the same Warning for a line that continues a paragraph outside block quotes, is indented by four or more columns, and begins with `-`, `+`, `*`, `1.`, or `1)`, followed by a space or tab. In a list item, the columns are counted from the start of the item's text. It is reported once for a paragraph, at the first such line.
 
 ### 8.3 Nested Lists
 
@@ -862,7 +867,7 @@ Section 9 of the Original Agreement reads:
 
 ### 8.5 Horizontal Rules
 
-Horizontal rules (`---`, with a blank line before them, since directly under text they turn it into a heading) MAY be used to visually separate major document divisions such as between the main agreement and schedules.
+Horizontal rules (`---`, with an empty line before them, §4.1) MAY be used to visually separate major document divisions such as between the main agreement and schedules.
 
 ### 8.6 Comments
 
@@ -891,6 +896,7 @@ Because LegalDown is based on CommonMark (§1.3), documents may contain construc
 - **Raw HTML** (inline or block), other than comments (§8.6): has no effect. Renderers MUST print it as plain text, exactly as written but without comments, and validators MUST emit a Warning (`raw-html`, §16.2). So nothing is lost where a drafter writes a blank as `<Client name>`, which Markdown reads as a tag; the tag itself is probably a mistake, and a literal `<` is best written `\<`. An HTML block, such as the lines from `<div>` to the next blank line, is printed as one piece of text, and neither Markdown nor directives in it are recognized. Text between two inline tags is ordinary text.
 - **Links** (`[text](url)` and autolinks, `<https://example.com>`): the address MUST begin with `https:`, `http:`, `mailto:`, or `tel:`, in any letter case; an autolink MAY also be an e-mail address. The address is read as CommonMark does, after backslash escapes and character references. Renderers MUST render such links as hyperlinks in formats that support linking. For any other address, such as `javascript:…`, `//host/page`, or `terms.html`, they MUST print only the text, and validators MUST emit a Warning (`link-address-invalid`, §16.2); refer to other parts of the document with `{{ref:}}` and `{{attach:}}`. This keeps a document from running code or opening files on the reader's computer. In print-oriented output, style templates MAY additionally print the address of a hyperlink (e.g., in parentheses or a note). A bare URL without angle brackets is plain text, as in CommonMark.
 - **Link reference definitions** (`[label]: destination`, possibly spread over several lines): an Error (`link-definition`, §16.2). CommonMark leaves a definition out of the output, so a line such as `[Note]: TBC`, meant as text, would disappear without notice. Write links inline, as `[text](url)`, and escape the bracket where the line is text: `\[Note]: TBC`. A line such as `[Note]: see the annex` is ordinary text, because what follows the colon is not a destination
+- **Code blocks**: text between two lines of ` ``` ` or `~~~` is printed as it is written, and directives in it are not recognized (§11.4). Two kinds of code arise by accident, and both are Errors (§16.2), anywhere in a file. Text that is indented by four or more columns, after an empty line or directly under a heading, is code in CommonMark (`code-indented`, reported at the first line of the block); begin the text further to the left. A code block that no closing line ends extends to the end of its list item, block quote, or file, and takes the text there with it (`code-unclosed`, reported at its first line). Otherwise, both are read as CommonMark does
 - **Images** (`![alt](path)`): valid. The path follows the file-reference rules of §2.3; the image is rendered where the output format supports images and replaced by its alt text where it does not, or by `[NOT PROCESSED: image path]` where there is no alt text. A renderer that cannot load the file prints the same and emits the Warning `content-not-rendered` (§16.9). A missing image file is an Error (`image-file-missing`, §16.2), checked at the Full level (§17.4)
 
 ---
@@ -911,7 +917,7 @@ LegalDown supports GFM tables (§1.3) for pricing schedules, comparison matrices
 
 **Rules:**
 
-- Tables MUST include a header row
+- Tables MUST include a header row, and the header row and the separator row MUST each hold an unescaped `|`. Other lines do not form a table, although some Markdown programs read one in `| Fee |` above `---`; that is an underline (§4.1)
 - A row MUST NOT have more cells than the header row; a violation is an Error (`table-excess-cells`, §16.2). GFM leaves the excess cells out of the output, so their text would disappear without notice. The usual cause is an unescaped `|` in the text of a cell. A row MAY have fewer cells; the missing ones are empty
 - Alignment MAY be specified using colons in the separator row
 - A `|` inside a cell is written `\|`, also within a directive or a code span; an unescaped `|` always ends the cell (§11.4)
@@ -1154,7 +1160,7 @@ Directives are recognized in body text — paragraphs, list items, table cells, 
 Directives are **not** recognized inside:
 
 - Inline code spans (`` ` ``)
-- Fenced or indented code blocks
+- Code blocks (§8.7)
 - HTML comments (`<!-- -->`) — their content is stripped from output regardless (§8.6)
 - Other raw HTML (§8.7) — an HTML block, or an inline tag itself, such as the attribute in `<a title="...">`; the text between two inline tags is ordinary text, where directives are recognized
 - Link reference definitions, which are themselves an Error (§8.7)
@@ -1165,7 +1171,7 @@ In those contexts, directive-like text is literal text. In the contexts of the l
 **Processing order.** Markdown and LegalDown constructs can overlap: a backtick inside a directive value, a `|` inside a directive in a table. So that every implementation reads such text the same way, the result MUST be that of the following phases, applied to each file in this order, however an implementation is built:
 
 1. **Frontmatter** is separated from the body (§3.1).
-2. **Blocks.** The body is divided into blocks — headings, paragraphs, lists, block quotes, tables, code blocks, HTML blocks — as CommonMark and the GFM table extension define. Directives and markers are ordinary text in this phase: they never change which block a line belongs to.
+2. **Blocks.** The body is divided into blocks — headings, paragraphs, lists, block quotes, tables, code blocks, HTML blocks — as CommonMark and the GFM table extension define, except for underlined headings (§4.1) and for tables without `|` in the header row or the separator row (§9.1). Directives and markers are ordinary text in this phase: they never change which block a line belongs to.
 3. **Table cells.** A table row is divided into cells at every `|` that is not directly preceded by a backslash, even inside a directive or a code span. In each resulting cell, every `\|` is then replaced by `|` before anything else in the cell is read, so in a table `{{text: "a\|b"}}` has the value `a|b`. A backslash directly before a `|` always escapes it, however many backslashes precede it: `\\|` does not end a cell.
 4. **Inline scan.** The text of each heading, paragraph, and table cell is read from left to right as CommonMark defines, with one addition: an unescaped `{{` followed by a directive name and `:` begins a directive. Among backslash escapes, code spans, HTML comments and tags, autolinks, and directives, **whichever starts first wins**, and the text it covers is not read again, so it can neither open nor close another construct. In ``{{text: a`b}} and `c` ``, the first backtick belongs to the directive and only `c` is a code span; in `` `{{ref: x}}` `` there is no directive. A backtick that opens no code span, because no matching backtick follows, is ordinary text. The destination and title of a link or image are found where CommonMark finds them, directly after the `]` that closes the link text, and directive-like text there counts as the characters it is written with. So `[rules](<https://example.com/{{ref: scope}}>)` is a link whose destination holds no directive, while `[rules](https://example.com/{{ref: scope}})` is not a link at all, because a destination without angle brackets cannot hold a space; its directive is recognized.
 5. **Markers.** An anchor or condition marker (§5.2, §5.7, §15.3) is recognized at the end of its heading or paragraph (in a list item, of the item's first paragraph, §5.7), with or without a space before it, in text that phase 4 left as ordinary text. Comments after it are ignored, as in `The fee is fixed. {#fee} <!-- agreed -->`.
@@ -1610,7 +1616,7 @@ condition ::= [ "!" ] identifier [ ":" identifier ]
 
 - Each attribute appears at most once in a marker; writing `#id` first is RECOMMENDED. A marker that repeats an attribute, or that carries `#id` where no anchor is allowed (in the preamble, §4.4, or after an `{{include:}}`, §12.1), is not a marker but literal text. It draws `anchor-misplaced` (§16.2), or `condition-invalid` instead when it holds `when=`. After an `{{include:}}`, `include-not-alone` (§16.11) takes the place of `anchor-misplaced`
 - A unit has at most one marker. A marker is likewise literal text, with the same diagnostics, when only spaces, tabs, or a line break separate it from marker syntax before it, or when it has no text before it in its heading, paragraph, or list item. In `The fee is fixed. {#fee} {when=fixed}`, neither part is a marker; write `{#fee when=fixed}`
-- A condition that does not take effect is an Error (`condition-invalid`, §16.12), not a Warning: the text would be present for every answer, with `{when=...}` printed in it. This covers marker syntax holding `when=` that is not a marker under the rules above, that stands outside the positions listed below, or that belongs to a list item beginning on the same line as the item around it (`- - text`). It also covers a condition on a paragraph or list item that would begin with a link reference definition (§8.7) once its `when=` is deleted (§15.7.2 step 3), as `[Note]: TBC {when=draft}` would; write `\[`
+- A condition that does not take effect is an Error (`condition-invalid`, §16.12), not a Warning: the text would be present for every answer, with `{when=...}` printed in it. This covers marker syntax holding `when=` that is not a marker under the rules above, that stands outside the positions listed below, or that belongs to the first item of a list with which the item around it begins, on the same line (`- - text`) or on the next; without that item, the text after it could leave the list. It also covers a condition on a paragraph or list item that would begin with a link reference definition (§8.7) once its `when=` is deleted (§15.7.2 step 3), as `[Note]: TBC {when=draft}` would; write `\[`
 - For that rule, text from an unescaped `{` to the next `}` in the same block, or to the end of the block where none follows, holds `when=` if it contains the word `when`, in any letter case, followed by `=` or `:`, with or without spaces between them. A mistyped marker is therefore reported: `{when = fixed}`, `{When=fixed}`, `{when: fixed}`, `{#fee, when=fixed}`, `{fee when=fixed}`. Directives (`{{...}}`), a brace escaped as `\{`, and the contexts of §11.4 are excluded
 - `{#id}` alone is the anchor marker of §5.2 and §5.7, unchanged
 - A marker holding only `when=` makes the unit conditional without creating an anchor; on a heading, the section identifier is then auto-generated as usual (§5.3)
@@ -1761,8 +1767,8 @@ Two terms are used below. A **blank line** is a line that is empty or holds only
    A **run** is a longest sequence of deleted drafting notes and removed units with nothing but blank lines between them; those blank lines are deleted with it. Let *A* be the last non-blank line before the run and *B* the first non-blank line after it, both read as they stand in the template. The first case that applies decides what takes the place of the run:
 
    - **Nothing**, where *B* begins an item of a list that *A* belongs to, directly or through a nested list
-   - **A separator**, where *B* could otherwise become part of what stands before the run: *A* belongs to an indented code block, or to a list that *B* does not belong to; and *B* begins with a space, a tab, or one of the two list-item patterns of §15.7.3. An empty line, the line `<!-- -->`, and an empty line are inserted. The comment is indented like the first line of the least indented note or unit in the run (in columns, as CommonMark counts them), with spaces. It is not rendered (§8.6), and it keeps two lists apart, so that the items of the second are not numbered on from the first
-   - **One empty line**, in every other case. Without it, a `---` that follows a removed item could turn the text before the item into a heading
+   - **A separator**, where *B* could otherwise become part of what stands before the run: *A* belongs to a list that *B* does not belong to, and *B* begins with a space, a tab, or one of the two list-item patterns of §15.7.3. An empty line, the line `<!-- -->`, and an empty line are inserted. The comment is indented like the first line of the least indented note or unit in the run (in columns, as CommonMark counts them), with spaces. It is not rendered (§8.6), and it keeps two lists apart, so that the items of the second are not numbered on from the first
+   - **One empty line**, in every other case. Without it, a `---` that follows a removed item could become the underline of the text before the item (§4.1)
 
    When some but not all items of an ordered list are removed, the remaining items are renumbered in source: the first remaining item is given the number of the first item of the list, with the digits written in the template, the second remaining item that of the second item, and so on. A list numbered 1, 2, 3 that loses its first item becomes 1, 2; a list numbered 1, 1, 1 becomes 1, 1. A number with fewer digits than the one it replaces is filled with leading zeros to the same width (`10.` becomes `09.`), so that the item's content keeps its column; where the number would have more digits, the item keeps its own. Without this step, a list could begin with `2.` or skip a number, and draw `list-suspicious` (§8.2). Each nested list is treated separately.
 3. **Markers.** In every remaining marker, delete the `when=` attribute together with the whitespace that separated it from the other attribute. A marker left empty (`{}`) is deleted together with the spaces and tabs between it and the text before it; at the start of a line, the indentation stays. If that leaves the line blank or holding only comments, an active `\` that ends the line before it is deleted, and so is the line itself if it is blank; otherwise its start is checked as in §15.7.3 (**Line starts**). On every remaining attachment, delete its `when` entry.
@@ -1773,7 +1779,7 @@ Two terms are used below. A **blank line** is a line that is empty or holds only
 
    Placeholders without an answer stay, and the output is a draft (§15.1); because step 6 deletes `questions`, each one whose type came from its declaration gets that type written inline — `, type=TYPE` inserted directly after its id, unless a `type` is already written — so that it keeps its type, and with it any `currency` or `unit` parameter, in the draft. A body line that held a `{{choose:}}` before step 4 and, after steps 4 and 5, holds nothing but `>` markers, spaces, and tabs is deleted — for example a `{{choose:}}` on its own line whose phrase is `""`. Every other blank line is left to step 7.
 6. **Questions.** Delete the `questions` entry.
-7. **Blank lines.** In each output file, outside fenced and indented code blocks, replace each longest sequence of blank lines in the body with a single empty line that has the line ending of the first of them, and end the file with exactly one line break. An output file left with no non-blank line is written as an empty file (zero bytes).
+7. **Blank lines.** In each output file, outside code blocks, replace each longest sequence of blank lines in the body with a single empty line that has the line ending of the first of them, and end the file with exactly one line break. An output file left with no non-blank line is written as an empty file (zero bytes).
 8. **Output check.** Validate the assembled document, with every output file, at the conformance level the implementation claims (§17), without the final option (§15.9), and report the diagnostics under their normal rule ids. Files that assembly leaves unchanged, such as non-LegalDown attachments and images, are resolved from the template's location. If the output has an Error, assembly has failed: the implementation MUST report the failure and MUST NOT present the output as an assembled document. It MAY make the output available for diagnosis, clearly marked as failed. For a translation group, an Error in one language version fails the whole group. This step changes nothing in the output.
 
 No other byte of the template changes. Two conforming implementations therefore produce byte-identical output from the same template and answers set.
@@ -1810,8 +1816,8 @@ An insertion is not recognized inside a link or image destination, a title, or a
 | One to nine ASCII digits, `.` or `)`, then a space, a tab, or the end | An ordered-list item |
 | `` ``` `` or `~~~` | A code fence |
 | Three or more of the same character `-`, `*`, or `_`, with any spaces and tabs between them, and nothing else | A thematic break |
-| Only `=` | A setext heading underline |
-| Only `-`, `:`, `\|`, spaces, and tabs, with at least one `-` | A setext heading underline or a table |
+| Only `=` | An underline (§4.1) |
+| Only `-`, `:`, `\|`, spaces, and tabs, with at least one `-` | An underline (§4.1) or a table |
 | `[!`, one or more ASCII letters, `]`, and nothing else | A drafting note (§15.6) |
 
 No other character is escaped, so ordinary legal text — names, addresses, `s.r.o.`, `Smith & Co.` — is inserted unchanged.
@@ -1826,13 +1832,13 @@ If a template has no Errors at a given conformance level, every document assembl
 | Broken `{{ref:}}`, `{{term:}}`, `{{attach:}}` | Reference safety (§15.4) |
 | Duplicate identifiers | Uniqueness between non-exclusive declarations (§15.4) |
 | Changed automatic identifiers | A heading keeps the identifier it has in the template. One that has none there may receive one, but no reference uses it (§5.5) |
-| Text joined with its neighbors by a removal, such as a heading formed by a following `---` | What takes the place of a removed unit (§15.7.2 step 2) |
+| Text joined with its neighbors by a removal, such as an underline formed by a following `---` (§4.1) | What takes the place of a removed unit (§15.7.2 step 2) |
 | Invalid dates, amounts, durations | Answer validation (§15.7.2 step 1) |
 | A missing phrase | `{{choose:}}` lists every answer (§15.5) |
 | Inserted text read as Markdown or directives | Escaping and insertion boundaries (§15.7.3) |
 | A defined term or its identifier changed by an answer | `def-term-variable` (§15.5) |
 
-The output check (§15.7.2 step 8) is the safety net behind this guarantee. If it finds an Error, the implementation has a defect or this specification has a gap, and the case should be reported to its maintainers. It cannot find a fault that is not an Error in the output, such as text that became a heading by accident; preventing those is the task of the rules above.
+The output check (§15.7.2 step 8) is the safety net behind this guarantee. If it finds an Error, the implementation has a defect or this specification has a gap, and the case should be reported to its maintainers. It cannot find a fault that is not an Error in the output, such as text that became a list item by accident; preventing those is the task of the rules above.
 
 Warnings may still appear — for example `def-unreferenced` when a term was used only in a removed section — because a Warning asks for review rather than signalling a broken document.
 
@@ -1884,6 +1890,7 @@ Validators MUST categorize issues at three levels:
 | `heading-skip` | The first heading of the main file is level 1, and heading levels do not skip within a file (§4.1) | Error |
 | `heading-not-plain` | Heading text holds no directive and no Markdown formatting (§4.2) | Error |
 | `heading-depth` | Heading depth does not exceed level 5 | Error |
+| `heading-underlined` | No heading is formed by a line of `-` or `=` under text (§4.1) | Error |
 | `anchor-duplicate` | Section identifiers and item and paragraph anchors are unique within the combined document: the main file, its included files, and its LegalDown attachment files (§5.6, §15.4). Reported at the later one in document order (§5.5) | Error |
 | `anchor-misplaced` | No `{#id}`-like marker stands where it is not an anchor (§5.7), or without text before it | Warning |
 | `anchor-autogen-collision` | No heading without an explicit identifier shares its automatic identifier with another heading or an explicit identifier (§5.5). Reported at each heading that receives none for this reason | Warning |
@@ -1900,7 +1907,9 @@ Validators MUST categorize issues at three levels:
 | `path-outside-root` | File-reference paths resolve within the document root, when one is configured; where a file is read or looked for, also after symbolic links are followed (§2.3) | Error |
 | `image-file-missing` | The file of every image exists (§8.7; Full level, §17.4) | Error |
 | `comment-malformed` | Every comment is closed, and an HTML block that begins with `<!--` holds only comments and whitespace (§8.6) | Error |
-| `list-suspicious` | No list looks accidental (§8.2) | Warning |
+| `code-indented` | No text is code because of its indentation (§8.7) | Error |
+| `code-unclosed` | Every code block has a closing line (§8.7) | Error |
+| `list-suspicious` | No list looks accidental, and none looks lost (§8.2) | Warning |
 | `link-address-invalid` | The address of every link begins with `https:`, `http:`, `mailto:`, or `tel:`, or is the e-mail address of an autolink (§8.7) | Warning |
 | `link-definition` | No link reference definition (`[label]: destination`) is present (§8.7) | Error |
 | `table-excess-cells` | No table row has more cells than the header row (§9.1) | Error |
@@ -1927,7 +1936,6 @@ Validators MUST categorize issues at three levels:
 | `def-autogen-collision` | An automatic definition identifier (omitted id) equals the identifier of another definition, automatic or written (alternatives in a template excepted, §15.4) | Error |
 | `def-lossy-slug` | Auto-derived definition identifier lost non-transliterable letters or digits (§5.3 — explicit id recommended) | Warning |
 | `def-emphasis` | No emphasis markers (`*`, `_`, `**`, `__`) stand inside or around the quotation marks of a defined term (§7.2) | Warning |
-| `def-single-quote-ambiguous` | No term in single marks holds `‘` or `’`, which may be an apostrophe or a mark of its own (§7.2) | Warning |
 | `def-unreferenced` | Declared definitions never referenced with `{{term:}}` (may yield false positives when §7.4 automatic term recognition is enabled) | Warning |
 
 ### 16.5 Field Spec Validation
@@ -2096,7 +2104,7 @@ Final checks — reported only under the final option (§15.9), at Core within t
 | `unit` in a `{{duration:}}`: `{{duration: 30, unit=D}}` | `{{duration: 30 days}}` (§10.5) |
 | `unit=S`, `MIN`, `H`, `D`, `W`, `MO`, or `Y` in a `type=duration` placeholder | `unit=seconds`, `minutes`, `hours`, `days`, `weeks`, `months`, or `years` |
 
-An earlier form has no effect, and a directive that holds one draws no other rule about its value; §13.5 gives its marker. It is an Error, although other unknown fields are ignored (§3.7), because the document would otherwise lose what it says without notice. The diagnostic SHOULD name the present form. `sides` is reported once, at its own line, and nothing inside it is reported. Where `sides` is present and `parties` is not, validators MUST NOT report `party-unknown`. For the earlier directives `{{side:}}` and `{{field:}}`, which draw `directive-unknown`, the diagnostic SHOULD suggest a defined term and `{{text:}}`. The earlier parameter `note` draws `directive-unknown-param`: it was never printed, so nothing is lost. An answer or `default` in the earlier form, such as `{amount: 500, currency: EUR}`, is not a valid answer (§15.7.1).
+An earlier form has no effect, and a directive that holds one draws no other rule about its value; §13.5 gives its marker. It is an Error, although other unknown fields are ignored (§3.7), because the document would otherwise lose what it says without notice. The diagnostic SHOULD name the present form. `sides` is reported once, at its own line, and nothing inside it is reported. Where `sides` is present and `parties` is not, validators MUST NOT report `party-unknown`. For the earlier directives `{{side:}}` and `{{field:}}`, which draw `directive-unknown`, the diagnostic SHOULD suggest a defined term and `{{text:}}`. The earlier parameter `note` draws `directive-unknown-param`: it was never printed, so nothing is lost. An answer or `default` in the earlier form, such as `{amount: 500, currency: EUR}`, is not a valid answer (§15.7.1). Underlined headings (§4.1), indented code (§8.7), and terms in single quotation marks (§7.2), which version 0.2 also allowed, draw their own rules.
 
 ---
 

@@ -1,0 +1,33 @@
+{
+  "diagnostics": [
+    {
+      "rule": "heading-underlined",
+      "level": "error",
+      "line": 13
+    },
+    {
+      "rule": "heading-underlined",
+      "level": "error",
+      "line": 17
+    },
+    {
+      "rule": "heading-underlined",
+      "level": "error",
+      "line": 20
+    },
+    {
+      "rule": "heading-underlined",
+      "level": "error",
+      "line": 23
+    },
+    {
+      "rule": "heading-underlined",
+      "level": "error",
+      "line": 26
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "4.1",
+  "note": "A single hyphen, a paragraph of two lines, list items, and a block quote. Each is reported at the underline."
+}

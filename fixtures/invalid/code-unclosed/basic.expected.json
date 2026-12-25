@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "code-unclosed",
+      "level": "error",
+      "line": 14
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "8.7",
+  "note": "The rest of the document is code: the second heading and the wrong reference are not read."
+}

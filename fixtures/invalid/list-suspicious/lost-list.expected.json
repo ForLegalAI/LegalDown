@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "rule": "list-suspicious",
+      "level": "warning",
+      "line": 13
+    },
+    {
+      "rule": "list-suspicious",
+      "level": "warning",
+      "line": 19
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "8.2",
+  "note": "Lines that are indented so far that they continue the paragraph and form no list. Reported once for each paragraph."
+}

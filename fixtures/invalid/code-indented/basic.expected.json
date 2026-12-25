@@ -1,0 +1,38 @@
+{
+  "diagnostics": [
+    {
+      "rule": "code-indented",
+      "level": "error",
+      "line": 11
+    },
+    {
+      "rule": "code-indented",
+      "level": "error",
+      "line": 15
+    },
+    {
+      "rule": "code-indented",
+      "level": "error",
+      "line": 21
+    },
+    {
+      "rule": "code-indented",
+      "level": "error",
+      "line": 24
+    },
+    {
+      "rule": "code-indented",
+      "level": "error",
+      "line": 26
+    },
+    {
+      "rule": "code-indented",
+      "level": "error",
+      "line": 31
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "8.7",
+  "note": "Directly under a heading, after an empty line, after a list marker, in an item, and in a block quote. Directives in code are not recognized, so the wrong reference draws nothing. The block of three paragraphs, one of them indented with a tab, is reported once."
+}

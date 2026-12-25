@@ -1,0 +1,33 @@
+{
+  "diagnostics": [
+    {
+      "rule": "anchor-misplaced",
+      "level": "warning",
+      "line": 10
+    },
+    {
+      "rule": "heading-underlined",
+      "level": "error",
+      "line": 11
+    },
+    {
+      "rule": "anchor-misplaced",
+      "level": "warning",
+      "line": 15
+    },
+    {
+      "rule": "heading-underlined",
+      "level": "error",
+      "line": 16
+    },
+    {
+      "rule": "ref-broken",
+      "level": "error",
+      "line": 18
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "4.1",
+  "note": "Headings written with an underline. Both are paragraphs now, and as they stand before the first heading, their markers are no anchors."
+}

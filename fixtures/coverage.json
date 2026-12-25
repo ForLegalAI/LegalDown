@@ -1,5 +1,5 @@
 {
-  "total_rules": 119,
+  "total_rules": 121,
   "covered": [
     "amend-def-override",
     "amend-term-unresolvable",
@@ -25,6 +25,8 @@
     "brace-stray",
     "check-not-performed",
     "choose-invalid",
+    "code-indented",
+    "code-unclosed",
     "comment-malformed",
     "condition-invalid",
     "condition-never-true",
@@ -36,7 +38,6 @@
     "def-emphasis",
     "def-lossy-slug",
     "def-no-quoted-span",
-    "def-single-quote-ambiguous",
     "def-term-variable",
     "def-unreferenced",
     "definition-circular",
@@ -59,6 +60,7 @@
     "heading-hardcoded-number",
     "heading-not-plain",
     "heading-skip",
+    "heading-underlined",
     "image-file-missing",
     "include-file-missing",
     "include-nested",

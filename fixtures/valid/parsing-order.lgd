@@ -27,6 +27,8 @@ A comment hides a directive <!-- {{ref: no-such-section}} --> but the text after
 | Two backslashes before a pipe | {{text: a\\|b}} |
 | Escaped pipe in a code span | `{{ref: no\|such}}` |
 
-    {{ref: no-such-section}} in an indented code block
+```
+{{ref: no-such-section}} in a code block
+```
 
 Escaped opener: \{{ref: no-such-section}} is literal text.

@@ -1,0 +1,23 @@
+---
+title: Hosting Agreement
+questions:
+  audit:
+    type: boolean
+    prompt: Is there an audit?
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Duties {#duties}
+
+The Provider shall do the following:
+
+1. host the platform
+2.
+   - allow an audit {when=audit}
+   - keep records
+
+   The records are kept for {{duration: 5 years}}.

@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "rule": "heading-underlined",
+      "level": "error",
+      "line": 13
+    },
+    {
+      "rule": "heading-underlined",
+      "level": "error",
+      "line": 16
+    },
+    {
+      "rule": "heading-underlined",
+      "level": "error",
+      "line": 25
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "4.1",
+  "note": "Rules and a signature line. The text above each stays a paragraph: its definition, its anchor, and its values count, and it is not a heading, so that no rule for headings is reported."
+}

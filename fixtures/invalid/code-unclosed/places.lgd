@@ -1,0 +1,24 @@
+---
+title: Hosting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Formula {#formula}
+
+> ~~~
+> a + b
+
+- The fee is:
+
+  ```text
+  a * b
+
+- The fee is paid monthly.
+
+````
+c
+```

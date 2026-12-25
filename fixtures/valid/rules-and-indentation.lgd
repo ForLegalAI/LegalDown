@@ -1,0 +1,49 @@
+---
+title: Hosting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Services {#services}
+
+The Provider shall:
+
+1. host the platform
+
+   The platform is available on business days.
+
+    The hours are 9:00 to 17:00.
+2. support the platform
+    - by telephone
+        - in English
+    - by e-mail
+
+-	maintain the platform
+-	report every month
+
+The Provider keeps the records for the period
+        that the law requires.
+
+---
+
+***
+
+Jana Nováková  
+\_\_\_\_\_\_\_\_
+
+- The last item stands directly above a rule
+- and stays an item.
+---
+
+~~~
+    a = b
+---
+~~~
+
+| Fee |
+|---|
+| 500 EUR |
+---

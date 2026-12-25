@@ -1,0 +1,33 @@
+{
+  "diagnostics": [
+    {
+      "rule": "def-no-quoted-span",
+      "level": "error",
+      "line": 12
+    },
+    {
+      "rule": "def-no-quoted-span",
+      "level": "error",
+      "line": 14
+    },
+    {
+      "rule": "def-no-quoted-span",
+      "level": "error",
+      "line": 16
+    },
+    {
+      "rule": "def-no-quoted-span",
+      "level": "error",
+      "line": 18
+    },
+    {
+      "rule": "def-no-quoted-span",
+      "level": "error",
+      "line": 20
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "7.2",
+  "note": "Single marks do not define a term, and an earlier term in double marks is not taken instead."
+}

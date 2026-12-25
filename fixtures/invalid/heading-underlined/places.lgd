@@ -1,0 +1,26 @@
+---
+title: Hosting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Services {#services}
+
+The Provider shall support:
+-
+
+The Provider shall
+support the platform
+  ===
+
+- host the platform
+  ---
+- support it
+  - on business days
+    --
+
+> The Client may terminate.
+> ---

@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "rule": "code-unclosed",
+      "level": "error",
+      "line": 12
+    },
+    {
+      "rule": "code-unclosed",
+      "level": "error",
+      "line": 17
+    },
+    {
+      "rule": "code-unclosed",
+      "level": "error",
+      "line": 22
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "8.7",
+  "note": "Code that ends with its block quote or list item, and a closing line with fewer backticks than the opening one."
+}

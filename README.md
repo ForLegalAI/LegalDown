@@ -124,6 +124,8 @@ render the example with [`legaldown-render`](https://github.com/ForLegalAI/legal
 to the legal document structure. The document title lives in frontmatter.
 `#` is a top-level provision. `##`, `###` and deeper are nested provisions.
 Heading levels must not skip — no jumping from `#` to `###`.
+Underlining a text with `---` does not make a heading: it is an Error, because
+a signature line or a rule would otherwise become an article by accident.
 
 **Identifiers make references stable.** Add `{#payment-terms}` after any
 heading to give it a stable identifier. Cross-references use this identifier,

@@ -128,6 +128,19 @@ questions:
             check('answers ' + name, got if isinstance(got, str) else got[0][path], new)
 
 
+def markdown(check):
+    """Forms that a person must change (specification §16.13)."""
+    text = '---\ntitle: T\n---\n\n# A\n    code\n\nNovak\n---\n\n‘Fee’ {{def: fee}} and "Client’s" {{def: c}}.\n\n```\nopen\n'
+    with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, 'a.lgd')
+        with open(path, 'w', encoding='utf-8') as file:
+            file.write(text)
+        files, checks = migrate.plan([path])[path]
+    check('markdown stays', files[path], text)
+    check('markdown is named', [c[len(path) + 1:].split(' ')[0] + ' ' + ' '.join(c.split(' ')[1:4]) for c in checks],
+          ['11: the term stands', '6: the text is', '9: the text above', '13: the code block'])
+
+
 def main():
     same = lambda name, body, want, **more: check(name, run(body, **more)[0], want)
     same('names', '{{party: acme}} and {{party: beta}} and {{side: buyers}}.',
@@ -248,6 +261,7 @@ parties:
 ---
 ''')
     values(check)
+    markdown(check)
     once = migrate.convert(front)[0]
     check('a second run changes nothing', migrate.convert(once)[0], once)
     print('test_migrate:', 'OK' if not check.failed else f'{check.failed} failed')

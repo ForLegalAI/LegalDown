@@ -11,7 +11,8 @@ marks what a person should look at afterwards.
 
 Converted so far: sides, party labels, document_type, {{side:}}; currency= and unit=, answers and defaults written as maps,
 {{field:}}, field_types, note= (specification §16.13). Reported, but not changed: included and attached files that nest, are
-used twice, or have headings of the wrong level (§12).
+used twice, or have headings of the wrong level (§12);
+underlined headings, indented and unclosed code (§4.1, §8.7), and terms in single quotation marks (§7.2).
 """
 import html
 import json
@@ -29,9 +30,12 @@ ANSWERS = ('.yaml', '.yml', '.json')
 
 
 FILES = {
+    'code-indented': 'the text is code because of its indentation; move it to the left, or put it between lines of ```',
+    'code-unclosed': 'the code block has no closing line, so all that follows is code',
     'fragment-heading-level': 'the heading has the wrong level for the place where the file is included or attached',
     'fragment-repeated': 'the file is used twice in the document; keep one place',
     'heading-skip': 'the heading skips a level in this file; one that continues a section of an included file moves there',
+    'heading-underlined': 'the text above this line was a heading; write # for a heading, or an empty line before a rule',
     'include-nested': 'an included or attached file cannot include another; include both in the main document',
     'include-text-after': 'the text after this include belongs to the last section of the included file; move it before the '
                           'include or into the file'}
@@ -569,6 +573,8 @@ def convert_values(source, path, checks, original=None):
             if d.malformed or d.repeated:
                 continue
             line = lines + (token.map[0] if token.map else 0) + token.content.count('\n', 0, d.start)
+            if d.name == 'def' and re.search(r'[’‘›][*_]*[ \t]*$', token.content[:d.start]):
+                say(line, 'the term stands in single quotation marks; write double ones')
             new = directive(d, lambda text: say(line, f'{token.content[d.start:d.end]}: {text}'))
             if new:
                 edits.append((*place(body, token, cell, offsets, d), bars(new, cell)))

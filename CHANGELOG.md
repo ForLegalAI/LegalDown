@@ -103,6 +103,60 @@ will be recorded here with a migration note.
 > `{{field:}}`, `field_types`, and `note` are gone. *Migration:* `tools/migrate.py` converts them, answers files
 > included, and names what a person must decide: an amount without a currency, one whose code is not three capital
 > letters, and a number with leading zeros.
+>
+> Text directly above a line of `-` or `=` (`heading-underlined`), indented code (`code-indented`), a code block without
+> a closing line (`code-unclosed`), and a definition in single quotation marks (`def-no-quoted-span`) are Errors.
+> *Migration:* write headings with `#`, leave an empty line before a rule, move indented text to the left, and write
+> double marks at the definition. `tools/migrate.py` names these places and changes nothing there.
+
+### Text no longer turns into headings or code by accident
+
+A signature line of dashes under a name made the name a numbered article. A clause indented by four spaces was printed
+as program code, with its references unchecked (issue 41). Neither drew a message. Now both are Errors:
+
+```markdown
+Jana Nováková
+--------------------
+
+    The Client pays under Section {{ref: scoep}}.
+```
+
+#### Changed
+
+- **§4.1** Headings are written with `#` only. A heading that CommonMark forms from an underline is read as a paragraph
+  followed by a rule.
+- **§7.2** Seven pairs of double quotation marks define a term. Single marks do not, because `’` is also the apostrophe.
+- **§8.7** Indented code and code blocks without a closing line are not allowed. Fenced code stays.
+- **§9.1, §11.4** The header row and the separator row of a table each hold a `|`. Markdown programs disagreed about
+  `| Fee |` above `---`.
+- **§15.3** The first item of a list with which another item begins takes no condition, also where the list begins on the
+  next line. Removing it could move the text after it out of the list.
+- **§15.7.2** Assembly no longer has rules for indented code.
+
+#### Validation (§16)
+
+| Rule | Before | Now |
+| --- | --- | --- |
+| `heading-underlined` | – | Error: a line of `-` or `=` directly under text |
+| `code-indented` | – | Error: text that is code because of its indentation |
+| `code-unclosed` | – | Error: a code block without a closing line |
+| `def-single-quote-ambiguous` | Warning | Removed: a term in single marks draws `def-no-quoted-span` |
+| `list-suspicious` | Warning | Also a line that is indented too far to begin a list; no longer an indented `---` in an item |
+| `condition-invalid` | Error | Also on the first item of a list with which another item begins on the line before |
+
+#### For implementers
+
+Usual Markdown parsers do not mark these forms, but they can be told apart. A heading that covers more than one line has an
+underline. An indented code block has no fence characters. A fenced block is closed if it has at least two lines and the last
+one, after the prefix of its list item or block quote, holds at most three spaces, the fence character at least as often as
+the opening line, and then only spaces or tabs. A parser that reads a table in `| Fee |` above `---` needs a check before its
+table rule. `tools/reader.py` does all four with markdown-it.
+
+#### Fixtures
+
+- `fixtures/invalid/{heading-underlined,code-indented,code-unclosed}`, `list-suspicious/lost-list`,
+  `condition-invalid/first-item-of-item`, `def-no-quoted-span/single-marks`, `fixtures/valid/rules-and-indentation`
+- Removed: `fixtures/invalid/def-single-quote-ambiguous`
 
 ### Values are written as they read
 
@@ -560,14 +614,13 @@ could change the accepted set, so that one document was valid in one tool and no
 |---|---|---|
 | `def-no-quoted-span` | Error for `„…”` and `”…”`; accepted mixed marks after an earlier pair | Accepts the new pairs; Error for nested marks of the same kind and mixed marks, which gave a wrong term, and for an empty term |
 | `def-emphasis` | `**` and `__` | Also `*` and `_`; the markers may stand around the quotation marks |
-| `def-single-quote-ambiguous` | A term with an apostrophe | A term in single marks that holds `‘` or `’` |
 
 #### For implementers
 
 The released validator (0.6.0) and renderer (0.9.0) need the two new pairs. In `the "Fees" and the „Services"
 {{def: services}}` both take `and the „Services` as the term, without a diagnostic. For
 `"Company "Alpha" Ltd."` they take `Ltd.`. The validator warns of emphasis markers around the quotation marks
-but not inside them, warns of every term in single marks, and counts a mark written as `\"`. The renderer
+but not inside them, and counts a mark written as `\"`. The renderer
 leaves the marks out where a term is defined and must print them by default.
 
 #### Files touched
@@ -915,7 +968,7 @@ one language and permanent in the other.
 - **§5.5** One rule for all documents: a heading takes the lowest suffix whose result is not taken by an
   explicit anchor or an earlier heading.
 - **§15.7.2** Step 7 repeats until every heading has the identifier it had in the template. It says
-  where the identifier goes on a heading with closing `#` or an underline.
+  where the identifier goes on a heading with closing `#`.
 - **§14.2, §14.3** Linked templates declare each definition under the same conditions.
 - **§15.7.4** The assembly guarantee states its scope. It covers Errors that depend on the document
   alone, not the final option, added checks, or the style template.

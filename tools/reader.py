@@ -22,9 +22,11 @@ from markdown_it import MarkdownIt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RULES = {'anchor-autogen-collision', 'anchor-duplicate', 'anchor-format', 'attach-undeclared',
-         'attachment-number-mismatch', 'directive-duplicate-param', 'directive-malformed', 'directive-unknown',
+         'attachment-number-mismatch', 'code-indented', 'code-unclosed', 'directive-duplicate-param',
+         'directive-malformed', 'directive-unknown',
          'directive-unknown-param', 'duration-invalid-unit', 'duration-invalid-value', 'fragment-has-frontmatter',
-         'fragment-heading-level', 'fragment-repeated', 'heading-skip', 'include-nested', 'include-text-after',
+         'fragment-heading-level', 'fragment-repeated', 'heading-skip', 'heading-underlined', 'include-nested',
+         'include-text-after',
          'label-invalid', 'metadata-form-invalid', 'money-amount-ambiguous', 'money-invalid-amount',
          'money-missing-currency', 'money-unknown-currency', 'old-syntax', 'party-id-duplicate', 'party-id-format',
          'party-type-invalid', 'party-unknown', 'placeholder-unknown-currency', 'ref-broken', 'ref-targets-attachment',
@@ -59,6 +61,29 @@ HTML = re.compile(r'''<!-->|<!--->|<!--.*?-->|<\?.*?\?>|<![A-Za-z][^>]*>|<!\[CDA
 TARGET = re.compile(r'''\(\s*(?:<(?:[^<>\n\\]|\\.)*>|(?!<)(?:[^\s()\\]|\\.|\((?:[^\s()\\]|\\.)*\))*)      # destination
     (?:\s+(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\)))?\s*\)''', re.S | re.X)            # title
 MD = MarkdownIt('commonmark').enable('table')
+
+
+def table_rule(state, start, end, silent, usual=MD.block.ruler.__rules__[MD.block.ruler.__find__('table')].fn):
+    """A table only where its first two lines each hold a `|` (§9.1)."""
+    return start + 2 <= end and all(re.search(r'(?<!\\)\|', state.src[state.bMarks[n]:state.eMarks[n]])
+                                    for n in (start, start + 1)) and usual(state, start, end, silent)
+
+
+def fence_rule(state, start, end, silent, usual=MD.block.ruler.__rules__[MD.block.ruler.__find__('fence')].fn):
+    """Remembers whether a code block has a closing line (§8.7)."""
+    if not usual(state, start, end, silent):
+        return False
+    if not silent:
+        token = state.tokens[-1]
+        last = token.map[1] - 1
+        token.meta['closed'] = last > start and state.sCount[last] - state.blkIndent < 4 and bool(re.fullmatch(
+            re.escape(token.markup) + re.escape(token.markup[0]) + r'*[ \t]*',
+            state.src[state.bMarks[last] + state.tShift[last]:state.eMarks[last]]))
+    return True
+
+
+MD.block.ruler.at('table', table_rule, {'alt': ['paragraph', 'reference']})
+MD.block.ruler.at('fence', fence_rule, {'alt': ['paragraph', 'reference', 'blockquote', 'list']})
 LETTERS = {'ß': 'ss', 'ẞ': 'ss', 'æ': 'ae', 'Æ': 'ae', 'œ': 'oe', 'Œ': 'oe', 'ø': 'o', 'Ø': 'o', 'đ': 'd', 'Đ': 'd',
            'ð': 'd', 'Ð': 'd', 'þ': 'th', 'Þ': 'th', 'ł': 'l', 'Ł': 'l', 'ħ': 'h', 'Ħ': 'h', 'ı': 'i'}
 
@@ -229,6 +254,13 @@ class Document:
     def read(self, tokens, lines):
         stack, paragraphs, note = [], {}, None
         for n, token in enumerate(tokens):
+            if token.type == 'heading_open' and token.markup in '=-':        # a paragraph and a rule (§4.1)
+                self.report('heading-underlined', token.map[1] - 1 + self.first)
+                token.type, tokens[n + 2].type = 'paragraph_open', 'paragraph_close'
+            elif token.type == 'code_block':
+                self.report('code-indented', token.map[0] + self.first)
+            elif token.type == 'fence' and not token.meta['closed']:
+                self.report('code-unclosed', token.map[0] + self.first)
             if token.nesting == 1:
                 stack.append(token)
                 if token.type == 'list_item_open':

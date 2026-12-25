@@ -1,0 +1,19 @@
+---
+title: Hosting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Term {#term}
+
+This Agreement lasts {{duration: 24 months}}.
+
+```
+Term sheet
+
+# Payment {#payment}
+
+The Client pays under Section {{ref: scoep}}.
