@@ -76,7 +76,7 @@ A contract in LegalDown should read like a contract. Use a directive where the t
 
 **Once, not at every use:**
 
-- `{{term: services}}` for a defined term, also for the role of a party: at its first use after the definition, and at its first use in every other file. After that, write plain words: "the Services", "the Client". A term that is never marked draws a Warning. In a template, mark it in text that is present whenever the definition is, and if the definition has a condition, mark every use outside it.
+- `{{term: services}}` for a defined term, also for the role of a party: at its first use after the definition, and at its first use in every other file. After that, write plain words: "the Services", "the Client". A term that is never marked draws a Warning. In a template, mark it in text that is present whenever the definition is. If the definition has a condition, mark every use, so that a validator reports one that can remain without it.
 - `{#fees}` at a heading or list item: only if something refers to it, if two headings have the same text, or if the heading is not in Latin letters (accents, as in `# Předmět díla`, are fine).
 
 ```markdown

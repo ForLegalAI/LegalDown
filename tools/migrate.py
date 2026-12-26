@@ -589,7 +589,7 @@ def convert_values(source, path, checks, original=None):
         for d in reader.scan(token.content)[1]:
             line = lines + (token.map[0] if token.map else 0) + token.content.count('\n', 0, d.start)
             if d.malformed and re.search(r'=[ \t]*(,|\}\})', token.content[d.start:d.end]):
-                say(line, f'{token.content[d.start:d.end]}: a parameter without a value; write "" or leave it out')
+                say(line, f'{token.content[d.start:d.end]}: a parameter without a value; leave it out, or write "" in a {{{{choose:}}}}')
             if d.malformed or d.repeated:
                 continue
             if d.name == 'def' and re.search(r'[‘‚‹][^‘‚‹\n]*[’‘›][*_]*[ \t]*\Z', token.content[:d.start]):
@@ -662,6 +662,13 @@ def identifiers(document, files, checks):
     explicit = attached | {i for _, i, _, _ in document.headings if i} | {i for i, _ in document.anchors}
     wanted = {d.value for d, _ in document.directives if d.name == 'ref'} - explicit
     automatic = [reader.slug(text) for _, i, text, _ in document.headings if not i]
+    unsure = {'heading-underlined', 'fragment-repeated', 'include-nested'} & {d[0] for d in document.diagnostics}
+    if unsure or 'questions' in (document.meta or {}):         # version 0.2 may have counted the headings differently
+        lost = sorted(i for i in wanted if automatic.count(i) != 1)
+        if lost:
+            checks.append(f'{document.path}: headings have the same text, so no heading has the identifier {", ".join(lost)} any more; '
+                          'write it by hand at the heading that is meant')
+        return
     taken = set(explicit)
     for _, identifier, text, (name, line) in document.headings:
         if identifier:
@@ -680,13 +687,12 @@ def identifiers(document, files, checks):
         lines = files[path].split('\n')
         at = len(lines) - 1 - before + line - 1            # the body keeps its lines; the frontmatter may not
         heading = re.fullmatch(r'( {0,3}#+[ \t].*?[^\s#}])([ \t]*(?:<!--.*?-->[ \t]*)*\r?)', lines[at])
-        if 'questions' in (document.meta or {}) or not heading:
-            checks.append(f'{path}:{line}: other headings have the same text, so {{{{ref: {old}}}}} no longer finds this one; '
-                          f'write {{#{old}}} at the right heading')
+        checks.append(f'{path}:{line}: {{#{old}}} belongs at the heading, which had this identifier in version 0.2'
+                      + ('' if heading else '; write it by hand'))
+        if not heading:
             continue
         lines[at] = f'{heading[1]} {{#{old}}}{heading[2]}'
         files[path] = '\n'.join(lines)
-        checks.append(f'{path}:{line}: {{#{old}}} written at the heading, because others have the same text')
 
 
 def one_document(main, named):
@@ -735,7 +741,7 @@ def plan(paths):
     for path, texts in made.items():
         if len(texts) > 1:
             for main in sum(texts.values(), []):
-                result[main] = f'{path} is shared by documents in which it prints different names'
+                result[main] = f'{path} is shared by documents in which it needs different text'
     changed = True
     while changed:                                     # a document that stays as it is keeps its parts as they are
         changed, stopped = False, set()

@@ -166,8 +166,8 @@ set of answers.
 
 **Values read like text.** Write `{{money: 12500 USD}}` and `{{duration: 30 days}}`,
 always with a currency code or an English unit. They print in the format of the
-document's language: "30 dnů" in a Czech contract. Another grammatical form, such as
-"do 3 dnů", is written as text. Invoice numbers and other
+document's language: "4 hodiny" in a Czech contract. Another grammatical form, such as
+"do 4 hodin", is written as text. Invoice numbers and other
 identifiers are ordinary text.
 
 **Numbering is never in the source.** This is worth repeating. Section

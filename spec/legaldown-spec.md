@@ -1382,7 +1382,7 @@ A directive that cannot be rendered is replaced by a marker, whatever its `label
 | `directive-unknown` | `[UNKNOWN DIRECTIVE: name]` |
 | `directive-malformed`, `label-invalid` | `[INVALID DIRECTIVE: name]` |
 
-For targets that may lie in a file that was not read, §17.2 applies, and for terms of an amendment, §7.5. An unrecognized currency draws a Warning, and the value is printed (§10.3).
+Where the directive has no value, the marker has no colon and nothing after it, as in `[BROKEN REF]` (§11.5). For targets that may lie in a file that was not read, §17.2 applies, and for terms of an amendment, §7.5. An unrecognized currency draws a Warning, and the value is printed (§10.3).
 
 A `{{placeholder:}}`, also in frontmatter, is rendered as a visible blank, such as `[_____]`. A renderer that cannot show one MUST print `[TBD: id]`.
 

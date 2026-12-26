@@ -38,8 +38,8 @@ section, form, or rule that a newer one changed.
 | answers as maps, such as `{amount: 500, currency: EUR}`; `yes` and `no` | `500 EUR`; `true` and `false` |
 | `effective_date`, `governing_law`, `version`, `supersedes`, `adopted_by`, `adoption_date`, `tags` | a sentence in the text for whatever is to bind the parties; the fields are allowed and mean nothing |
 
-The first forms, up to the units in blanks, draw an Error that names the new one. A leftover `note=` draws a Warning, `{{field:}}`
-and `{{side:}}` are unknown directives, and the seven fields draw nothing.
+Most of the earlier forms draw an Error, usually `old-syntax`, which names the new one. A leftover `note=` draws a Warning.
+`field_types` and the seven fields draw nothing.
 
 #### Text that is now an Error
 
@@ -57,10 +57,10 @@ Each of these used to be accepted, and most of them could change or lose text wi
 | Links, tables, comments | `[label]: address` (`link-definition`); a row with more cells than the header (`table-excess-cells`); an unclosed comment, or text after one on a line that begins with it (`comment-malformed`) | `[text](address)`, or `\[`; `\|` in a cell; a comment on lines of its own |
 | Files | a missing image (`image-file-missing`); a backslash or drive letter in a path (`path-not-relative`) | relative paths with `/` |
 | Frontmatter | a block that is not closed or not a map, repeated keys, tags, anchors, or aliases (`frontmatter-invalid-yaml`); a field of the wrong form (`metadata-form-invalid`) or a missing one, such as `legal_name` of a party (`metadata-field-missing`); a placeholder without quotation marks (`placeholder-in-structural-field`) | begin a file with `***` where a rule is meant; quotation marks around placeholders |
-| Directives | a directive in a `label` (`label-invalid`) | plain text |
+| Directives | a directive in a `label`, or an empty one (`label-invalid`); a parameter without a value, as in `label=` (`directive-malformed`) | plain text; leave out what is empty |
 | Translations | attachment ids or files that do not match (the `translation-…` rules) | the same attachments in each language |
-| Conditions | `{when=…}` that has no effect: in the wrong place, mistyped, as a second marker, or after text without a letter (`condition-invalid`) | one marker at the end: `{#fee when=fixed}` |
-| Alternatives | a reference whose alternatives depend on two questions together (`condition-reference-unsafe`) | one `choice` question, or different identifiers |
+| Conditions | `{when=…}` that has no effect: in the wrong place, mistyped, as a second marker, or after text without a letter; a conditional item in a list whose items begin in different columns (`condition-invalid`) | one marker at the end: `{#fee when=fixed}`; the same column for all items |
+| Alternatives | a reference whose alternatives depend on two questions together, or of which one is an attachment and the other a section (`condition-reference-unsafe`) | one `choice` question, or different identifiers |
 | Drafting notes | in a list or another block quote, or with a line without `>` (`drafting-note-invalid`) | above the list, with an empty line after it |
 | Answers, defaults, and phrases | `` ` ``, `<`, `>`, `{`, `}`, `\|`, and tabs (`answer-invalid`, `question-invalid`, `choose-invalid`); a question answered twice | `Jan Novák, jan@example.com` instead of `Jan Novák <jan@example.com>` |
 | Blanks | in raw HTML or a link address, or after an unfinished link or tag; a paragraph that only holds phrases which can be empty (`insertion-boundary`) | a condition on the paragraph |
@@ -78,7 +78,8 @@ Each of these used to be accepted, and most of them could change or lose text wi
 - Raw HTML, such as a blank written `<Client name>`, is printed as written instead of being left out. A link prints as text unless its
   address begins with `https:`, `http:`, `mailto:`, or `tel:`.
 - Dates, amounts, and periods are always in the document's `language`, whatever the style says. An unknown currency code is printed.
-- An attachment that is not a LegalDown file appears with its content or a page with its title. It could be left out.
+- An attachment that is not a LegalDown file appears with its content or a page with its title. In version 0.2 it could be missing
+  without notice; a style that leaves it out now draws a Warning.
 - Under a style that is not the default: a list continues where the letters of its section stop, so 1(a)(i) and not 1(a)(a);
   numbered paragraphs in a section with subsections are (1), (2); and a list that something refers to always has letters.
 - Placeholders work in nearly every frontmatter field (§3.10), and the final check reports those that are not filled.
@@ -145,7 +146,7 @@ Three reviews read the specification for contradictions, as a tool author, and a
 
 - **§T3** The items of a list that holds a conditional item begin in the same column. In a list indented unevenly, removing one item
   could make the next one part of the item before it, without notice.
-- **§T4** A section and an attachment with the same identifier are not alternatives of each other. Where a definition has a
+- **§T4** A section and an attachment may share an identifier, but `{{ref:}}` finds only the section and `{{attach:}}` only the attachment. Where a definition has a
   condition, its term should be marked at every use.
 - **§T7.2** Blank lines in raw HTML blocks stay as they are.
 - **§T9** Linked templates need not reach the same state, draft or final. No rule could ensure it.

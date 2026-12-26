@@ -232,7 +232,7 @@ def main():
     check('fragment', files['part.lgd'], '{{party: acme, label=Acme}} pays the Buyers.\n')
     second = FRONT % ('', 'Seller', 'ACME') + '{{include: part.lgd}}\n'
     check('a shared fragment with different names', run('{{include: part.lgd}}', part='{{party: acme}}\n', two=second)[0]
-          .split('/')[-1], 'part.lgd is shared by documents in which it prints different names')
+          .split('/')[-1], 'part.lgd is shared by documents in which it needs different text')
     source = (FRONT % ('', 'Seller', 'Acme') + '{{party: acme}}\n').replace('\n', '\r\n')
     check('CRLF', migrate.convert('\ufeff' + source)[0].count('\r\n'), source.count('\r\n') - 4)
     checks = run('{{include: part.lgd}}\n\nMore text.\n\n{{include: part.lgd}}', part='## A\n\n{{include: x.lgd}}\n')[1]
@@ -280,6 +280,9 @@ parties:
     text, notes, _ = run('Rent.\n\n## Fees\n\nA.\n\n# Costs\n\n## Fees <!-- yearly -->\n\nSee {{ref: fees}} and {{ref: fees-2}}.', label='~')
     check('headings with the same text', [line for line in text.split('\n') if line.startswith('## ')],
           ['## Fees {#fees}', '## Fees {#fees-2} <!-- yearly -->'])
+    text, found, _ = run('Rent.\n\n# Fees\n\nFees\n----\n\n# Fees\n\nSee {{ref: fees-2}}.')
+    check('an underlined heading counts', ('{#' in text, [n.split(', so')[-1] for n in found if 'fees-2' in n]),
+          (False, [' no heading has the identifier fees-2 any more; write it by hand at the heading that is meant']))
     check('no label', [note for note in notes if 'short name' in note], [])
     check('part of a year', run('{{duration: 1.5, unit=Y}}')[0], '{{duration: 1.5, unit=Y}}')
     once = migrate.convert(front)[0]
