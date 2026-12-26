@@ -181,8 +181,8 @@ The entries below use the numbers of their time.
 
 - `"requires"` is `validate`, `render`, or `assemble`; `"files": "all"` is written where one file is not enough. The script that
   runs the fixtures needs the new names. `spec` names the new sections.
-- `python fixtures/verify.py` also checks that every section cited in the repository exists, and that both documents have the same
-  version and date.
+- `python fixtures/verify.py` also checks that every section cited with § exists, in the specification, the guides, the examples, the
+  fixtures, and the tools, and that both documents have the same version and date.
 
 #### Affected
 

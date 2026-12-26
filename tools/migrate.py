@@ -13,7 +13,7 @@ Converted so far: sides, party labels, document_type, {{side:}}; currency= and u
 {{field:}}, field_types, note= (specification §16.13). Reported, but not changed: included and attached files that nest, are
 used twice, or have headings of the wrong level (§12);
 underlined headings, indented and unclosed code (§4.1, §8.7), and terms in single quotation marks (§7.2); phrases, text defaults,
-and answers with a character that is not allowed, and misplaced blanks (§T7).
+and answers with a character that is not allowed, and misplaced blanks (§T7.1, §10.7).
 """
 import html
 import json

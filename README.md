@@ -227,8 +227,8 @@ The specification has two parts:
   all directives, included files and attachments, rendering, languages, validation, and
   what a tool can claim to do
 - [`spec/legaldown-templates.md`](spec/legaldown-templates.md) — templates: questions,
-  conditions, choices, drafting notes, and assembly. You need it only to write or fill in
-  templates, or to build tools
+  conditions, choices, drafting notes, and assembly. You need it only for
+  templates and drafting notes, or to build tools
 
 Working documents live in [`examples/`](examples) — a simple tier mirroring the
 specification's own examples, and an advanced tier exercising the full feature

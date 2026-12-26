@@ -163,10 +163,10 @@ Frontmatter is OPTIONAL as a block (§2.2) but RECOMMENDED (§3.1). The Status c
 | `legaldown` | OPTIONAL | LegalDown specification version the document targets (e.g., `"0.2"`) |
 | `parties` | RECOMMENDED | List of the parties (§3.3) |
 | `language` | RECOMMENDED | Primary language (ISO 639-1) |
-| `translations` | OPTIONAL | Map of translation files (see Section 14) |
+| `translations` | OPTIONAL | Map of translation files (see §14) |
 | `authoritative` | OPTIONAL | Language of the version that prevails, as stated in the body (ISO 639-1); this version is also the primary document of a translation group (§14.2) |
-| `amends` | OPTIONAL | Object identifying the original document this document amends (see Section 3.8) |
-| `attachments` | OPTIONAL | Array of attachment objects declaring documents attached to this document (see Section 3.9) |
+| `amends` | OPTIONAL | Object identifying the original document this document amends (see §3.8) |
+| `attachments` | OPTIONAL | Array of attachment objects declaring documents attached to this document (see §3.9) |
 | `questions` | OPTIONAL | Map of template question declarations (§T2) |
 
 If `legaldown` is present, it declares the specification version the document was authored against. Implementations MUST emit a Warning when the declared version is newer than the version they implement (`0.10` is newer than `0.2`), and MUST NOT fail solely because the declared version is unknown. When the field is absent, implementations process the document under the version they implement. A newer declared version also softens unknown-directive handling — see §11.5.
@@ -1046,7 +1046,7 @@ Governed by the laws of {{placeholder: governing-jurisdiction}}.
 - Implementations MUST support placeholder types `text`, `date`, `money`, and `duration`
 - Additional type-specific parameters MAY be provided when defined for the selected `type`; for `type=money`, `currency` MAY be provided using an ISO 4217 code: one that is not recognized draws a Warning, and one that is not three capital letters an Error (`placeholder-unknown-currency`, §16.5); for `type=duration`, `unit` MAY be provided using a unit from §10.5, and any other is an Error: `old-syntax` for a code of an earlier version (§16.13), otherwise `duration-invalid-unit` (§16.5). A `currency` or `unit` on a placeholder of another type is ignored for rendering and draws the Warning `directive-unknown-param` (§16.2)
 - Multiple occurrences using the same `placeholder-id` refer to the same logical blank
-- All occurrences of the same `placeholder-id` MUST use the same effective `type`
+- All occurrences of the same `placeholder-id` MUST have the same type
 - The occurrences of a `placeholder-id` that fix a `currency` (for `type=money`) or a `unit` (for `type=duration`) MUST all fix the same one, because one blank cannot hold two currencies or units; a conflict is an Error (`placeholder-type-inconsistent`)
 
 **Where a blank may stand.** A `{{placeholder:}}` may stand anywhere in body text (for headings, see §4.2), next to any character: `„{{placeholder: name}}“`, `**{{placeholder: name}}**`, `AT&{{placeholder: name}}`. Two cases are Errors (`insertion-boundary`, §16.5):
@@ -1204,7 +1204,7 @@ Overdue amounts bear interest at the statutory rate.
 
 A long contract MAY consist of one file per chapter. The main file then holds the frontmatter, the preamble, and the includes, and each chapter begins with its own `#` heading. A chapter that uses shared clauses keeps its heading in the main file, followed by an `{{include:}}` for each of its parts, which begin with `##`.
 
-- An `{{include:}}` MUST be the only content of a top-level or preamble paragraph of the main file, apart from a condition (below) and comments (§8.6). In a sentence, list item, table, or block quote, or together with a second `{{include:}}` in one paragraph, it is an Error (`include-not-alone`, §16.11). Two includes that follow each other are separated by a blank line
+- An `{{include:}}` MUST be the only content of a top-level or preamble paragraph of the main file, apart from a condition (§T3) and comments (§8.6). In a sentence, list item, table, or block quote, or together with a second `{{include:}}` in one paragraph, it is an Error (`include-not-alone`, §16.11). Two includes that follow each other are separated by a blank line
 - An included file or an attachment file MUST NOT contain an `{{include:}}` (`include-nested`, §16.11)
 - An `{{include:}}` that breaks one of these rules is not expanded, and a renderer shows the marker of §17.2 in its place. Its file is not part of the document through it: that is no use of the file (§12.2), and `check-not-performed` does not mention it. In an included file or an attachment file, every `{{include:}}` is reported as `include-nested`, wherever it stands, and not as `include-not-alone`
 - The paragraph of an `{{include:}}` is replaced by the file, so it takes no anchor: a marker holding `#id` there is literal text, and the `{{include:}}` does not stand alone.
@@ -1582,7 +1582,7 @@ Validators MUST categorize issues at three levels:
 | `text-invalid` | Each `{{text:}}` has a value, which may be `""`, and the value does not hold the beginning of a directive (§10.6) | Error |
 | `placeholder-id-malformed` | `{{placeholder:}}` `placeholder-id` value is non-empty and matches identifier format | Error |
 | `placeholder-type-invalid` | `{{placeholder:}}` `type` parameter, when present, is one of `text`, `date`, `money`, or `duration` | Error |
-| `placeholder-type-inconsistent` | Repeated `{{placeholder:}}` occurrences with the same `placeholder-id` use the same effective `type`, and those that fix a `currency` or `unit` fix the same one (§10.7) | Error |
+| `placeholder-type-inconsistent` | Repeated `{{placeholder:}}` occurrences with the same `placeholder-id` have the same type, and those that fix a `currency` or `unit` fix the same one (§10.7) | Error |
 | `insertion-boundary` | Every `{{placeholder:}}` and `{{choose:}}` in the body stands where §10.7 and §T5 permit | Error |
 | `placeholder-unknown-currency` | `{{placeholder:}}` `currency` parameter for `type=money` is a recognized ISO 4217 code | Warning; Error where it is not three capital letters |
 | `placeholder-in-structural-field` | A `{{placeholder:}}` in frontmatter stands in a value within quotation marks, and not in a place that §3.10 excludes | Error |
@@ -1615,7 +1615,7 @@ Validators MUST categorize issues at three levels:
 
 A required field that is absent, has no value (§3.1), or holds only whitespace or an empty list or map is missing. Only the rule about missing or empty values reports it: `title-missing`, `metadata-field-missing`, or the rule named for the field, such as `representative-name-empty` or `attachment-title-empty` (§16.10). The rules about format, uniqueness, and file existence apply only to values that are present.
 
-Where §3.10 permits a placeholder, a placeholder value satisfies that field's presence requirement and is **exempt from the field's format checks** above (for example, `date_of_birth: "{{placeholder: birth-date, type=date}}"` does not fail the date check); the placeholder's own checks (§16.5) apply instead. For `date_of_birth`, the exemption applies only when the placeholder is the whole value and its effective type is `date` (§3.10); otherwise `date-of-birth-invalid` reports the Error. A place in which §3.10 does not permit a placeholder, such as a party's `id`, draws only `placeholder-in-structural-field`. Where that place is a whole list or map, or an entry of a list, its value counts as one of the wrong form does (§3.1): no rule that needs it is reported.
+Where §3.10 permits a placeholder, a placeholder value satisfies that field's presence requirement and is **exempt from the field's format checks** above (for example, `date_of_birth: "{{placeholder: birth-date, type=date}}"` does not fail the date check); the placeholder's own checks (§16.5) apply instead. For `date_of_birth`, the exemption applies only when the placeholder is the whole value and its type is `date` (§3.10; in a template, §T2); otherwise `date-of-birth-invalid` reports the Error. A place in which §3.10 does not permit a placeholder, such as a party's `id`, draws only `placeholder-in-structural-field`. Where that place is a whole list or map, or an entry of a list, its value counts as one of the wrong form does (§3.1): no rule that needs it is reported.
 
 ### 16.7 Bilingual Validation (when translations metadata present)
 
@@ -1727,7 +1727,7 @@ An implementation claims one or more of three capabilities, each for **one file*
 
 Render and Assemble each include Validate for the same files. A requirement on validators binds Validate, one on renderers Render, one on assembly Assemble, and one on implementations all three. SHOULD and MAY keep their meaning (§1.5).
 
-- **One file** means the document file alone. A check, or the part of a check, that needs another file is not required; what the document alone decides, such as whether a translation carries explicit identifiers, is. §17.2 defines what the implementation says about files it did not read. It MAY read some of them. When it assembles, it MUST refuse a template or draft that has included files, LegalDown attachment files, or `translations`, unless it reads all of them
+- **One file** means the document file alone. A check, or the part of a check, that needs another file is not required; what the document alone decides, such as whether a translation carries explicit identifiers, or whether two paths as written name the same file (`fragment-repeated`), is. §17.2 defines what the implementation says about files it did not read. It MAY read some of them. When it assembles, it MUST refuse a template or draft that has included files, LegalDown attachment files, or `translations`, unless it reads all of them
 - **All files** means also the other files of the document, as far as the rules need them: included files (§12.1), attachment files (§12.4), images (§8.7), earlier documents of an amendment (§7.5), and linked translations (§14). It includes the checks whether a file exists, and those that follow symbolic links (§2.3)
 
 Without Assemble, an implementation MUST NOT resolve conditions or `{{choose:}}`; it validates templates and renders them in the template view (§T8). A validator does not report what depends on the style template, such as `ref-not-enumerated`; a renderer does.

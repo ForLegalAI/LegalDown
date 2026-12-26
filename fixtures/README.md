@@ -5,7 +5,7 @@ exercise one validation rule from [§16](../spec/legaldown-spec.md) or [§T10](.
 diagnostic a conforming validator must produce.
 
 This corpus is part of the **specification**, not of any implementation: it is the operational
-definition of what the §16 rules mean, so every implementation can verify against neutral ground.
+definition of what the rules mean, so every implementation can verify against neutral ground.
 It is licensed under [CC BY 4.0](../LICENSE), and may be used by implementations under any license.
 
 ---
@@ -134,16 +134,17 @@ three lists.
 ## Checking the corpus itself
 
 [`verify.py`](verify.py) checks that the corpus is well-formed and honest — that every directory
-names a real §16 rule id, every expectation has the required fields and legal values, every
+names a real rule id of §16 or §T10, every expectation has the required fields and legal values, every
 referenced file exists, every asserted line is in range and not blank, every assembly case has its
 template, answers set, a valid optional `case.json`, and either `expected.lgd` or an `expected/`
 tree whose files all correspond to input files and are free of template constructs, and `coverage.json` matches what is
-on disk — including its total rule count against §16. It does **not** validate or assemble LegalDown documents; that is an implementation's job.
+on disk — including its total rule count against §16 and §T10. It also checks that every section
+cited with § exists, and that both documents of the specification have the same version and date. It does **not** validate or assemble LegalDown documents; that is an implementation's job.
 
 ```
 $ python fixtures/verify.py
 OK — corpus is self-consistent
 ```
 
-Run it after editing fixtures, and after any change to the §16 tables — it will catch a rule id
-that was renamed out from under a fixture directory.
+Run it after editing fixtures, and after any change to the specification — it will catch a rule id
+that was renamed out from under a fixture directory, and a reference to a section that is gone.

@@ -43,7 +43,8 @@ Every rule of the main document applies to templates, with these differences:
 | A placeholder without `type` is a `text`, and its id is free (§10.7) | It has the type of its question, and some words are not allowed as its id (§T2) |
 | `attachments` may be written in any form of YAML (§3.9) | In block style, each entry beginning with `- id:` (§T2) |
 | An unknown parameter draws a Warning (§11.2) | In `{{choose:}}`, an Error (§T5) |
-| Sections are numbered (§13.1), and `ref-ambiguous` is checked (§13.3) | After assembly, or as §T8 defines for a template without answers |
+| Sections are numbered (§13.1) | After assembly; in the template view, as §T8 defines |
+| `ref-ambiguous` is checked (§13.3) | Only after assembly |
 
 ---
 
@@ -88,7 +89,7 @@ questions:
 
 **Blanks and decisions.** Question types fall into two groups:
 
-- **Value questions** — `text`, `date`, `money`, `duration` — are filled through `{{placeholder:}}`. A placeholder id **is** a question id: when `questions` declares a value question with the same id as a placeholder, the declaration applies to every occurrence of that placeholder, also in frontmatter (§3.10). The placeholder's effective type is then the declared type, and its inline `type` MAY be omitted; if written, it MUST equal the declared type. Declaring a value question is OPTIONAL — an undeclared placeholder behaves exactly as §10.7 defines, and for assembly it is an implicit value question of its effective type, with no prompt and no default
+- **Value questions** — `text`, `date`, `money`, `duration` — are filled through `{{placeholder:}}`. A placeholder id **is** a question id: when `questions` declares a value question with the same id as a placeholder, the declaration applies to every occurrence of that placeholder, also in frontmatter (§3.10), and each is a use of the question. The placeholder's effective type is then the declared type, and its inline `type` MAY be omitted; if written, it MUST equal the declared type. Declaring a value question is OPTIONAL — an undeclared placeholder behaves exactly as §10.7 defines, and for assembly it is an implicit value question of its effective type, with no prompt and no default
 - **Decision questions** — `boolean`, `choice` — are used only by conditions (§T3) and `{{choose:}}` (§T5). They MUST be declared before they can be used, because both constructs depend on the set of possible answers. A `{{placeholder:}}` MUST NOT use a decision question's id
 
 All occurrences of a placeholder id that fix a `currency` or `unit` fix the same one (§10.7), so an answer can always satisfy them.
@@ -297,7 +298,7 @@ Two terms are used below. A **blank line** is a line that is empty or holds only
    - in the body — `text` by the answer, inserted as §T7.3 defines; `date` by `{{date: YYYY-MM-DD}}`; `money` by `{{money: NUMBER CODE}}`; `duration` by `{{duration: NUMBER UNIT}}`: the number as the answer writes it, one space, and the currency or unit from the answer or else from the placeholder. The unit is written in the singular when the number is exactly `1`, and in the plural otherwise
    - in frontmatter — the directive text inside the quoted scalar is replaced by the answer as plain text: `text` as written; `date` as `YYYY-MM-DD`; `money` as `NUMBER CODE`; `duration` as `NUMBER UNIT`, formed in the same way. The result is escaped for the enclosing YAML scalar: in a double-quoted scalar, `\` and `"` become `\\` and `\"`; in a single-quoted scalar, `'` becomes `''`
 
-   Placeholders without an answer stay, and the output is a draft (§T1); because step 6 deletes `questions`, each one whose type came from its declaration gets that type written inline — `, type=TYPE` inserted directly after its id, unless a `type` is already written — so that it keeps its type, and with it any `currency` or `unit` parameter, in the draft.
+   Placeholders without an answer stay, and the output is a draft (§15); because step 6 deletes `questions`, each one whose type came from its declaration gets that type written inline — `, type=TYPE` inserted directly after its id, unless a `type` is already written — so that it keeps its type, and with it any `currency` or `unit` parameter, in the draft.
 6. **Questions.** Delete the `questions` entry.
 7. **Blank lines.** In each output file, outside code blocks, replace each longest sequence of blank lines in the body with a single empty line that has the line ending of the first of them, and end the file with exactly one line break. An output file left with no non-blank line is written as an empty file (zero bytes).
 8. **Output check.** Validate the assembled document, with every output file, as a validator does, for the files covered by the claim to Assemble (§17.1), without the final option (§16.12), and report the diagnostics under their normal rule ids. Files that assembly leaves unchanged, such as non-LegalDown attachments and images, are resolved from the template's location. If the output has an Error, assembly has failed: the implementation MUST report the failure and MUST NOT present the output as an assembled document. It MAY make the output available for diagnosis, clearly marked as failed. For a translation group, an Error in one language version fails the whole group. This step changes nothing in the output.

@@ -89,10 +89,11 @@ def check_sections():
     for folder in ('spec', 'llm', 'examples', 'fixtures', 'tools'):
         for root, _, names in os.walk(os.path.join(REPO, folder)):
             files += [os.path.relpath(os.path.join(root, n), REPO) for n in names
-                      if n.endswith(('.md', '.json', '.py', '.yaml'))]
+                      if n.endswith(('.md', '.json', '.py', '.yaml')) or folder == 'examples' and n.endswith('.lgd')]
     for path in sorted(files):
         text = read(path)
-        cited = re.findall(r'§(T?\d+(?:\.\d+)*)', text) + re.findall(r'"spec": "(T?[\d.]+)"', text)
+        cited = re.findall(r'§(T?\d+(?:\.\d+)*)', text)
+        cited += [s for field in re.findall(r'"spec":\s*"([T\d., ]+)"', text) for s in field.split(', ')]
         if path == os.path.join('examples', 'README.md'):          # the column "§" of the table of features
             cited += [s for cell in re.findall(r'^\|.*\| (T?\d[T\d., –]*) \|', text, re.M)
                       for s in re.split(r', |–', cell)]
@@ -235,7 +236,7 @@ def check():
         for rel, path in sorted(outputs):
             text = open(path, encoding='utf-8').read()
             if text == '':
-                continue  # an emptied file is written as zero bytes (§T7.2 step 8)
+                continue  # an emptied file is written as zero bytes (§T7.2 step 7)
             front, body = '', text
             if text.startswith('---\n') and '\n---\n' in text[4:]:
                 end = text.index('\n---\n', 4)

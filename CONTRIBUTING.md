@@ -40,9 +40,9 @@ argument:
   and the directive grammar (§11.2) are the reference standard for the level of precision expected.
 - **Minimal extensions.** LegalDown extends CommonMark only where legal drafting genuinely needs
   it. Prefer reusing an existing mechanism over adding a new directive.
-- **Every rule needs a severity.** A new requirement belongs in the §16 validation tables as an
+- **Every rule needs a severity.** A new requirement belongs in the tables of §16 or §T10 as an
   Error, Warning, or Info — otherwise implementations will disagree about what to do with it.
-- **Say who reports a rule.** A validator reports every rule (§17.1), unless its row says that only renderers or an
+- **Say who reports a rule.** A validator reports every rule (§17.1), unless its row or table says that only renderers or an
   assembly do, as for `ref-not-enumerated`, which depends on the style template. Whether a check needs other
   files than the document need not be said: §17.1 says once what that means.
 - **Templates have a document of their own.** What concerns only questions, conditions, choices, drafting notes, or

@@ -186,7 +186,7 @@ def scan(text, misplaced=None):
     """Phases 4 and 5 for one heading, paragraph, or cell: (ordinary text, directives, marker).
 
     Everything that is not ordinary text is blanked, so that positions stay the same. The list `misplaced` receives
-    the positions of blanks and choices that stand where §10.7 does not allow them."""
+    the positions of blanks and choices that stand where §10.7 and §T5 do not allow them."""
     misplaced = [] if misplaced is None else misplaced
     plain, found, brackets, i = list(text), [], 0, 0
 
