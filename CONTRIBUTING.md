@@ -116,7 +116,8 @@ When you **add or change a validation rule**:
 - Run `python fixtures/verify.py`, which checks the corpus is self-consistent and that every rule
   id is accounted for
 - Write `"files": "all"` into the expectation where the case needs other files than its entry file
-- Run `python tools/reader.py`, which reads the fixtures and examples and compares what it finds with what
+- Run `python tools/reader.py`, which reads the fixtures, the examples, and the samples in the README and the
+  reference for AI models, and compares what it finds with what
   they expect. It knows only the rules listed at its top (needs `pip install markdown-it-py pyyaml`)
 - When a change makes existing documents invalid and a script can convert them, extend `tools/migrate.py` and its
   tests (`python tools/test_migrate.py`)

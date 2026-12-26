@@ -71,12 +71,12 @@ A contract in LegalDown should read like a contract. Use a directive where the t
 **Always:**
 
 - `Section {{ref: fees}}` and `Schedule {{attach: schedule-a}}` for every reference inside the document. References to other documents and to laws are ordinary text.
-- `{{date: 2026-03-01}}`, `{{money: 1200 EUR}}`, and `{{duration: 30 days}}` for every exact date, amount, and period, so that all of them print alike. Write ordinary text where the directive does not fit: "ten business days", "0.05% a day", or a grammatical form that it does not print. In Czech, `do {{duration: 7 days}}` prints "do 7 dnů", which fits, but `{{duration: 4 hours}}` prints "4 hodiny", so write "do 4 hodin" as text.
+- `{{date: 2026-03-01}}`, `{{money: 1200 EUR}}`, and `{{duration: 30 days}}` for every exact date, amount, and period, so that all of them print alike. Write ordinary text where the directive does not fit: "ten business days", "0.05% a day", or a grammatical form that it does not print. It prints the form that stands alone: in Czech "3 dny", "4 hodiny", "7 dnů". So `do {{duration: 7 days}}` is right, but for 1 to 4 write text: "do 3 dnů", "do 4 hodin".
 - `{{party: acme}}` where the text introduces a party. After that, use the role: "the Provider".
 
 **Once, not at every use:**
 
-- `{{term: services}}` for a defined term, also for the role of a party: at its first use after the definition, and at its first use in every other file. After that, write plain words: "the Services", "the Client". A term that is never marked draws a Warning. In a template, mark it in text that is always present.
+- `{{term: services}}` for a defined term, also for the role of a party: at its first use after the definition, and at its first use in every other file. After that, write plain words: "the Services", "the Client". A term that is never marked draws a Warning. In a template, mark it in text that is present whenever the definition is.
 - `{#fees}` at a heading or list item: only if something refers to it, if two headings have the same text, or if the heading is not in Latin letters (accents, as in `# Předmět díla`, are fine).
 
 ```markdown
@@ -108,7 +108,7 @@ Put a value in quotation marks if it contains `: ` or ` #`, or begins with a sym
 - Do not indent paragraphs. Do not begin one with a number and a period: `31. 12. 2026` would become a list item.
 - `**bold**`, `*italics*`, links, and tables work as usual. In a table, write `|` as `\|`.
 - A block quote (`>`) is for recitals and quoted text. Numbers in it print as you write them, and directives work in it.
-- `<!-- comment -->` is never printed. Put it on a line of its own. Other HTML has no effect.
+- `<!-- comment -->` is never printed. Put it on a line of its own, not between list items or table rows. Other HTML has no effect.
 
 ## Directives
 
@@ -135,14 +135,14 @@ An attachment or included file ends with `.lgd` and holds only body text, withou
 
 - Headings in an attachment begin at `##`, because its title counts as the first level. It may also have no heading. Its sections are numbered from 1.
 - The first heading of an included file is one level below the heading above the `{{include:}}`. Write no text after the `{{include:}}` in the same section.
-- Definitions and identifiers are shared by all files of a document. Each file is used once, and contains no `{{include:}}`.
+- Definitions and identifiers are shared by all files of a document. An attachment or included file is used once and contains no `{{include:}}`.
 - Paths are relative, with `/`.
 
 ## Editing
 
 - When you change the text of a heading, keep its `{#id}`. If it has none, its identifier comes from its text: `{{ref: late-fees}}` finds `# Late Fees`. After such a change, update every `{{ref:}}` to it in all files, or write the old identifier at the heading. The same applies to `{{def:}}` without an identifier and `{{term:}}`.
 - When you rename a term, search for its uses in plain words and change them too.
-- If you delete a section or definition, search for references to it. Leave each sentence that holds one as it is and report it, since what becomes of it is a legal decision.
+- If you delete a section or definition, search for references to it, and for a term also for its uses in plain words. Leave each sentence that holds one as it is and report it, since what becomes of it is a legal decision.
 - If you insert an attachment, change `number` and `title` of those that follow.
 
 ## Amendments
@@ -156,7 +156,7 @@ amends:
 
 - The terms of the amended document, also the roles of the parties, are available: write `{{term: services}}` without a new `{{def:}}`. Name the original in plain words, `(the "Agreement")`, and introduce the parties as in `{{party: acme}} (the "{{term: provider}}")`. If it is a PDF, or there is no `file`, define the terms that you need.
 - `{{ref:}}` does not reach into another document. Write its section numbers as plain text, as printed there: `Section 2 (Fees) of the Agreement is replaced by:`, followed by the new wording in a block quote.
-- In the block quote, write letters and numbers yourself, as they will stand in the agreement: `> (a) after 15 days;`. A list with `-` would print with bullets.
+- In the block quote, write letters and numbers yourself, as they will stand in the agreement: `> (a) after 15 days;`, each in a paragraph of its own, with a line that holds only `>` between them. A list with `-` would print with bullets.
 - If the replaced wording defined a term, the new wording defines it too, with `{{term:}}` in place of `{{def:}}`: `(the "{{term: monthly-fee}}")`.
 - Say that terms not defined in the amendment have the meaning given in the agreement.
 
@@ -171,6 +171,11 @@ A template asks questions, and a tool makes an ordinary document from the answer
 ```markdown
 ---
 title: Consulting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: consultant
+    legal_name: "{{placeholder: consultant-name}}"
 questions:
   fee:
     type: money
@@ -187,9 +192,10 @@ questions:
     default: courts
 ---
 
-The monthly fee is {{placeholder: fee}}.
+{{party: acme}} engages {{party: consultant}} (the "Consultant" {{def: consultant}}) from {{placeholder: start, type=date}}.
+The {{term: consultant}} receives {{placeholder: fee}} a month.
 
-# Non-Compete {#non-compete when=non-compete}
+# Non-Compete {when=non-compete}
 
 > [!DRAFTING]
 > Not enforceable in every state. Ask the employment team.
@@ -210,4 +216,4 @@ All disputes are decided by arbitration in Wilmington.
 - **Alternatives** may have the same identifier if they exclude each other, as `disputes` above. `{{ref: disputes}}` finds the one that is present. A reference must have a target for every answer.
 - **`{{choose: vat, true=", plus VAT", false=""}}`** changes a few words. List every possible answer; for a `choice`, these are its values: `{{choose: disputes, courts="a court", arbitration="an arbitrator"}}`. The phrases are plain text, without directives.
 - **`> [!DRAFTING]`** is a note to the person who uses the template, and is removed later, or with the section in which it stands. Leave an empty line after it.
-- An **answers file** has one line for each answer: `fee: 5000 EUR`, `non-compete: true`, `disputes: arbitration`, `start: 2026-10-01`, `term: 6 months`.
+- An **answers file** has one line for each answer: `fee: 5000 EUR`, `non-compete: true`, `disputes: arbitration`, `start: 2026-10-01`, `consultant-name: Jan Novák`. A period is written `6 months`.

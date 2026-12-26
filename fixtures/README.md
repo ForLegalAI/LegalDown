@@ -139,7 +139,7 @@ referenced file exists, every asserted line is in range and not blank, every ass
 template, answers set, a valid optional `case.json`, and either `expected.lgd` or an `expected/`
 tree whose files all correspond to input files and are free of template constructs, and `coverage.json` matches what is
 on disk — including its total rule count against §16 and §T10. It also checks that every section
-cited with § exists, and that both documents of the specification have the same version and date. It does **not** validate or assemble LegalDown documents; that is an implementation's job.
+cited with § exists, and that both documents of the specification have the same version and date, and that the reference for AI models has at most 2,500 words. It does **not** validate or assemble LegalDown documents; that is an implementation's job.
 
 ```
 $ python fixtures/verify.py

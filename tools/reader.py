@@ -56,6 +56,8 @@ NO_BLANK = {('legaldown',), ('language',), ('authoritative',), ('translations', 
             *((name,) for name in LISTS | MAPS), ('parties', '*'), ('attachments', '*'), ('parties', '*', 'representatives'),
             ('parties', '*', 'representatives', '*'), ('parties', '*', 'id'), ('parties', '*', 'type'), ('parties', '*', 'signs'),
             ('attachments', '*', 'id'), ('attachments', '*', 'when'), ('attachments', '*', 'file')}
+# Not decided when a file is read on its own: two alternatives may share an identifier, and other documents may define a term.
+UNDECIDED = {'questions': {'anchor-duplicate', 'anchor-autogen-collision'}, 'amends': {'term-undefined'}}
 LEGALDOWN = ('.lgd', '.legaldown', '.legal.md')
 SAMPLES = ('README.md', 'llm/legaldown-spec-llm.md')       # their code blocks with frontmatter are documents
 PARTY = set('id legal_name side signs type address identification_number date_of_birth representatives'.split())
@@ -611,7 +613,7 @@ class Document:
         for name, line in automatic:
             if name in taken or names.count(name) > 1:
                 self.report('anchor-autogen-collision', line, 'warning')
-        taken |= {name for name in names if names.count(name) == 1}
+        taken |= {name for name in names if names.count(name) == 1 or 'questions' in (self.meta or {})}
         terms = {d.value for d, _ in self.directives if d.name == 'def' and d.value}
         for d, line in self.directives:
             if d.name == 'ref' and d.value in attached:
@@ -640,11 +642,20 @@ def readable(document):
         and not any(d.name == 'choose' for d, _ in document.directives)
 
 
+def alone(document):
+    """Diagnostics for a document that is read on its own, and the rules that cannot be decided then."""
+    undecided = set().union(*(UNDECIDED[key] for key in set(UNDECIDED) & set(document.meta or {})))
+    found = document.check()
+    return None if found is None else [x for x in found if x[0] not in undecided], undecided
+
+
 def samples(folder):
     """The complete sample documents in SAMPLES, each written to `folder` with a short file for every file it names."""
     for path in SAMPLES:
         with open(os.path.join(ROOT, path), encoding='utf-8') as f:
             blocks = re.findall(r'^```markdown\n(---\n.*?)^```', f.read(), re.M | re.S)
+        if not blocks:
+            raise SystemExit(f'{path}: there is no sample document')
         for number, text in enumerate(blocks, 1):
             place = os.path.join(folder, f'{os.path.basename(path)}-{number}')
             for name in re.findall(r'^ +file: (\S+)$|\{\{include: (\S+)\}\}', text, re.M):
@@ -661,11 +672,17 @@ def samples(folder):
 def main():
     if sys.argv[1:]:
         for path in sys.argv[1:]:
-            found = Document(path).check()
+            if not os.path.isfile(path):
+                print(f'{path}: there is no such file')
+                continue
+            found, undecided = alone(Document(path))
             if found is None:
                 print(f'{path}: an included or attached file cannot be read')
-            for rule, level, name, line in found or []:
+                continue
+            for rule, level, name, line in found:
                 print(f'{os.path.join(os.path.dirname(path), name) if name else path}:{line}: {level}: {rule}')
+            print(f'{path}: {len(found) or "no"} problem{"s" * (len(found) != 1)} found by {len(RULES - undecided)} rules'
+                  + (f'; not checked: {", ".join(sorted(undecided))}' if undecided else ''))
         return 0
     with tempfile.TemporaryDirectory() as folder:
         return compare(folder)
@@ -676,9 +693,6 @@ def compare(folder):
     wrong = checked = partly = skipped = 0
     seen = set()
     cases, names = [], dict(samples(folder))
-    if len(names) < len(SAMPLES):
-        print('samples are missing in', ' or '.join(SAMPLES))
-        wrong += 1
     for path in sorted(glob.glob(os.path.join(ROOT, 'fixtures/*valid/**/*expected.json'), recursive=True)):
         with open(path, encoding='utf-8') as f:
             case = json.load(f)
@@ -690,14 +704,17 @@ def compare(folder):
         shown = names.get(entry) or os.path.relpath(entry, ROOT)
         document, known = Document(entry), RULES
         template = isinstance(document.meta, dict) and 'questions' in document.meta
-        if template:
+        if entry in names:
+            found, undecided = alone(document)
+            known = RULES - undecided
+        elif template:
             found, known = [x for x in document.diagnostics if x[0] in IN_TEMPLATE], IN_TEMPLATE
         else:
             found = document.check() if readable(document) and (case is not None or document.meta) else None
         if found is None:
             skipped += 1
             continue
-        checked, partly = checked + 1, partly + template
+        checked, partly = checked + 1, partly + (known is IN_TEMPLATE)
         found, main_file = set(found), os.path.basename(entry)
         expected = {(d['rule'], d['level'], None if d.get('file') == main_file else d.get('file'), d.get('line'))
                     for d in case['diagnostics']} if case else set()

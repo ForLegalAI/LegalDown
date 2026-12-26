@@ -98,7 +98,7 @@ Consulting Services.
 # Confidentiality
 
 Each party shall keep confidential all non-public information received from the other in
-connection with the Agreement.
+connection with the {{term: agreement}}.
 
 # Dispute Resolution {#disputes when=forum:courts}
 
@@ -113,6 +113,6 @@ arbitration is {{placeholder: forum-city}}.
 
 # Governing Law
 
-The {{term: agreement}} is governed by the laws of {{placeholder: governing-law}}. Nothing in
+The Agreement is governed by the laws of {{placeholder: governing-law}}. Nothing in
 Section {{ref: disputes}} prevents either party from seeking interim relief from
 {{choose: forum, courts="any competent court", arbitration="any competent court or an emergency arbitrator"}}.

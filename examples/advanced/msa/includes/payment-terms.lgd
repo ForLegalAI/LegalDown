@@ -1,4 +1,4 @@
-Each Client shall pay every invoice within {{duration: 30 days}} of its date. Invoices are numbered in the form
+Each {{term: client}} shall pay every invoice within {{duration: 30 days}} of its date. Invoices are numbered in the form
 INV-2026-0042.
 
 The platform fee is {{money: 12500 USD}} per month for each Client.
@@ -9,7 +9,7 @@ Usage is charged in addition, at the unit prices set out in Schedule {{attach: s
 Undisputed sums not paid when due bear interest at 8% per annum, accruing daily from the due date
 until payment.
 
-The Provider shall not suspend the {{term: services}} for late payment unless both of
+The {{term: provider}} shall not suspend the {{term: services}} for late payment unless both of
 these conditions are met:
 
 - the sum has been overdue for more than {{duration: 45 days}}

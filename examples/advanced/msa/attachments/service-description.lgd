@@ -1,4 +1,4 @@
-The Provider shall deliver the following {{term: services}} to each Client:
+The {{term: provider}} shall deliver the following {{term: services}} to each {{term: client}}:
 
 - Platform hosting, monitoring, and capacity management
 - Application development against an agreed backlog

@@ -206,11 +206,11 @@ Schedule {{attach: pricing}}             ← Number of an attachment
 
 ### Writing with AI 🤖
 
-Give the model the short [LLM reference](llm/legaldown-spec-llm.md), about 2,200 words with
+Give the model the short [LLM reference](llm/legaldown-spec-llm.md), about 2,300 words with
 the syntax, advice, and complete samples, and describe the document you need. Then read the
 result as you would any draft, and check it: `python tools/reader.py contract.lgd` in this
 repository follows the current draft of the specification, though it knows only some of the
-rules. The released validator still follows v0.2 (see Tools below).
+rules (it needs `pip install markdown-it-py pyyaml`). The released validator still follows v0.2 (see Tools below).
 
 ---
 
@@ -314,7 +314,7 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting.
 
 ### License
 
-This repository, except the examples, is released under
+This repository, except the examples and samples, is released under
 Creative Commons Attribution 4.0 International (CC BY 4.0).
 
 The documents in [`examples/`](examples) and the samples in this README and in the

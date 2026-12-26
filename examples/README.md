@@ -14,7 +14,7 @@ Two tiers:
 
 **How often things are marked.** The examples mark a defined term with `{{term:}}` once in each file, at its first use after
 the definition, and write plain words after that (§7.3). They write an identifier only where something refers to it (§5.2),
-except in the bilingual pair, where §14.2 asks for all of them.
+except in the bilingual pair (§14.2). `advanced/msa` marks "Deliverables" once more, to show a `label`.
 
 ---
 

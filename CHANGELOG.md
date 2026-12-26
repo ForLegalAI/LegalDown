@@ -140,7 +140,7 @@ every use of every term. Both made documents hard to read. No document becomes i
 
 #### Changed
 
-- **Reference for AI models:** rewritten, about 2,200 words. It has syntax, advice, and two complete samples, and says when
+- **Reference for AI models:** rewritten, about 2,300 words. It has syntax, advice, and two complete samples, and says when
   plain words are better than a directive. The lists of Errors and Warnings, the algorithm for automatic identifiers,
   and the details of assembly are only in the specification.
 - **Defined terms (§7.3):** new advice. Mark a term with `{{term:}}` once in each file, at its first use after the definition,
@@ -148,7 +148,7 @@ every use of every term. Both made documents hard to read. No document becomes i
 - **Explicit identifiers (§5.2):** new advice on when to write one: where something refers to the heading, or where the
   heading receives no useful automatic one.
 - **Renaming a term (§5.8):** a tool SHOULD also list the uses of the old term in plain words.
-- **Examples:** 209 directives instead of 280, and 25 identifiers instead of 82. The notice needs no defined terms, and the NDA
+- **Examples:** 216 directives instead of 280, and 25 identifiers instead of 82. The notice needs no defined terms, and the NDA
   has a cross-reference.
 - **README:** the sample follows the same advice. It no longer promises PDF, which no tool writes yet, and says that the released
   tools follow v0.2.

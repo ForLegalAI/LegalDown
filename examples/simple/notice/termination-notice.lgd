@@ -20,8 +20,8 @@ language: en
 
 # Termination
 
-{{party: acme}} terminates the Services Agreement between them dated {{date: 2025-03-01}} under its
-Section 8 (Termination for Convenience). The Services Agreement ends on {{date: 2026-06-01}}.
+{{party: acme}} terminates its Services Agreement with {{party: beta}} dated {{date: 2025-03-01}}
+under Section 8 (Termination for Convenience) of that agreement. The Services Agreement ends on {{date: 2026-06-01}}.
 
 # Delivery
 
