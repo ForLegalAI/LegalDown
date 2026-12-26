@@ -789,7 +789,7 @@ Termination shall proceed as follows:
 - The list is not inside a list item and directly follows a line of paragraph text, with no blank line between them
 - A line of text directly follows the text of an item and is indented less than that text, so that it becomes part of the item although it looks like a new paragraph
 - A list that is not inside a list item has only one item, as in `- 5 % on signature`, which would lose its minus sign
-- The numbers written in an ordered list do not rise from item to item, and are not all the same
+- The numbers written in an ordered list are neither 1, 2, 3, … nor all 1. Two paragraphs that begin with `15. ledna` and `30. června` are such a list, and both dates would be lost
 - The content of an item begins with another list, as in `31. 12. 2026`
 - An item contains a heading (§4.1), as in `1. # Fees`
 

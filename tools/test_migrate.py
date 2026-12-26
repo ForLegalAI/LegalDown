@@ -282,7 +282,11 @@ parties:
           ['## Fees {#fees}', '## Fees {#fees-2} <!-- yearly -->'])
     text, found, _ = run('Rent.\n\n# Fees\n\nFees\n----\n\n# Fees\n\nSee {{ref: fees-2}}.')
     check('an underlined heading counts', ('{#' in text, [n.split(', so')[-1] for n in found if 'fees-2' in n]),
-          (False, [' no heading has the identifier fees-2 any more; write it by hand at the heading that is meant']))
+          (False, [' fees-2 may no longer be the identifier of one; write it by hand at the heading that is meant, unless the headings '
+           'exclude each other']))
+    text, found, _ = run('Rent.\n\n# Fees\n\n# Fees\n\n# Fees 2\n\nSee {{ref: fees-2}} and {{ref: fees-2-2}}.')
+    check('an identifier that looks like an old one', [line for line in text.split('\n') if line.startswith('#')],
+          ['# Fees', '# Fees {#fees-2}', '# Fees 2 {#fees-2-2}'])
     check('no label', [note for note in notes if 'short name' in note], [])
     check('part of a year', run('{{duration: 1.5, unit=Y}}')[0], '{{duration: 1.5, unit=Y}}')
     once = migrate.convert(front)[0]

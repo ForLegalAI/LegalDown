@@ -82,7 +82,6 @@ Each of these used to be accepted, and most of them could change or lose text wi
   without notice; a style that leaves it out now draws a Warning.
 - Under a style that is not the default: a list continues where the letters of its section stop, so 1(a)(i) and not 1(a)(a);
   numbered paragraphs in a section with subsections are (1), (2); and a list that something refers to always has letters.
-- Assembly keeps the numbers written in an ordered list that loses an item, as in 1, 2, 4. It prints as 1, 2, 3.
 - Placeholders work in nearly every frontmatter field (§3.10), and the final check reports those that are not filled.
 - Assembly writes unusual answers as `{{text: "…"}}`, not with backslashes. A line whose only phrase is empty stays, as an empty line.
   Put an optional line of an address at the end of the line before it:
@@ -146,8 +145,8 @@ Passages that were not worth their length.
 
 #### Changed
 
-- **§T7.2** Assembly no longer renumbers ordered lists. Renderers count the items anyway.
-- **§8.2** The numbers of an ordered list need only rise, or all be the same. A list that lost an item would otherwise draw a Warning.
+- **§T7.2** Assembly no longer renumbers ordered lists. Renderers count the items anyway. In a list with a conditional item, write `1.`
+  before every item: a gap such as 1, 2, 4 draws the Warning `list-suspicious`, which also finds paragraphs that begin with a date.
 - **§T7.3** A text in bold or italics is always inserted as `{{text: "…"}}`, as in `**{{text: "Novák s.r.o."}}**`. It prints the same, and
   the exception for a text that fills an emphasis needed five conditions.
 - **§3.9** The number of an attachment stands in its title where no digit and no letter from A to Z is directly beside it.
@@ -161,13 +160,12 @@ Passages that were not worth their length.
 
 | Rule | Before | Now |
 | --- | --- | --- |
-| `list-suspicious` | Numbers other than 1, 2, 3, … or all 1 | Numbers that do not rise and are not all the same |
 | `attachment-number-mismatch` | Any letter with upper and lower case beside the number | A letter from A to Z |
 
 #### Files touched
 
-- `spec/legaldown-spec.md` §3.9, §5.4, §8.2, §9; `spec/legaldown-templates.md` §T7.2, §T7.3; `tools/reader.py`; `fixtures/README.md`
-- `fixtures/assembly/{ordered-lists,plain-or-directive,insertion-positions}`, `fixtures/invalid/list-suspicious/numbers-out-of-order`
+- `spec/legaldown-spec.md` §3.9, §5.4, §8.2, §9; `spec/legaldown-templates.md` §T7.2, §T7.3; `llm/legaldown-spec-llm.md`;
+  `tools/reader.py`; `fixtures/README.md`; `fixtures/assembly/{ordered-lists,removal,plain-or-directive,insertion-positions}`
 
 ### Corrections from the review of the whole
 

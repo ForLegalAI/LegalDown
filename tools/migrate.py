@@ -664,10 +664,11 @@ def identifiers(document, files, checks):
     automatic = [reader.slug(text) for _, i, text, _ in document.headings if not i]
     unsure = {'heading-underlined', 'fragment-repeated', 'include-nested'} & {d[0] for d in document.diagnostics}
     if unsure or 'questions' in (document.meta or {}):         # version 0.2 may have counted the headings differently
-        lost = sorted(i for i in wanted if automatic.count(i) != 1)
+        repeated = {i for i in automatic if automatic.count(i) > 1 or i in explicit or unsure}
+        lost = sorted(i for i in wanted if i not in automatic and re.sub(r'-\d+$', '', i) in repeated or automatic.count(i) > 1)
         if lost:
-            checks.append(f'{document.path}: headings have the same text, so no heading has the identifier {", ".join(lost)} any more; '
-                          'write it by hand at the heading that is meant')
+            checks.append(f'{document.path}: headings have the same text, so {", ".join(lost)} may no longer be the identifier of one; '
+                          'write it by hand at the heading that is meant, unless the headings exclude each other')
         return
     taken = set(explicit)
     for _, identifier, text, (name, line) in document.headings:
@@ -679,7 +680,7 @@ def identifiers(document, files, checks):
             number += 1
             old = f'{base}-{number}'
         taken.add(old)
-        if old not in wanted or automatic.count(base) == 1 and base not in explicit:
+        if old not in wanted or old == base and automatic.count(base) == 1:
             continue
         path = os.path.normpath(os.path.join(os.path.dirname(document.path), name)) if name else document.path
         with open(path, encoding='utf-8') as f:
