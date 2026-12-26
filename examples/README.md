@@ -59,7 +59,7 @@ Where to find a live example of each feature. Section numbers refer to the speci
 | `{{ref:}}` to a section | 6.2 | `advanced/msa` attachment `pricing` → `scope-changes` |
 | `{{ref:}}` into an attachment | 13.3 | `advanced/msa` (`service-availability`, and `support`, an item before the attachment's first heading), `advanced/czech` |
 | `{{ref:}}` to a numbered paragraph | 5.7, 13.3 | `advanced/czech` (`odmena-splatnost`), with a style that numbers paragraphs |
-| `{{ref:}}` to an item anchor | 5.7, 6.3 | `advanced/msa` (`change-approval`, `cause-breach`) |
+| `{{ref:}}` to an item anchor | 5.7, 13.3 | `advanced/msa` (`change-approval`, `cause-breach`) |
 | `{{attach:}}` | 6.4 | `simple/nda`, `advanced/msa`; in Czech in `advanced/czech` |
 | Definitions — sectioned, inline, auto-derived id | 7.2 | `advanced/msa` (`acceptance-criteria` omits its id) |
 | Definitions introduced in an amendment | 7.5 | `advanced/amendment` (`personal-data`) |
@@ -83,13 +83,13 @@ Where to find a live example of each feature. Section numbers refer to the speci
 | `{{include:}}` | 12.1–12.2 | `advanced/msa` (`includes/payment-terms.lgd`) |
 | Attachment files (body-only, no `#`) | 12.4 | `simple/nda`, `advanced/msa` |
 | Bilingual primary/translation pair | 14 | `advanced/bilingual` |
-| Template questions — value and decision | 15.2 | `advanced/template` |
-| Conditional section, item, and paragraph (`when=`) | 15.3 | `advanced/template` (`non-solicit`, `scope-data`, the "Client Data" definition) |
-| Conditional attachment (`attachments[].when`) | 15.3 | `advanced/template` (`dpa`) |
-| Alternatives sharing an identifier | 15.4 | `advanced/template` (the two `disputes` sections) |
-| `{{choose:}}` inline choice | 15.5 | `advanced/template` (Governing Law) |
-| Drafting notes | 15.6 | `advanced/template` |
-| Answers set and assembly | 15.7 | `advanced/template/consulting-agreement.answers.yaml`; byte-exact cases in [`fixtures/assembly/`](../fixtures/assembly) |
+| Template questions — value and decision | T2 | `advanced/template` |
+| Conditional section, item, and paragraph (`when=`) | T3 | `advanced/template` (`non-solicit`, `scope-data`, the "Client Data" definition) |
+| Conditional attachment (`attachments[].when`) | T3 | `advanced/template` (`dpa`) |
+| Alternatives sharing an identifier | T4 | `advanced/template` (the two `disputes` sections) |
+| `{{choose:}}` inline choice | T5 | `advanced/template` (Governing Law) |
+| Drafting notes | T6 | `advanced/template` |
+| Answers set and assembly | T7 | `advanced/template/consulting-agreement.answers.yaml`; byte-exact cases in [`fixtures/assembly/`](../fixtures/assembly) |
 
 ---
 
@@ -120,7 +120,7 @@ without attribution. They illustrate the format and are not legal advice. The pa
   it with `consulting-agreement.answers.yaml` answers every blank, so the result is a final
   document; no assembled copy is kept here, since the byte-exact assembly cases live in
   [`fixtures/assembly/`](../fixtures/assembly). Rendered without answers, it shows the template
-  view (§15.8): conditions marked, both `{{choose:}}` phrases, and the drafting notes.
+  view (§T8): conditions marked, both `{{choose:}}` phrases, and the drafting notes.
 - **Rendering** these documents requires choosing a numbering scheme and style template (§13). They
   are not part of the documents. `advanced/czech` comes with a style, because its references to
   paragraphs are Errors (`ref-not-enumerated`) under a style that does not number paragraphs.

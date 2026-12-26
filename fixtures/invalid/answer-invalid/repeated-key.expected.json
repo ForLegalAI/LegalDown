@@ -14,6 +14,6 @@
   "requires_config": {
     "answers": "repeated-key.yaml"
   },
-  "spec": "15.7.1",
+  "spec": "T7.1",
   "note": "One question is answered twice, so the answers set cannot be used."
 }

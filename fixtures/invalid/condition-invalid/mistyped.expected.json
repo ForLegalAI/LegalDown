@@ -28,6 +28,6 @@
   ],
   "exhaustive": false,
   "requires_level": "core",
-  "spec": "16.12",
+  "spec": "T10",
   "note": "A mistyped condition would leave the clause present for every answer, with the marker printed."
 }

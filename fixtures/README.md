@@ -29,7 +29,7 @@ fixtures/
       <supporting files>
       expected.json
   assembly/
-    <case>/                    one template assembly (§15.7)
+    <case>/                    one template assembly (§T7)
       template.lgd             a template that MUST produce no Errors
       answers.yaml             the answers set
       case.json                {"requires_level": "full"} — required when the template has included
@@ -65,7 +65,7 @@ renumbering.
 | `exhaustive` | When `true`, the listed diagnostics are the **only** ones permitted. Default `false` |
 | `requires_level` | Lowest conformance level (§17) that can evaluate the case: `core`, `rendering`, or `full` |
 | `requires_capability` | Optional. A named capability the case needs beyond its level — currently only `assembly` (§17.6) |
-| `requires_config` | Optional. Configuration the case depends on, e.g. `{"document_root": "."}` (paths relative to the case directory), `{"answers": "answers.yaml"}` (assemble with this answers set, §15.7), or `{"final": true}` (validate under the final option, §15.9). Runners that cannot supply it skip the case and report it as skipped |
+| `requires_config` | Optional. Configuration the case depends on, e.g. `{"document_root": "."}` (paths relative to the case directory), `{"answers": "answers.yaml"}` (assemble with this answers set, §T7), or `{"final": true}` (validate under the final option, §16.12). Runners that cannot supply it skip the case and report it as skipped |
 | `spec` | Section the rule is defined in — informational |
 | `note` | Why the case trips the rule — informational |
 
@@ -94,7 +94,7 @@ runner must:
    — or, for a case with an `expected/` tree, that the set of output files is exactly the files in
    that tree (a file absent there must not be written; an empty file there is written as zero
    bytes) and each is byte-identical. Validate the output and assert no Error-level diagnostics
-   (§15.7.2 step 8). These cases need the Assembly capability (§17.6), and the level
+   (§T7.2 step 8). These cases need the Assembly capability (§17.6), and the level
    named in the case's `case.json` (`core` when there is none).
 4. Skip any case whose `requires_level` (in its expectation file, or an assembly case's
    `case.json`) exceeds the implementation's claimed conformance level, or that needs a capability
@@ -106,12 +106,12 @@ The thirteen `assembly/` cases:
 | Case | Exercises |
 |---|---|
 | `consulting` | Removing conditional sections, an alternative, an item, and a paragraph; stripping `when=` from anchors; `{{choose:}}` for a boolean and a choice; `text`, `date`, and `money` blanks (with a comment) in body and frontmatter, also in fields of its own (`tags`, `tax_number`) and in a list; decision defaults; removing drafting notes and `questions`; an unanswered blank left in place; blank-line collapse |
-| `answers-as-written` | Values without quotation marks in an answers set and a default: `007`, `1200.00 EUR`, `500.10 EUR`; a number alone that takes its unit from the blank; one space before a currency or unit, and the singular for `1` only, also in frontmatter; a quoted `"false"`; a `null`, which is no answer (§15.7.1) |
-| `same-headings` | Headings with the same text: two that can appear together, of which neither has an automatic identifier, and two alternatives that share one, with a reference to it (§5.5, §15.4) |
-| `unusual-answers` | Answers inserted as `{{text: "…"}}` (§15.7.3): with emphasis and link characters, quotation marks, and a backslash; with a heading marker at the start of a list item; and with digits at the start of a line, which the template text would complete to a list item |
+| `answers-as-written` | Values without quotation marks in an answers set and a default: `007`, `1200.00 EUR`, `500.10 EUR`; a number alone that takes its unit from the blank; one space before a currency or unit, and the singular for `1` only, also in frontmatter; a quoted `"false"`; a `null`, which is no answer (§T7.1) |
+| `same-headings` | Headings with the same text: two that can appear together, of which neither has an automatic identifier, and two alternatives that share one, with a reference to it (§5.5, §T4) |
+| `unusual-answers` | Answers inserted as `{{text: "…"}}` (§T7.3): with emphasis and link characters, quotation marks, and a backslash; with a heading marker at the start of a list item; and with digits at the start of a line, which the template text would complete to a list item |
 | `frontmatter-and-defaults` | Removing an attachment and a remaining attachment's `when` entry; deleting an empty `{when=}` marker; a `duration` blank filled from a `default`; single- and double-quoted YAML escaping; a `{{choose:}}` phrase with brackets, inserted as `{{text: "…"}}`; an empty phrase alone on a line, `{{text: ""}}` |
 | `draft-and-line-starts` | An unanswered declared blank keeps its type inline (a draft); an empty phrase at a line start before `2.`, a phrase of one space alone on a line, and a phrase that ends a line with spaces, all inserted as `{{text: "…"}}` |
-| `plain-or-directive` | Each condition of §15.7.3 at least once, met and not met: filled emphasis, a directive or comment before a blank, text that only looks like one (after a backslash, in code), table cells, `&` on both sides, spaces at the ends of a phrase, and empty phrases, also two in a row at the end of a line |
+| `plain-or-directive` | Each condition of §T7.3 at least once, met and not met: filled emphasis, a directive or comment before a blank, text that only looks like one (after a backslash, in code), table cells, `&` on both sides, spaces at the ends of a phrase, and empty phrases, also two in a row at the end of a line |
 | `insertion-positions` | The same answers in different places of a draft: plain within a line and in a whole emphasis, in `{{text: "…"}}` after a bracket, at the start of a line, beside `*`, and after `&`; hard line breaks in an address; an empty phrase left out after a directive and before a comma, and kept as `{{text: ""}}` alone on a line, at the end of a line, and in a block quote; a table cell; leading spaces kept |
 | `removal` | What takes the place of removed text: nothing between items of a list; an empty line where the first item of a list is removed, and before a line that would turn text into a heading; and `<!-- -->` where two lists, or a list and an indented paragraph, would join; a marker on its own line; conditional items before the first heading |
 | `removal-beside-files` | Removed notes and paragraphs before and after an `{{include:}}` and at the start of an attachment file; a list after an `{{include:}}` whose file ends with a list; a heading inside a list item, which does not end a removed section |

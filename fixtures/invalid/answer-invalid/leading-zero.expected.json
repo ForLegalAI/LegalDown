@@ -14,6 +14,6 @@
   "requires_config": {
     "answers": "leading-zero.yaml"
   },
-  "spec": "15.7.1",
+  "spec": "T7.1",
   "note": "Some programs read 0500 as another number."
 }

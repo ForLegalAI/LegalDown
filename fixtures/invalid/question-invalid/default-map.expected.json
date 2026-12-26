@@ -8,6 +8,6 @@
   ],
   "exhaustive": false,
   "requires_level": "core",
-  "spec": "15.2",
+  "spec": "T2",
   "note": "The form of the released version 0.2. The default is one text now: 500 EUR."
 }

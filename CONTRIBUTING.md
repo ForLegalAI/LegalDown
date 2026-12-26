@@ -66,7 +66,7 @@ A specification change usually touches more than the specification. Before openi
 - [ ] **[`CHANGELOG.md`](CHANGELOG.md)** — a dated entry under `[Unreleased]` (format below)
 - [ ] **The spec's `Revision:` date** — bump it when `spec/legaldown-spec.md` changes
 - [ ] **[`fixtures/`](fixtures)** — a fixture per new or changed rule (see below); if the change
-      touches template assembly (§15.7), add or update a byte-exact case in `fixtures/assembly/`
+      touches template assembly (§T7), add or update a byte-exact case in `fixtures/assembly/`
 - [ ] Cross-references still resolve — section numbers shift when sections are added
 
 If you deliberately skip one of these, say why in the PR description. Reviewers check for this.
@@ -107,7 +107,7 @@ When you **add or change a validation rule**:
 - If the rule cannot be exercised by a document — because it depends on a style template or on the
   implementation rather than the input — record it in `fixtures/coverage.json` under
   `not_mechanically_testable` with a reason, rather than writing a fixture that does not test it
-- If the rule is checked only when assembling a template, or only under the final option (§15.9),
+- If the rule is checked only when assembling a template, or only under the final option (§16.12),
   say so in the expectation with `requires_capability: "assembly"` and `requires_config`
   (`{"answers": "answers.yaml"}` or `{"final": true}`)
 - Run `python fixtures/verify.py`, which checks the corpus is self-consistent and that every rule
@@ -117,7 +117,7 @@ When you **add or change a validation rule**:
 - When a change makes existing documents invalid and a script can convert them, extend `tools/migrate.py` and its
   tests (`python tools/test_migrate.py`)
 
-When you **change how assembly works** (§15.7), add or update a case in `fixtures/assembly/` — a
+When you **change how assembly works** (§T7), add or update a case in `fixtures/assembly/` — a
 template, an answers set, and the exact output a conforming assembler must produce. Assembly is
 specified to be byte-identical across implementations, so these cases are compared byte for byte.
 

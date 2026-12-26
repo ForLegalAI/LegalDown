@@ -8,6 +8,6 @@
   ],
   "exhaustive": false,
   "requires_level": "core",
-  "spec": "16.12",
+  "spec": "T10",
   "note": "Deleting the marker would leave a link reference definition, which is not rendered."
 }

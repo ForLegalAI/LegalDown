@@ -8,6 +8,6 @@
   ],
   "exhaustive": false,
   "requires_level": "core",
-  "spec": "16.12",
+  "spec": "T10",
   "note": "A second paragraph of a list item cannot be conditional. The clause would be present for every answer, with the marker printed."
 }

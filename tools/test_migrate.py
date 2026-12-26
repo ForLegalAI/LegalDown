@@ -142,7 +142,7 @@ def markdown(check):
 
 
 def not_allowed(check):
-    """Characters that an answer cannot hold, and misplaced blanks (specification §15.7)."""
+    """Characters that an answer cannot hold, and misplaced blanks (specification §T7)."""
     text = ('---\ntitle: T\nquestions:\n  who:\n    type: text\n    default: J <j@x.cz>\n  q:\n    type: boolean\n---\n\n# A\n\n'
             'To {{placeholder: who}}{{choose: q, true="{x}", false=""}}.\n\n{{choose: q, true="A_B", false=""}}\n')
     with tempfile.TemporaryDirectory() as folder:

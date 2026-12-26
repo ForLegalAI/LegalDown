@@ -60,7 +60,7 @@ PARTY = set('id legal_name side signs type address identification_number date_of
 ID = re.compile(r'[a-z][a-z0-9-]*\Z')
 OPEN = re.compile(r'\{\{([a-z]+):')
 BLANK = re.compile(r'\{\{(?:placeholder|choose):')
-REFUSED = re.compile('[`<>{}|\x00-\x1f\x7f-\x9f\u2028\u2029\ud800-\udfff\ufffe\uffff]')      # in a text answer, a text default, and a phrase (§15.7.1)
+REFUSED = re.compile('[`<>{}|\x00-\x1f\x7f-\x9f\u2028\u2029\ud800-\udfff\ufffe\uffff]')      # in a text answer, a text default, and a phrase (§T7.1)
 PARAM = re.compile(r'([a-z][a-z0-9-]*)=')
 MARKER = re.compile(r'(?<!\\)\{(#[^{}]*|when=[^{}]*)\}\Z')
 ATTRIBUTE = re.compile(r'(#)[a-z][a-z0-9-]*\Z|(when=)!?[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)?\Z')
@@ -167,7 +167,7 @@ class Directive:
 
 
 def read_marker(text):
-    """The marker that ends a text (§5.2, §15.3): (its length, identifier or None, whether it is badly formed).
+    """The marker that ends a text (§5.2, §T3): (its length, identifier or None, whether it is badly formed).
 
     None where the text ends with no marker, or with marker syntax that is only literal text."""
     marker = MARKER.search(text)
@@ -186,7 +186,7 @@ def scan(text, misplaced=None):
     """Phases 4 and 5 for one heading, paragraph, or cell: (ordinary text, directives, marker).
 
     Everything that is not ordinary text is blanked, so that positions stay the same. The list `misplaced` receives
-    the positions of blanks and choices that stand where §15.7.3 does not allow them."""
+    the positions of blanks and choices that stand where §T7.3 does not allow them."""
     misplaced = [] if misplaced is None else misplaced
     plain, found, brackets, i = list(text), [], 0, 0
 
@@ -419,7 +419,7 @@ class Document:
                 self.report('duration-invalid-value', line)
 
     def answers(self, question):
-        """The possible answers to a decision question (§15.2), empty for any other name."""
+        """The possible answers to a decision question (§T2), empty for any other name."""
         questions = (self.meta or {}).get('questions')
         entry = questions.get(question) if isinstance(questions, dict) else None
         choices = entry.get('choices') if isinstance(entry, dict) else None

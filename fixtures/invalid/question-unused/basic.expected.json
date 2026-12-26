@@ -8,6 +8,6 @@
   ],
   "exhaustive": true,
   "requires_level": "core",
-  "spec": "16.12",
+  "spec": "T10",
   "note": "The question is declared but no placeholder, condition, or choose directive uses it."
 }

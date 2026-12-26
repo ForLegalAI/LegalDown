@@ -14,6 +14,6 @@
   "requires_config": {
     "answers": "answers.yaml"
   },
-  "spec": "16.12",
+  "spec": "T10",
   "note": "The answers set supplies an id that is neither a question nor a placeholder of the template."
 }

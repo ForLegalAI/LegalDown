@@ -8,6 +8,6 @@
   ],
   "exhaustive": false,
   "requires_level": "core",
-  "spec": "16.12",
+  "spec": "T10",
   "note": "The clause follows the note without a blank line, so CommonMark makes it part of the note and assembly would delete it. The diagnostic is on the first line that does not begin with >."
 }

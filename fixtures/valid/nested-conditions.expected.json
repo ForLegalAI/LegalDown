@@ -2,6 +2,6 @@
   "diagnostics": [],
   "exhaustive": true,
   "requires_level": "core",
-  "spec": "15.3",
+  "spec": "T3",
   "note": "Conditions on all items of a nested list that follows text in its item."
 }

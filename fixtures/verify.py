@@ -4,10 +4,11 @@
 This does NOT validate LegalDown documents — that is an implementation's job.
 It checks that the corpus itself is well-formed and honest:
 
-  * every fixture directory names a rule id defined in specification §16.1
+  * every fixture directory names a rule id defined in specification §16 or §T10
   * every expectation file has the required fields and legal values
   * every referenced file exists and every asserted line is in range and non-blank
   * coverage.json matches what is actually on disk
+  * every section cited with § exists, and both documents of the specification have the same version and date
 
 Run from the repository root:  python fixtures/verify.py
 """
@@ -57,7 +58,7 @@ def attachment_files(frontmatter):
 
 
 def template_reads_files(text):
-    """True when assembling the template reads other files (§15.7.2, §17.6)."""
+    """True when assembling the template reads other files (§T7.2, §17.6)."""
     front, body = '', text
     if text.startswith('---\n') and '\n---\n' in text[4:]:
         end = text.index('\n---\n', 4)
@@ -67,17 +68,44 @@ def template_reads_files(text):
     return any(LEGALDOWN_EXT.search(f) for f in attachment_files(front))
 
 
+def read(*path):
+    return open(os.path.join(REPO, *path), encoding='utf-8').read()
+
+
 def spec_rule_ids():
-    text = open(os.path.join(REPO, 'spec', 'legaldown-spec.md'), encoding='utf-8').read()
-    section = text[text.index('### 16.1 Validation'):text.index('## 17. Conformance')]
-    ids = set(re.findall(r'^\| `([a-z0-9-]+)` \|', section, re.M))
-    ids |= set(re.findall(r'rule id `([a-z0-9-]+)`', section))
-    return ids
+    """The rule ids of §16 of the specification and of §T10 of LegalDown Templates, each with every row that defines it."""
+    main, templates = read('spec', 'legaldown-spec.md'), read('spec', 'legaldown-templates.md')
+    rows = main[main.index('## 16. Validation'):main.index('## 17. ')] + templates[templates.index('## T10. '):]
+    return re.findall(r'^\| `([a-z0-9-]+)` \|', rows, re.M)
+
+
+def check_sections():
+    """Every cited section exists, and the two documents of the specification belong together."""
+    problems = []
+    documents = [read('spec', name) for name in ('legaldown-spec.md', 'legaldown-templates.md')]
+    if len({tuple(text.split('\n')[1:4]) for text in documents}) > 1:
+        problems.append('spec/: the two documents have different versions or revision dates')
+    sections = {s for text in documents for s in re.findall(r'^#{2,4} (T?\d+(?:\.\d+)*)', text, re.M)}
+    files = ['README.md', 'CONTRIBUTING.md']
+    for folder in ('spec', 'llm', 'examples', 'fixtures', 'tools'):
+        for root, _, names in os.walk(os.path.join(REPO, folder)):
+            files += [os.path.relpath(os.path.join(root, n), REPO) for n in names
+                      if n.endswith(('.md', '.json', '.py', '.yaml'))]
+    for path in sorted(files):
+        text = read(path)
+        cited = re.findall(r'§(T?\d+(?:\.\d+)*)', text) + re.findall(r'"spec": "(T?[\d.]+)"', text)
+        if path == os.path.join('examples', 'README.md'):          # the column "§" of the table of features
+            cited += [s for cell in re.findall(r'^\|.*\| (T?\d[T\d., –]*) \|', text, re.M)
+                      for s in re.split(r', |–', cell)]
+        problems += ['%s: there is no section %s' % (path, s) for s in sorted(set(cited) - sections)]
+    return problems
 
 
 def check():
-    problems = []
-    known = spec_rule_ids()
+    problems = check_sections()
+    rows = spec_rule_ids()
+    known = set(rows)
+    problems += ['%s: defined in two rows' % rule for rule in known if rows.count(rule) > 1]
     if not known:
         return ['could not extract rule ids from the specification']
 
@@ -88,7 +116,7 @@ def check():
             continue
         covered.add(rule)
         if rule not in known:
-            problems.append('%s: not a rule id defined in §16' % rule)
+            problems.append('%s: not a rule id defined in §16 or §T10' % rule)
         expectations = [f for f in os.listdir(d) if f.endswith('.json')]
         if not expectations:
             problems.append('%s: no expectation file' % rule)
@@ -205,7 +233,7 @@ def check():
         for rel, path in sorted(outputs):
             text = open(path, encoding='utf-8').read()
             if text == '':
-                continue  # an emptied file is written as zero bytes (§15.7.2 step 8)
+                continue  # an emptied file is written as zero bytes (§T7.2 step 8)
             front, body = '', text
             if text.startswith('---\n') and '\n---\n' in text[4:]:
                 end = text.index('\n---\n', 4)
@@ -226,7 +254,7 @@ def check():
         if set(manifest.get('covered', [])) != covered:
             problems.append('coverage.json "covered" does not match the directories on disk')
         if manifest.get('total_rules') != len(known):
-            problems.append('coverage.json total_rules is %r, but §16 defines %d rule ids'
+            problems.append('coverage.json total_rules is %r, but §16 and §T10 define %d rule ids'
                             % (manifest.get('total_rules'), len(known)))
         claimed = covered | set(manifest.get('not_yet_covered', [])) \
             | set(manifest.get('not_mechanically_testable', {}))

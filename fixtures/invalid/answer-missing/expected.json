@@ -13,6 +13,6 @@
   "requires_config": {
     "answers": "answers.yaml"
   },
-  "spec": "16.12",
+  "spec": "T10",
   "note": "The forum decision has neither an answer nor a default."
 }

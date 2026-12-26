@@ -28,6 +28,6 @@
   ],
   "exhaustive": false,
   "requires_level": "core",
-  "spec": "15.7.3",
+  "spec": "T7.3",
   "note": "In a tag, in an HTML block, and in an autolink, a blank is not recognized and could never be filled."
 }

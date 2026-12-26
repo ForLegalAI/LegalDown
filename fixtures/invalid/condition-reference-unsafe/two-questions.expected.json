@@ -8,6 +8,6 @@
   ],
   "exhaustive": true,
   "requires_level": "core",
-  "spec": "15.4",
+  "spec": "T4",
   "note": "The alternatives depend on two questions together. No single question decides whether a declaration is present, so the reference is an Error although one is always there."
 }

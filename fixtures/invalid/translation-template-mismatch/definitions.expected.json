@@ -10,6 +10,6 @@
   ],
   "exhaustive": false,
   "requires_level": "full",
-  "spec": "16.7",
+  "spec": "T10",
   "note": "A definition is present under the same conditions in every linked template. Here it is conditional in English and unconditional in French, so an answer would remove it from one version only."
 }

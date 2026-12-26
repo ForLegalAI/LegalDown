@@ -8,6 +8,6 @@
   ],
   "exhaustive": true,
   "requires_level": "core",
-  "spec": "16.12",
+  "spec": "T10",
   "note": "The choose directive does not list a phrase for the arbitration answer."
 }

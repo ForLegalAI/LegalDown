@@ -14,6 +14,6 @@
   "requires_config": {
     "answers": "refused-not-a-character.yaml"
   },
-  "spec": "15.7.1",
+  "spec": "T7.1",
   "note": "U+FFFE is no character, and YAML does not allow it."
 }

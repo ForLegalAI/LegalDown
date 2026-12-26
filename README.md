@@ -259,7 +259,7 @@ LegalDown is in early draft stage. Current priorities:
 - [x] Specify the template language — questions, conditions, inline choices, drafting notes, assembly (§15)
 - [x] Publish template assembly cases in the conformance corpus
 - [x] Tag v0.2
-- [ ] Gather community feedback on v0.2, especially template assembly (§15.7)
+- [ ] Gather community feedback on v0.2, especially template assembly (§T7)
 
 This repository holds the specification, examples, and conformance fixtures
 only. Implementations verify themselves against [`fixtures/`](fixtures).

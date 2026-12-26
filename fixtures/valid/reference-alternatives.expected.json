@@ -8,6 +8,6 @@
   ],
   "exhaustive": true,
   "requires_level": "core",
-  "spec": "15.4",
+  "spec": "T4",
   "note": "References that are safe: to a declaration present whenever the reference is, to alternatives that cover every answer to one question, to one alternative where only its answer is left, and in a paragraph that can never be present."
 }

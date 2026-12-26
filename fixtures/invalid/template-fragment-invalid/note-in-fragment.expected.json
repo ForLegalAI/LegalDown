@@ -9,6 +9,6 @@
   ],
   "exhaustive": false,
   "requires_level": "full",
-  "spec": "15.3",
+  "spec": "T3",
   "note": "In a template, an included file holds no drafting notes."
 }

@@ -13,7 +13,7 @@ Converted so far: sides, party labels, document_type, {{side:}}; currency= and u
 {{field:}}, field_types, note= (specification §16.13). Reported, but not changed: included and attached files that nest, are
 used twice, or have headings of the wrong level (§12);
 underlined headings, indented and unclosed code (§4.1, §8.7), and terms in single quotation marks (§7.2); phrases, text defaults,
-and answers with a character that is not allowed, and misplaced blanks (§15.7).
+and answers with a character that is not allowed, and misplaced blanks (§T7).
 """
 import html
 import json
@@ -496,7 +496,7 @@ def ambiguous(new, say):
 
 
 def maps(text, pairs, say):
-    """Edits that write {amount, currency} and {value, unit} as one text (§15.7.1)."""
+    """Edits that write {amount, currency} and {value, unit} as one text (§T7.1)."""
     edits = []
     for key, node in pairs:
         if not isinstance(node, yaml.MappingNode) or not all(
@@ -600,7 +600,7 @@ def convert_answers(path):
     source, checks = read(path), []
     mark = '\ufeff' if source.startswith('\ufeff') else ''
     text = source[len(mark):]
-    plain = re.sub(r'(?:^|(?<=\n))(---|\.\.\.)[ \t]*\r?\n?\Z', '', text)        # a last line --- or ... (§15.7.1)
+    plain = re.sub(r'(?:^|(?<=\n))(---|\.\.\.)[ \t]*\r?\n?\Z', '', text)        # a last line --- or ... (§T7.1)
     if path.endswith('.json'):
         plain = plain.replace('\t', ' ')                # the same length, so that the places stay right
     root = compose(plain, 'the answers')

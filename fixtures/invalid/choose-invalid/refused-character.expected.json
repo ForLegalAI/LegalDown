@@ -13,6 +13,6 @@
   ],
   "exhaustive": true,
   "requires_level": "core",
-  "spec": "15.5",
+  "spec": "T5",
   "note": "A phrase does not hold a character that an answer must not hold, and so no directive. * and brackets are allowed."
 }

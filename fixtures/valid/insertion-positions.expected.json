@@ -8,6 +8,6 @@
   ],
   "exhaustive": false,
   "requires_level": "core",
-  "spec": "15.7.3",
+  "spec": "T7.3",
   "note": "A blank or choice may stand next to any character, in a paragraph that looks like a link definition, after a complete link or tag, after an escaped or harmless <, in another cell than an unfinished link, first or alone on a line of a paragraph with other text, and in table rows of any form."
 }

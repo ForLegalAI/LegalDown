@@ -36,7 +36,7 @@ LegalDown is based on [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/), 
 - Cross-reference directives
 - Definition declaration and reference directives
 - Placeholder directives
-- Template constructs — questions, conditions, inline choices, and drafting notes (Section 15)
+- Template constructs — questions, conditions, inline choices, and drafting notes (§15)
 - File inclusion directives
 - Validation requirements for legal-specific constraints
 
@@ -49,7 +49,7 @@ LegalDown also restricts CommonMark, so not every CommonMark document is a valid
 - A table row has no more cells than the header row, and the header row and the separator row hold a `|` (§9.1)
 - Image paths are relative file references, never URLs (§2.3)
 
-Some constructs are parsed as CommonMark defines but given a legal meaning: list markers outside block quotes are replaced by legal enumeration at render time (§13.2), and a block quote that begins with `[!DRAFTING]` is a drafting note (§15.6).
+Some constructs are parsed as CommonMark defines but given a legal meaning: list markers outside block quotes are replaced by legal enumeration at render time (§13.2), and a block quote that begins with `[!DRAFTING]` is a drafting note (§T6).
 
 ### 1.4 Relationship to LeGit
 
@@ -63,7 +63,7 @@ Throughout this specification:
 - **SHOULD** / **SHOULD NOT** — recommended but not mandatory
 - **MAY** — optional feature
 
-Implementations claiming LegalDown conformance MUST support all MUST requirements within the scope of their claimed conformance level — Core, Rendering, or Full (see Section 17).
+Implementations claiming LegalDown conformance MUST support all MUST requirements within the scope of their claimed conformance level — Core, Rendering, or Full (see §17).
 
 ---
 
@@ -167,7 +167,7 @@ Frontmatter is OPTIONAL as a block (§2.2) but RECOMMENDED (§3.1). The Status c
 | `authoritative` | OPTIONAL | Language of the version that prevails, as stated in the body (ISO 639-1); this version is also the primary document of a translation group (§14.2) |
 | `amends` | OPTIONAL | Object identifying the original document this document amends (see Section 3.8) |
 | `attachments` | OPTIONAL | Array of attachment objects declaring documents attached to this document (see Section 3.9) |
-| `questions` | OPTIONAL | Map of template question declarations (see Section 15.2) |
+| `questions` | OPTIONAL | Map of template question declarations (§T2) |
 
 If `legaldown` is present, it declares the specification version the document was authored against. Implementations MUST emit a Warning when the declared version is newer than the version they implement (`0.10` is newer than `0.2`), and MUST NOT fail solely because the declared version is unknown. When the field is absent, implementations process the document under the version they implement. A newer declared version also softens unknown-directive handling — see §11.5.
 
@@ -316,15 +316,15 @@ Each attachment object has the following fields:
 | `number` | OPTIONAL | The number of the attachment as a text, such as `A`, `1`, or `III`; `{{attach:}}` prints it (§6.4) |
 | `title` | REQUIRED | Full attachment title as it should appear in rendered output, with the number |
 | `file` | REQUIRED | Relative path to the attachment file |
-| `when` | OPTIONAL | In a template, the condition under which the attachment is present (§15.3) |
+| `when` | OPTIONAL | In a template, the condition under which the attachment is present (§T3) |
 
 **Rules:**
 
-- Attachment ids share the anchor namespace with section identifiers (§5.6) — collisions are not allowed, except between alternatives in a template (§15.4)
+- Attachment ids share the anchor namespace with section identifiers (§5.6) — collisions are not allowed, except between alternatives in a template (§T4)
 - The `title` is author-written and rendered verbatim — the renderer does not generate labels such as "Schedule" or "Annex" (to remain language-agnostic)
 - The `number` is author-written too, and no renderer counts it: a PDF carries its number on its first page, and later amendments cite it. A `number` without a value (§3.1), or of whitespace only, counts as absent. When an attachment is inserted, the author changes `number` and `title` of those that follow; the references in the text then print the new number
 - The `title` SHOULD contain the `number`, as it is written, and not directly beside another digit or a letter that has upper and lower case: `1` stands in "Příloha č. 1: Rozsah" and in "附件1：价格", but not in "Annex 10" or "Annex 1a". The same applies to a `label` of an `{{attach:}}` to the attachment. Otherwise validators MUST emit a Warning (`attachment-number-mismatch`, §16.10). A text that holds a `{{placeholder:}}` is not compared
-- Two versions of one attachment in a template are two entries with the same `id` and `number`, different files, and conditions that exclude each other (§15.4). An optional attachment SHOULD stand last, so that no number is missing when it is left out; where that is not possible, `number` and `title` MAY hold a placeholder (§3.10)
+- Two versions of one attachment in a template are two entries with the same `id` and `number`, different files, and conditions that exclude each other (§T4). An optional attachment SHOULD stand last, so that no number is missing when it is left out; where that is not possible, `number` and `title` MAY hold a placeholder (§3.10)
 - The `file` path MAY point to a LegalDown file (`.lgd`, `.legaldown`, `.legal.md`) or a non-LegalDown file (`.pdf`, `.docx`, etc.)
 
 **Two modes based on file type:**
@@ -357,7 +357,7 @@ attachments:
 
 ### 3.10 Placeholders in Frontmatter
 
-The `{{placeholder:}}` directive (§10.7) MAY stand in the values of frontmatter to mark what is not filled in. The document is then a draft (§15.1).
+The `{{placeholder:}}` directive (§10.7) MAY stand in the values of frontmatter to mark what is not filled in. The document is then a draft (§T1).
 
 ```yaml
 parties:
@@ -372,11 +372,11 @@ file_number: "{{placeholder: file-number}}"   # an other field (§3.7)
 
 - A placeholder in frontmatter MUST stand in a value in single or double quotation marks, because YAML gives `{` and `: ` a meaning of their own. Without them, the frontmatter usually cannot be read, and `frontmatter-invalid-yaml` is the only Error (§3.1). Where it can still be read, as in a block text (`|`), the Error is `placeholder-in-structural-field` (§16.5). A placeholder is recognized as it stands in the source, before YAML decodes escapes and joins lines, so one that does not end on its line is malformed (§11.4). In a YAML comment it is ordinary text
 - Placeholders MAY appear in the value of every field that the next rule does not exclude, for example in `title`, `legal_name`, `side`, the `number` and `title` of an attachment, a representative's `name`, and other fields (§3.7), also inside a list or map of such a field
-- Placeholders MUST NOT appear in a key, nor in **identifier** or **structural** fields — a party's `id`, `type`, and `signs`, `legaldown`, or anywhere inside `questions` (§15.2) — nor in the place of a whole list or map (`parties`, `representatives`, `attachments`, `amends`, `translations`) or of an entry in one of these lists, nor in fields with a format of their own that a filled-in value could break: file paths (`attachments[].file`, `amends.file`, `translations` values), attachment `id` and `when`, language codes (`language`, `authoritative`, `translations` keys)
-- In a party's `date_of_birth`, a placeholder MUST be the entire value and MUST have effective type `date` — written inline, or declared as a `date` question (§15.2) — so that whatever fills it is a valid date
+- Placeholders MUST NOT appear in a key, nor in **identifier** or **structural** fields — a party's `id`, `type`, and `signs`, `legaldown`, or anywhere inside `questions` (§T2) — nor in the place of a whole list or map (`parties`, `representatives`, `attachments`, `amends`, `translations`) or of an entry in one of these lists, nor in fields with a format of their own that a filled-in value could break: file paths (`attachments[].file`, `amends.file`, `translations` values), attachment `id` and `when`, language codes (`language`, `authoritative`, `translations` keys)
+- In a party's `date_of_birth`, a placeholder MUST be the entire value and MUST have effective type `date` — written inline, or declared as a `date` question (§T2) — so that whatever fills it is a valid date
 - A required field whose value is a placeholder satisfies that field's presence requirement
-- A placeholder in frontmatter is a blank like one in the body, also in an other field: it is a use of its question (§15.2), linked templates share it (§14.2), and the final check counts it (§15.9)
-- `{{choose:}}` MUST NOT appear in frontmatter (`choose-invalid`, §15.5). It is recognized there like a placeholder, so not in a comment. Other directives in frontmatter are ordinary text
+- A placeholder in frontmatter is a blank like one in the body, also in an other field: it is a use of its question (§T2), linked templates share it (§T9), and the final check counts it (§16.12)
+- `{{choose:}}` MUST NOT appear in frontmatter (`choose-invalid`, §T5). It is recognized there like a placeholder, so not in a comment. Other directives in frontmatter are ordinary text
 
 ---
 
@@ -411,7 +411,7 @@ Heading text MUST be plain text. Backslash escapes, character references such as
 - Hardcoded numbering ("1.", "1.1", "Article I"), which draws the Warning `heading-hardcoded-number` (§16.2)
 - Directives of any kind (`{{ref:}}`, `{{placeholder:}}`, etc.), or Markdown formatting: emphasis, code spans, links, images, or raw HTML. Each such heading is an Error (`heading-not-plain`, §16.2), which for raw HTML replaces the Warning `raw-html`
 
-Section identifiers (anchors) in `{#id}` syntax are permitted after heading text (see Section 5); in a template, the same marker MAY carry a condition, `{#id when=...}` (§15.3). The marker is not part of the heading text.
+Section identifiers (anchors) in `{#id}` syntax are permitted after heading text (see §5); in a template, the same marker MAY carry a condition, `{#id when=...}` (§T3). The marker is not part of the heading text.
 
 ### 4.3 Body Text
 
@@ -424,7 +424,7 @@ Body content MAY appear before the first heading. Such content is the document's
 - In a document with included files (§12), the main file decides: the preamble is what stands in it before its own first heading, with the text before the first heading of a file included there. Such text takes no anchor, also where it follows an included chapter; there it is numbered and printed as part of the last section of that chapter, and draws `include-text-after` (§12.2)
 - The preamble is valid and unnumbered — section numbering (§13.1) begins at the first heading
 - All body-level directives are valid in the preamble, including `{{def:}}` declarations and field specs
-- The preamble is not a section, so its paragraphs and list items cannot carry anchors (§5.7) and cannot be targeted by `{{ref:}}`; in a template they MAY carry a condition (§15.3)
+- The preamble is not a section, so its paragraphs and list items cannot carry anchors (§5.7) and cannot be targeted by `{{ref:}}`; in a template they MAY carry a condition (§T3)
 - Renderers place the preamble after the title block and before the first numbered provision
 
 ---
@@ -448,18 +448,18 @@ Any heading MAY include an explicit identifier:
 **Rules for identifiers:**
 
 - Specified using `{#identifier}` syntax placed at the end of the heading text, usually after a space
-- In a template, the marker MAY also carry a condition — `{#identifier when=...}`, or `{when=...}` alone — per the marker grammar of §15.3
-- MUST be unique within the document, except between alternatives in a template (§15.4)
+- In a template, the marker MAY also carry a condition — `{#identifier when=...}`, or `{when=...}` alone — per the marker grammar of §T3
+- MUST be unique within the document, except between alternatives in a template (§T4)
 - MUST contain only lowercase ASCII letters (`a-z`), ASCII digits (`0-9`), and hyphens (`-`)
 - MUST start with a lowercase ASCII letter
 
-A marker with a badly formed identifier, such as `{#Late Fees}`, is still a marker. This holds for text from an unescaped `{#` to the next `}` wherever a marker with a valid identifier would be recognized (§11.4, §15.3), unless the text holds `when=` or a second `#`, for which §15.3 applies. The marker draws `anchor-format` (§16.2) and is not printed. It gives no identifier, so a heading receives an automatic one (§5.3), made without the marker.
+A marker with a badly formed identifier, such as `{#Late Fees}`, is still a marker. This holds for text from an unescaped `{#` to the next `}` wherever a marker with a valid identifier would be recognized (§11.4, §T3), unless the text holds `when=` or a second `#`, for which §T3 applies. The marker draws `anchor-format` (§16.2) and is not printed. It gives no identifier, so a heading receives an automatic one (§5.3), made without the marker.
 
 ### 5.3 Automatic Identifier Generation
 
 If no explicit identifier is provided, implementations MUST auto-generate one using the following algorithm. The algorithm is **fully deterministic**: two conformant implementations MUST produce the identical identifier for the same input text. It is used for section identifiers and, via §7.2, for auto-derived definition identifiers.
 
-1. Take the heading text as written in the source: the content of the heading as CommonMark delimits it, without the `#` characters. Leave out comments (§8.6) and the marker (`{#id}`, `{when=...}`, §15.3)
+1. Take the heading text as written in the source: the content of the heading as CommonMark delimits it, without the `#` characters. Leave out comments (§8.6) and the marker (`{#id}`, `{when=...}`, §T3)
 2. Apply Unicode NFKD normalization, then remove all combining marks (Unicode general category `Mn`). This reduces accented Latin letters to their ASCII base letter (e.g., `é` → `e`, `ř` → `r`, `ü` → `u`)
 3. Replace each occurrence of a character in the **transliteration table** below with its ASCII replacement (running after normalization, so that decomposed forms such as `ǿ` → `ø` are caught by the table)
 4. Remove every remaining non-ASCII character. No other transliteration or romanization is applied — text in scripts without an ASCII decomposition (Cyrillic, Greek, CJK, etc.) is removed, not romanized (see the warning rule below)
@@ -513,7 +513,7 @@ An automatic identifier names one section, or none. A heading receives none if �
 
 Validators MUST emit a Warning at each such heading, recommending an explicit identifier (`anchor-autogen-collision`, §16.2). Without one, no reference can point to the heading. Where a document has two headings `Fees`, `{{ref: fees}}` is therefore an Error (`ref-broken`), and neither heading is preferred: otherwise, a reference would move to the other section unnoticed when one of them is deleted.
 
-In a template, only headings and identifiers that can appear together with the heading count (§15.4).
+In a template, only headings and identifiers that can appear together with the heading count (§T4).
 
 **Document order**, in which this specification compares places in the combined document, is the body with its included files spliced in, then the attachment files in declared order.
 
@@ -525,17 +525,17 @@ All LegalDown identifiers share one format (§5.2) but live in separate **namesp
 |---|---|---|---|
 | Anchor | Section identifiers (§5.2), item and paragraph anchors (§5.7), and attachment ids (§3.9) | Shared — unique across all | `{{ref:}}` (sections, items, paragraphs), `{{attach:}}` (attachment ids only) |
 | Definition | `{{def:}}` identifiers (§7.2) | Unique among definitions | `{{term:}}` |
-| Placeholder | `{{placeholder:}}` ids (§10.7) and `questions` ids (§15.2) | Repeated placeholder ids denote the same logical blank; `questions` keys are unique | `{{placeholder:}}`, conditions (§15.3), `{{choose:}}` (§15.5) |
+| Placeholder | `{{placeholder:}}` ids (§10.7) and `questions` ids (§T2) | Repeated placeholder ids denote the same logical blank; `questions` keys are unique | `{{placeholder:}}`, conditions (§T3), `{{choose:}}` (§T5) |
 | Party | Party `id` values (§3.4) | Unique among all parties | `{{party:}}` |
 
 **Rules:**
 
-- Section identifiers, item and paragraph anchors (§5.7), and attachment ids share the anchor namespace because all are link targets in rendered output; collisions are Errors (§16.2, §16.10). In a template, uniqueness in the anchor and definition namespaces applies only between declarations that can appear together (§15.4). Within the shared namespace, the directives remain type-specific: `{{ref:}}` MUST resolve only against section identifiers and item/paragraph anchors, and `{{attach:}}` only against attachment ids. A `{{ref:}}` whose target is an attachment id is an Error (`ref-targets-attachment`, §16.3) and renders as `[BROKEN REF: id]`
+- Section identifiers, item and paragraph anchors (§5.7), and attachment ids share the anchor namespace because all are link targets in rendered output; collisions are Errors (§16.2, §16.10). In a template, uniqueness in the anchor and definition namespaces applies only between declarations that can appear together (§T4). Within the shared namespace, the directives remain type-specific: `{{ref:}}` MUST resolve only against section identifiers and item/paragraph anchors, and `{{attach:}}` only against attachment ids. A `{{ref:}}` whose target is an attachment id is an Error (`ref-targets-attachment`, §16.3) and renders as `[BROKEN REF: id]`
 - Renderers MUST keep generated link targets unambiguous in output formats with a single anchor space (e.g., HTML) — for example by prefixing definition anchors (`def-services`) so they cannot collide with section anchors (`services`). The disambiguation scheme is implementation-defined; the source format is unaffected
 
 ### 5.7 Item and Paragraph Anchors
 
-An explicit identifier MAY also be attached below heading level (in a template, the same positions MAY carry a condition, §15.3). Only comments may follow it (§11.4):
+An explicit identifier MAY also be attached below heading level (in a template, the same positions MAY carry a condition, §T3). Only comments may follow it (§11.4):
 
 - To a **list item** — placed at the very end of the item's first paragraph, before any nested blocks. Permitted at any list nesting depth, but not in lists inside block quotes or tables, and not before the first heading
 - To a **top-level paragraph** — a paragraph directly inside a section (not inside a list, block quote, or table, and not before the first heading), placed at the very end of the paragraph
@@ -556,16 +556,16 @@ Provider may suspend the Services if:
 
 - Item and paragraph anchors follow the identifier format and uniqueness rules of §5.2 and join the anchor namespace (§5.6); `{{ref:}}` resolves them like any other anchor
 - The anchor marker is source-only and MUST NOT appear in rendered output
-- A `{#id}`-like marker (text from an unescaped `{#` to the next `}` in the same block) — or a marker holding a condition, `{when=...}` (§15.3) — in any other position (mid-paragraph, after another marker, in a table cell, on a block quote, before the first heading — except a marker holding only `when=` on a preamble paragraph or list item in a template, §15.3) is not an anchor and is treated as literal text; validators MUST emit a Warning, since it usually indicates a misplaced anchor. One that holds `when=` is an Error instead (§15.3). Neither applies inside code spans, code blocks, HTML comments, or the other contexts of §11.4, where anchor markers are not recognized at all
+- A `{#id}`-like marker (text from an unescaped `{#` to the next `}` in the same block) — or a marker holding a condition, `{when=...}` (§T3) — in any other position (mid-paragraph, after another marker, in a table cell, on a block quote, before the first heading — except a marker holding only `when=` on a preamble paragraph or list item in a template, §T3) is not an anchor and is treated as literal text; validators MUST emit a Warning, since it usually indicates a misplaced anchor. One that holds `when=` is an Error instead (§T3). Neither applies inside code spans, code blocks, HTML comments, or the other contexts of §11.4, where anchor markers are not recognized at all
 
 ### 5.8 Changing Headings and Terms
 
 An automatic identifier is made from the text of its heading or defined term. It changes with that text, and a heading loses it when another heading would receive the same one (§5.5).
 
-A tool made for editing LegalDown documents MUST therefore update the references in the same change. Afterwards, whatever identifier was changed, every `{{ref:}}` and `{{term:}}` points to the same section, item, paragraph, or definition as before. If that was deleted, the reference points to nothing and becomes an Error, unless the author chooses another target. A new alternative in a template (§15.4) may join the targets of a reference. To achieve this, the tool:
+A tool made for editing LegalDown documents MUST therefore update the references in the same change. Afterwards, whatever identifier was changed, every `{{ref:}}` and `{{term:}}` points to the same section, item, paragraph, or definition as before. If that was deleted, the reference points to nothing and becomes an Error, unless the author chooses another target. A new alternative in a template (§T4) may join the targets of a reference. To achieve this, the tool:
 
 - replaces the old identifier by the new one in the references; or
-- writes the old identifier explicitly at its heading or definition, where that would otherwise have no identifier of its own, or where the references also point to an alternative (§15.4); and
+- writes the old identifier explicitly at its heading or definition, where that would otherwise have no identifier of its own, or where the references also point to an alternative (§T4); and
 - writes a different identifier explicitly at any other heading or definition that would otherwise take over the identifier of a changed or deleted one
 
 This applies in the document, its included files, its LegalDown attachment files, linked translations, whose explicit identifiers follow the primary (§14.2), and amendments that import the definition (§7.5). The tool MUST name the files it could not read or write, and say so if other documents may use the file that it changed. It SHOULD list every `{{term:}}` with a `label` for a changed term, because the label holds the old wording.
@@ -733,7 +733,7 @@ An amendment uses the terms of the agreement it amends without declaring them ag
 - Only definitions are imported. An earlier document is not validated again, its other identifiers do not join those of the amendment, and it is not rendered. A `{{term:}}` that resolves to an imported definition displays its term or the `label` as usual (§7.3), without a hyperlink. To introduce it in quotation marks, write them around the directive: `(the "{{term: agreement}}")`. They are ordinary text, which a style template does not remove
 - A `{{def:}}` with the identifier of an imported definition replaces it. Validators MUST emit a Warning (`amend-def-override`, §16.8), so that this does not happen by accident
 - A chain that returns to a document already in it is an Error (`amends-cycle`, §16.8)
-- In a template, an imported definition is always present (§15.4)
+- In a template, an imported definition is always present (§T4)
 
 **Files that were not read.** Where an earlier LegalDown document, or one of its included files or LegalDown attachment files, was not read, §17.5 applies to every `{{term:}}` whose identifier is not found, and the following paragraph does not.
 
@@ -819,7 +819,7 @@ The following restrictions apply:
 
 ### 8.4 Block Quotes
 
-Block quotes are used for recitals, WHEREAS clauses, preambles, and quoted text. In a template or draft, a block quote whose first line is `[!DRAFTING]` is a drafting note (§15.6).
+Block quotes are used for recitals, WHEREAS clauses, preambles, and quoted text. In a template or draft, a block quote whose first line is `[!DRAFTING]` is a drafting note (§T6).
 
 ```markdown
 > WHEREAS, Provider possesses expertise in software development services; and
@@ -850,7 +850,7 @@ Horizontal rules (`---`, with an empty line before them, §4.1) MAY be used to v
 
 ### 8.6 Comments
 
-HTML-style comments are valid in LegalDown and MUST be stripped from all rendered output. They are notes to whoever edits the source; guidance meant for the user of a template is written as a drafting note (§15.6), which is rendered in template views:
+HTML-style comments are valid in LegalDown and MUST be stripped from all rendered output. They are notes to whoever edits the source; guidance meant for the user of a template is written as a drafting note (§T6), which is rendered in template views:
 
 ```markdown
 <!-- Internal note: this clause was revised on 2026-01-15 per partner review -->
@@ -921,7 +921,7 @@ The **active locale** used for formatting (date order, decimal and grouping sepa
 
 **Language of formatted values.** Month names, unit names, and every other word a renderer adds to a value MUST be in the document's `language`, when it is declared (§3.2). The locale chooses only the region and the format within that language, for example American or British date order in an English document. A renderer that is given a locale in another language MUST NOT use it: it warns the user and formats the value for the document's `language`. A renderer that does not support the document's `language` MUST NOT fall back to the formats of another one. It renders values as the source writes them — `2026-06-01`, `10000 EUR`, `30 days`, with the English unit in the singular for exactly `1` and in the plural otherwise — and warns the user. These warnings concern the renderer and its settings, not the document, so they have no rule id.
 
-The LegalDown source file is itself the canonical machine-readable representation of a document: the values of all field specs are available by parsing the source. LegalDown defines no export or interchange format. An explanation of a value that is not to be printed is written as a comment (§8.6) or, in a template, as a drafting note (§15.6).
+The LegalDown source file is itself the canonical machine-readable representation of a document: the values of all field specs are available by parsing the source. LegalDown defines no export or interchange format. An explanation of a value that is not to be printed is written as a comment (§8.6) or, in a template, as a drafting note (§T6).
 
 **Numbers.** A number in a value is written with the ASCII digits `0` to `9`, optionally followed by `.` and more digits: `10000`, `10000.50`. It has no leading zeros, except the one in `0` and `0.50`, no grouping separators, and no sign. Implementations MUST handle it as decimal text and never round it. Renderers format it (§10.3) without changing its value. Where a value is refused because of a character that is easily overlooked, such as a no-break space or a space at the end of a quoted value, the diagnostic SHOULD name it.
 
@@ -955,7 +955,7 @@ The price is {{money: 0.085 EUR}} per unit.
 - The value is a number (§10.1), one or more spaces or tabs, and the currency: an ISO 4217 code of three capital letters, such as `USD`, `EUR`, `CZK`, or `GBP`. Anything else, such as `12 500 USD`, `$500`, `USD 500`, or `500 Kč`, is an Error (`money-invalid-amount`, §16.5). Reductions and credits are expressed in the surrounding prose, because an amount cannot be negative
 - A number alone is an Error (`money-missing-currency`): LegalDown has no default currency, and a style template or renderer configuration MUST NOT supply one, because the same source would then state different debts under different styles
 - For three capital letters that are not a recognized ISO 4217 code, validators MUST emit a Warning (`money-unknown-currency`), and renderers MUST render the amount followed by the code as written (e.g., "5,000 XBT"), without padding to minor units. A unit of value with a longer name, such as `USDT`, is written as ordinary text
-- In many countries `12.500` means twelve thousand five hundred. Validators MUST emit a Warning (`money-amount-ambiguous`) for one to three digits that do not begin with `0`, a point, and exactly three digits, in a recognized currency that has fewer than three decimals. Write `12500 EUR` or `12.50 EUR`. The Warning also applies to answers and defaults (§15.7.1)
+- In many countries `12.500` means twelve thousand five hundred. Validators MUST emit a Warning (`money-amount-ambiguous`) for one to three digits that do not begin with `0`, a point, and exactly three digits, in a recognized currency that has fewer than three decimals. Write `12500 EUR` or `12.50 EUR`. The Warning also applies to answers and defaults (§T7.1)
 - Renderers MUST format the amount according to the active locale or style template settings (e.g., "$10,000.00", "USD 10,000.00", "€500.00"): separators, currency symbol, and padding to the currency's conventional minor units
 
 ### 10.4 Party Directive
@@ -1017,11 +1017,11 @@ Written as ordinary text, `2*3*4` would lose its asterisks and print the 3 in it
 
 - After parsing (§11.3), renderers MUST print the value unchanged. Nothing in it is formatting, a reference, or a value to be formatted
 - A directive without a value is an Error (`text-invalid`, §16.5), and so is a value that holds the beginning of a directive: `{{`, a name, and `:`
-- `{{text: ""}}` is valid and prints nothing. Assembly writes it for an empty phrase where Markdown would read the line differently without it (§15.7.3)
+- `{{text: ""}}` is valid and prints nothing. Assembly writes it for an empty phrase where Markdown would read the line differently without it (§T7.3)
 
 ### 10.7 Placeholder Directive
 
-The `{{placeholder:}}` directive represents a fillable inline blank. Placeholders are declared directly where they are used and MUST NOT require any separate frontmatter declaration; a template MAY optionally declare a placeholder's id as a question to give it a prompt and default (§15.2). They appear in document text and MAY also appear as quoted string values in frontmatter (see §3.10).
+The `{{placeholder:}}` directive represents a fillable inline blank. Placeholders are declared directly where they are used and MUST NOT require any separate frontmatter declaration; a template MAY optionally declare a placeholder's id as a question to give it a prompt and default (§T2). They appear in document text and MAY also appear as quoted string values in frontmatter (see §3.10).
 
 **Syntax:**
 
@@ -1046,7 +1046,7 @@ Governed by the laws of {{placeholder: governing-jurisdiction}}.
 **Rules:**
 
 - The `placeholder-id` value MUST follow the identifier format (§5.2)
-- The `type` parameter is OPTIONAL; if omitted, implementations MUST treat it as the type declared for the placeholder's question (§15.2), or as `text` when no question is declared
+- The `type` parameter is OPTIONAL; if omitted, implementations MUST treat it as the type declared for the placeholder's question (§T2), or as `text` when no question is declared
 - Implementations MUST support placeholder types `text`, `date`, `money`, and `duration`
 - Additional type-specific parameters MAY be provided when defined for the selected `type`; for `type=money`, `currency` MAY be provided using an ISO 4217 code: one that is not recognized draws a Warning, and one that is not three capital letters an Error (`placeholder-unknown-currency`, §16.5); for `type=duration`, `unit` MAY be provided using a unit from §10.5, and any other is an Error: `old-syntax` for a code of an earlier version (§16.13), otherwise `duration-invalid-unit` (§16.5). A `currency` or `unit` on a placeholder of another type is ignored for rendering and draws the Warning `directive-unknown-param` (§16.2)
 - Multiple occurrences using the same `placeholder-id` refer to the same logical blank
@@ -1074,7 +1074,7 @@ All LegalDown-specific extensions use double-brace directive syntax `{{directive
 | `{{placeholder: placeholder-id}}` | Core | Inline fillable blank (defaults to `type=text`) |
 | `{{include: path}}` | Full | Include external file |
 | `{{attach: id}}` | Core | Reference a declared attachment |
-| `{{choose: question-id, value=text, ...}}` | Core | Inline choice between plain-text phrases by a template answer (§15.5) |
+| `{{choose: question-id, value=text, ...}}` | Core | Inline choice between plain-text phrases by a template answer (§T5) |
 
 The **Level** column names the conformance level (§17) at which implementations MUST support the directive.
 
@@ -1110,7 +1110,7 @@ digit            ::= "0" ... "9"
 - Named parameters are **order-insensitive**
 - A directive MUST NOT contain the same named parameter more than once — a directive that does is malformed (§11.4), and the diagnostic SHOULD name the parameter
 - A named parameter whose name is not defined for the directive MUST be ignored for rendering and reported as a validation Warning
-- Which arguments a directive requires or permits — and any constraints on their values beyond this grammar — are defined in that directive's own section (§6, §7, §10, §12, §15.5)
+- Which arguments a directive requires or permits — and any constraints on their values beyond this grammar — are defined in that directive's own section (§6, §7, §10, §12, §T5)
 
 ### 11.3 Value Quoting
 
@@ -1146,7 +1146,7 @@ Directives are **not** recognized inside:
 - Link reference definitions, which are themselves an Error (§8.7)
 - Autolinks, and link and image destinations and titles
 
-In those contexts, directive-like text is literal text. A `{{placeholder:}}` or `{{choose:}}` in raw HTML or in a context of the last item could never be filled, so it is the Error `insertion-boundary` (§15.7.3). Any other directive in a context of the last item would become part of a URL or title, and validators report it as `brace-stray` (§16.2). The same exclusion applies to anchor and condition markers (`{#id}`, `{when=...}`, §5.2, §5.7, §15.3): such a marker appearing in one of these contexts is not an anchor or condition, does not enter the anchor namespace, and MUST NOT trigger the misplaced-anchor Warning of §16.2. Drafting notes (§15.6) are block quotes, so directives inside them are recognized.
+In those contexts, directive-like text is literal text. A `{{placeholder:}}` or `{{choose:}}` in raw HTML or in a context of the last item could never be filled, so it is the Error `insertion-boundary` (§T7.3). Any other directive in a context of the last item would become part of a URL or title, and validators report it as `brace-stray` (§16.2). The same exclusion applies to anchor and condition markers (`{#id}`, `{when=...}`, §5.2, §5.7, §T3): such a marker appearing in one of these contexts is not an anchor or condition, does not enter the anchor namespace, and MUST NOT trigger the misplaced-anchor Warning of §16.2. Drafting notes (§T6) are block quotes, so directives inside them are recognized.
 
 **Processing order.** Markdown and LegalDown constructs can overlap: a backtick inside a directive value, a `|` inside a directive in a table. So that every implementation reads such text the same way, the result MUST be that of the following phases, applied to each file in this order, however an implementation is built:
 
@@ -1154,7 +1154,7 @@ In those contexts, directive-like text is literal text. A `{{placeholder:}}` or 
 2. **Blocks.** The body is divided into blocks — headings, paragraphs, lists, block quotes, tables, code blocks, HTML blocks — as CommonMark and the GFM table extension define, except for underlined headings (§4.1) and for tables without `|` in the header row or the separator row (§9.1). Directives and markers are ordinary text in this phase: they never change which block a line belongs to.
 3. **Table cells.** A table row is divided into cells at every `|` that is not directly preceded by a backslash, even inside a directive or a code span. In each resulting cell, every `\|` is then replaced by `|` before anything else in the cell is read, so in a table `{{text: "a\|b"}}` has the value `a|b`. A backslash directly before a `|` always escapes it, however many backslashes precede it: `\\|` does not end a cell.
 4. **Inline scan.** The text of each heading, paragraph, and table cell is read from left to right as CommonMark defines, with one addition: an unescaped `{{` followed by a directive name and `:` begins a directive. Among backslash escapes, code spans, HTML comments and tags, autolinks, and directives, **whichever starts first wins**, and the text it covers is not read again, so it can neither open nor close another construct. In ``{{text: a`b}} and `c` ``, the first backtick belongs to the directive and only `c` is a code span; in `` `{{ref: x}}` `` there is no directive. A backtick that opens no code span, because no matching backtick follows, is ordinary text. The destination and title of a link or image are found where CommonMark finds them, directly after the `]` that closes the link text, and directive-like text there counts as the characters it is written with. So `[rules](<https://example.com/{{ref: scope}}>)` is a link whose destination holds no directive, while `[rules](https://example.com/{{ref: scope}})` is not a link at all, because a destination without angle brackets cannot hold a space; its directive is recognized.
-5. **Markers.** An anchor or condition marker (§5.2, §5.7, §15.3) is recognized at the end of its heading or paragraph (in a list item, of the item's first paragraph, §5.7), with or without a space before it, in text that phase 4 left as ordinary text. Comments after it are ignored, as in `The fee is fixed. {#fee} <!-- agreed -->`.
+5. **Markers.** An anchor or condition marker (§5.2, §5.7, §T3) is recognized at the end of its heading or paragraph (in a list item, of the item's first paragraph, §5.7), with or without a space before it, in text that phase 4 left as ordinary text. Comments after it are ignored, as in `The fee is fixed. {#fee} <!-- agreed -->`.
 6. **Remaining inline constructs** — emphasis and character references — are resolved as CommonMark defines. For the emphasis rules, a directive counts as the characters it is written with, so it begins with the punctuation character `{` and ends with `}`.
 
 A character reference never forms part of a directive or marker: `&#123;&#123;` is literal text.
@@ -1163,7 +1163,7 @@ A character reference never forms part of a directive or marker: `&#123;&#123;` 
 
 **Opener commitment:** In a recognized context, an unescaped `{{` immediately followed by a `name` and `:` begins a directive. The directive is **malformed**, which is an Error (`directive-malformed`, §16.2), if either:
 
-- it cannot be completed according to the grammar (§11.2) on the same line (in a table, within the same cell), for example because a quoted value is not terminated. It then extends to the end of the line or cell, but not over a marker (§5.2, §5.7, §15.3) that ends its heading, paragraph, or list item; or
+- it cannot be completed according to the grammar (§11.2) on the same line (in a table, within the same cell), for example because a quoted value is not terminated. It then extends to the end of the line or cell, but not over a marker (§5.2, §5.7, §T3) that ends its heading, paragraph, or list item; or
 - it is complete, but has a positional value after another value or parameter, usually because of an unquoted comma, as in `{{party: sjc, label=Smith, Jones & Co.}}`; or it repeats a parameter. It then ends at its `}}`.
 
 A malformed directive has no effect. It declares and uses nothing, no other rule about directives applies to it, and renderers MUST show `[INVALID DIRECTIVE: name]` in place of its whole extent. The rest of the document is checked as if the directive were not there: a term that it was to define is undefined.
@@ -1208,7 +1208,7 @@ A long contract MAY consist of one file per chapter. The main file then holds th
 - An `{{include:}}` MUST be the only content of a top-level or preamble paragraph of the main file, apart from a condition (below) and comments (§8.6). In a sentence, list item, table, or block quote, or together with a second `{{include:}}` in one paragraph, it is an Error (`include-not-alone`, §16.11). Two includes that follow each other are separated by a blank line
 - An included file or an attachment file MUST NOT contain an `{{include:}}` (`include-nested`, §16.11)
 - An `{{include:}}` that breaks one of these rules is not expanded, and a renderer shows the marker of §17.5 in its place. Its file is not part of the document through it: that is no use of the file (§12.2), and `check-not-performed` does not mention it. In an included file or an attachment file, every `{{include:}}` is reported as `include-nested`, wherever it stands, and not as `include-not-alone`
-- The paragraph of an `{{include:}}` is replaced by the file, so it takes no anchor: a marker holding `#id` there is literal text, and the `{{include:}}` does not stand alone. In a template, the paragraph MAY carry a condition that includes or omits the whole file (§15.3)
+- The paragraph of an `{{include:}}` is replaced by the file, so it takes no anchor: a marker holding `#id` there is literal text, and the `{{include:}}` does not stand alone. In a template, the paragraph MAY carry a condition that includes or omits the whole file (§T3)
 
 ### 12.2 Fragments
 
@@ -1272,7 +1272,7 @@ Response time for critical issues shall not exceed {{duration: 4 hours}}.
 
 ### 13.1 Section Numbering
 
-Because LegalDown source contains no hardcoded numbers, renderers MUST generate all section numbering at render time. Numbering MUST follow the heading hierarchy (`#`, `##`, `###`, etc.). A template is numbered after assembly (§15.7), or as the template view defines when rendered without answers (§15.8).
+Because LegalDown source contains no hardcoded numbers, renderers MUST generate all section numbering at render time. Numbering MUST follow the heading hierarchy (`#`, `##`, `###`, etc.). A template is numbered after assembly (§T7), or as the template view defines when rendered without answers (§T8).
 
 **Supported numbering schemes:**
 
@@ -1357,7 +1357,7 @@ Within the same scope, the plain designation is used. Because the title is added
 
 ### 13.4 Values
 
-Every other directive is rendered as its own section defines (§6.4, §7.3, §10, §15.5, §15.8). Values are formatted in the document's language and never converted or rounded.
+Every other directive is rendered as its own section defines (§6.4, §7.3, §10, §T5, §T8). Values are formatted in the document's language and never converted or rounded.
 
 ### 13.5 Failure Markers
 
@@ -1412,7 +1412,7 @@ Renderers SHOULD support external style templates specifying:
 - Parties block: its layout, its words (such as "Represented by") in the document's language, and whether it is printed (§3.6)
 - Signature block layout (generation is implementation-defined, §2.2)
 - Locale for value formatting (date order, number and decimal separators, currency display) — within the document's language, and never a default currency (§10.1, §10.3)
-- Labels for template views — drafting notes and conditional units (§15.6, §15.8) — so that they follow the document's language
+- Labels for template views — drafting notes and conditional units (§T6, §T8) — so that they follow the document's language
 
 Style templates SHOULD be defined in a separate configuration file (e.g., YAML or JSON) completely independent of document content. The same LegalDown source SHOULD render correctly with any compatible style template.
 
@@ -1475,16 +1475,9 @@ authoritative: en
 
 - Linked translation files MUST have identical heading hierarchy
 - Linked translation files MUST use identical section and definition identifiers, and declare the same set of languages (each file's `language` plus its `translations` keys)
-- An item or paragraph anchor used in several linked files SHOULD stand in the same place in each, since a party may cite "Section 3(b)" from any language version. The place of a paragraph is its section and its position among the top-level paragraphs there. The place of a list item is its section, the position of its outermost list among the top-level lists there, and the position of each item on the way down to it. Validators MUST emit a Warning (`translation-position-mismatch`, §16.7) where the places differ. In a template, they are compared before assembly, and alternatives that share an anchor (§15.4) are compared where they carry the same condition
+- An item or paragraph anchor used in several linked files SHOULD stand in the same place in each, since a party may cite "Section 3(b)" from any language version. The place of a paragraph is its section and its position among the top-level paragraphs there. The place of a list item is its section, the position of its outermost list among the top-level lists there, and the position of each item on the way down to it. Validators MUST emit a Warning (`translation-position-mismatch`, §16.7) where the places differ. In a template, they are compared before assembly, and alternatives that share an anchor (§T4) are compared where they carry the same condition
 - These rules cover attachments too. Linked files MUST declare the same attachment ids in the same order. Where the attachments under one id are LegalDown files in both languages, they are compared like the documents themselves. Titles and file paths may differ by language
-- Linked templates (§15) MUST match in the following, so that one answers set assembles every language version to the same state, draft or final:
-  - They declare the same question ids, types, choice value ids, and `default` values. A `text` question's default is translated, so they need only agree on whether it has one
-  - They use the same placeholder ids, with the same effective types and fixed `currency` or `unit`
-  - They carry the same conditions on the same units. For every identifier (section identifier, item or paragraph anchor, attachment id), the set of conditions on the units that carry it is identical, which covers alternatives sharing an identifier (§15.4). Every conditional list item and ordinary top-level paragraph MUST therefore carry an explicit anchor. Units that cannot carry one are compared in order: conditional paragraphs and list items of the preamble (§4.4), and conditional `{{include:}}` paragraphs (§12.1) within their section
-  - They declare each definition under the same conditions: for every definition identifier, the presence conditions (§15.3) of its `{{def:}}` directives are the same
-  - They list the same parameter names in corresponding `{{choose:}}` directives
-
-  Only `prompt`, choice labels, `text` defaults, drafting notes, and `{{choose:}}` phrases are translated
+- Linked templates MUST also match as §T9 requires
 - Cross-references resolve to section numbers (same in both versions)
 
 **Primary and translations:**
@@ -1497,364 +1490,11 @@ authoritative: en
 
 ## 15. Templates
 
-### 15.1 Overview
+A **template** is a document that declares `questions`, holds a condition (`{when=...}`, or `when` in an attachment), or a `{{choose:}}` directive. With a set of answers, it is assembled into an ordinary document. A **draft** is a document that is no template but holds blanks (`{{placeholder:}}`, §10.7) or drafting notes (`> [!DRAFTING]`, §8.4). A document with neither is **final**; §T10 checks that.
 
-A **template** is a LegalDown document that is filled in and tailored to produce other documents. Besides fillable blanks (`{{placeholder:}}`, §10.7), templates use:
+[LegalDown Templates](legaldown-templates.md) defines templates, drafting notes, and assembly, also that of a draft. It is a part of this specification and has the same version. Its sections are cited as §T1, §T2, and so on, and its rules (§T10) are checked in every document. Everything in this document applies to templates as well.
 
-- **Questions** (§15.2) — frontmatter declarations of what the person filling the template is asked
-- **Conditions** (§15.3–§15.4) — sections, list items, paragraphs, included files, and attachments that are present only for certain answers
-- **Inline choices** (§15.5) — a phrase inside a sentence that varies with an answer
-- **Drafting notes** (§15.6) — guidance for the person using the template, never part of the finished document
-- **Assembly** (§15.7) — the deterministic transformation of a template and a set of answers into an ordinary LegalDown document
-- **The final check** (§15.9) — a validation option that rejects anything left unfinished
-
-A template is not a separate file format. Any LegalDown document that declares `questions`, carries a `when=` condition, or contains a `{{choose:}}` directive is a template, and every other rule of this specification applies to it unchanged. The following states describe a document's progress:
-
-| State | `questions`, `when=`, `{{choose:}}` | `{{placeholder:}}` | Drafting notes |
-|---|---|---|---|
-| Template | Present | MAY | MAY |
-| Draft | Absent | MAY | MAY |
-| Final | Absent | Absent | Absent |
-
-Assembly turns a template into a draft; a draft whose blanks are all filled is final. All rendering (§13) takes place **after** assembly.
-
-Two design constraints keep templates simple and safe:
-
-- **Conditions attach only to whole structural units** — never to an arbitrary span of text. The single inline construct, `{{choose:}}`, selects between plain-text phrases and cannot contain structure.
-- **A condition is a single test of a single answer.** There are no `and`/`or` operators. Nesting one conditional unit inside another requires both conditions; alternatives (§15.4) cover choice among several variants.
-
-Together with the absence of hardcoded numbers (§1.2), these constraints make the following property hold: **a template that validates without Errors assembles into a document without Errors for every valid answers set** (§15.7.4).
-
-In this section, "template" means a document template. Presentation settings are always called the **style template** (§13.7).
-
-### 15.2 Questions
-
-The OPTIONAL frontmatter key `questions` is a map from question id to question declaration:
-
-```yaml
-questions:
-  fee:
-    type: money
-    prompt: Fixed fee, excluding VAT
-  non-solicit:
-    type: boolean
-    prompt: Include a non-solicitation covenant?
-    default: true
-  forum:
-    type: choice
-    prompt: How are disputes resolved?
-    choices:
-      courts: State courts
-      arbitration: ICC arbitration
-    default: courts
-```
-
-**Question fields:**
-
-| Field | Status | Description |
-|---|---|---|
-| `type` | REQUIRED | `text`, `date`, `money`, `duration`, `boolean`, or `choice` |
-| `prompt` | RECOMMENDED | The question as presented to the person filling the template — plain text in the document's `language` |
-| `default` | OPTIONAL | The answer used when the answers set omits this question. It MUST meet every requirement assembly places on an answer (§15.7.1, §15.7.2 step 1) — including agreement with a currency or unit fixed by the question's placeholders — so that a template never fails assembly on its own default |
-| `choices` | REQUIRED for `choice`; MUST NOT appear otherwise | Map of value id → label, with at least two entries. Value ids follow the identifier format (§5.2); labels are non-empty plain text in the document's `language`. Map order is presentation order |
-
-**Rules:**
-
-- Question ids follow the identifier format (§5.2)
-- Question ids, choice value ids, and — in a template — the ids of undeclared placeholders MUST NOT be `y`, `n`, `yes`, `no`, `on`, `off`, `true`, `false`, or `null`. LegalDown reads them as text (§3.1), but other programs that write or read answers sets may turn them into booleans or null
-- `questions` MUST be written in YAML block style (one key per line), because assembly edits frontmatter line by line (§15.7.2). The same applies to `attachments` in a template: block style, with each entry beginning `- id:`
-- `questions` is a structural field: `{{placeholder:}}` MUST NOT appear anywhere inside it (§3.10)
-- Other fields on a question declaration are permitted and MUST be ignored. A placeholder MUST NOT stand in them (§3.10)
-
-**Blanks and decisions.** Question types fall into two groups:
-
-- **Value questions** — `text`, `date`, `money`, `duration` — are filled through `{{placeholder:}}`. A placeholder id **is** a question id: when `questions` declares a value question with the same id as a placeholder, the declaration applies to every occurrence of that placeholder. The placeholder's effective type is then the declared type, and its inline `type` MAY be omitted; if written, it MUST equal the declared type. Declaring a value question is OPTIONAL — an undeclared placeholder behaves exactly as §10.7 defines, and for assembly it is an implicit value question of its effective type, with no prompt and no default
-- **Decision questions** — `boolean`, `choice` — are used only by conditions (§15.3) and `{{choose:}}` (§15.5). They MUST be declared before they can be used, because both constructs depend on the set of possible answers. A `{{placeholder:}}` MUST NOT use a decision question's id
-
-All occurrences of a placeholder id that fix a `currency` or `unit` fix the same one (§10.7), so an answer can always satisfy them.
-
-Question ids share the placeholder namespace (§5.6).
-
-### 15.3 Conditions
-
-**Syntax.** The marker that carries anchors (§5.2, §5.7) MAY also carry a condition:
-
-```markdown
-# Non-Solicitation {#non-solicit when=non-solicit}
-
-- processing of personal data under {{attach: dpa}} {#scope-data when=personal-data}
-
-The Client may terminate for convenience on thirty days' notice. {when=!fixed-term}
-```
-
-```ebnf
-marker    ::= "{" attribute ( ws+ attribute )* "}"
-attribute ::= "#" identifier | "when=" condition
-condition ::= [ "!" ] identifier [ ":" identifier ]
-```
-
-- Each attribute appears at most once in a marker; writing `#id` first is RECOMMENDED. A marker that repeats an attribute, or that carries `#id` where no anchor is allowed (in the preamble, §4.4, or after an `{{include:}}`, §12.1), is not a marker but literal text. It draws `anchor-misplaced` (§16.2), or `condition-invalid` instead when it holds `when=`. After an `{{include:}}`, `include-not-alone` (§16.11) takes the place of `anchor-misplaced`
-- A unit has at most one marker. A marker is likewise literal text, with the same diagnostics, when only spaces, tabs, or a line break separate it from marker syntax before it, or when it has no text before it in its heading, paragraph, or list item. In `The fee is fixed. {#fee} {when=fixed}`, neither part is a marker; write `{#fee when=fixed}`
-- A condition that does not take effect is an Error (`condition-invalid`, §16.12), not a Warning: the text would be present for every answer, with `{when=...}` printed in it. This covers marker syntax holding `when=` that is not a marker under the rules above, that stands outside the positions listed below, or that belongs to the first item of a list with which the item around it begins, on the same line (`- - text`) or on the next; without that item, the text after it could leave the list. It also covers a condition on a paragraph or list item that would begin with a link reference definition (§8.7) once its `when=` is deleted (§15.7.2 step 3), as `[Note]: TBC {when=draft}` would; write `\[`. Finally, it covers a paragraph or list item in which text, but no letter (Unicode category L or M; those of a directive or comment count as well), stands on the line before a marker holding only `when=`, as in `=== {when=fixed}` or `2024 {when=fixed}`: without the marker, some such lines are an underline or an empty list item
-- For that rule, text from an unescaped `{` to the next `}` in the same block, or to the end of the block where none follows, holds `when=` if it contains the word `when`, in any letter case, followed by `=` or `:`, with or without spaces between them. A mistyped marker is therefore reported: `{when = fixed}`, `{When=fixed}`, `{when: fixed}`, `{#fee, when=fixed}`, `{fee when=fixed}`. Directives (`{{...}}`), a brace escaped as `\{`, and the contexts of §11.4 are excluded
-- `{#id}` alone is the anchor marker of §5.2 and §5.7, unchanged
-- A marker holding only `when=` makes the unit conditional without creating an anchor; on a heading, the section identifier is then auto-generated as usual (§5.3)
-- A condition contains no whitespace, quoting, or words, so it reads identically in every document language
-
-**Meaning.** A condition is one test of one decision question:
-
-| Condition | True when |
-|---|---|
-| `q` | Boolean question `q` is `true` |
-| `!q` | Boolean question `q` is `false` |
-| `q:v` | Choice question `q` is `v` |
-| `!q:v` | Choice question `q` is any value other than `v` |
-
-The identifier MUST be a declared decision question (§15.2). The `:v` form MUST be used with a `choice` question and `v` MUST be one of its declared value ids; the bare form MUST be used with a `boolean` question.
-
-**Conditional units.** A condition MAY appear in these positions only:
-
-| Unit | Marker position | Included or removed together |
-|---|---|---|
-| Section | After the heading text (§5.2) | The heading and the whole section — all content and subsections up to the next heading of the same or a higher level in the same file, or the end of that file (see Presence below) |
-| List item | End of the item's first paragraph (§5.7), also in the preamble | The item, including its nested blocks |
-| Paragraph | End of a top-level paragraph (§5.7) or a preamble paragraph | The paragraph |
-| Include | End of the paragraph of an `{{include:}}` (§12.1) | The whole included file |
-| Attachment | A `when` field on the entry in `attachments` (§3.9), holding a condition as a YAML string — quoted when it begins with `!`, which YAML otherwise reads as a tag: `when: "!schedule"` | The attachment |
-
-In the preamble (§4.4) and on an `{{include:}}`, the marker holds only `when=`, without `#id`.
-
-**Presence.** The **presence condition** of a unit is the set of conditions that must all be true for it to appear in an assembled document: its own condition, if any, together with the conditions of every unit enclosing it **in the file where it is written** — its ancestor sections and the list items it is nested in — and, for content of an included file, the presence condition of the paragraph holding its `{{include:}}` directive, or, for content of an attachment file, the attachment's condition. For this purpose a section extends to the next heading of the same or a higher level in its own file, or to the end of that file, and an `{{include:}}` paragraph counts as one paragraph of the including file, whatever the included file contains. A unit with an empty presence condition is always present. Directives and definitions are present when the unit containing them is present.
-
-**Includes and attachment files in a template.** An included file in a template MAY contain placeholders and `{{choose:}}` directives, but MUST NOT contain conditions or drafting notes, so that assembly never has to change its structure (`template-fragment-invalid`, §16.12). To make it conditional, put the condition on its `{{include:}}` paragraph, or on a section that contains that paragraph; to make an attachment conditional, use its `when` field. As a file is used only once (§12.2), every included file and every attachment has exactly one place and one presence condition.
-
-**Heading hierarchy.** Removing any combination of conditional sections, items, paragraphs, and includes never breaks §4.1. A conditional section always takes its subsections and the includes in it with it, so the heading that follows a removed section is at the same level as the removed heading or higher, and included files only add levels below the heading above them (§12.2). The hierarchy is therefore checked once, on the template as written.
-
-### 15.4 Alternatives and Reference Safety
-
-**Mutual exclusion.** A presence condition is **satisfiable** if some combination of answers makes all its conditions true. This is decided per question: the conditions on a boolean question are satisfiable unless they include both `q` and `!q`; the conditions on a choice question are satisfiable if at least one declared value satisfies all of them. Two units are **mutually exclusive** when the union of their presence conditions is not satisfiable. Defaults (§15.2) play no part: any answer is possible.
-
-**Alternatives.** Every uniqueness requirement of this specification — section identifiers and item/paragraph anchors (§5.2, §5.6, §5.7), attachment ids (§3.9), definition identifiers (§7.2), and the collision handling of auto-generated identifiers (§5.5, §7.2) — applies only between declarations that are **not** mutually exclusive. Mutually exclusive declarations MAY share an identifier; they are **alternatives**, and a reference to the shared identifier resolves to whichever alternative is present after assembly:
-
-```markdown
-# Dispute Resolution {#disputes when=forum:courts}
-
-Disputes are resolved exclusively by the courts of {{placeholder: forum-city}}.
-
-# Dispute Resolution {#disputes when=forum:arbitration}
-
-Disputes are finally settled under the ICC Rules by a sole arbitrator seated in
-{{placeholder: forum-city}}.
-```
-
-**Reference safety.** Every `{{ref:}}`, `{{term:}}`, and `{{attach:}}` MUST resolve in every assembled document in which it is present. References inside drafting notes are exempt: assembly removes every note, so they never appear in an assembled document (they are still checked against the template as written, §15.6). A declaration **covers** a reference if, for each question, every answer that the presence condition of the reference allows is also allowed by the presence condition of the declaration. A condition says nothing about other questions, so all their answers are allowed. A reference is safe in each of these cases, and otherwise an Error (`condition-reference-unsafe`, §16.12):
-
-- one declaration of its identifier covers it
-- there is one question for which, whichever of the answers that the reference allows is given, some declaration covers the reference. It may be a different declaration for each answer
-- the reference can never be present (`condition-never-true`)
-
-In the example above, an unconditional `{{ref: disputes}}` is safe, because `forum` has exactly the two values `courts` and `arbitration`, and each has its declaration. In a section with `when=!forum:courts`, the second declaration alone is enough. Where the alternatives depend on two questions together, such as `when=a`, `when=b`, and `when=!b` in a section with `when=!a`, give each its own identifier, or ask one `choice` question instead of the two.
-
-### 15.5 Inline Choices
-
-The `{{choose:}}` directive selects a plain-text phrase according to the answer to a decision question.
-
-**Syntax:**
-
-```markdown
-{{choose: question-id, value-id=text, value-id=text, ...}}
-{{choose: question-id, true=text, false=text}}
-```
-
-**Examples:**
-
-```markdown
-Nothing in Section {{ref: disputes}} prevents interim relief from
-{{choose: forum, courts="a competent court", arbitration="a competent court or an emergency arbitrator"}}.
-
-The fee is payable within thirty days of invoice{{choose: vat, true=", plus VAT", false=""}}.
-```
-
-**Rules:**
-
-- The positional value MUST be the id of a declared decision question (§15.2)
-- Neither `{{choose:}}` nor `{{placeholder:}}` may appear inside the quoted term that a `{{def:}}` defines (§7.2): the term — and any identifier derived from it — must be the same in every assembled document (`def-term-variable`)
-- For a `choice` question, the named parameters are its value ids; for a `boolean` question, they are `true` and `false`
-- The directive MUST list **every** possible answer, and MUST NOT list any other parameter — for `{{choose:}}`, an undefined parameter is an Error (`choose-invalid`) rather than the general Warning of §11.2. An empty value (`""`) produces no text. Because every answer must be listed, adding a value to a `choice` question makes each `{{choose:}}` that does not cover it invalid, so no phrase can go missing unnoticed
-- Values are plain text, in the document's `language`, and follow §11.3 — quote them when they contain a comma. They are inserted as literal text, so Markdown characters in a value render as written (§15.7.3). They MUST NOT hold a character that a `text` answer must not hold (§15.7.1; `choose-invalid`), and so no directive. A variant that needs a defined term, a reference, or a blank is written as a conditional unit instead (§15.3–§15.4)
-- `{{choose:}}` is recognized wherever directives are recognized in body text (§11.4). It MUST NOT appear in frontmatter, where it is reported as `choose-invalid`, or in headings (§4.2)
-
-Use a condition when a whole unit appears or disappears, and `{{choose:}}` when only words change.
-
-### 15.6 Drafting Notes
-
-A **drafting note** is guidance for the person using a template — when to use a clause, what may be negotiated, what must never change. It is written as a block quote whose first line is exactly `[!DRAFTING]` (letters in any case, as in GitHub-flavoured Markdown alerts):
-
-```markdown
-# Non-Solicitation {#non-solicit when=non-solicit}
-
-> [!DRAFTING]
-> Twelve months is the firm's standard. Do not extend beyond twenty-four months without
-> partner approval.
-
-For {{duration: 12 months}} after the engagement ends, neither party shall solicit ...
-```
-
-**Rules:**
-
-- A drafting note is written in the document's `language` and MAY contain several paragraphs and inline formatting. Its extent is its block quote as CommonMark parses it
-- A drafting note MUST stand at the top level of its file, not inside a list item or another block quote, and every line of it MUST begin with `>` (after at most three spaces). CommonMark also adds a line without `>` to a block quote when it directly follows the quote's paragraph text ("lazy continuation"), so a clause written there would become part of the note and be deleted with it. Either violation is an Error (`drafting-note-invalid`). Leave a blank line after a note; a note about a list item is written before the list
-- A block quote that follows a drafting note, such as a recital, MUST be separated from it by an empty line without `>`. With a line holding only `>` between them, CommonMark reads one block quote, so the recital is part of the note and is deleted with it. No validator can detect this, because a note may have several paragraphs
-- A block quote whose first line looks like an alert marker — `[!` followed by letters and `]` — but is not `[!DRAFTING]` is an ordinary quote; validators MUST emit a Warning (`drafting-note-unrecognized`), since a mistyped marker would otherwise leak guidance into the finished document
-- Drafting notes MAY appear in templates and drafts — in a template, not inside an included file (§15.3). Assembly removes them first, before resolving anything else (§15.7.2); the final check rejects any that remain (§15.9)
-- Directives inside a drafting note are recognized and validated, so that a `{{ref:}}` in a note cannot go stale unnoticed. A `{{def:}}` MUST NOT appear inside a drafting note, because assembly would remove the definition
-- Drafting notes are not conditional units, carry no anchors, and are never numbered
-- `[!DRAFTING]` is a fixed keyword, like a directive name, and is never rendered as written: renderers label the note using text from the style template (§13.7), so the label follows the document's language
-
-HTML comments (§8.6) keep their role: notes to whoever edits the source, never rendered. Drafting notes address whoever uses the template, and are rendered while it is in use. The `[!DRAFTING]` form follows the alert syntax of GitHub-flavoured Markdown, so ordinary Markdown viewers display a drafting note as a quote.
-
-### 15.7 Assembly
-
-**Assembly** transforms a template and an **answers set** into a LegalDown document with no template constructs. A draft — a document holding placeholders but no `questions`, conditions, or `{{choose:}}` — is filled by the same procedure: every step applies, and those with nothing to act on change nothing (so a draft's drafting notes are removed and its blank lines collapsed, exactly as for a template). It is a source-to-source transformation: its output is ordinary LegalDown, which can be validated, diffed, negotiated, and rendered like any other document. Assembly is a named capability (§17.6).
-
-#### 15.7.1 Answers Set
-
-An answers set is a YAML or JSON map from question id to answer. It is read like the content of frontmatter (§3.1), and a first line `---` and a last line `---` or `...` are ignored: values are used as written, a question without a value has no answer, and tags, anchors, aliases, and repeated keys are not allowed. JSON is read in the same way, so that the number `48000.00` keeps its zeros; a text is safer there, because many programs change numbers when they write JSON. A file that breaks these rules is an Error (`answer-invalid`, §16.12), and nothing is assembled.
-
-```yaml
-fee: 48000.00 EUR
-non-solicit: true
-forum: arbitration
-forum-city: Vienna
-effective-date: 2026-10-01
-```
-
-| Type | Answer |
-|---|---|
-| `text` | A non-empty text on one line, without leading or trailing whitespace (a space or any other character of Unicode category Zs, such as the no-break space U+00A0), and without the characters named below |
-| `date` | An ISO 8601 calendar date (`YYYY-MM-DD`) |
-| `money` | The value of a `{{money:}}` (§10.3), such as `48000.00 EUR`, with a recognized currency; or the number alone when every placeholder for the question fixes the same `currency` |
-| `duration` | The value of a `{{duration:}}` (§10.5), such as `6 months`; or the number alone when every placeholder for the question fixes the same `unit`, if the number is valid with that unit |
-| `boolean` | `true` or `false`, in lower case |
-| `choice` | One of the question's declared value ids |
-
-A `text` answer MUST NOT hold `` ` ``, `<`, `>`, `{`, `}`, `|`, or a control character (Unicode category Cc, which includes the tab), a line or paragraph separator (U+2028, U+2029), or a code that is no character and that YAML does not allow (U+FFFE, U+FFFF, or half of a surrogate pair). They could complete something that stands before the blank, end a table cell, or begin a directive. All other characters are allowed. An address such as `Jan Novák <jan@example.com>` is written `Jan Novák, jan@example.com`. The diagnostic SHOULD name the character.
-
-A `default` in a question declaration takes the same form. Answers keyed by an id that is neither a declared question nor a placeholder id in the template, its included files, or its attachment files are reported (`answer-unknown`, §16.12) and ignored. One answers set serves every language version of a template (§14). A `text` answer is inserted as given into each of them, so it suits names, addresses, and numbers, and not text that has to be translated.
-
-#### 15.7.2 Procedure
-
-An implementation MUST refuse to assemble a template that has Errors (§16). Given a template with no Errors and an answers set, it MUST produce its output by applying the following steps to the template and, with the same answers set, to each of its included files (§12.2) and LegalDown attachment files (§12.4). Steps 2–7 work file by file, using the extents and presence conditions of §15.3; only step 8 looks at the combined document. Each included file whose `{{include:}}` paragraph remains after step 2, and each LegalDown attachment file whose entry remains, is written to an output file at the same relative path; the others produce no output, and where the output is written is implementation-defined. Non-LegalDown attachment files (§3.9) are not assembly output: they are referenced unchanged. Output keeps the template's relative layout, so that every relative path in it — to non-LegalDown attachments, images, amended documents, and linked translations — resolves as it did from the template. An implementation MUST NOT write outside the output location: where a path such as `../shared/terms.lgd` would lead out of it, the implementation places the whole layout deeper inside, or refuses. An implementation that writes the output away from the template SHOULD place copies of those files at the same relative paths. A translation group (§14) is assembled together: every linked template, with the same answers set, into the same output location. Frontmatter steps apply to the template's frontmatter. Assembling a template that has included files, LegalDown attachment files, or `translations` (whose linked templates are assembled with it) reads other files and therefore needs Full (§17.4, §17.6).
-
-Two terms are used below. A **blank line** is a line that is empty or holds only spaces and tabs. An **empty line** is one that holds nothing but its line ending. Assembly keeps a byte order mark and the ending of every line it keeps; a line it adds ends like the first line of the same file. A frontmatter **entry** is a line together with every following line that is blank, a YAML comment line (its first non-space character is `#`), or indented more deeply than it, excluding blank and comment lines at its end — for example, the `questions:` line with the whole map beneath it, or one `- id:` item of `attachments` with its fields. Frontmatter edits are made entry by entry, which is why §15.2 requires `questions` and `attachments` in YAML block style.
-
-1. **Answers.** Every question — declared, or implicit (an undeclared placeholder, §15.2) — takes its answer from the answers set, or else from its declaration's `default`. All answers are validated before any output is produced. An answer of the wrong form for its question's type (§15.7.1), or one that disagrees with a currency or unit fixed by a placeholder, is an Error (`answer-invalid`). A decision question is **needed** when a condition or `{{choose:}}` that uses it lies in a unit whose enclosing conditions are all true and outside any drafting note — so a question asked only inside an absent section, or only inside a drafting note, needs no answer; a needed decision question with neither an answer nor a `default` is an Error (`answer-missing`). Either Error stops assembly.
-2. **Removal.** Delete every drafting note — its whole extent (§15.6). Then evaluate the presence condition of every conditional unit and remove each unit that is absent, with everything it contains. A removed unit's lines run from its first line through its last non-blank line; for a section, through the last non-blank line before the next heading of the same or a higher level in the same file, or the end of that file. What is left in their place is stated below. A removed `{{include:}}` paragraph is removed like any paragraph, and its file produces no output. A removed attachment's entry is deleted from `attachments`; if no attachment remains, the `attachments` entry itself is deleted.
-
-   A **run** is a longest sequence of deleted drafting notes and removed units with nothing but blank lines between them; those blank lines are deleted with it. Let *A* be the last non-blank line before the run and *B* the first non-blank line after it, both read as they stand in the template. The first case that applies decides what takes the place of the run:
-
-   - **Nothing**, where *B* begins an item of a list that *A* belongs to, directly or through a nested list
-   - **A separator**, where *B* could otherwise become part of what stands before the run: *A* belongs to a list that *B* does not belong to, and *B* begins with a space, a tab, or a list-item marker: `-`, `+`, or `*`, or one to nine ASCII digits and `.` or `)`, and then a space, a tab, or the end of the line. An empty line, the line `<!-- -->`, and an empty line are inserted. The comment is indented like the first line of the least indented note or unit in the run (in columns, as CommonMark counts them), with spaces. It is not rendered (§8.6), and it keeps two lists apart, so that the items of the second are not numbered on from the first
-   - **One empty line**, in every other case. Without it, a `---` that follows a removed item could become the underline of the text before the item (§4.1)
-
-   When some but not all items of an ordered list are removed, the remaining items are renumbered in source: the first remaining item is given the number of the first item of the list, with the digits written in the template, the second remaining item that of the second item, and so on. A list numbered 1, 2, 3 that loses its first item becomes 1, 2; a list numbered 1, 1, 1 becomes 1, 1. A number with fewer digits than the one it replaces is filled with leading zeros to the same width (`10.` becomes `09.`), so that the item's content keeps its column; where the number would have more digits, the item keeps its own. Without this step, a list could begin with `2.` or skip a number, and draw `list-suspicious` (§8.2). Each nested list is treated separately.
-3. **Markers.** In every remaining marker, delete the `when=` attribute together with the whitespace that separated it from the other attribute. A marker left empty (`{}`) is deleted together with the spaces and tabs between it and the text before it; at the start of a line, the indentation stays. If that leaves the line blank or holding only comments, a `\` that ends the line before it and is not itself escaped is deleted, and so is the line itself if it is blank. On every remaining attachment, delete its `when` entry.
-4. **Choices.** Replace each remaining `{{choose:}}` with the phrase listed for the answer, inserted as §15.7.3 defines.
-5. **Blanks.** Replace each remaining `{{placeholder:}}` whose question has an answer (step 1):
-   - in the body — `text` by the answer, inserted as §15.7.3 defines; `date` by `{{date: YYYY-MM-DD}}`; `money` by `{{money: NUMBER CODE}}`; `duration` by `{{duration: NUMBER UNIT}}`: the number as the answer writes it, one space, and the currency or unit from the answer or else from the placeholder. The unit is written in the singular when the number is exactly `1`, and in the plural otherwise
-   - in frontmatter — the directive text inside the quoted scalar is replaced by the answer as plain text: `text` as written; `date` as `YYYY-MM-DD`; `money` as `NUMBER CODE`; `duration` as `NUMBER UNIT`, formed in the same way. The result is escaped for the enclosing YAML scalar: in a double-quoted scalar, `\` and `"` become `\\` and `\"`; in a single-quoted scalar, `'` becomes `''`
-
-   Placeholders without an answer stay, and the output is a draft (§15.1); because step 6 deletes `questions`, each one whose type came from its declaration gets that type written inline — `, type=TYPE` inserted directly after its id, unless a `type` is already written — so that it keeps its type, and with it any `currency` or `unit` parameter, in the draft.
-6. **Questions.** Delete the `questions` entry.
-7. **Blank lines.** In each output file, outside code blocks, replace each longest sequence of blank lines in the body with a single empty line that has the line ending of the first of them, and end the file with exactly one line break. An output file left with no non-blank line is written as an empty file (zero bytes).
-8. **Output check.** Validate the assembled document, with every output file, at the conformance level the implementation claims (§17), without the final option (§15.9), and report the diagnostics under their normal rule ids. Files that assembly leaves unchanged, such as non-LegalDown attachments and images, are resolved from the template's location. If the output has an Error, assembly has failed: the implementation MUST report the failure and MUST NOT present the output as an assembled document. It MAY make the output available for diagnosis, clearly marked as failed. For a translation group, an Error in one language version fails the whole group. This step changes nothing in the output.
-
-No other byte of the template changes. Two conforming implementations therefore produce byte-identical output from the same template and answers set. Only for a character that one of them does not know, because it uses an older version of Unicode, can one insert a text as it is and the other as `{{text: "…"}}` (§15.7.3). Both print the same.
-
-#### 15.7.3 Inserting Text
-
-A phrase of a `{{choose:}}`, and the answer of a `{{placeholder:}}` whose effective type is `text`, is literal text: the assembled document prints it exactly as written. Placeholders of other types are replaced by directives.
-
-**Where a blank may stand.** A `{{placeholder:}}` or `{{choose:}}` may stand anywhere in body text, next to any character: `„{{placeholder: name}}“`, `**{{placeholder: name}}**`, `AT&{{placeholder: name}}`. Three cases are Errors (`insertion-boundary`, §16.12), in any document:
-
-- It stands in the address or title of a link or image, in an autolink, or in raw HTML (§8.7). It is not recognized there (§11.4) and could never be filled
-- In its paragraph or table cell, `](`, or `<` directly followed by an ASCII letter or `/`, stands before it, and is neither written with a backslash (`\]`, `\<`) nor part of a complete autolink, tag, comment, code span, or directive, or of a complete link or image from its `](` to its `)`. An answer could complete the link or tag, as in `[terms](https://example.com "See {{placeholder: x}}`
-- A paragraph, also in a list item or block quote, consists only of `{{choose:}}` directives that can each be empty, apart from spaces, tabs, line breaks (also with a `\` before them), comments, and a marker. It is reported once, at the first of them. A `{{choose:}}` **can be empty** if it lists a phrase that is empty or holds only spaces. To make a whole paragraph or list item optional, use a condition (§15.3)
-
-**How text is inserted.** A text is inserted as it is if all of the following conditions hold, and otherwise as `{{text: "…"}}`, with `\"` for `"` and `\\` for `\`. So ordinary names, addresses, and amounts stay plain, and only unusual text appears in a directive. Each blank and choice is judged in the text as it stands after step 3, before any of them is filled. "Directly before" and "directly after" it stand the characters written there, also those of a directive or comment. A line is a line of the file, with its list and quote markers and without its line ending. A space is U+0020. Letters are the characters of the Unicode categories L and M, digits those of category N.
-
-A directive or comment is one that §11.4 recognizes; text that looks like one, after a backslash or in a code span, is ordinary text. Only where a condition says so are directives and comments not counted. Everywhere else, their characters count like any others, so a line that holds a directive holds letters.
-
-- **Before it.** In its paragraph or table cell, no `[`, `<`, or `{` stands before it, and no `&` stands between it and the last space or line ending before it, or the start of the paragraph or cell. Directives and comments do not count here
-- **Characters.** The text holds only letters, digits, spaces, and `, . : ' ’ ( ) / % § $ € £ @ # & + - – —`, and at least one letter or digit
-- **Start of a line.** The text begins with a letter, or a letter or `|` stands anywhere before it on its line
-- **Bold and italics.** No `*` or `_` stands directly before or after it
-- **End.** If the text ends with a space, a letter or digit stands directly after it. If the text holds an `&` after its last space, a space, `,`, `.`, `)`, the end of the line, or the end of the emphasis that the text fills stands directly after it
-
-A text that **fills an emphasis**, as in `**{{placeholder: name}}**`, needs neither "Start of a line" nor "Bold and italics". It fills one if all of the following hold:
-
-- the same run of `*`, or of `_`, stands directly before and directly after it
-- the first run stands at the start of the line, or directly after a space or `(`
-- the second run stands at the end of the line, or directly before a space, `,`, `.`, `;`, `:`, or `)`
-- no other `*` or `_` stands before it in its paragraph or table cell, outside directives and comments
-- the text neither begins nor ends with a space
-
-An **empty phrase** is left out if all of the following hold, and otherwise inserted as `{{text: ""}}`:
-
-- "Before it" holds, and a letter stands anywhere before it on its line
-- the nearest character before it on the line that is not a space is a letter, a digit, or one of `, . ; : ( ) { }`
-- the nearest character after it on the line that is not a space is one of these as well; or the line ends directly after it, and a letter, a digit, or one of `, . ; : )` stands directly before it
-
-| Template text | Answer or phrase | Assembled text |
-|---|---|---|
-| `sold to {{placeholder: name}} in 2026` | `Smith & Co.` | `sold to Smith & Co. in 2026` |
-| `**{{placeholder: name}}** (the` | `Novák s.r.o.` | `**Novák s.r.o.** (the` |
-| `due on {{placeholder: day}}` | `31. 12. 2026` | `due on 31. 12. 2026` |
-| `{{placeholder: day}}`, first on its line | `31. 12. 2026` | `{{text: "31. 12. 2026"}}` |
-| `write to {{placeholder: mail}}` | `jan_novak@example.com` | `write to {{text: "jan_novak@example.com"}}` |
-| `invoice{{choose: vat, true=", plus VAT", false=""}}.` | empty | `invoice.` |
-
-#### 15.7.4 The Assembly Guarantee (Non-Normative)
-
-If a template has no Errors at a given conformance level, every document assembled from it has no Errors at that level — read where the files it references resolve at the same relative paths as they did from the template (§15.7.2). The guarantee covers the Errors of §16 that depend on the document alone, provided that every check on the template was performed (§17.5). It does not cover the final option (§15.9), checks an implementation adds, or anything that depends on the style template (§13.7), which can change after assembly.
-
-| Could fail after assembly | Prevented by |
-|---|---|
-| Skipped heading levels (§4.1) | Conditional sections always take their subsections with them, and every file keeps the hierarchy on its own (§12.2, §15.3) |
-| Broken `{{ref:}}`, `{{term:}}`, `{{attach:}}` | Reference safety (§15.4) |
-| Duplicate identifiers | Uniqueness between non-exclusive declarations (§15.4) |
-| Changed automatic identifiers | A heading keeps the identifier it has in the template. One that has none there may receive one, but no reference uses it (§5.5) |
-| Text joined with its neighbors by a removal, such as an underline formed by a following `---` (§4.1) | What takes the place of a removed unit (§15.7.2 step 2) |
-| Invalid dates, amounts, durations | Answer validation (§15.7.2 step 1) |
-| A missing phrase | `{{choose:}}` lists every answer (§15.5) |
-| Inserted text read as Markdown or directives | How text is inserted, and where a blank may stand (§15.7.3) |
-| A defined term or its identifier changed by an answer | `def-term-variable` (§15.5) |
-
-The output check (§15.7.2 step 8) is the safety net behind this guarantee. If it finds an Error, the implementation has a defect or this specification has a gap, and the case should be reported to its maintainers. It cannot find a fault that is not an Error in the output, such as text that became a list item by accident; preventing those is the task of the rules above.
-
-Warnings may still appear — for example `def-unreferenced` when a term was used only in a removed section — because a Warning asks for review rather than signalling a broken document.
-
-### 15.8 Rendering Templates
-
-A renderer asked to render a template **with** an answers set assembles it first (§15.7), including the output check (§15.7.2 step 8), and renders the result. If the assembly fails, it reports the failure and does not render the output as a document. A renderer asked to render a template **without** answers produces a template view, in which:
-
-- Every conditional unit MUST be marked visibly, together with its condition. The label and layout are implementation-defined and SHOULD come from the style template (§13.7) rather than fixed text, so that they follow the document's language
-- Every `{{choose:}}` MUST show all of its phrases, in the order written. The RECOMMENDED form uses symbols only: `[a competent court / a competent court or an emergency arbitrator]`
-- Drafting notes SHOULD be rendered in a visually distinct style (§15.6)
-- Placeholders render as defined in §13.5; renderers MAY display the question's `prompt`
-- Numbering is implementation-defined; alternatives that share an identifier SHOULD share a number
-- A `{{choose:}}` that is not malformed (§11.4) but violates §15.5 renders as `[INVALID CHOICE: question-id]`, or `[INVALID CHOICE]` when the question id cannot be determined, and the validation Error is reported
-
-A renderer MUST NOT resolve conditions or `{{choose:}}` without an answers set, and MUST NOT silently omit conditional content (§17.5).
-
-### 15.9 The Final Check
-
-A document still holding a blank or a drafting note is valid LegalDown, yet not fit for signature. Validators and renderers SHOULD offer a **final** option — for example a command-line flag or a render-job setting — under which the following checks apply to the whole document, with its included files and LegalDown attachment files, in addition to all others:
-
-- no `{{placeholder:}}` remains, in the body or in frontmatter (`placeholder-unfilled`)
-- no template construct remains — a `questions` key, a `when=` condition, a `{{choose:}}` directive, or a drafting note (`template-construct-present`)
-
-Both are Errors under the final option and are not reported without it (§16.12). A document with an unread included file or LegalDown attachment file (§17.5) cannot pass the final check, since the file may hold a blank. Neither can an amendment with a `{{term:}}` that only an unread earlier document, or an unread included or attached file of one, may define (§7.5). Under the final option, `check-not-performed` is an Error for both (§16.9), and a renderer MUST refuse to render. Attachments of other formats, such as PDF, are not searched for blanks. Whether a document is final is a property of the render or validation job, not of the document, so no frontmatter field declares it.
+"Template" never means the style template (§13.7), which holds settings for presentation.
 
 ---
 
@@ -1883,7 +1523,7 @@ Validators MUST categorize issues at three levels:
 | `heading-not-plain` | Heading text holds no directive and no Markdown formatting (§4.2) | Error |
 | `heading-depth` | Heading depth does not exceed level 5 | Error |
 | `heading-underlined` | No heading is formed by a line of `-` or `=` under text (§4.1) | Error |
-| `anchor-duplicate` | Section identifiers and item and paragraph anchors are unique within the combined document: the main file, its included files, and its LegalDown attachment files (§5.6, §15.4). Reported at the later one in document order (§5.5) | Error |
+| `anchor-duplicate` | Section identifiers and item and paragraph anchors are unique within the combined document: the main file, its included files, and its LegalDown attachment files (§5.6, §T4). Reported at the later one in document order (§5.5) | Error |
 | `anchor-misplaced` | No `{#id}`-like marker stands where it is not an anchor (§5.7), or without text before it | Warning |
 | `anchor-autogen-collision` | No heading without an explicit identifier shares its automatic identifier with another heading or an explicit identifier (§5.5). Reported at each heading that receives none for this reason | Warning |
 | `anchor-lossy-slug` | Auto-generated identifier lost non-transliterable letters or digits (§5.3 — explicit identifier recommended) | Warning |
@@ -1920,9 +1560,9 @@ Validators MUST categorize issues at three levels:
 
 | ID | Check | Level |
 |---|---|---|
-| `def-duplicate-id` | All identifiers written in `{{def: id}}` are unique among definitions (§5.6; alternatives in a template excepted, §15.4) | Error |
+| `def-duplicate-id` | All identifiers written in `{{def: id}}` are unique among definitions (§5.6; alternatives in a template excepted, §T4) | Error |
 | `def-no-quoted-span` | `{{def:}}` is immediately preceded by a recognized quoted span | Error |
-| `def-autogen-collision` | An automatic definition identifier (omitted id) equals the identifier of another definition, automatic or written (alternatives in a template excepted, §15.4) | Error |
+| `def-autogen-collision` | An automatic definition identifier (omitted id) equals the identifier of another definition, automatic or written (alternatives in a template excepted, §T4) | Error |
 | `def-lossy-slug` | Auto-derived definition identifier lost non-transliterable letters or digits (§5.3 — explicit id recommended) | Warning |
 | `def-emphasis` | No emphasis markers (`*`, `_`, `**`, `__`) stand inside or around the quotation marks of a defined term (§7.2) | Warning |
 | `def-unreferenced` | Declared definitions never referenced with `{{term:}}` | Warning |
@@ -1962,7 +1602,7 @@ Validators MUST categorize issues at three levels:
 | ID | Check | Level |
 |---|---|---|
 | `frontmatter-invalid-yaml` | Frontmatter, when present, ends with `---` and is a YAML map as §3.1 describes, without repeated keys, tags, anchors, or aliases | Error |
-| `metadata-form-invalid` | Every field defined in §3 has its form: text, list, or map (§3.1), and `signs` is `true` or `false` (§3.3). The entries of `questions` are checked by `question-invalid` (§16.12) | Error |
+| `metadata-form-invalid` | Every field defined in §3 has its form: text, list, or map (§3.1), and `signs` is `true` or `false` (§3.3). The entries of `questions` are checked by `question-invalid` (§T10) | Error |
 | `frontmatter-absent` | Document includes frontmatter (§3.1) | Warning |
 | `title-missing` | `title` is present and non-empty when frontmatter is present | Error |
 | `metadata-field-missing` | Every party has `id` and `legal_name`, and every attachment has `id` and `file`, none of them empty (§3.4, §3.9) | Error |
@@ -1986,7 +1626,6 @@ Where §3.10 permits a placeholder, a placeholder value satisfies that field's p
 | `translation-def-mismatch` | Definition IDs match between translations | Error |
 | `translation-position-mismatch` | An item or paragraph anchor used in several linked files stands in the same place in each (§14.2) | Warning |
 | `translation-language-set-mismatch` | Linked files declare the same set of languages (`language` + `translations` keys) | Error |
-| `translation-template-mismatch` | Linked templates match as §14.2 requires | Error |
 | `translation-implicit-id` | Every heading and `{{def:}}` in a translation file (a linked file whose `language` differs from `authoritative`) and in its LegalDown attachment files carries an explicit identifier | Error |
 | `translation-authoritative-absent` | Auto-generated identifiers used in linked files when `authoritative` is absent, so that there is no primary | Warning |
 
@@ -2008,15 +1647,15 @@ Two Warnings report what an implementation did not do:
 
 | ID | Check | Level |
 |---|---|---|
-| `check-not-performed` | Every check that applies to the document was performed: no file was unread, and no construct lay beyond the claimed level (§17.5) | Warning; Info where only the existence of files was not checked; Error under the final option in the cases of §15.9 |
+| `check-not-performed` | Every check that applies to the document was performed: no file was unread, and no construct lay beyond the claimed level (§17.5) | Warning; Info where only the existence of files was not checked; Error under the final option in the cases of §16.12 |
 | `content-not-rendered` | Everything that belongs to the document is in the rendered output: nothing is replaced by a `[NOT PROCESSED: ...]` marker (§17.5), every image was loaded (§8.7), and no slip sheet is turned off (§13.8). Reported by renderers | Warning |
 
 ### 16.10 Attachment Validation
 
 | ID | Check | Level |
 |---|---|---|
-| `attachment-id-duplicate` | Attachment `id` is unique across document (alternatives in a template excepted, §15.4) | Error |
-| `attachment-id-collision` | Attachment `id` does not collide with any other anchor (section identifier or item/paragraph anchor, §5.6; alternatives in a template excepted, §15.4) | Error |
+| `attachment-id-duplicate` | Attachment `id` is unique across document (alternatives in a template excepted, §T4) | Error |
+| `attachment-id-collision` | Attachment `id` does not collide with any other anchor (section identifier or item/paragraph anchor, §5.6; alternatives in a template excepted, §T4) | Error |
 | `attachment-title-empty` | Attachment `title` is non-empty | Error |
 | `attachment-file-missing` | Attachment `file` path exists | Error |
 | `attachment-number-mismatch` | The `title` of an attachment with a `number`, and the `label` of every `{{attach:}}` to it, contain the number (§3.9) | Warning |
@@ -2040,35 +1679,16 @@ All other checks of body content in §16 apply to LegalDown attachment files as 
 
 All other §16 checks apply to the combined document after inclusion (§12.2), among them `anchor-duplicate` (§16.2). Reading included files is a Full-level capability (§17.4). `include-not-alone`, the file-extension check on the include path, and `fragment-repeated` where the paths alone show that they name the same file (§2.3) are determinable from the document alone and apply at Core (§17.2).
 
-### 16.12 Template Validation
+### 16.12 The Final Check
 
-Template checks (§15) — these rows are Core (§17.2) within the document itself; where a check needs the content of included files or attachment files (for example, a reference into an attachment), that part is Full (§17.4):
+A document still holding a blank or a drafting note is valid LegalDown, yet not fit for signature. Validators and renderers SHOULD offer a **final** option — for example a command-line flag or a render-job setting — under which the following checks apply to the whole document, with its included files and LegalDown attachment files, in addition to all others:
 
-| ID | Check | Level |
-|---|---|---|
-| `question-invalid` | Each `questions` entry is well-formed, and `questions` and `attachments` are in YAML block style (§15.2) | Error |
-| `question-unused` | Each declared question is used by a `{{placeholder:}}`, a condition, or a `{{choose:}}` | Warning |
-| `placeholder-question-mismatch` | A placeholder's inline `type` equals the type of its declared question, and no placeholder uses a decision question's id (§15.2) | Error |
-| `condition-invalid` | Each condition names a declared decision question and value in the right form, and no text holding `when=` fails to be a condition (§15.3) | Error |
-| `condition-never-true` | Each conditional unit's presence condition is satisfiable (§15.4); otherwise the unit can never appear | Warning |
-| `condition-reference-unsafe` | Each `{{ref:}}`, `{{term:}}`, and `{{attach:}}` outside drafting notes resolves whenever it is present (§15.4) | Error |
-| `choose-invalid` | Each `{{choose:}}` names a declared decision question, lists exactly its possible answers, appears outside frontmatter, and has no phrase with a character that is not allowed (§15.5) | Error |
-| `drafting-note-invalid` | Each drafting note stands at the top level of its file, and every line of it begins with `>` (§15.6) | Error |
-| `drafting-note-def` | No `{{def:}}` appears inside a drafting note (§15.6) | Error |
-| `def-term-variable` | No `{{placeholder:}}` or `{{choose:}}` appears inside the quoted term a `{{def:}}` defines (§15.5) | Error |
-| `insertion-boundary` | Every `{{placeholder:}}` and `{{choose:}}` in the body stands where §15.7.3 permits | Error |
-| `template-fragment-invalid` | No included file of a template contains a condition or a drafting note (§15.3) | Error |
-| `drafting-note-unrecognized` | A block quote whose first line looks like an alert marker (`[!` letters `]`) but is not `[!DRAFTING]` (§15.6) | Warning |
+- no `{{placeholder:}}` remains, in the body or in frontmatter (`placeholder-unfilled`)
+- no template construct remains — a `questions` key, a `when=` condition, a `{{choose:}}` directive, or a drafting note (`template-construct-present`)
 
-Assembly checks — reported by implementations of the Assembly capability (§17.6) when assembling a template with an answers set:
+Both are Errors under the final option and are not reported without it. A document with an unread included file or LegalDown attachment file (§17.5) cannot pass the final check, since the file may hold a blank. Neither can an amendment with a `{{term:}}` that only an unread earlier document, or an unread included or attached file of one, may define (§7.5). Under the final option, `check-not-performed` is an Error for both (§16.9), and a renderer MUST refuse to render. Attachments of other formats, such as PDF, are not searched for blanks. Whether a document is final is a property of the render or validation job, not of the document, so no frontmatter field declares it.
 
-| ID | Check | Level |
-|---|---|---|
-| `answer-missing` | Every needed decision question has an answer or a `default` (§15.7.2) | Error |
-| `answer-invalid` | The answers set can be read, and every answer has the form its question requires (§15.7.1, §15.7.2) | Error |
-| `answer-unknown` | Every answer id is a declared question or a placeholder id of the template, its included files, or its attachment files | Warning |
-
-Final checks — reported only under the final option (§15.9), at Core within the document itself, and at Full in included files and attachment files:
+Final checks — reported only under the final option (§16.12), at Core within the document itself, and at Full in included files and attachment files:
 
 | ID | Check | Level |
 |---|---|---|
@@ -2090,7 +1710,7 @@ Final checks — reported only under the final option (§15.9), at Core within t
 | `unit` in a `{{duration:}}`: `{{duration: 30, unit=D}}` | `{{duration: 30 days}}` (§10.5) |
 | `unit=S`, `MIN`, `H`, `D`, `W`, `MO`, or `Y` in a `type=duration` placeholder | `unit=seconds`, `minutes`, `hours`, `days`, `weeks`, `months`, or `years` |
 
-An earlier form has no effect, and a directive that holds one draws no other rule about its value; §13.5 gives its marker. It is an Error, although other fields are allowed (§3.7), because the document would otherwise lose what it says without notice. The diagnostic SHOULD name the present form. `sides` is reported once, at its own line, and nothing inside it is reported. Where `sides` is present and `parties` is not, validators MUST NOT report `party-unknown`. For the earlier directives `{{side:}}` and `{{field:}}`, which draw `directive-unknown`, the diagnostic SHOULD suggest a defined term and `{{text:}}`. The earlier parameter `note` draws `directive-unknown-param`: it was never printed, so nothing is lost. An answer or `default` in the earlier form, such as `{amount: 500, currency: EUR}`, is not a valid answer (§15.7.1). Underlined headings (§4.1), indented code (§8.7), and terms in single quotation marks (§7.2), which version 0.2 also allowed, draw their own rules.
+An earlier form has no effect, and a directive that holds one draws no other rule about its value; §13.5 gives its marker. It is an Error, although other fields are allowed (§3.7), because the document would otherwise lose what it says without notice. The diagnostic SHOULD name the present form. `sides` is reported once, at its own line, and nothing inside it is reported. Where `sides` is present and `parties` is not, validators MUST NOT report `party-unknown`. For the earlier directives `{{side:}}` and `{{field:}}`, which draw `directive-unknown`, the diagnostic SHOULD suggest a defined term and `{{text:}}`. The earlier parameter `note` draws `directive-unknown-param`: it was never printed, so nothing is lost. An answer or `default` in the earlier form, such as `{amount: 500, currency: EUR}`, is not a valid answer (§T7.1). Underlined headings (§4.1), indented code (§8.7), and terms in single quotation marks (§7.2), which version 0.2 also allowed, draw their own rules.
 
 ---
 
@@ -2115,7 +1735,7 @@ LegalDown defines three cumulative conformance levels. Each level includes every
 
 ### 17.2 Level 1 — Core
 
-Scope: reading and validating what the document file alone decides: §2–§11, §14, §15.1–§15.6, and every check of §16 that needs no other file, with the final checks where the implementation offers them (§15.9). A Core implementation is not required to open any file other than the document itself; §17.5 defines what it reports about a document that has other files. Not in Core are:
+Scope: reading and validating what the document file alone decides: §2–§11, §14, §T1–§T6, and every check of §16 that needs no other file, with the final checks where the implementation offers them (§16.12). A Core implementation is not required to open any file other than the document itself; §17.5 defines what it reports about a document that has other files. Not in Core are:
 
 - `content-not-rendered`, `ref-not-enumerated`, and `ref-ambiguous`, which belong to Rendering (§17.3)
 - Checks whether a file exists, and checks that read an included file, an attachment file, an earlier document, or a translation, which belong to Full (§17.4)
@@ -2124,7 +1744,7 @@ A check that covers several files is Core for the part that the document alone d
 
 ### 17.3 Level 2 — Rendering
 
-Everything in Core, plus rendering (§13, §3.6, §8.6, §15.8) of a single document, in at least one of the RECOMMENDED output formats (§13.6), with all failure markers and the checks `ref-not-enumerated`, `ref-ambiguous`, and `content-not-rendered`. For an `{{include:}}` and the content of attachment files, §17.5 applies; `{{attach:}}` resolves to the declared `number` or `title` (§6.4), and slip sheets are shown (§13.8).
+Everything in Core, plus rendering (§13, §3.6, §8.6, §T8) of a single document, in at least one of the RECOMMENDED output formats (§13.6), with all failure markers and the checks `ref-not-enumerated`, `ref-ambiguous`, and `content-not-rendered`. For an `{{include:}}` and the content of attachment files, §17.5 applies; `{{attach:}}` resolves to the declared `number` or `title` (§6.4), and slip sheets are shown (§13.8).
 
 List enumeration (§13.2), style templates (§13.7), and signature block generation (§2.2) remain SHOULD, except that a list holding the target of a `{{ref:}}` is always enumerated.
 
@@ -2136,7 +1756,7 @@ Everything in Rendering, plus all processing that reads other files: included fi
 
 A document can extend over several files (§2.3). A file is **unread** when an implementation does not read it, whatever the reason: reading it lies beyond the claimed level, the file does not exist, or a rule forbids opening it. No implementation may present a document with unread files, or with any other construct it does not process, as if it had processed the whole.
 
-**Validators** follow one principle: a check fails only where it fails whatever the unread files contain. Where their content could change the result, the check is **not performed**: the validator MUST NOT report it as failed, and MUST emit the Warning `check-not-performed` (§16.9), which names the unread files or the construct, and the checks concerned. There is exactly one such diagnostic per document. Its level is Info where all that was not checked is whether files exist (an image, a PDF attachment, an `amends.file` that is not LegalDown), Error under the final option in the cases of §15.9, and Warning otherwise. It is reported at the first line that names an unread file, or holds a construct not processed, among those that give it its level; for an unread file of an earlier document (§7.5), that is the line of `amends.file`. With an unread included file or LegalDown attachment file, this concerns in particular:
+**Validators** follow one principle: a check fails only where it fails whatever the unread files contain. Where their content could change the result, the check is **not performed**: the validator MUST NOT report it as failed, and MUST emit the Warning `check-not-performed` (§16.9), which names the unread files or the construct, and the checks concerned. There is exactly one such diagnostic per document. Its level is Info where all that was not checked is whether files exist (an image, a PDF attachment, an `amends.file` that is not LegalDown), Error under the final option in the cases of §16.12, and Warning otherwise. It is reported at the first line that names an unread file, or holds a construct not processed, among those that give it its level; for an unread file of an earlier document (§7.5), that is the line of `amends.file`. With an unread included file or LegalDown attachment file, this concerns in particular:
 
 | Not decided | Because an unread file may |
 |---|---|
@@ -2159,13 +1779,13 @@ Numbers in and after the section of an unread include, and whether a heading rec
 
 ### 17.6 Assembly Capability
 
-Assembly (§15.7) reads an answers set, so it lies outside the three levels. It is a named **capability** that an implementation MAY claim together with any level — for example "Core + Assembly" for a document-generation service handling single-file templates, or "Rendering + Assembly" for an editor with a live preview of an answered template. Assembling a template with included files, LegalDown attachment files, or `translations` also reads those files, which is Full (§17.4): below Full, an implementation claiming Assembly MUST refuse such a template (§17.5) rather than assemble it partially. An implementation claiming Assembly MUST:
+Assembly (§T7) reads an answers set, so it lies outside the three levels. It is a named **capability** that an implementation MAY claim together with any level — for example "Core + Assembly" for a document-generation service handling single-file templates, or "Rendering + Assembly" for an editor with a live preview of an answered template. Assembling a template with included files, LegalDown attachment files, or `translations` also reads those files, which is Full (§17.4): below Full, an implementation claiming Assembly MUST refuse such a template (§17.5) rather than assemble it partially. An implementation claiming Assembly MUST:
 
-- Perform assembly exactly as §15.7 defines, producing byte-identical output for the same template and answers set
-- Refuse a template that has Errors, and report as failed an assembly whose output has Errors (§15.7.2 step 8)
-- Report the assembly rows of §16.12
+- Perform assembly exactly as §T7 defines, producing byte-identical output for the same template and answers set
+- Refuse a template that has Errors, and report as failed an assembly whose output has Errors (§T7.2 step 8)
+- Report the assembly rows of §T10
 
-An implementation that does not claim Assembly MUST NOT resolve conditions or `{{choose:}}` directives; it validates templates and renders them in the template view (§15.8). The final check (§15.9) is available at every level.
+An implementation that does not claim Assembly MUST NOT resolve conditions or `{{choose:}}` directives; it validates templates and renders them in the template view (§T8). The final check (§16.12) is available at every level.
 
 ---
 
@@ -2186,6 +1806,6 @@ Candidates considered during the v0.1 and v0.2 drafts and deliberately deferred.
 - **A structured signature model** — per-representative signing lines, date and place, signing capacities; signature block generation is implementation-defined in this version (§2.2)
 - **Style-template-supplied reference label words** — e.g., `{{ref: id, style=full}}` rendering "Article I.A" with the label word chosen by the style template (§6.2 note)
 - **Machine-readable export** — a JSON document model as a companion specification; the source file remains the canonical machine-readable representation (§10.1)
-- **Richer template logic** — combined conditions (`and`/`or`), conditions on `text`, `money`, or `date` answers, repetition over collections (one clause per property), computed values, conditional parties and table rows; v0.2 keeps conditions to a single test on whole structural units (§15.1)
-- **Directives inside `{{choose:}}` phrases** — so a phrase can vary a defined term or reference inline; v0.2 phrases are plain text (§15.5)
+- **Richer template logic** — combined conditions (`and`/`or`), conditions on `text`, `money`, or `date` answers, repetition over collections (one clause per property), computed values, conditional parties and table rows; v0.2 keeps conditions to a single test on whole structural units (§T1)
+- **Directives inside `{{choose:}}` phrases** — so a phrase can vary a defined term or reference inline; v0.2 phrases are plain text (§T5)
 - **Assembly provenance** — recording in an assembled document which template (and version) it came from, so tooling can re-assemble after the template changes
