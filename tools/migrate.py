@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Converts LegalDown documents to the syntax of the current draft. The printed wording of the text stays the same.
+"""Converts LegalDown documents to the syntax of the current draft. The wording of the text stays the same.
+CHANGELOG.md says what prints differently nevertheless, such as quotation marks where a term is defined.
 
     pip install markdown-it-py pyyaml
     python tools/migrate.py FILE...            say what would change
@@ -10,7 +11,8 @@ that share such a file in one call. Name answers files (.yaml, .yml, .json) too.
 marks what a person should look at afterwards.
 
 Converted so far: sides, party labels, document_type, {{side:}}; currency= and unit=, answers and defaults written as maps,
-{{field:}}, field_types, note= (specification §16.13). Reported, but not changed: included and attached files that nest, are
+{{field:}}, field_types, note= (specification §16.13). Headings with the same text receive the identifiers that they had, where
+something refers to them (§5.5). Reported, but not changed: included and attached files that nest, are
 used twice, or have headings of the wrong level (§12);
 underlined headings, indented and unclosed code (§4.1, §8.7), and terms in single quotation marks (§7.2); phrases, text defaults,
 and answers with a character that is not allowed, and misplaced blanks (§T7.1, §10.7).
@@ -44,6 +46,9 @@ FILES = {
                           'include or into the file'}
 
 
+UNCHECKED = '''This script and reader.py do not find every new Error. Look yourself for formatting in headings, two markers in a row,
+drafting notes in lists, conditions that are printed as text, text after a comment on its line, `[label]: address`, an
+{{include:}} beside other text, and table rows that are too long. CHANGELOG.md, "Overview", lists all of them.'''
 NOT_ALLOWED = 'an answer or phrase cannot hold ` < > { } | or a control character; write it differently'
 
 
@@ -106,9 +111,10 @@ def items(node, what):
 
 
 def one_line(node, what):
+    """The text of a field, empty where it has no value."""
     if not isinstance(node, yaml.ScalarNode) or '\n' in node.value:
         raise Stop(f'{what} is not a text on one line')
-    return node.value
+    return '' if node.style is None and node.value in ('~', 'null', 'Null', 'NULL') else node.value
 
 
 def convert_front(text, checks):
@@ -187,7 +193,7 @@ def convert_front(text, checks):
                 label = one_line(field['label'][1], 'the label of a party').strip() if 'label' in field else ''
                 names.parties[pid] = (label or None, legal)
                 if label and label not in (legal, printed):
-                    checks.append(f'the parties block no longer shows the short name "{label}" of {legal}: define it in '
+                    checks.append(f'the frontmatter no longer holds the short name "{label}" of {legal}: define it in '
                                   f'the text, as in {{{{party: {pid}}}}} ("{label}" {{{{def: {pid}}}}})')
                 first, last = party.start_mark.line, party.end_mark.line      # a block ends where the next begins
                 while last > first + 1 and (not lines[last - 1].strip() or lines[last - 1].lstrip().startswith('#')):
@@ -394,6 +400,8 @@ def value(number, unit, words):
     if words:
         if unit not in reader.UNITS:
             return None, f'the unit {unit} is unknown'
+        if '.' in number and unit in ('MO', 'Y'):
+            return None, 'a part of a month or year is not allowed; write whole months, or days'
         unit = reader.UNITS[unit][:-1] if number == '1' else reader.UNITS[unit]
     elif not re.fullmatch('[A-Z]{3}', unit):
         return None, f'{unit} is not a currency code of three capital letters; write the amount as ordinary text'
@@ -579,9 +587,11 @@ def convert_values(source, path, checks, original=None):
     edits, lines = [], (opening + front + closing).count('\n') + 1
     for token, cell, offsets in blocks(body):
         for d in reader.scan(token.content)[1]:
+            line = lines + (token.map[0] if token.map else 0) + token.content.count('\n', 0, d.start)
+            if d.malformed and re.search(r'=[ \t]*(,|\}\})', token.content[d.start:d.end]):
+                say(line, f'{token.content[d.start:d.end]}: a parameter without a value; write "" or leave it out')
             if d.malformed or d.repeated:
                 continue
-            line = lines + (token.map[0] if token.map else 0) + token.content.count('\n', 0, d.start)
             if d.name == 'def' and re.search(r'[‘‚‹][^‘‚‹\n]*[’‘›][*_]*[ \t]*\Z', token.content[:d.start]):
                 say(line, 'the term stands in single quotation marks; write double ones')
             if d.name == 'choose' and any(reader.REFUSED.search(v or '') for v in d.params.values()):
@@ -646,6 +656,39 @@ def read(path):
         raise Stop(f'{path} cannot be read as UTF-8 text') from error
 
 
+def identifiers(document, files, checks):
+    """Write the identifiers that version 0.2 gave to headings with the same text, where something refers to them (§5.5)."""
+    attached = {texts.get('id') for texts, _, _ in document.attachments()}
+    explicit = attached | {i for _, i, _, _ in document.headings if i} | {i for i, _ in document.anchors}
+    wanted = {d.value for d, _ in document.directives if d.name == 'ref'} - explicit
+    automatic = [reader.slug(text) for _, i, text, _ in document.headings if not i]
+    taken = set(explicit)
+    for _, identifier, text, (name, line) in document.headings:
+        if identifier:
+            continue
+        base = old = reader.slug(text)
+        number = 1
+        while old in taken:
+            number += 1
+            old = f'{base}-{number}'
+        taken.add(old)
+        if old not in wanted or automatic.count(base) == 1 and base not in explicit:
+            continue
+        path = os.path.normpath(os.path.join(os.path.dirname(document.path), name)) if name else document.path
+        with open(path, encoding='utf-8') as f:
+            before = f.read().count('\n')
+        lines = files[path].split('\n')
+        at = len(lines) - 1 - before + line - 1            # the body keeps its lines; the frontmatter may not
+        heading = re.fullmatch(r'( {0,3}#+[ \t].*?[^\s#}])([ \t]*(?:<!--.*?-->[ \t]*)*\r?)', lines[at])
+        if 'questions' in (document.meta or {}) or not heading:
+            checks.append(f'{path}:{line}: other headings have the same text, so {{{{ref: {old}}}}} no longer finds this one; '
+                          f'write {{#{old}}} at the right heading')
+            continue
+        lines[at] = f'{heading[1]} {{#{old}}}{heading[2]}'
+        files[path] = '\n'.join(lines)
+        checks.append(f'{path}:{line}: {{#{old}}} written at the heading, because others have the same text')
+
+
 def one_document(main, named):
     """({path: new text} for the document and its parts, checks)"""
     checks, files = [], {}
@@ -667,6 +710,8 @@ def one_document(main, named):
     files = {path: convert_values(text, path, checks, read(path)) for path, text in files.items()}
     document = reader.Document(main)
     document.join()
+    if not document.missing:
+        identifiers(document, files, checks)
     checks += [f'{os.path.join(os.path.dirname(main), name) if name else main}:{line}: {FILES[rule]}'
                for rule, _, name, line in sorted(document.diagnostics, key=lambda d: (d[2] or '', d[3], d[0])) if rule in FILES]
     checks += [f'{main}: {name} cannot be read, so its headings are not checked' for name in document.missing]
@@ -728,6 +773,8 @@ def main():
                         f.write(text)
         for note in checks:
             print(f'check: {note}' if note.startswith(tuple(files)) else f'{main_path}: check: {note}')
+    if len(paths) > stopped:
+        print(UNCHECKED)
     return 1 if stopped else 0
 
 

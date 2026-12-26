@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "question-invalid",
+      "level": "error",
+      "line": 11
+    }
+  ],
+  "exhaustive": false,
+  "requires": "validate",
+  "spec": "T10",
+  "note": "A placeholder without an entry in `questions` is answered by its id, and other programs may read `no` as a boolean (§T2)."
+}

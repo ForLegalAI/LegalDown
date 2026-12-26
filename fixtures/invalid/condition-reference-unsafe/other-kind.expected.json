@@ -1,0 +1,14 @@
+{
+  "diagnostics": [
+    {
+      "rule": "condition-reference-unsafe",
+      "level": "error",
+      "line": 20
+    }
+  ],
+  "exhaustive": false,
+  "requires": "validate",
+  "files": "all",
+  "spec": "T10",
+  "note": "Where the answer is false, only the attachment has the identifier, and a {{ref:}} does not resolve to an attachment (§T4)."
+}

@@ -1,0 +1,13 @@
+---
+title: Contrat
+language: fr
+authoritative: en
+translations:
+  en: included-en.lgd
+---
+
+# Services {#services}
+
+Le Prestataire héberge le site.
+
+{{include: included/payment-fr.lgd}}

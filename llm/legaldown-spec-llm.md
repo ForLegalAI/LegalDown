@@ -61,7 +61,7 @@ It prints with a title, a block with the details of the parties, numbered sectio
 - **Section numbers.** Write `# Fees`, not `# 2. Fees`.
 - **Letters and numbers of list items.** Write `- text`. It prints as (a), (b), (c).
 - **The title**, which stands in the frontmatter. `#` is the first level of sections.
-- **Signature blocks and lines.** Everyone in `parties` signs, unless `signs: false`.
+- **Signature blocks and lines.** Everyone in `parties` signs, unless `signs: false`. The place and date of signing are text, if they matter.
 - **The details of the parties** (address, number, representatives). They print from the frontmatter.
 
 ## When to use a directive, and when plain words
@@ -76,7 +76,7 @@ A contract in LegalDown should read like a contract. Use a directive where the t
 
 **Once, not at every use:**
 
-- `{{term: services}}` for a defined term, also for the role of a party: at its first use after the definition, and at its first use in every other file. After that, write plain words: "the Services", "the Client". A term that is never marked draws a Warning. In a template, mark it in text that is present whenever the definition is.
+- `{{term: services}}` for a defined term, also for the role of a party: at its first use after the definition, and at its first use in every other file. After that, write plain words: "the Services", "the Client". A term that is never marked draws a Warning. In a template, mark it in text that is present whenever the definition is, and if the definition has a condition, mark every use outside it.
 - `{#fees}` at a heading or list item: only if something refers to it, if two headings have the same text, or if the heading is not in Latin letters (accents, as in `# Předmět díla`, are fine).
 
 ```markdown
@@ -103,7 +103,7 @@ Put a value in quotation marks if it contains `: ` or ` #`, or begins with a sym
 
 - Headings are plain text, `#` to `#####`, without skipping a level. Begin with `#`. Only `{#id}` may follow the text.
 - Text before the first heading is the preamble. It has no number and takes no `{#id}`.
-- An identifier `{#id}` has lowercase letters `a-z`, digits, and hyphens, begins with a letter, and is unique. It differs from the `id` of every attachment. It stands at the end of a heading or list item. To refer to a paragraph, make it a subsection or a list item.
+- An identifier `{#id}` has lowercase letters `a-z`, digits, and hyphens, begins with a letter, and is unique. It differs from the `id` of every attachment, so call an attachment `schedule-a`, not `warranties`. It stands at the end of a heading or list item. To refer to a paragraph, make it a subsection or a list item; `{#id}` on a paragraph works only if the style numbers paragraphs, as for "čl. 2 odst. 2".
 - Leave an empty line before and after every list, table, and `---`. A line of `-` or `=` directly under text is an Error.
 - Do not indent paragraphs. Do not begin one with a number and a period: `31. 12. 2026` would become a list item.
 - `**bold**`, `*italics*`, links, and tables work as usual. In a table, write `|` as `\|`.
@@ -114,7 +114,7 @@ Put a value in quotation marks if it contains `: ` or ` #`, or begins with a sym
 
 Form: `{{name: value, label=text}}`, on one line, in lower case. Directives work in paragraphs, lists, tables, and block quotes, never in a heading. Put a value in straight double quotes if it contains a comma: `label="Smith, Jones & Co."`.
 
-- **`{{ref: id}}`** prints only the number: "2" for a section, "3(a)" for a list item. A reference from the main text into a schedule, or back, adds the title: "2 (Schedule A: Service Levels)". So do not name the section or schedule again. Write only the word before it: `Section {{ref: fees}}`, `Article {{ref: fees}}`, `čl. {{ref: fees}}`.
+- **`{{ref: id}}`** prints only the number: "2" for a section, "3(a)" for a list item. A reference into another part (from the main text to a schedule, back, or between schedules) adds the title: "2 (Schedule A: Service Levels)". So do not name the section or schedule again. Within a schedule, write `Section {{ref: hours}} of this Schedule`. Write only the word before it: `Section {{ref: fees}}`, `Article {{ref: fees}}`, `čl. {{ref: fees}}`.
 - **`{{attach: id}}`** prints only the `number` of the attachment, or the whole title if there is no number. Write the word: `Schedule {{attach: schedule-a}}`.
 - **`{{party: id}}`** prints the legal name.
 - **`{{def: id}}`** stands directly after a term in double quotation marks, `"…"`, `“…”`, `„…“`, or `«…»`, on the same line. Do not put the term in bold. Define each term once, in a section of definitions or where it first occurs.
@@ -162,7 +162,7 @@ amends:
 
 ## Languages
 
-A bilingual contract is one file for each language, with the same headings in the same order, and the same identifiers written out at every heading and `{{def:}}`. Each file names the others: `translations: {cs: contract-cs.lgd}`. `authoritative: en` names the version that prevails, and the text says so too.
+A bilingual contract is one file for each language, with the same headings in the same order, and the same identifiers written out at every heading and `{{def:}}`. Each file names the others: `translations: {cs: contract-cs.lgd}`. `authoritative: en` names the version that prevails, and the text says so too. No tool compares the amounts, dates, or wording: check them.
 
 ## Templates
 
@@ -212,7 +212,7 @@ All disputes are decided by arbitration in Wilmington.
 ```
 
 - `text`, `date`, `money`, and `duration` questions are filled in with `{{placeholder:}}` of the same id. They add a prompt or a `default`; without them, give the type in the placeholder. A fixed currency or unit also stands there (`currency=EUR`). `boolean` and `choice` questions are for conditions and `{{choose:}}`.
-- **Conditions:** `when=q` (yes), `when=!q` (no), `when=q:value`, `when=!q:value`. One test, no spaces, in the same braces as the identifier. Without an identifier: `{when=q}`. They stand at the end of a heading (for the whole section), a list item, a paragraph, or an `{{include:}}`; for an attachment, write `when: q` in its entry. There is no "and"; put one condition inside another.
+- **Conditions:** `when=q` (yes), `when=!q` (no), `when=q:value`, `when=!q:value`. One test, no spaces, in the same braces as the identifier. Without an identifier: `{when=q}`. They stand at the end of a heading (for the whole section), a list item, a paragraph, or an `{{include:}}`; for an attachment, write `when: q` in its entry and put it last, so that no number is missing. There is no "and"; put one condition inside another.
 - **Alternatives** may have the same identifier if they exclude each other, as `disputes` above. `{{ref: disputes}}` finds the one that is present. A reference must have a target for every answer.
 - **`{{choose: vat, true=", plus VAT", false=""}}`** changes a few words. List every possible answer; for a `choice`, these are its values: `{{choose: disputes, courts="a court", arbitration="an arbitrator"}}`. The phrases are plain text, without directives.
 - **`> [!DRAFTING]`** is a note to the person who uses the template, and is removed later, or with the section in which it stands. Leave an empty line after it.

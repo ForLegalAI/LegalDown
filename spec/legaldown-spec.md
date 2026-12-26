@@ -84,7 +84,7 @@ A LegalDown document consists of two parts in order:
 1. **Frontmatter** (OPTIONAL) — YAML metadata block
 2. **Body** (REQUIRED) — Document content in LegalDown markup
 
-> **Note:** Signature blocks are NOT defined in LegalDown markup, and their generation is **implementation-defined** in this version of the specification. Renderers SHOULD generate signature blocks automatically from the parties in frontmatter (§3.3), but the content and layout of generated blocks (signing lines, representatives, dates, places, capacities) are left to the implementation and its style template (§13.7). Where an implementation generates signature blocks, they MUST hold a place for every party except those with `signs: false`, with its `legal_name`, in the groups of §3.3.
+> **Note:** Signature blocks are NOT defined in LegalDown markup, and their generation is **implementation-defined** in this version of the specification. Renderers SHOULD generate signature blocks automatically from the parties in frontmatter (§3.3), but the content and layout of generated blocks (signing lines, representatives, dates, places, capacities) are left to the implementation and its style template (§13.7). A renderer that prints none says so (§13.7). Where an implementation generates signature blocks, they MUST hold a place for every party except those with `signs: false`, with its `legal_name`, in the groups of §3.3.
 
 ### 2.3 File References
 
@@ -289,7 +289,7 @@ The `amends` object has the following fields:
 - The file MAY be a LegalDown file (`.lgd`, `.legaldown`, `.legal.md`) or a non-LegalDown file (`.pdf`, `.docx`, etc.)
 - The amendment document itself follows the same structure rules as any other LegalDown document — all existing features (headings, section identifiers, cross-references, definitions, values, etc.) work unchanged
 - An amendment MAY declare its own definitions using `{{def:}}` for new terms introduced by the amendment. The roles of the parties (§3.3) come from the earlier document like its other terms; to repeat one in the preamble, write `(the "{{term: provider}}")`. Where the earlier document defines no roles, or is not a LegalDown file, the amendment defines them itself
-- **Referencing the original's provisions:** `{{ref:}}` resolves only within the amendment itself (§6); references to the original's sections are written as literal text (e.g., "Section 5.1 of the Agreement"), citing the original's **executed rendering**. Because rendered numbers depend on the style template and its numbering scheme (§13.1, §13.2), parties SHOULD keep the style template used for the executed original, so that such citations remain accurate. Qualified cross-document references are a Roadmap candidate (§19)
+- **Referencing the original's provisions:** `{{ref:}}` resolves only within the amendment itself (§6); references to the original's sections are written as literal text (e.g., "Section 5.1 of the Agreement"), citing the original's **executed rendering**. Because rendered numbers depend on the style template and its numbering scheme (§13.1, §13.2), parties SHOULD keep the style template used for the executed original, so that such citations remain accurate. An amendment SHOULD take the number from the signed copy and add the heading, as in "Section 5.1 (Fees)", so that a wrong number is noticed. Qualified cross-document references are a Roadmap candidate (§19)
 
 **Example:**
 
@@ -421,7 +421,7 @@ Between headings, the document body consists of standard Markdown paragraphs, li
 Body content MAY appear before the first heading. Such content is the document's **preamble** — typically an introductory paragraph identifying the parties and the act (see the documents in `examples/simple/`).
 
 - In a document with included files (§12), the main file decides: the preamble is what stands in it before its own first heading, with the text before the first heading of a file included there. Such text takes no anchor, also where it follows an included chapter; there it is numbered and printed as part of the last section of that chapter, and draws `include-text-after` (§12.2)
-- The preamble is valid and unnumbered — section numbering (§13.1) begins at the first heading
+- Apart from such text after a chapter, the preamble is unnumbered — section numbering (§13.1) begins at the first heading
 - All body-level directives are valid in the preamble, including `{{def:}}` declarations, values, and blanks
 - The preamble is not a section, so its paragraphs and list items cannot carry anchors (§5.7) and cannot be targeted by `{{ref:}}`
 - Renderers place the preamble after the title block and before the first numbered provision
@@ -742,7 +742,7 @@ An amendment uses the terms of the agreement it amends without declaring them ag
 - With a `label`, the text to display is known. The renderer displays the label, and validators report `amend-term-unresolvable` (Info, §16.8) instead of `term-undefined`
 - Without a `label`, there is nothing to display, so §7.3 applies: an Error (`term-undefined`) and `[UNDEFINED: id]`. Add a `label`, or write the term as ordinary text
 
-Importing a definition lets tools check and display the term. Whether the term has the same meaning in the amendment is a legal question, which the amendment SHOULD answer in its text, as in "Terms not defined in this Amendment have the meaning given in the Agreement, as amended".
+Importing a definition lets tools check and display the term. Tools read only the files: they do not notice that an earlier amendment deleted the clause with the definition, or that a file was changed after signing. `amends.file` should therefore name the text as it was signed. Whether the term has the same meaning in the amendment is a legal question, which the amendment SHOULD answer in its text, as in "Terms not defined in this Amendment have the meaning given in the Agreement, as amended".
 
 ---
 
@@ -1117,7 +1117,7 @@ digit            ::= "0" ... "9"
 
 ### 11.3 Value Quoting
 
-Any positional value or named-parameter value MAY be enclosed in straight double quotes (U+0022). Quoting is part of directive syntax, not of the value: after parsing, a quoted and an unquoted spelling of the same value are indistinguishable, and all other rules apply to the decoded value. `""` is an empty value; nothing at all, as in `{{text:}}`, is no value.
+Any positional value or named-parameter value MAY be enclosed in straight double quotes (U+0022). Quoting is part of directive syntax, not of the value: after parsing, a quoted and an unquoted spelling of the same value are indistinguishable, and all other rules apply to the decoded value. `""` is an empty value; nothing at all, as in `{{text:}}`, is no value. A named parameter without a value, as in `label=`, makes the directive malformed (§11.4).
 
 Quoting exists to carry characters that are otherwise directive syntax:
 
@@ -1133,7 +1133,7 @@ Quoting exists to carry characters that are otherwise directive syntax:
 - A **quoted** value MAY contain commas, the sequence `}}`, `=`, and leading or trailing spaces (all preserved exactly)
 - Within a quoted value, `\"` denotes a literal double quote and `\\` denotes a literal backslash; the `escape` alternative is matched preferentially over `quoted-char`. A backslash followed by any other character is not an escape sequence — it is an ordinary `quoted-char` and is preserved as written (e.g., `{{text: "C:\Users\doe"}}` is valid, and the value is `C:\Users\doe`)
 - A quoted value MUST be terminated by a closing `"` on the same line, followed only by optional spaces and tabs and then `,` or `}}`; anything else makes the directive malformed (§16.2)
-- A `label` is plain text: renderers print it character for character, and `*` or `_` in it is not formatting. It cannot contain a directive; `{{` followed by a name and `:` in it is an Error (`label-invalid`, §16.5)
+- A `label` is plain text: renderers print it character for character, and `*` or `_` in it is not formatting. It cannot contain a directive; `{{` followed by a name and `:` in it is an Error, and so is an empty `label`, which would print nothing (`label-invalid`, §16.5)
 - Only the straight double quote (U+0022) delimits quoted values. Typographic quotation marks (`“ ” „ « »` etc.) are ordinary value characters — validators MUST emit a Warning when an unquoted value begins with one, since it usually means an editor auto-curled an intended quote
 
 ### 11.4 Recognition Contexts and Escaping
@@ -1167,7 +1167,7 @@ A character reference never forms part of a directive or marker: `&#123;&#123;` 
 **Opener commitment:** In a recognized context, an unescaped `{{` immediately followed by a `name` and `:` begins a directive. The directive is **malformed**, which is an Error (`directive-malformed`, §16.2), if either:
 
 - it cannot be completed according to the grammar (§11.2) on the same line (in a table, within the same cell), for example because a quoted value is not terminated. It then extends to the end of the line or cell, but not over a marker (§5.2, §5.7, §T3) that ends its heading, paragraph, or list item; or
-- it is complete, but has a positional value after another value or parameter, usually because of an unquoted comma, as in `{{party: sjc, label=Smith, Jones & Co.}}`; or it repeats a parameter. It then ends at its `}}`.
+- it is complete, but has a positional value after another value or parameter, usually because of an unquoted comma, as in `{{party: sjc, label=Smith, Jones & Co.}}`; or it repeats a parameter, or has one without a value, as in `label=`. It then ends at its `}}`.
 
 A malformed directive has no effect. It declares and uses nothing, no other rule about directives applies to it, and renderers MUST show `[INVALID DIRECTIVE: name]` in place of its whole extent. The rest of the document is checked as if the directive were not there: a term that it was to define is undefined.
 
@@ -1177,6 +1177,7 @@ In a recognized context, an unescaped `{{` **not** followed by a `name` and `:` 
 
 - Directives are case-sensitive — always lowercase
 - A `label` parameter (or any other display override) never suppresses a failure marker: when a directive's target cannot be resolved, the applicable bracketed marker and its validation diagnostic take precedence over the override, so a broken reference can never render as though it resolved. The one exception is a `{{term:}}` in an amendment whose earlier documents end at one that no tool can read, such as a PDF: there the label is displayed (§7.5)
+- A directive without the value that it needs, as in `{{ref:}}`, draws the Error for a value that is not found or not valid, such as `ref-broken`, `term-undefined`, `attach-undeclared`, `date-invalid`, or `include-file-missing`. The marker then names nothing: `[BROKEN REF]`
 - An unknown directive (well-formed per §11.2, but with a name this specification does not define) is a validation **Error**. Renderers MUST replace it with `[UNKNOWN DIRECTIVE: name]` — consistent with the other bracketed failure markers — and MUST NOT print the directive source verbatim into rendered output (a typo like `{{trem: services}}` must never leak into an executed document)
 - When the document declares a `legaldown` version newer than the implementation supports (§3.2), validators SHOULD report unknown directives as Warnings rather than Errors — they may be constructs introduced by the newer version, and §3.2 promises processing does not fail solely on an unknown version; the `[UNKNOWN DIRECTIVE: name]` rendering marker still applies
 
@@ -1319,7 +1320,7 @@ This section does not apply to lists inside block quotes, which are reproduced a
 - In a section that has subsections, the numbers 5.1, 5.2, … belong to the subsections. There, paragraphs are numbered (1), (2), … instead, and first-level list items take the default enumeration above
 - Where there is no section number, because the scheme is None or the text stands in an attachment without headings (§13.8), the count stands alone: 1, 2, …
 
-The preamble is not a section (§4.4): its paragraphs are not numbered, and its list items take no section-qualified numbers.
+The preamble is not a section (§4.4): its paragraphs are not numbered, and its list items take no section-qualified numbers. Text after an included chapter belongs to the last section of the chapter instead.
 
 ### 13.3 Reference Resolution
 
@@ -1346,7 +1347,7 @@ When rendering `{{ref: id}}`:
 
 **A paragraph without a number has no designation.** When the active style template does not number paragraphs, a `{{ref:}}` to a paragraph is an Error (`ref-not-enumerated`). Rendering the section number instead would extend the reference from one paragraph to the whole section, and so change what the document says. Number the paragraphs, turn the paragraph into a subsection or a list item, or refer to the section.
 
-**Ambiguous references.** Two lists in one section both begin with (a), so "Section 3(a)" can mean two items. Implementations MUST emit a Warning (`ref-ambiguous`, §16.3) for a `{{ref:}}` whose rendered designation is also that of another section, numbered paragraph, or list item, whether or not that place has an anchor. The answer depends on the style template: where paragraphs are numbered, the two items are 3.1(a) and 3.2(a), and nothing is ambiguous. The designation includes the title added to a reference between the main body and an attachment (below); without a title, only places in the same scope are compared. To resolve the ambiguity, join the lists, give one of them a subsection of its own, or number the paragraphs.
+**Ambiguous references.** Two lists in one section both begin with (a), so "Section 3(a)" can mean two items. Renderers MUST emit a Warning (`ref-ambiguous`, §16.3) for a `{{ref:}}` whose rendered designation is also that of another section, numbered paragraph, or list item, whether or not that place has an anchor. The answer depends on the style template: where paragraphs are numbered, the two items are 3.1(a) and 3.2(a), and nothing is ambiguous. The designation includes the title added to a reference between the main body and an attachment (below); without a title, only places in the same scope are compared. To resolve the ambiguity, join the lists, give one of them a subsection of its own, or number the paragraphs.
 
 **References between the main body and attachments:** the main body and each attachment number their sections separately (§13.8), so a number alone would be ambiguous. When a reference and its target lie in different scopes, the renderer MUST add the target's scope in parentheses after the designation: the attachment's `title` when the target lies in an attachment, or the document's `title` when it lies in the main body. The number comes first, so that it follows the author's own word, and no word is generated:
 
@@ -1356,7 +1357,7 @@ When rendering `{{ref: id}}`:
 | `item {{ref: hosting}}` | An item before the first heading of an attachment | item (a) (Schedule A: Service Description) |
 | `Section {{ref: payment}}`, in an attachment | Section 5 of the main body | Section 5 (Master Service Agreement) |
 
-Within the same scope, the plain designation is used. Because the title is added, authors SHOULD NOT write it after the reference as well.
+Within the same scope, the plain designation is used. In an attachment, a reader may take "Section 3" for a section of the main body, so authors SHOULD write "Section 3 of this Schedule". Because the title is added, authors SHOULD NOT write it after the reference as well.
 
 ### 13.4 Values
 
@@ -1379,7 +1380,7 @@ A directive that cannot be rendered is replaced by a marker, whatever its `label
 | `placeholder-id-malformed`, `placeholder-type-invalid`, `placeholder-type-inconsistent` where the types differ, and a `currency` or `unit` that draws an Error | `[INVALID PLACEHOLDER: id]`, or `[INVALID PLACEHOLDER]` where no id can be read |
 | `choose-invalid` | `[INVALID CHOICE: question-id]`, or `[INVALID CHOICE]` where no id can be read |
 | `directive-unknown` | `[UNKNOWN DIRECTIVE: name]` |
-| `directive-malformed` | `[INVALID DIRECTIVE: name]` |
+| `directive-malformed`, `label-invalid` | `[INVALID DIRECTIVE: name]` |
 
 For targets that may lie in a file that was not read, §17.2 applies, and for terms of an amendment, §7.5. An unrecognized currency draws a Warning, and the value is printed (§10.3).
 
@@ -1413,11 +1414,13 @@ Renderers SHOULD support external style templates specifying:
 - Paragraph spacing and indentation
 - Cover page format
 - Parties block: its layout, its words (such as "Represented by") in the document's language, and whether it is printed (§3.6)
-- Signature block layout (generation is implementation-defined, §2.2)
+- Signature block layout, and whether signature blocks are printed (§2.2)
 - Locale for value formatting (date order, number and decimal separators, currency display) — within the document's language, and never a default currency (§10.1, §10.3)
 - Labels for template views — drafting notes and conditional units (§T6, §T8) — so that they follow the document's language
 
 Style templates SHOULD be defined in a separate configuration file (e.g., YAML or JSON) completely independent of document content. The same LegalDown source SHOULD render correctly with any compatible style template.
+
+A renderer that leaves out the parties block (§3.6), or the signature blocks of a document with parties that sign (§2.2), MUST tell its user, since the text may rely on them, as in "at the address stated in this Agreement". The message concerns the renderer and its settings, not the document, so it has no rule id.
 
 ### 13.8 Attachment Rendering
 
@@ -1480,6 +1483,7 @@ authoritative: en
 - Linked translation files MUST use identical section and definition identifiers, and declare the same set of languages (each file's `language` plus its `translations` keys)
 - An item or paragraph anchor used in several linked files SHOULD stand in the same place in each, since a party may cite "Section 3(b)" from any language version. The place of a paragraph is its section and its position among the top-level paragraphs there. The place of a list item is its section, the position of its outermost list among the top-level lists there, and the position of each item on the way down to it. Validators MUST emit a Warning (`translation-position-mismatch`, §16.7) where the places differ.
 - These rules cover attachments too. Linked files MUST declare the same attachment ids in the same order. Where the attachments under one id are LegalDown files in both languages, they are compared like the documents themselves. Titles and file paths may differ by language
+- No rule compares what the versions say. Whether amounts, dates, and parties are the same in each is for a person to check
 - Linked templates MUST also match as §T9 requires
 - Cross-references resolve to section numbers (same in both versions)
 
@@ -1488,7 +1492,7 @@ authoritative: en
 - The **primary** document is the linked file whose `language` equals the declared `authoritative` language. `authoritative` therefore names the version that prevails, and the body says so too (§3.2)
 - Without `authoritative`, no version is declared to prevail, and implementations MUST NOT treat one as if it did. This is right where all versions are equally authentic. In that case every heading and `{{def:}}` in every version SHOULD carry an explicit identifier, because there is no primary to take it from
 - Identifiers originate in the primary — including any auto-generated there (§5.3 is deterministic, so tooling can compute them) — and are mirrored into each translation **explicitly**. A heading of the primary that receives no automatic identifier (§5.5) therefore needs an explicit one. Updating a translation means mirroring the primary's structural change under the same identifier and translating the text
-- In a translation file and its LegalDown attachment files, every heading and every `{{def:}}` MUST therefore carry an explicit identifier (its counterpart's identifier from the primary). Auto-generation MUST NOT be relied upon in translation files — translated text would produce different identifiers and break the matching rules above
+- In a translation file, its included files, and its LegalDown attachment files, every heading and every `{{def:}}` MUST therefore carry an explicit identifier (its counterpart's identifier from the primary). Auto-generation MUST NOT be relied upon in translation files — translated text would produce different identifiers and break the matching rules above
 - When `authoritative` is absent, there is no primary: validators check the linked files symmetrically and MUST emit a Warning about auto-generated identifiers in any linked file
 
 ## 15. Templates
@@ -1511,7 +1515,7 @@ Validators MUST categorize issues at three levels:
 - **Warning** — Potential issue that should be reviewed (MUST be reported by default; a user MAY turn off or filter a Warning)
 - **Info** — Suggestion for improvement (MAY be reported)
 
-**Rule identifiers.** Every check in §16.2–§16.13 and §T10 carries a **rule id** — a stable, lowercase identifier in the same format as every other LegalDown identifier, `[a-z][a-z0-9-]*` (§5.2). Rule ids identify a check independently of where it sits in this document, so that section renumbering never invalidates a reference to a rule.
+**Rule identifiers.** Every check in §16.2–§16.13 and §T10 carries a **rule id** — a stable, lowercase identifier in the same format as every other LegalDown identifier, `[a-z][a-z0-9-]*` (§5.2). Rule ids identify a check independently of where it sits in this document, so that section renumbering never invalidates a reference to a rule. A file that an implementation refuses because of its encoding or extension (§2.1) is not read as a document, so no rule applies to it.
 
 - Implementations SHOULD include the rule id in their diagnostic output (§16.9), enabling users to suppress, escalate, or filter a specific check consistently across tools
 - Rule ids are **stable**: once assigned, an id is not renamed or reused for a different check. A check that is removed retires its id permanently
@@ -1590,7 +1594,7 @@ Validators MUST categorize issues at three levels:
 | `insertion-boundary` | Every `{{placeholder:}}` and `{{choose:}}` in the body stands where §10.7 and §T5 permit | Error |
 | `placeholder-unknown-currency` | `{{placeholder:}}` `currency` parameter for `type=money` is a recognized ISO 4217 code | Warning; Error where it is not three capital letters |
 | `placeholder-in-structural-field` | A `{{placeholder:}}` in frontmatter stands in a value within quotation marks, and not in a place that §3.10 excludes | Error |
-| `label-invalid` | No `label` contains the beginning of a directive: `{{`, a name, and `:` (§11.3) | Error |
+| `label-invalid` | No `label` is empty or contains the beginning of a directive: `{{`, a name, and `:` (§11.3) | Error |
 
 ### 16.6 Document Metadata Validation
 
@@ -1631,7 +1635,7 @@ Where §3.10 permits a placeholder, a placeholder value satisfies that field's p
 | `translation-def-mismatch` | Definition IDs match between translations | Error |
 | `translation-position-mismatch` | An item or paragraph anchor used in several linked files stands in the same place in each (§14.2) | Warning |
 | `translation-language-set-mismatch` | Linked files declare the same set of languages (`language` + `translations` keys) | Error |
-| `translation-implicit-id` | Every heading and `{{def:}}` in a translation file (a linked file whose `language` differs from `authoritative`) and in its LegalDown attachment files carries an explicit identifier | Error |
+| `translation-implicit-id` | Every heading and `{{def:}}` in a translation file (a linked file whose `language` differs from `authoritative`), in its included files, and in its LegalDown attachment files carries an explicit identifier | Error |
 | `translation-authoritative-absent` | Auto-generated identifiers used in linked files when `authoritative` is absent, so that there is no primary | Warning |
 
 ### 16.8 Amendment Validation (when amends metadata present)
@@ -1691,7 +1695,7 @@ A document still holding a blank or a drafting note is valid LegalDown, yet not 
 - no `{{placeholder:}}` remains, in the body or in frontmatter (`placeholder-unfilled`)
 - no template construct remains — a `questions` key, a `when=` condition, a `{{choose:}}` directive, or a drafting note (`template-construct-present`)
 
-Both are Errors under the final option and are not reported without it. A document with an unread included file or LegalDown attachment file (§17.2) cannot pass the final check, since the file may hold a blank. Neither can an amendment with a `{{term:}}` that only an unread earlier document, or an unread included or attached file of one, may define (§7.5). Under the final option, `check-not-performed` is an Error for both (§16.9), and a renderer MUST refuse to render. Attachments of other formats, such as PDF, are not searched for blanks. Whether a document is final is a property of the render or validation job, not of the document, so no frontmatter field declares it.
+Both are Errors under the final option and are not reported without it. A document with an unread included file or LegalDown attachment file (§17.2) cannot pass the final check, since the file may hold a blank. Neither can an amendment with a `{{term:}}` that only an unread earlier document, or an unread included or attached file of one, may define (§7.5). Under the final option, `check-not-performed` is an Error for both (§16.9). A renderer MUST refuse to render a document that has any Error under the final option, also one that depends on the style template, such as `ref-not-enumerated`. Attachments of other formats, such as PDF, are not searched for blanks. Whether a document is final is a property of the render or validation job, not of the document, so no frontmatter field declares it.
 
 | ID | Check | Level |
 |---|---|---|
@@ -1759,7 +1763,7 @@ An Error that the document alone proves, such as a duplicate identifier within i
 **Renderers** MUST either refuse to render a document with content they cannot process, or show a visible marker in its place and emit the Warning `content-not-rendered` (§16.9). Images (§8.7) and attachments of other formats (§13.8) have rules of their own. The markers are:
 
 - For an include, `[NOT PROCESSED: include clauses/late-payment.lgd]`; for a LegalDown attachment, its title (§13.8) and below it `[NOT PROCESSED: attachment schedules/pricing.lgd]`
-- For a `{{ref:}}` or `{{term:}}` whose identifier was not found while an unread file may declare it, `[NOT PROCESSED: ref service-levels]` or `[NOT PROCESSED: term services]`, not a failure marker such as `[BROKEN REF: service-levels]`. Such a file is an included file or a LegalDown attachment file and, for a `{{term:}}`, an earlier LegalDown document of an amendment (§7.5). A `label` does not replace this marker (§11.5)
+- For a `{{ref:}}` or `{{term:}}` whose identifier was not found while an unread file may declare it, `[NOT PROCESSED: ref service-levels]` or `[NOT PROCESSED: term services]`, not a failure marker such as `[BROKEN REF: service-levels]`. Such a file is an included file or a LegalDown attachment file and, for a `{{term:}}`, an earlier LegalDown document of an amendment (§7.5). The `label` of a `{{term:}}` does not replace this marker (§11.5)
 
 Numbers in and after the section of an unread include, and whether a heading receives an automatic identifier (§5.5), can differ from those of the whole document.
 

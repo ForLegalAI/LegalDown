@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "label-invalid",
+      "level": "error",
+      "line": 9
+    }
+  ],
+  "exhaustive": false,
+  "requires": "validate",
+  "spec": "16.5",
+  "note": "An empty label would print nothing in place of the term."
+}

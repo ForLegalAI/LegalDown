@@ -1,0 +1,9 @@
+---
+title: Fixture
+---
+
+# Services
+
+"Services" {{def: services}} means hosting.
+
+The Provider performs the {{term: services, label=""}}.

@@ -189,7 +189,7 @@ def main():
     check('a folded side label', run('{{side: sellers}}', side='>-\n      The\n      Sellers')[0], 'The Sellers')
     checks = run('x', label='Supplier')[1]
     check('a short name nobody explains', [c.split(':')[0] for c in checks],
-          ['the parties block no longer shows the short name "Supplier" of Acme Corporation'])
+          ['the frontmatter no longer holds the short name "Supplier" of Acme Corporation'])
     check('comment', run('x', extra='document_type: contract # default\n', label='Seller')[1],
           ['comment removed from the frontmatter: # default'])
     same('apostrophe', "{{party: acme}} and {{side: sellers}}", "{{party: acme, label=O'Brien}} and l'Acheteur",
@@ -277,6 +277,11 @@ parties:
     values(check)
     markdown(check)
     not_allowed(check)
+    text, notes, _ = run('Rent.\n\n## Fees\n\nA.\n\n# Costs\n\n## Fees <!-- yearly -->\n\nSee {{ref: fees}} and {{ref: fees-2}}.', label='~')
+    check('headings with the same text', [line for line in text.split('\n') if line.startswith('## ')],
+          ['## Fees {#fees}', '## Fees {#fees-2} <!-- yearly -->'])
+    check('no label', [note for note in notes if 'short name' in note], [])
+    check('part of a year', run('{{duration: 1.5, unit=Y}}')[0], '{{duration: 1.5, unit=Y}}')
     once = migrate.convert(front)[0]
     check('a second run changes nothing', migrate.convert(once)[0], once)
     print('test_migrate:', 'OK' if not check.failed else f'{check.failed} failed')

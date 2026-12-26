@@ -1,0 +1,13 @@
+---
+title: Agreement
+language: en
+authoritative: en
+translations:
+  fr: included-fr.lgd
+---
+
+# Services {#services}
+
+The Provider hosts the website.
+
+{{include: included/payment-en.lgd}}

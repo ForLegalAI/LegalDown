@@ -35,7 +35,7 @@ RULES = {'anchor-autogen-collision', 'anchor-duplicate', 'anchor-format', 'attac
 # The rules that are also checked in a template, for its main file.
 IN_TEMPLATE = {'choose-invalid', 'code-indented', 'code-unclosed', 'directive-malformed', 'directive-unknown',
                'directive-unknown-param', 'heading-underlined', 'insertion-boundary', 'label-invalid', 'text-invalid'}
-PARAMS = {'ref': {'label'}, 'def': set(), 'term': {'label'}, 'date': set(), 'money': set(), 'party': {'label'},
+PARAMS = {'ref': set(), 'def': set(), 'term': {'label'}, 'date': set(), 'money': set(), 'party': {'label'},
           'duration': set(), 'text': set(), 'placeholder': {'type', 'currency', 'unit'}, 'include': set(),
           'attach': {'label'}, 'choose': None}         # None: any parameter
 NUMBER = re.compile(r'(?:0|[1-9][0-9]*)(?:\.[0-9]+)?')
@@ -152,6 +152,7 @@ class Directive:
                 if not value and not key:
                     return self.fail(limit)
             if key:
+                self.malformed |= not value and text[key.end():key.end() + 1] != '"'
                 self.repeated |= key[1] in self.params
                 self.params[key[1]] = value
             else:
@@ -386,7 +387,7 @@ class Document:
                 or d.name == 'placeholder' and any(p in d.params and kind and p not in typed.get(kind, ()) for p in
                                                    ('currency', 'unit')):
             self.report('directive-unknown-param', line, 'warning')
-        if OPEN.search(d.params.get('label') or '') and known and 'label' in known:
+        if known and 'label' in known and 'label' in d.params and (not d.params['label'] or OPEN.search(d.params['label'])):
             self.report('label-invalid', line)
         if d.name == 'text' and (d.value is None or OPEN.search(value)):
             self.report('text-invalid', line)
@@ -453,7 +454,7 @@ class Document:
         for key, value in self.root.value if isinstance(self.root, yaml.MappingNode) else []:
             if key.value in ('sides', 'document_type'):
                 self.report('old-syntax', line(key))
-                readable &= key.value != 'sides' or 'parties' in self.meta
+                readable &= key.value != 'sides' or 'parties' in (self.meta or {})
             fits = form(key, value, kind(key.value), FIELDS)
             if key.value == 'parties':
                 readable = fits is not False
@@ -675,7 +676,11 @@ def main():
             if not os.path.isfile(path):
                 print(f'{path}: there is no such file')
                 continue
-            found, undecided = alone(Document(path))
+            document = Document(path)
+            if document.meta is None:
+                print(f'{path}: the frontmatter cannot be read (frontmatter-invalid-yaml)')
+                continue
+            found, undecided = alone(document)
             if found is None:
                 print(f'{path}: an included or attached file cannot be read')
                 continue

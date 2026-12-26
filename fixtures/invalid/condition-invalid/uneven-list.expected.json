@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "condition-invalid",
+      "level": "error",
+      "line": 12
+    }
+  ],
+  "exhaustive": false,
+  "requires": "validate",
+  "spec": "T10",
+  "note": "The three items form one list, but begin in different columns. Without the second, the third would become part of the first."
+}
