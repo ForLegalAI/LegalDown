@@ -23,3 +23,5 @@ parties:
 Notices are sent to <b {{placeholder: name}} > at its registered office.
 
 Notices end </b {{placeholder: name}}.
+
+Notices bear the <a title="mark {{choose: courier, true=" b c=", false="k"}}' d" >.

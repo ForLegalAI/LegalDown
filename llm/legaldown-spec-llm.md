@@ -419,7 +419,7 @@ Phrases are plain text — no directives or formatting inside, and none of `` ` 
 - in a link address or title, an autolink, or raw HTML, or after an unfinished link (`](`) or tag (`<b`) in the same paragraph or cell
 - a paragraph or list item that consists only of `{{choose:}}` with an empty phrase — make it optional with `when=`
 
-A paragraph or list item with `{when=...}` needs a letter before the marker on its line: `2024 {when=a}` is an Error.
+In a paragraph or list item, the text before a marker that holds only `when=` needs a letter on that line: `2024 {when=a}` is an Error. A marker alone on its line is fine.
 
 **Drafting notes** — guidance for the template user, removed on assembly; the marker is case-insensitive, directives inside are validated, `{{def:}}` inside is an Error; a note stands at the top level (not in a list or another quote), every line of it begins with `>`, and a blank line follows it, because a clause directly below would be deleted with the note (Error); separate a following block quote with an empty line, not a `>` line, or it becomes part of the note; a look-alike marker such as `[!DRAFT]` draws a Warning (it would be an ordinary quote):
 

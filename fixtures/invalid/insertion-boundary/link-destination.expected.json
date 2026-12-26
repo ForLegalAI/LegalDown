@@ -3,11 +3,21 @@
     {
       "rule": "insertion-boundary",
       "level": "error",
-      "line": 20
+      "line": 23
+    },
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
+      "line": 25
+    },
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
+      "line": 27
     }
   ],
   "exhaustive": false,
   "requires_level": "core",
-  "spec": "16.12",
-  "note": "A placeholder in a link destination is not recognized, so it could never be filled."
+  "spec": "15.7.3",
+  "note": "In the address or title of a link or image, a blank is not recognized and could never be filled. The missing image is a second Error at the Full level."
 }

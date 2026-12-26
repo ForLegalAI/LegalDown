@@ -1,0 +1,64 @@
+---
+title: Fixture
+questions:
+  empty:
+    type: boolean
+    prompt: Are the phrases of this fixture empty?
+  same:
+    type: boolean
+    prompt: Is this phrase empty as well?
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
+---
+
+# Plain Text {#plain}
+
+Filled emphasis: **{{placeholder: name}}** and __{{placeholder: name}}__.
+
+In brackets (*{{placeholder: name}}*).
+
+**{{placeholder: day}}**: {{placeholder: name}} in {{placeholder: day}}, {{placeholder: name}}% and AT&T {{placeholder: name}}.
+
+The {{choose: empty, true="new ", false=""}}{{term: services}} and the {{choose: empty, true="new ", false=""}}Services{{choose: empty, true=" of 2027", false=""}}.
+
+A directive with a lone mark, {{text: 5" pipe}}, before {{placeholder: place}}, and {{text: "[a <b {c"}} too: {{placeholder: place}}.
+The comment <!-- [ --> does not count: {{placeholder: place}}.
+
+| {{placeholder: day}} | [ | {{placeholder: name}} |
+|---|---|---|
+| {{placeholder: day}} | a [ {{placeholder: name}} | {{placeholder: name}} |
+
+# Directive {#directive}
+
+After [a bracket, {{placeholder: name}}. After a < sign, {{placeholder: name}}. After a brace {, {{placeholder: name}}.
+
+After AT&{{placeholder: place}}; and R&amp;{{placeholder: place}}. Before {{placeholder: name}}; and {{placeholder: name}}s.
+
+Beside _{{placeholder: place}} and **{{placeholder: place}}**s. A second emphasis: **{{placeholder: place}}**.
+
+An emphasis with a space: *{{choose: empty, true=" new", false=""}}*.
+
+After a look-alike: \{{text: "[a"}}]{{placeholder: place}} is new.
+
+After a look-alike in code: `<!--`[a`-->`]{{placeholder: place}} is new.
+
+{{placeholder: day}} begins a line, and a phrase ends one {{choose: empty, true="here ", false=""}}
+and here{{choose: empty, true=" now  ", false=""}}{{choose: same, true="", false="x"}}
+and there.
+
+# Empty Phrases {#empty}
+
+The fee is due{{choose: same, true="", false=" now"}}
+every month.{{choose: same, true="", false=" now"}}
+
+The fee  {{choose: same, true="", false="now"}}{{choose: same, true="", false="now"}}
+is *due{{choose: same, true="", false=" now"}}* "monthly{{choose: same, true="", false=" now"}}".
+
+{{term: services}}{{choose: same, true="", false=" now"}}. {{choose: same, true="", false="Now"}} "Services" {{def: services}} are hosting.

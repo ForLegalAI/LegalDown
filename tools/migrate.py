@@ -698,7 +698,7 @@ def plan(paths):
             if isinstance(outcome, str) and not main.endswith(ANSWERS):
                 try:
                     stopped |= {main, *linked(main, read(main))[0]}
-                except Stop:
+                except Exception:                      # the file cannot be read; the reason is in `outcome`
                     pass
         for main, outcome in result.items():
             if not isinstance(outcome, str) and any(p in stopped and t != read(p) for p, t in outcome[0].items()):

@@ -60,15 +60,13 @@ PARTY = set('id legal_name side signs type address identification_number date_of
 ID = re.compile(r'[a-z][a-z0-9-]*\Z')
 OPEN = re.compile(r'\{\{([a-z]+):')
 BLANK = re.compile(r'\{\{(?:placeholder|choose):')
-REFUSED = re.compile('[`<>{}|\x00-\x1f\x7f-\x9f\u2028\u2029]')      # in a text answer, a text default, and a phrase (§15.7.1)
+REFUSED = re.compile('[`<>{}|\x00-\x1f\x7f-\x9f\u2028\u2029\ud800-\udfff\ufffe\uffff]')      # in a text answer, a text default, and a phrase (§15.7.1)
 PARAM = re.compile(r'([a-z][a-z0-9-]*)=')
 MARKER = re.compile(r'(?<!\\)\{(#[^{}]*|when=[^{}]*)\}\Z')
 ATTRIBUTE = re.compile(r'(#)[a-z][a-z0-9-]*\Z|(when=)!?[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)?\Z')
 HTML = re.compile(r'''<!-->|<!--->|<!--.*?-->|<\?.*?\?>|<![A-Za-z][^>]*>|<!\[CDATA\[.*?\]\]>      # comment and others
     |<[A-Za-z][A-Za-z0-9-]*(?:\s+[A-Za-z_:][\w:.-]*(?:\s*=\s*(?:[^\s"'=<>`]+|'[^']*'|"[^"]*"))?)*\s*/?>   # opening tag
     |</[A-Za-z][A-Za-z0-9-]*\s*>|<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>|<[\w.+-]+@[\w.-]+>''', re.S | re.X | re.A)
-TARGET = re.compile(r'''\(\s*(?:<(?:[^<>\n\\]|\\.)*>|(?!<)(?:[^\s()\\]|\\.|\((?:[^\s()\\]|\\.)*\))*)      # destination
-    (?:\s+(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\)))?\s*\)''', re.S | re.X)            # title
 MD = MarkdownIt('commonmark').enable('table')
 
 
@@ -98,6 +96,21 @@ MD.block.ruler.at('table', table_rule, {'alt': ['paragraph', 'reference']})
 MD.block.ruler.at('fence', fence_rule, {'alt': ['paragraph', 'reference', 'blockquote', 'list']})
 LETTERS = {'ß': 'ss', 'ẞ': 'ss', 'æ': 'ae', 'Æ': 'ae', 'œ': 'oe', 'Œ': 'oe', 'ø': 'o', 'Ø': 'o', 'đ': 'd', 'Đ': 'd',
            'ð': 'd', 'Ð': 'd', 'þ': 'th', 'Þ': 'th', 'ł': 'l', 'Ł': 'l', 'ħ': 'h', 'Ħ': 'h', 'ı': 'i'}
+
+
+def target(text, start):
+    """The end of the address and title of a link or image that begin at `start`, None where there are none."""
+    def space(i):
+        return re.compile(r'[ \t\n]*').match(text, i).end()
+
+    if not text.startswith('(', start):
+        return None
+    address = MD.helpers.parseLinkDestination(text, space(start + 1), len(text))
+    end = address.pos if address.ok else space(start + 1)
+    if space(end) > end and address.ok:
+        title = MD.helpers.parseLinkTitle(text, space(end), len(text))
+        end = title.pos if title.ok else end
+    return space(end) + 1 if text.startswith(')', space(end)) else None
 
 
 def slug(text):
@@ -203,9 +216,9 @@ def scan(text, misplaced=None):
             brackets += 1
         elif text[i] == ']' and brackets:
             brackets -= 1
-            if TARGET.match(text, end):
-                misplaced += [m.start() for m in BLANK.finditer(text, end, TARGET.match(text, end).end())]
-                end = TARGET.match(text, end).end()
+            if target(text, end):
+                misplaced += [m.start() for m in BLANK.finditer(text, end, target(text, end))]
+                end = target(text, end)
                 blank(i + 1, end)
         elif OPEN.match(text, i):
             limit = text.find('\n', i) if '\n' in text[i:] else len(text)

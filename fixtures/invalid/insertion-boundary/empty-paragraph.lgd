@@ -27,3 +27,6 @@ parties:
 
 > {{choose: courier, true="By courier", false=""}}
 > {{choose: courier, true="or by post.", false=""}}
+
+{{choose: courier, true="By van.", false=""}}\
+{{choose: courier, true="", false="By letter."}} {when=courier}

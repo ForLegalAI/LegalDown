@@ -19,5 +19,5 @@
   "exhaustive": true,
   "requires_level": "core",
   "spec": "15.3",
-  "note": "Text without a letter before a marker that holds only when=. Without the marker, a line such as === is an underline. A directive has letters, a line of its own has no text, and a heading is not concerned."
+  "note": "Text without a letter before a marker that holds only when=. Without the marker, a line such as === is an underline. A directive has letters, a line of its own has no text, a marker with an identifier leaves that behind, and a heading is not concerned."
 }

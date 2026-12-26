@@ -101,7 +101,7 @@ runner must:
    or configuration the implementation lacks, and report it as skipped
    rather than passed — §17.5 forbids reporting checks that were not run.
 
-The twelve `assembly/` cases:
+The thirteen `assembly/` cases:
 
 | Case | Exercises |
 |---|---|
@@ -111,6 +111,7 @@ The twelve `assembly/` cases:
 | `unusual-answers` | Answers inserted as `{{text: "…"}}` (§15.7.3): with emphasis and link characters, quotation marks, and a backslash; with a heading marker at the start of a list item; and with digits at the start of a line, which the template text would complete to a list item |
 | `frontmatter-and-defaults` | Removing an attachment and a remaining attachment's `when` entry; deleting an empty `{when=}` marker; a `duration` blank filled from a `default`; single- and double-quoted YAML escaping; a `{{choose:}}` phrase with brackets, inserted as `{{text: "…"}}`; an empty phrase alone on a line, `{{text: ""}}` |
 | `draft-and-line-starts` | An unanswered declared blank keeps its type inline (a draft); an empty phrase at a line start before `2.`, a phrase of one space alone on a line, and a phrase that ends a line with spaces, all inserted as `{{text: "…"}}` |
+| `plain-or-directive` | Each condition of §15.7.3 at least once, met and not met: filled emphasis, a directive or comment before a blank, text that only looks like one (after a backslash, in code), table cells, `&` on both sides, spaces at the ends of a phrase, and empty phrases, also two in a row at the end of a line |
 | `insertion-positions` | The same answers in different places of a draft: plain within a line and in a whole emphasis, in `{{text: "…"}}` after a bracket, at the start of a line, beside `*`, and after `&`; hard line breaks in an address; an empty phrase left out after a directive and before a comma, and kept as `{{text: ""}}` alone on a line, at the end of a line, and in a block quote; a table cell; leading spaces kept |
 | `removal` | What takes the place of removed text: nothing between items of a list; an empty line where the first item of a list is removed, and before a line that would turn text into a heading; and `<!-- -->` where two lists, or a list and an indented paragraph, would join; a marker on its own line; conditional items before the first heading |
 | `removal-beside-files` | Removed notes and paragraphs before and after an `{{include:}}` and at the start of an attachment file; a list after an `{{include:}}` whose file ends with a list; a heading inside a list item, which does not end a removed section |

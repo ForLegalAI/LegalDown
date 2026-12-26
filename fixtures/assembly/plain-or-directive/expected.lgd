@@ -1,0 +1,57 @@
+---
+title: Fixture
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
+---
+
+# Plain Text {#plain}
+
+Filled emphasis: **AT&T** and __{{text: "AT&T"}}__.
+
+In brackets (*AT&T*).
+
+**31. 12. 2026**: AT&T in 31. 12. 2026, {{text: "AT&T"}}% and AT&T AT&T.
+
+The {{text: "new "}}{{term: services}} and the new Services of 2027.
+
+A directive with a lone mark, {{text: 5" pipe}}, before (Prague), and {{text: "[a <b {c"}} too: (Prague).
+The comment <!-- [ --> does not count: (Prague).
+
+| 31. 12. 2026 | [ | AT&T |
+|---|---|---|
+| 31. 12. 2026 | a [ {{text: "AT&T"}} | AT&T |
+
+# Directive {#directive}
+
+After [a bracket, {{text: "AT&T"}}. After a < sign, {{text: "AT&T"}}. After a brace {, {{text: "AT&T"}}.
+
+After AT&{{text: "(Prague)"}}; and R&amp;{{text: "(Prague)"}}. Before {{text: "AT&T"}}; and {{text: "AT&T"}}s.
+
+Beside _{{text: "(Prague)"}} and **{{text: "(Prague)"}}**s. A second emphasis: **{{text: "(Prague)"}}**.
+
+An emphasis with a space: *{{text: " new"}}*.
+
+After a look-alike: \{{text: "[a"}}]{{text: "(Prague)"}} is new.
+
+After a look-alike in code: `<!--`[a`-->`]{{text: "(Prague)"}} is new.
+
+{{text: "31. 12. 2026"}} begins a line, and a phrase ends one {{text: "here "}}
+and here{{text: " now  "}}{{text: ""}}
+and there.
+
+# Empty Phrases {#empty}
+
+The fee is due
+every month.
+
+The fee  {{text: ""}}
+is *due{{text: ""}}* "monthly{{text: ""}}".
+
+{{term: services}}. {{text: ""}} "Services" {{def: services}} are hosting.

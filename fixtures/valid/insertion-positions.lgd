@@ -41,8 +41,11 @@ Notices are sent to the registered office.\
 - {{choose: courier, true="by courier", false=""}} to {{placeholder: name}}
 - {{choose: courier, true="by courier", false="by post"}}
 
+A mark \](a {{placeholder: name}}, a tag <b>in bold</b> {{placeholder: name}}, a note <!-- <b --> {{placeholder: name}}, {{text: "](a <b"}} {{placeholder: name}}, and ![a map](https://example.com/a(b(c))) {{placeholder: name}} are complete.
+
 Party | Name
 ---|---
+Not finished: [a](b | {{placeholder: name}}
 Client | {{placeholder: name}}
 | Delivery | {{choose: courier, true="by courier", false=""}}|
 

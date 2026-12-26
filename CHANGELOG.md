@@ -127,7 +127,8 @@ will be recorded here with a migration note.
 > `Jan Novák, jan@example.com` instead of `Jan Novák <jan@example.com>`; `tools/migrate.py` names answers, defaults, and
 > phrases that need this. Give alternatives that depend on two questions different identifiers, or ask one `choice`
 > question instead. Put an optional line of an address into the line before it, as
-> `{{placeholder: company}}{{choose: department, true=", Legal Department", false=""}}`.
+> `{{placeholder: company}}{{choose: department, true=", Legal Department", false=""}}`. The department then stands on the
+> same line. Without it, the line can end with `{{text: ""}}`, which prints nothing.
 
 ### Templates: blanks anywhere, and answers without backslashes
 
@@ -172,7 +173,9 @@ This replaces the rules described below under "Where blanks and choices may stan
 
 #### For implementers
 
-- `fixtures/assembly/escaping` is now `unusual-answers`. Four assembly cases have new results.
+- `fixtures/assembly/escaping` is now `unusual-answers`. Four assembly cases have new results, and `plain-or-directive` is new.
+- Text that only looks like a directive or comment, after a backslash or in a code span, counts as ordinary text in the test of
+  §15.7.3. A search by pattern alone gets this wrong, and an answer could then create a link.
 - Judge every blank in the text as it stands after the markers are removed (§15.7.2 step 3), before any blank is filled.
 - The rules were tested with random hostile templates and answers: the assembled document always had the structure and text of the
   template with the answers read into it.
@@ -182,7 +185,7 @@ This replaces the rules described below under "Where blanks and choices may stan
 - `spec/legaldown-spec.md` §7.2, §7.5, §10.6, §11.3, §11.4, §13.5, §15.2–§15.5, §15.7, §16.5, §16.9, §16.12
 - `llm/legaldown-spec-llm.md`, `fixtures/README.md`, `tools/reader.py`, `tools/migrate.py`, `tools/test_migrate.py`
 - `fixtures/`: `insertion-boundary`, `text-invalid`, `choose-invalid`, `question-invalid`, `answer-invalid`, `condition-invalid`,
-  `condition-reference-unsafe`, `def-no-quoted-span`, `valid/insertion-positions`, `valid/reference-alternatives`, and four cases of `assembly/`
+  `condition-reference-unsafe`, `def-no-quoted-span`, `valid/insertion-positions`, `valid/reference-alternatives`, and `assembly/`
 
 ### Seven metadata fields and rarely used rules are gone
 

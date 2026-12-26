@@ -1,9 +1,12 @@
 ---
 title: Fixture
 questions:
-  client-short-name:
+  name:
     type: text
     prompt: Short name of the Client
+  courier:
+    type: boolean
+    prompt: Is delivery by courier permitted?
 parties:
   - id: acme
     side: Provider
@@ -17,4 +20,8 @@ parties:
 
 # Notices {#notices}
 
-The [address](<https://example.com/{{placeholder: client-short-name}}>) is published.
+The [address](<https://example.com/{{placeholder: name}}>) is published.
+
+The [address](https://example.com "of {{placeholder: name}}") is published.
+
+![{{placeholder: name}}](<{{choose: courier, true="van", false="letter"}}.png>)
