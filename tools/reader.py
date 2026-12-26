@@ -253,7 +253,7 @@ def amount(value):
 def contains_number(text, number):
     """Whether a title or label contains the number of the attachment (§3.9)."""
     def free(c):
-        return not c or not c.isdecimal() and c.upper() == c.lower()
+        return not (c.isdecimal() or c.isascii() and c.isalpha())
     return any(free(text[max(m.start() - 1, 0):m.start()]) and free(text[m.end():m.end() + 1])
                for m in re.finditer(re.escape(number), text))
 

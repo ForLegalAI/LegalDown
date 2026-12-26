@@ -22,7 +22,7 @@ AT&T s.r.o.
 
 The reference is {{text: "# A7 &"}}/{{placeholder: contact, type=text}}.
 
-**1. května 5**, *no. {{text: "1. května 5"}}*, are valid until
+**{{text: "1. května 5"}}**, *no. {{text: "1. května 5"}}*, are valid until
 {{text: "31. 12. 2026"}} at the latest.
 
 - {{text: "- none"}}

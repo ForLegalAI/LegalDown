@@ -13,11 +13,11 @@ parties:
 
 # Plain Text {#plain}
 
-Filled emphasis: **AT&T** and __{{text: "AT&T"}}__.
+In bold: **{{text: "AT&T"}}** and __{{text: "AT&T"}}__.
 
-In brackets (*AT&T*).
+In brackets (*{{text: "AT&T"}}*).
 
-**31. 12. 2026**: AT&T in 31. 12. 2026, {{text: "AT&T"}}% and AT&T AT&T.
+**{{text: "31. 12. 2026"}}**: AT&T in 31. 12. 2026, {{text: "AT&T"}}% and AT&T AT&T.
 
 The {{text: "new "}}{{term: services}} and the new Services of 2027.
 

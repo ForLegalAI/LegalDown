@@ -9,5 +9,5 @@
   "exhaustive": false,
   "requires": "validate",
   "spec": "16.2",
-  "note": "The numbers written in source are 1, 3, 4, which suggests a missing item. The renderer would print 1, 2, 3."
+  "note": "The numbers written in source are 1, 3, 2, which suggests that an item was moved. The renderer would print 1, 2, 3."
 }

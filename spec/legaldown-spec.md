@@ -323,7 +323,7 @@ Each attachment object has the following fields:
 - Attachment ids share the anchor namespace with section identifiers (§5.6) — collisions are not allowed
 - The `title` is author-written and rendered verbatim — the renderer does not generate labels such as "Schedule" or "Annex" (to remain language-agnostic)
 - The `number` is author-written too, and no renderer counts it: a PDF carries its number on its first page, and later amendments cite it. A `number` without a value (§3.1), or of whitespace only, counts as absent. When an attachment is inserted, the author changes `number` and `title` of those that follow; the references in the text then print the new number
-- The `title` SHOULD contain the `number`, as it is written, and not directly beside another digit or a letter that has upper and lower case: `1` stands in "Příloha č. 1: Rozsah" and in "附件1：价格", but not in "Annex 10" or "Annex 1a". The same applies to a `label` of an `{{attach:}}` to the attachment. Otherwise validators MUST emit a Warning (`attachment-number-mismatch`, §16.10). A text that holds a `{{placeholder:}}` is not compared
+- The `title` SHOULD contain the `number`, as it is written and with no digit and no letter `A` to `Z` or `a` to `z` directly beside it, and so should the `label` of an `{{attach:}}` to the attachment. Otherwise validators MUST emit a Warning (`attachment-number-mismatch`, §16.10), for example for the number `1` and the title "Annex 10". A text that holds a `{{placeholder:}}` is not compared
 - The `file` path MAY point to a LegalDown file (`.lgd`, `.legaldown`, `.legal.md`) or a non-LegalDown file (`.pdf`, `.docx`, etc.)
 
 **Two modes based on file type:**
@@ -500,9 +500,7 @@ If no explicit identifier is provided, implementations MUST auto-generate one us
 
 ### 5.4 Identifier Scope
 
-Section identifiers are document-global.
-
-Implementations MUST resolve cross-references by matching the referenced identifier directly. Implementations MUST NOT construct, require, or interpret hierarchical dot-separated paths based on heading nesting.
+Section identifiers are document-global. A reference names one directly, whatever sections it stands in.
 
 ### 5.5 Headings with the Same Automatic Identifier
 
@@ -791,7 +789,7 @@ Termination shall proceed as follows:
 - The list is not inside a list item and directly follows a line of paragraph text, with no blank line between them
 - A line of text directly follows the text of an item and is indented less than that text, so that it becomes part of the item although it looks like a new paragraph
 - A list that is not inside a list item has only one item, as in `- 5 % on signature`, which would lose its minus sign
-- The numbers written in an ordered list are neither 1, 2, 3, … nor all 1 (leading zeros are ignored)
+- The numbers written in an ordered list do not rise from item to item, and are not all the same
 - The content of an item begins with another list, as in `31. 12. 2026`
 - An item contains a heading (§4.1), as in `1. # Fees`
 
@@ -901,13 +899,6 @@ LegalDown supports GFM tables (§1.3) for pricing schedules, comparison matrices
 - Alignment MAY be specified using colons in the separator row
 - A `|` inside a cell is written `\|`, also within a directive or a code span; an unescaped `|` always ends the cell (§11.4)
 - Renderers SHOULD format tables professionally in PDF and DOCX output
-
-### 9.2 Table Limitations
-
-Standard Markdown tables do not support merged cells or complex formatting. For complex tables, implementations MAY:
-
-- Support extended table syntax as a documented extension
-- Support inclusion of tables from external files via `{{include:}}`
 
 ---
 

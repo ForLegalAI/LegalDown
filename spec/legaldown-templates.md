@@ -293,7 +293,7 @@ Two terms are used below. A **blank line** is a line that is empty or holds only
    - **A separator**, where *B* could otherwise become part of what stands before the run: *A* belongs to a list that *B* does not belong to, and *B* begins with a space, a tab, or a list-item marker: `-`, `+`, or `*`, or one to nine ASCII digits and `.` or `)`, and then a space, a tab, or the end of the line. An empty line, the line `<!-- -->`, and an empty line are inserted. The comment is indented like the first line of the least indented note or unit in the run (in columns, as CommonMark counts them), with spaces. It is not rendered (§8.6), and it keeps two lists apart, so that the items of the second are not numbered on from the first
    - **One empty line**, in every other case. Without it, a `---` that follows a removed item could become the underline of the text before the item (§4.1)
 
-   When some but not all items of an ordered list are removed, the remaining items are renumbered in source: the first remaining item is given the number of the first item of the list, with the digits written in the template, the second remaining item that of the second item, and so on. A list numbered 1, 2, 3 that loses its first item becomes 1, 2; a list numbered 1, 1, 1 becomes 1, 1. A number with fewer digits than the one it replaces is filled with leading zeros to the same width (`10.` becomes `09.`), so that the item's content keeps its column; where the number would have more digits, the item keeps its own. Without this step, a list could begin with `2.` or skip a number, and draw `list-suspicious` (§8.2). Each nested list is treated separately.
+   The remaining items of an ordered list keep the numbers written in the template. Renderers count the items themselves (§13.2).
 3. **Markers.** In every remaining marker, delete the `when=` attribute together with the whitespace that separated it from the other attribute. A marker left empty (`{}`) is deleted together with the spaces and tabs between it and the text before it; at the start of a line, the indentation stays. If that leaves the line blank or holding only comments, a `\` that ends the line before it and is not itself escaped is deleted, and so is the line itself if it is blank. On every remaining attachment, delete its `when` entry.
 4. **Choices.** Replace each remaining `{{choose:}}` with the phrase listed for the answer, inserted as §T7.3 defines.
 5. **Blanks.** Replace each remaining `{{placeholder:}}` whose question has an answer (step 1):
@@ -319,15 +319,7 @@ A directive or comment is one that §11.4 recognizes; text that looks like one, 
 - **Characters.** The text holds only letters, digits, spaces, and `, . : ' ’ ( ) / % § $ € £ @ # & + - – —`, and at least one letter or digit
 - **Start of a line.** The text begins with a letter, or a letter or `|` stands anywhere before it on its line
 - **Bold and italics.** No `*` or `_` stands directly before or after it
-- **End.** If the text ends with a space, a letter or digit stands directly after it. If the text holds an `&` after its last space, a space, `,`, `.`, `)`, the end of the line, or the end of the emphasis that the text fills stands directly after it
-
-A text that **fills an emphasis**, as in `**{{placeholder: name}}**`, needs neither "Start of a line" nor "Bold and italics". It fills one if all of the following hold:
-
-- the same run of `*`, or of `_`, stands directly before and directly after it
-- the first run stands at the start of the line, or directly after a space or `(`
-- the second run stands at the end of the line, or directly before a space, `,`, `.`, `;`, `:`, or `)`
-- no other `*` or `_` stands before it in its paragraph or table cell, outside directives and comments
-- the text neither begins nor ends with a space
+- **End.** If the text ends with a space, a letter or digit stands directly after it. If the text holds an `&` after its last space, a space, `,`, `.`, `)`, or the end of the line stands directly after it
 
 An **empty phrase** is left out if all of the following hold, and otherwise inserted as `{{text: ""}}`:
 
@@ -338,7 +330,7 @@ An **empty phrase** is left out if all of the following hold, and otherwise inse
 | Template text | Answer or phrase | Assembled text |
 |---|---|---|
 | `sold to {{placeholder: name}} in 2026` | `Smith & Co.` | `sold to Smith & Co. in 2026` |
-| `**{{placeholder: name}}** (the` | `Novák s.r.o.` | `**Novák s.r.o.** (the` |
+| `**{{placeholder: name}}** (the` | `Novák s.r.o.` | `**{{text: "Novák s.r.o."}}** (the` |
 | `due on {{placeholder: day}}` | `31. 12. 2026` | `due on 31. 12. 2026` |
 | `{{placeholder: day}}`, first on its line | `31. 12. 2026` | `{{text: "31. 12. 2026"}}` |
 | `write to {{placeholder: mail}}` | `jan_novak@example.com` | `write to {{text: "jan_novak@example.com"}}` |

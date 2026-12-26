@@ -20,7 +20,7 @@ parties:
 
 # Plain Text {#plain}
 
-Filled emphasis: **{{placeholder: name}}** and __{{placeholder: name}}__.
+In bold: **{{placeholder: name}}** and __{{placeholder: name}}__.
 
 In brackets (*{{placeholder: name}}*).
 

@@ -82,6 +82,7 @@ Each of these used to be accepted, and most of them could change or lose text wi
   without notice; a style that leaves it out now draws a Warning.
 - Under a style that is not the default: a list continues where the letters of its section stop, so 1(a)(i) and not 1(a)(a);
   numbered paragraphs in a section with subsections are (1), (2); and a list that something refers to always has letters.
+- Assembly keeps the numbers written in an ordered list that loses an item, as in 1, 2, 4. It prints as 1, 2, 3.
 - Placeholders work in nearly every frontmatter field (§3.10), and the final check reports those that are not filled.
 - Assembly writes unusual answers as `{{text: "…"}}`, not with backslashes. A line whose only phrase is empty stays, as an empty line.
   Put an optional line of an address at the end of the line before it:
@@ -124,6 +125,7 @@ Sections of version 0.2 that moved or hold something else now. All others keep t
 | 3.6 Rendering Rules | 10.4 and 2.2; 3.6 is about the parties block |
 | 6.3 Reference Rendering | 13.3 |
 | 7.4 Optional Automatic Term Recognition | removed |
+| 9.2 Table Limitations | removed |
 | 10.6 Custom Field Directive | removed; 10.6 is the `{{text:}}` directive |
 | 10.8 Side Directive | removed |
 | 12.3 Distinction from Attachments | 12.2, 12.4 |
@@ -137,6 +139,35 @@ Sections of version 0.2 that moved or hold something else now. All others keep t
 | 17.1 to 17.4, 17.6 (levels, assembly) | 17.1 |
 | 17.5 Constructs Beyond the Claimed Level | 17.2 |
 | 18.1 to 18.4 (examples) | `examples/` |
+
+### Four cuts
+
+Passages that were not worth their length.
+
+#### Changed
+
+- **§T7.2** Assembly no longer renumbers ordered lists. Renderers count the items anyway.
+- **§8.2** The numbers of an ordered list need only rise, or all be the same. A list that lost an item would otherwise draw a Warning.
+- **§T7.3** A text in bold or italics is always inserted as `{{text: "…"}}`, as in `**{{text: "Novák s.r.o."}}**`. It prints the same, and
+  the exception for a text that fills an emphasis needed five conditions.
+- **§3.9** The number of an attachment stands in its title where no digit and no letter from A to Z is directly beside it.
+
+#### Removed
+
+- **§9.2** Table limitations, which allowed extended table syntax against §1.3.
+- **§5.4** The rule against paths with dots, which nothing suggests.
+
+#### Validation (§16)
+
+| Rule | Before | Now |
+| --- | --- | --- |
+| `list-suspicious` | Numbers other than 1, 2, 3, … or all 1 | Numbers that do not rise and are not all the same |
+| `attachment-number-mismatch` | Any letter with upper and lower case beside the number | A letter from A to Z |
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §3.9, §5.4, §8.2, §9; `spec/legaldown-templates.md` §T7.2, §T7.3; `tools/reader.py`; `fixtures/README.md`
+- `fixtures/assembly/{ordered-lists,plain-or-directive,insertion-positions}`, `fixtures/invalid/list-suspicious/numbers-out-of-order`
 
 ### Corrections from the review of the whole
 
