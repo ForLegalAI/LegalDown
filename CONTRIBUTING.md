@@ -3,8 +3,9 @@
 LegalDown is an open specification. Contributions are welcome — from typo fixes to new language
 features.
 
-The specification is currently **v0.2 DRAFT**: breaking changes are still possible between draft
-revisions, and are recorded in [`CHANGELOG.md`](CHANGELOG.md).
+The released version is **v0.2**. The specification in this repository is a draft of the next one:
+breaking changes are still possible between draft revisions, and are recorded in
+[`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 

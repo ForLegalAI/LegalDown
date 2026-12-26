@@ -244,7 +244,7 @@ assembler must generate.
 
 | Version | Status | Document |
 |---------|--------|----------|
-| Unreleased | 🚧 DRAFT — current: corrects v0.2, see the [changelog](CHANGELOG.md) | [spec/legaldown-spec.md](spec/legaldown-spec.md), [spec/legaldown-templates.md](spec/legaldown-templates.md) |
+| Unreleased | 🚧 DRAFT — current: simpler than v0.2 and not compatible with it, see the [overview in the changelog](CHANGELOG.md) | [spec/legaldown-spec.md](spec/legaldown-spec.md), [spec/legaldown-templates.md](spec/legaldown-templates.md) |
 | [v0.2](../../releases/tag/v0.2) | Latest release: adds templates (§15) | [spec/legaldown-spec.md @ v0.2](../../blob/v0.2/spec/legaldown-spec.md) |
 | [v0.1](../../releases/tag/v0.1) | Previous draft | [spec/legaldown-spec.md @ v0.1](../../blob/v0.1/spec/legaldown-spec.md) |
 
@@ -277,6 +277,9 @@ only. Implementations verify themselves against [`fixtures/`](fixtures).
 The reference implementations are developed in separate repositories. The released versions
 follow v0.2, so they report Errors in the new forms of the current draft, such as the sample
 above. [`examples/` at v0.2](../../tree/v0.2/examples) has documents that they read.
+
+To bring a document of v0.2 to the current draft, run `python tools/migrate.py --write FILE`
+(it needs `pip install markdown-it-py pyyaml`). It keeps the wording and names what you must decide.
 
 | Package | What it does | Capabilities (§17.1) |
 |---|---|---|

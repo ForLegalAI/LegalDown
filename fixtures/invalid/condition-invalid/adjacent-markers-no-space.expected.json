@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "condition-invalid",
+      "level": "error",
+      "line": 20
+    }
+  ],
+  "exhaustive": false,
+  "requires": "validate",
+  "spec": "T10",
+  "note": "Two markers without a space between them. If the last one counted, assembly would delete it and leave the first as a condition in a document without questions."
+}

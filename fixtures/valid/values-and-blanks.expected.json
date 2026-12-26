@@ -3,5 +3,5 @@
   "exhaustive": true,
   "requires": "validate",
   "spec": "16",
-  "note": "Every field spec directive in one valid document."
+  "note": "Every directive for a value or blank (§10) in one valid document."
 }

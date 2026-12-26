@@ -287,7 +287,7 @@ The `amends` object has the following fields:
 - Where the latest earlier amendment is not a LegalDown file, for example because only the signed PDF exists, `amends.file` MAY name the latest earlier document that is one. Tools then know the terms of that document, but not what the documents after it changed. For a term that one of those introduced or changed, the amendment MUST declare it again, as in `"Fees" {{def: fees}} has the meaning given in the First Amendment.`, or write it as ordinary text. For a changed term, the Warning `amend-def-override` (§16.8) is then expected
 - The amendment SHOULD name every earlier amendment in its text, as in "the Agreement, as amended by the First Amendment dated 1 June 2026". The chain in the frontmatter does not replace this
 - The file MAY be a LegalDown file (`.lgd`, `.legaldown`, `.legal.md`) or a non-LegalDown file (`.pdf`, `.docx`, etc.)
-- The amendment document itself follows the same structure rules as any other LegalDown document — all existing features (headings, section identifiers, cross-references, definitions, field specs, etc.) work unchanged
+- The amendment document itself follows the same structure rules as any other LegalDown document — all existing features (headings, section identifiers, cross-references, definitions, values, etc.) work unchanged
 - An amendment MAY declare its own definitions using `{{def:}}` for new terms introduced by the amendment. The roles of the parties (§3.3) come from the earlier document like its other terms; to repeat one in the preamble, write `(the "{{term: provider}}")`. Where the earlier document defines no roles, or is not a LegalDown file, the amendment defines them itself
 - **Referencing the original's provisions:** `{{ref:}}` resolves only within the amendment itself (§6); references to the original's sections are written as literal text (e.g., "Section 5.1 of the Agreement"), citing the original's **executed rendering**. Because rendered numbers depend on the style template and its numbering scheme (§13.1, §13.2), parties SHOULD keep the style template used for the executed original, so that such citations remain accurate. Qualified cross-document references are a Roadmap candidate (§19)
 
@@ -422,7 +422,7 @@ Body content MAY appear before the first heading. Such content is the document's
 
 - In a document with included files (§12), the main file decides: the preamble is what stands in it before its own first heading, with the text before the first heading of a file included there. Such text takes no anchor, also where it follows an included chapter; there it is numbered and printed as part of the last section of that chapter, and draws `include-text-after` (§12.2)
 - The preamble is valid and unnumbered — section numbering (§13.1) begins at the first heading
-- All body-level directives are valid in the preamble, including `{{def:}}` declarations and field specs
+- All body-level directives are valid in the preamble, including `{{def:}}` declarations, values, and blanks
 - The preamble is not a section, so its paragraphs and list items cannot carry anchors (§5.7) and cannot be targeted by `{{ref:}}`
 - Renderers place the preamble after the title block and before the first numbered provision
 
@@ -911,17 +911,17 @@ Standard Markdown tables do not support merged cells or complex formatting. For 
 
 ---
 
-## 10. Field Specs
+## 10. Values and Blanks
 
-### 10.1 Purpose
+### 10.1 Common Rules
 
-Field specs are typed inline directives that represent structured values — including dates, monetary amounts, periods, and fillable placeholders — within the document text. They enable renderers to format values consistently according to locale and style template settings, and validators to verify that values are well-formed.
+The directives in this section represent values — dates, amounts, periods, names of parties — and blanks to be filled in. They enable renderers to format values consistently according to locale and style template settings, and validators to verify that values are well-formed.
 
 The **active locale** used for formatting (date order, decimal and grouping separators, etc.) is a render-time setting — part of the style template or renderer configuration (style templates list the locale among their settings, §13.7) — not a frontmatter field. LegalDown documents do not declare a formatting locale. The underlying value (ISO date, numeric amount) is stored canonically, so only its display varies by locale.
 
 **Language of formatted values.** Month names, unit names, and every other word a renderer adds to a value MUST be in the document's `language`, when it is declared (§3.2). The locale chooses only the region and the format within that language, for example American or British date order in an English document. A renderer that is given a locale in another language MUST NOT use it: it warns the user and formats the value for the document's `language`. A renderer that does not support the document's `language` MUST NOT fall back to the formats of another one. It renders values as the source writes them — `2026-06-01`, `10000 EUR`, `30 days`, with the English unit in the singular for exactly `1` and in the plural otherwise — and warns the user. These warnings concern the renderer and its settings, not the document, so they have no rule id.
 
-The LegalDown source file is itself the canonical machine-readable representation of a document: the values of all field specs are available by parsing the source. LegalDown defines no export or interchange format. An explanation of a value that is not to be printed is written as a comment (§8.6) or a drafting note (§T6).
+The LegalDown source file is itself the canonical machine-readable representation of a document: all values are available by parsing the source. LegalDown defines no export or interchange format. An explanation of a value that is not to be printed is written as a comment (§8.6) or a drafting note (§T6).
 
 **Numbers.** A number in a value is written with the ASCII digits `0` to `9`, optionally followed by `.` and more digits: `10000`, `10000.50`. It has no leading zeros, except the one in `0` and `0.50`, no grouping separators, and no sign. Implementations MUST handle it as decimal text and never round it. Renderers format it (§10.3) without changing its value. Where a value is refused because of a character that is easily overlooked, such as a no-break space or a space at the end of a quoted value, the diagnostic SHOULD name it.
 
@@ -1571,7 +1571,7 @@ Validators MUST categorize issues at three levels:
 | `def-emphasis` | No emphasis markers (`*`, `_`, `**`, `__`) stand inside or around the quotation marks of a defined term (§7.2) | Warning |
 | `def-unreferenced` | Declared definitions never referenced with `{{term:}}` | Warning |
 
-### 16.5 Field Spec Validation
+### 16.5 Validation of Values and Blanks
 
 | ID | Check | Level |
 |---|---|---|
