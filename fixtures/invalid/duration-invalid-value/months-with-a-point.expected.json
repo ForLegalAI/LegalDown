@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "10.5",
   "note": "Months and years are written without a decimal point, whatever follows it."
 }

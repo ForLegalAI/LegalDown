@@ -17,7 +17,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "8.7",
   "note": "Code that ends with its block quote or list item, and a closing line with fewer backticks than the opening one."
 }

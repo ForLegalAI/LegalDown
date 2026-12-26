@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "2.3",
   "note": "A backslash separates folders on Windows only."
 }

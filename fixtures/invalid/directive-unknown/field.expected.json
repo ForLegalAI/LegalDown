@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.13",
   "note": "The directive for custom values existed in the released version 0.2. Its value is ordinary text now, or stands in a text directive. The frontmatter field field_types is ignored like any other unknown field."
 }

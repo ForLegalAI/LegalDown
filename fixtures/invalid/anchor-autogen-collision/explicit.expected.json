@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "5.5",
   "note": "The heading receives no automatic identifier, because an item has it as an explicit one. The reference means the item."
 }

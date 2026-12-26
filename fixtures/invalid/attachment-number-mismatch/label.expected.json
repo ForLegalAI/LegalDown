@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "3.9",
   "note": "A label that still holds the number the attachment had before."
 }

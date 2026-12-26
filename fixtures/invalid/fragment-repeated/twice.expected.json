@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "12.2",
   "note": "One file included twice, the second time with another spelling of the same path."
 }

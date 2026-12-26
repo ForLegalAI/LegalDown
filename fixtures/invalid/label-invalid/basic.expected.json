@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.5",
   "note": "A label holds plain text, so the directive in it would be printed as written."
 }

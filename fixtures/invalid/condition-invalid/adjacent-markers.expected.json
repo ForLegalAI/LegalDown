@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "T10",
   "note": "A unit has at most one marker, so neither part takes effect and the clause would be present for every answer."
 }

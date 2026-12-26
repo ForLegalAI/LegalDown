@@ -12,7 +12,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.13",
   "note": "The frontmatter of the released version 0.2. Nothing inside sides is reported, and the party is not reported as unknown."
 }

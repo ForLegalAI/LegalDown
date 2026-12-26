@@ -12,7 +12,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "5.5",
   "note": "Neither of the two headings Fees receives an automatic identifier. The third receives fees-2, so the reference to it resolves."
 }

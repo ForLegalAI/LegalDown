@@ -12,7 +12,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "rendering",
+  "requires": "render",
   "spec": "16.3",
   "note": "Under the defaults of §13, both lists begin with (a), so both references print 1(a). The nested item is 1(b)(i), which only one list has."
 }

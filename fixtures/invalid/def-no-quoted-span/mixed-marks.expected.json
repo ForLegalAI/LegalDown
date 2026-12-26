@@ -32,7 +32,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "7.2",
   "note": "Mixed marks: with no straight mark before, with an earlier straight pair on the line, and in a second table cell. Nested marks of the same kind, and an empty term."
 }

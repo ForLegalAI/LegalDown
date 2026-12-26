@@ -17,7 +17,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "8.7",
   "note": "A relative address, an address without a scheme, and a scheme that is not allowed. The links before them are valid, one of them with a character reference in its address."
 }

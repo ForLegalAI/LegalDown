@@ -27,7 +27,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "4.1",
   "note": "Headings written with an underline. Both are paragraphs now, and as they stand before the first heading, their markers are no anchors."
 }

@@ -12,7 +12,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "7.2",
   "note": "A directive counts as the characters it is written with, so it stands between the word and the mark, or between the mark and the def directive. With a space before the mark, the term is defined."
 }

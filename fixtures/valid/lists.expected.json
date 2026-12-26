@@ -1,7 +1,7 @@
 {
   "diagnostics": [],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "8.2",
   "note": "Ordinary lists: wrapped and nested items, numbers 1, 2 and all 1, and an escaped date. None is suspicious."
 }

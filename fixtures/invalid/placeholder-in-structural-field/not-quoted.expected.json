@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "3.10",
   "note": "The title is valid YAML but has no quotation marks, so an answer could not be escaped in it."
 }

@@ -118,7 +118,7 @@
   ],
   "not_yet_covered": [],
   "not_mechanically_testable": {
-    "content-not-rendered": "Depends on the conformance level and the style template of a renderer, not on the document."
+    "content-not-rendered": "Depends on the files a renderer reads and on its style template, not on the document."
   },
   "note": "Rule ids are defined in specification §16.1. A rule under not_yet_covered has no fixture yet; a rule under not_mechanically_testable cannot be exercised by a document fixture and is documented here rather than given a fixture that would not actually test it."
 }

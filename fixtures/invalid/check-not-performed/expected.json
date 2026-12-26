@@ -15,7 +15,8 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "full",
-  "spec": "17.5",
+  "requires": "validate",
+  "files": "all",
+  "spec": "17.2",
   "note": "The missing file may declare the section that is referenced, so ref-broken is not reported."
 }

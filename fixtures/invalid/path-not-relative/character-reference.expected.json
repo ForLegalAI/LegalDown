@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "2.3",
   "note": "The path is read as Markdown reads it, and then begins with https:, so nothing is fetched."
 }

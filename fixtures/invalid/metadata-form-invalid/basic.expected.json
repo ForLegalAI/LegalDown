@@ -17,7 +17,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.6",
   "note": "A list for a text, a map for a list, and a text for a map. The missing title and party that follow from these errors are not reported."
 }

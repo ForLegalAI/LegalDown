@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "T10",
   "note": "The choose directive does not list a phrase for the arbitration answer."
 }

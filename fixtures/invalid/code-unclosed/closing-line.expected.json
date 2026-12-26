@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "8.7",
   "note": "A closing line is indented by at most three spaces and holds nothing after the fence, so this block stays open."
 }

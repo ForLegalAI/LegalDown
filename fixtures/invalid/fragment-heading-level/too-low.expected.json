@@ -8,7 +8,8 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "12.2",
   "note": "The first heading is two levels below the heading above the include."
 }

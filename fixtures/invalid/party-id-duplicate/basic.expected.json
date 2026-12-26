@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.6",
   "note": "Two parties with one identifier. The Error is reported at the later one."
 }

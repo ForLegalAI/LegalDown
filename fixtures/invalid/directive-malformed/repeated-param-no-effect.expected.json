@@ -12,7 +12,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "11.4",
   "note": "A directive that repeats a parameter has no effect, so the term is not defined."
 }

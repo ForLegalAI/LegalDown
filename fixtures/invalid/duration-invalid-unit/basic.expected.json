@@ -37,7 +37,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "10.5",
   "note": "The units are English words in lower case, in a document of any language."
 }

@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.2",
   "note": "A list item before the first heading has no number, so it takes no anchor (§4.4)."
 }

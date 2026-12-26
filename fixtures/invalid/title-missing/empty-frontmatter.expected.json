@@ -6,7 +6,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "3.1",
   "note": "Frontmatter that holds only a comment is an empty map, not a YAML error."
 }

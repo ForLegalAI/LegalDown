@@ -17,7 +17,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "4.1",
   "note": "Rules and a signature line. The text above each stays a paragraph: its definition, its anchor, and its values count, and it is not a heading, so that no rule for headings is reported."
 }

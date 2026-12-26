@@ -8,7 +8,8 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "T3",
   "note": "In a template, an included file holds no drafting notes."
 }

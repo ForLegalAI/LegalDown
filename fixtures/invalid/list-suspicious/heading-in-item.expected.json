@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.2",
   "note": "A heading inside a list item opens no section and has no number."
 }

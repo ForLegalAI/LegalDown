@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "T10",
   "note": "A second paragraph of a list item cannot be conditional. The clause would be present for every answer, with the marker printed."
 }

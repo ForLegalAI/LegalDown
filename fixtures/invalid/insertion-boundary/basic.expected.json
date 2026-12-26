@@ -12,7 +12,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
-  "spec": "T7.3",
+  "requires": "validate",
+  "spec": "10.7",
   "note": "An unfinished link, and an unfinished image in a table cell. An answer such as \") Ltd\" would complete the link, even in a text directive."
 }

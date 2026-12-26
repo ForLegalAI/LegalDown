@@ -9,7 +9,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.11",
   "note": "Include targets must be LegalDown files; the extension check needs only the document."
 }

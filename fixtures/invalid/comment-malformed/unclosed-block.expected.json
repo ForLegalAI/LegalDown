@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.2",
   "note": "The comment is never closed, so the liability clause after it would become part of it."
 }

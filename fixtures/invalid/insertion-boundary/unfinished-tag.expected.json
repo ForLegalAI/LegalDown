@@ -17,7 +17,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
-  "spec": "T7.3",
+  "requires": "validate",
+  "spec": "10.7",
   "note": "A blank after < and a letter or slash. In the last line, the phrase \" b c=\" would complete the tag even in a text directive."
 }

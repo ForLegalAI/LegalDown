@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "12.2",
   "note": "Also in a template whose conditions exclude each other: a file has one place."
 }

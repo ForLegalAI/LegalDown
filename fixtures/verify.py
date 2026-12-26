@@ -20,8 +20,7 @@ import sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(ROOT)
 LEVELS = {'error', 'warning', 'info'}
-TIERS = {'core', 'rendering', 'full'}
-CAPABILITIES = {'assembly'}
+CAPABILITIES = {'validate', 'render', 'assemble'}
 ASSEMBLY_INPUTS = ('template.lgd', 'answers.yaml')
 # Template constructs that must not survive assembly. Body patterns ignore escaped text
 # (assembly escapes every inserted "{", so a literal "\{when=" in expected output is correct);
@@ -58,7 +57,7 @@ def attachment_files(frontmatter):
 
 
 def template_reads_files(text):
-    """True when assembling the template reads other files (§T7.2, §17.6)."""
+    """True when assembling the template reads other files (§T7.2, §17.1)."""
     front, body = '', text
     if text.startswith('---\n') and '\n---\n' in text[4:]:
         end = text.index('\n---\n', 4)
@@ -101,6 +100,16 @@ def check_sections():
     return problems
 
 
+def needs(name, case, fields=('requires', 'files')):
+    """What a case needs from an implementation (§17.1): a capability, and all files or, by default, one."""
+    problems = ['%s: old field "%s"' % (name, key) for key in ('requires_level', 'requires_capability') if key in case]
+    if 'requires' in fields and case.get('requires') not in CAPABILITIES:
+        problems.append('%s: "requires" is %r, not one of %s' % (name, case.get('requires'), sorted(CAPABILITIES)))
+    if case.get('files', 'all') != 'all':
+        problems.append('%s: "files" can only be "all"' % name)
+    return problems
+
+
 def check():
     problems = check_sections()
     rows = spec_rule_ids()
@@ -122,27 +131,22 @@ def check():
             problems.append('%s: no expectation file' % rule)
         for name in expectations:
             exp = json.load(open(os.path.join(d, name), encoding='utf-8'))
-            for key in ('diagnostics', 'exhaustive', 'requires_level'):
+            for key in ('diagnostics', 'exhaustive', 'requires'):
                 if key not in exp:
                     problems.append('%s/%s: missing "%s"' % (rule, name, key))
-            if exp.get('requires_level') not in TIERS:
-                problems.append('%s/%s: requires_level %r not in %s'
-                                % (rule, name, exp.get('requires_level'), sorted(TIERS)))
-            cap = exp.get('requires_capability')
-            if cap is not None and cap not in CAPABILITIES:
-                problems.append('%s/%s: requires_capability %r not in %s'
-                                % (rule, name, cap, sorted(CAPABILITIES)))
+            cap = exp.get('requires')
+            problems += needs('%s/%s' % (rule, name), exp)
             config = exp.get('requires_config', {})
             if not isinstance(config, dict):
                 problems.append('%s/%s: requires_config must be an object' % (rule, name))
                 config = {}
             answers = config.get('answers')
-            if cap == 'assembly' and not answers:
+            if cap == 'assemble' and not answers:
                 problems.append('%s/%s: an assembly case must name its answers set in '
                                 'requires_config.answers' % (rule, name))
-            if answers and cap != 'assembly':
+            if answers and cap != 'assemble':
                 problems.append('%s/%s: a case with an answers set must declare '
-                                'requires_capability: "assembly"' % (rule, name))
+                                '"requires": "assemble"' % (rule, name))
             if answers and not os.path.exists(os.path.join(d, answers)):
                 problems.append('%s/%s: answers set %s does not exist' % (rule, name, answers))
             if 'final' in config and config['final'] is not True:
@@ -180,6 +184,7 @@ def check():
         errors = [d for d in exp.get('diagnostics', []) if d.get('level') == 'error']
         if errors:
             problems.append('valid/%s: asserts Error-level diagnostics' % name)
+        problems += needs('valid/' + name, exp)
 
     assembly = os.path.join(ROOT, 'assembly')
     for case in sorted(os.listdir(assembly)) if os.path.isdir(assembly) else []:
@@ -190,16 +195,13 @@ def check():
             if not os.path.exists(os.path.join(d, f)):
                 problems.append('assembly/%s: missing %s' % (case, f))
         case_file = os.path.join(d, 'case.json')
-        level = 'core'
+        meta = {}
         if os.path.exists(case_file):
             meta = json.load(open(case_file, encoding='utf-8'))
             if not isinstance(meta, dict):
                 problems.append('assembly/%s: case.json must be an object' % case)
                 meta = {}
-            level = meta.get('requires_level', 'core')
-            if level not in TIERS:
-                problems.append('assembly/%s: case.json requires_level %r not in %s'
-                                % (case, level, sorted(TIERS)))
+            problems += needs('assembly/%s: case.json' % case, meta, ('files',))
         # Output is either a single expected.lgd, or an expected/ tree holding every output file
         # (template.lgd plus fragments and LegalDown attachment files at their relative paths).
         single = os.path.join(d, 'expected.lgd')
@@ -226,10 +228,10 @@ def check():
         template_path = os.path.join(d, 'template.lgd')
         if os.path.exists(template_path):
             source = open(template_path, encoding='utf-8').read()
-            if template_reads_files(source) and level != 'full':
+            if template_reads_files(source) and meta.get('files') != 'all':
                 problems.append('assembly/%s: the template has include fragments, LegalDown '
                                 'attachment files, or translations, so case.json must set '
-                                'requires_level "full" (§17.6)' % case)
+                                '"files": "all" (§17.1)' % case)
         for rel, path in sorted(outputs):
             text = open(path, encoding='utf-8').read()
             if text == '':

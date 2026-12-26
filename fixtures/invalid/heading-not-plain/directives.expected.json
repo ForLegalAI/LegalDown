@@ -17,7 +17,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "11.4",
   "note": "An unfinished directive, an include, and an unknown directive in headings draw only heading-not-plain."
 }

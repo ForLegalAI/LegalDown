@@ -10,7 +10,7 @@ LegalDown is an open specification that extends Markdown with legal-specific con
 structured sections, cross-references, defined terms, and party references —
 so legal documents are human-readable, machine-parseable, and AI-friendly.
 
-[Specification](spec/legaldown-spec.md) · [Examples](examples) · [LLM Reference](llm/legaldown-spec-llm.md) · [Discussions](../../discussions)
+[Specification](spec/legaldown-spec.md) · [Templates](spec/legaldown-templates.md) · [Examples](examples) · [LLM Reference](llm/legaldown-spec-llm.md) · [Discussions](../../discussions)
 
 </div>
 
@@ -221,11 +221,14 @@ encoded.
 
 ### Specification 📖
 
-The full specification is in [`spec/legaldown-spec.md`](spec/legaldown-spec.md).
+The specification has two parts:
 
-It covers document structure, frontmatter format, all directive syntax,
-validation rules, rendering requirements, bilingual support, templates and
-assembly, and conformance levels in detail.
+- [`spec/legaldown-spec.md`](spec/legaldown-spec.md) — documents: structure, frontmatter,
+  all directives, included files and attachments, rendering, languages, validation, and
+  what a tool can claim to do
+- [`spec/legaldown-templates.md`](spec/legaldown-templates.md) — templates: questions,
+  conditions, choices, drafting notes, and assembly. You need it only to write or fill in
+  templates, or to build tools
 
 Working documents live in [`examples/`](examples) — a simple tier mirroring the
 specification's own examples, and an advanced tier exercising the full feature
@@ -238,7 +241,7 @@ assembler must generate.
 
 | Version | Status | Document |
 |---------|--------|----------|
-| Unreleased | 🚧 DRAFT — current: corrects v0.2, see the [changelog](CHANGELOG.md) | [spec/legaldown-spec.md](spec/legaldown-spec.md) |
+| Unreleased | 🚧 DRAFT — current: corrects v0.2, see the [changelog](CHANGELOG.md) | [spec/legaldown-spec.md](spec/legaldown-spec.md), [spec/legaldown-templates.md](spec/legaldown-templates.md) |
 | [v0.2](../../releases/tag/v0.2) | Latest release: adds templates (§15) | [spec/legaldown-spec.md @ v0.2](../../blob/v0.2/spec/legaldown-spec.md) |
 | [v0.1](../../releases/tag/v0.1) | Previous draft | [spec/legaldown-spec.md @ v0.1](../../blob/v0.1/spec/legaldown-spec.md) |
 
@@ -270,10 +273,10 @@ only. Implementations verify themselves against [`fixtures/`](fixtures).
 
 The reference implementations are developed in separate repositories:
 
-| Package | What it does | Conformance |
+| Package | What it does | Capabilities (§17.1) |
 |---|---|---|
-| [`legaldown-validator`](https://github.com/ForLegalAI/legaldown-validator) | Parses, validates, and serializes documents, and assembles templates. Gives the `legaldown` command and Python API | Level 1 — Core, and Assembly |
-| [`legaldown-render`](https://github.com/ForLegalAI/legaldown-render) | Renders documents to HTML, DOCX, and plain text, with numbering, cross-references, defined terms, and formatted values. Built on the validator. PDF is planned | Level 2 — Rendering |
+| [`legaldown-validator`](https://github.com/ForLegalAI/legaldown-validator) | Parses, validates, and serializes documents, and assembles templates. Gives the `legaldown` command and Python API | Validate and Assemble, one file |
+| [`legaldown-render`](https://github.com/ForLegalAI/legaldown-render) | Renders documents to HTML, DOCX, and plain text, with numbering, cross-references, defined terms, and formatted values. Built on the validator. PDF is planned | Render, one file |
 
 ```bash
 pip install legaldown-validator   # legaldown validate contract.lgd
@@ -299,7 +302,7 @@ expected.
 
 🛠️ **Want to propose a change?**
 Start in [Discussions](../../discussions) first to gather feedback, then
-submit a pull request against [`spec/legaldown-spec.md`](spec/legaldown-spec.md).
+submit a pull request against the documents in [`spec/`](spec).
 Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting.
 
 ---

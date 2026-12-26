@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "T7.1",
   "note": "A default meets the same requirements as an answer, which does not hold < or >."
 }

@@ -17,7 +17,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "5.2",
   "note": "A badly formed identifier leaves a marker; a second # or a second marker leaves ordinary text."
 }

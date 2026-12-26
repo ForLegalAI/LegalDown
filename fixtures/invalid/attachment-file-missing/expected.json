@@ -9,7 +9,8 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "16.10",
   "note": "Declared attachment file does not exist."
 }

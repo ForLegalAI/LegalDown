@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.2",
   "note": "The obligation to pay directly follows the last item without a blank line, so CommonMark makes it part of that item. The diagnostic is on the joined line."
 }

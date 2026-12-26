@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "10.3",
   "note": "The Warning also applies to a default and to an answer."
 }

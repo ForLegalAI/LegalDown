@@ -8,7 +8,8 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "3.1",
   "note": "A fragment whose first line is --- has frontmatter, even without a closing line. A thematic break there is written ***."
 }

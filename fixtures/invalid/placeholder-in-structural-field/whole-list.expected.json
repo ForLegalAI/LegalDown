@@ -12,7 +12,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "3.10",
   "note": "A placeholder in the place of a list, and of an entry of a list. The wrong form and the unknown party that follow from it are not reported."
 }

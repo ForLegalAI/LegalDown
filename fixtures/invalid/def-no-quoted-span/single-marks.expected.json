@@ -27,7 +27,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "7.2",
   "note": "Single marks do not define a term, and an earlier term in double marks is not taken instead."
 }

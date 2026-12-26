@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "11.4",
   "note": "A choice that gives an answer twice. It is malformed, and choose-invalid is not reported for it."
 }

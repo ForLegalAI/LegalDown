@@ -12,7 +12,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "T3",
   "note": "The second and the third item begin with a list, on the next line and on the same one. If its first item were the only one and were removed, the text after it could leave the list."
 }

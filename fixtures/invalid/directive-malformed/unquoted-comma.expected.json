@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "11.4",
   "note": "The label has an unquoted comma, so the directive has a second positional value."
 }

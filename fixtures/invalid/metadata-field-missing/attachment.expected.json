@@ -6,7 +6,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "3.9",
   "note": "The attachment has no file."
 }

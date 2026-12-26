@@ -52,7 +52,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "10.5",
   "note": "The text before the first space is not a number other than zero. No other rule about the value is reported."
 }

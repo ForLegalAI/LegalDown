@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "5.8",
   "note": "The heading was Fees before. Its automatic identifier is now fees-and-expenses, and the reference was not updated."
 }

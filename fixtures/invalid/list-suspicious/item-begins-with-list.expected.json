@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.2",
   "note": "The numeric date is read as a list inside the item and another list inside that. A diagnostic is also permitted for the inner lists."
 }

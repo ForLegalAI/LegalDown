@@ -72,7 +72,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "10.3",
   "note": "The value of a money directive is a number, a space, and a currency code of three capital letters."
 }

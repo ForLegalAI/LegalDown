@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
-  "spec": "T10",
+  "requires": "validate",
+  "spec": "7.2",
   "note": "The defined term would change with the answer, and so would anything derived from it."
 }

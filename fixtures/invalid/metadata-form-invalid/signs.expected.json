@@ -12,7 +12,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "3.3",
   "note": "The only values of signs are true and false, as written here."
 }

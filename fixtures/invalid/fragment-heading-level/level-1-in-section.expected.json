@@ -8,7 +8,8 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "12.2",
   "note": "A file included in a section begins one level below it, not with a level 1 heading."
 }

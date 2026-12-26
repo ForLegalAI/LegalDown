@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.2",
   "note": "The comment begins the line, so CommonMark reads the whole line as an HTML block and the payment clause would not be read as ordinary text."
 }

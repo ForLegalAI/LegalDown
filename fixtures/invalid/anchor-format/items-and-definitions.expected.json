@@ -12,7 +12,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.2",
   "note": "The rule covers item anchors and definition identifiers too."
 }

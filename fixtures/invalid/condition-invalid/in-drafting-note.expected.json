@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "T3",
   "note": "A marker mentioned in a note is read like any other; write it as code."
 }

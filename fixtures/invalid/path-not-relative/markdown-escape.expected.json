@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "2.3",
   "note": "Markdown reads the backslash as an escape and drops it, so it must be looked for in the source."
 }

@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.13",
   "note": "The directive for a side existed in the released version 0.2. A group of parties is a defined term now."
 }

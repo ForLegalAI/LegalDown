@@ -32,7 +32,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.13",
   "note": "Values of the released version 0.2. No other rule about the value is reported for the same directive."
 }

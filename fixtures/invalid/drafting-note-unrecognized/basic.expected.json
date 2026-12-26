@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "T10",
   "note": "A mistyped alert marker is an ordinary quote, so the guidance would reach the finished document."
 }

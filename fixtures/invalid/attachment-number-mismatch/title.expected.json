@@ -22,7 +22,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "3.9",
   "note": "A number that was changed only in one place, a number that is part of another, a number beside a letter, and a letter that stands only inside words."
 }

@@ -22,7 +22,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "8.2",
   "note": "Lines that are indented so far that they continue the paragraph and form no list, reported once for each paragraph. The item \"with the Client\" is in a list, and the date is ordinary text."
 }

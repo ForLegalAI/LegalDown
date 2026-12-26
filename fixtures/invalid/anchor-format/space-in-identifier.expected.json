@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "5.2",
   "note": "A mistyped marker at the end of a heading is reported, not printed as text."
 }

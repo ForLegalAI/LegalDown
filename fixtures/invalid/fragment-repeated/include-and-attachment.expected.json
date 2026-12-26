@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "12.2",
   "note": "One file as an included file and as an attachment. In document order (§5.5), the attachment is the later use."
 }

@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "T2",
   "note": "The form of the released version 0.2. The default is one text now: 500 EUR."
 }

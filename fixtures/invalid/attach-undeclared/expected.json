@@ -9,7 +9,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.10",
   "note": "Attachment reference names an id that frontmatter never declares."
 }

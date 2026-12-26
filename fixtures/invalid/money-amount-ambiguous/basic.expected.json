@@ -12,7 +12,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "10.3",
   "note": "A point before exactly three digits may separate thousands. It cannot where the amount begins with 0 or has more than three digits before the point, or where the currency has three decimals."
 }

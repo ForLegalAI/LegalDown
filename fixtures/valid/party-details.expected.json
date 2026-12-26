@@ -1,7 +1,7 @@
 {
   "diagnostics": [],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "3.4",
   "note": "An individual needs no date of birth, and a representative may be a company."
 }

@@ -1,7 +1,7 @@
 {
   "diagnostics": [],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "5.7",
   "note": "Item anchors at two nesting depths and a paragraph anchor, each targeted by a reference."
 }

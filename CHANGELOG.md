@@ -129,6 +129,68 @@ will be recorded here with a migration note.
 > question instead. Put an optional line of an address into the line before it, as
 > `{{placeholder: company}}{{choose: department, true=", Legal Department", false=""}}`. The department then stands on the
 > same line. Without it, the line can end with `{{text: ""}}`, which prints nothing.
+>
+> *For tools:* the levels Core, Rendering, and Full are replaced by three capabilities (§17.1), and the fields
+> `requires_level` and `requires_capability` of the fixtures by `requires` and `files`.
+
+### Capabilities instead of levels, and templates in a document of their own
+
+No document changes its meaning. Two things that a reader or a tool author met everywhere are now in one place.
+
+**Capabilities.** A tool claims to validate, render, or assemble, each for one file or for all files of a document. The three
+levels had no place for a tool that checks a contract with its attachments and prints nothing, or that assembles templates
+with included files:
+
+| Before | Now |
+| --- | --- |
+| Core | Validate, one file |
+| Rendering | Render, one file |
+| Full | Render, all files |
+| Core + Assembly | Assemble, one file |
+| – | Validate, all files |
+| – | Assemble, all files |
+
+**Templates.** `spec/legaldown-templates.md` is a second part of the specification, with the same version and not optional. Whoever
+writes an ordinary contract does not need it: placeholders and the final check stay in the main document. Its sections have a T:
+
+| Before | Now |
+| --- | --- |
+| §15.1 to §15.8, for example §15.7.3 | §T1 to §T8, for example §T7.3 |
+| §15.9, and the final checks of §16.12 | §16.12 |
+| The other rules of §16.12, and `translation-template-mismatch` | §T10 |
+| `def-term-variable`, `insertion-boundary` | §16.4, §16.5; where a blank may stand is in §10.7, and for choices in §T5 |
+| Linked templates in §14.2 | §T9 |
+| Two versions of one attachment, in §3.9 | §T3 |
+| §17.2 to §17.4, §17.6 | §17.1 |
+| §17.5 | §17.2 |
+
+The entries below use the numbers of their time.
+
+#### Changed
+
+- **§T1.2** (new) lists what differs in a template. Remarks such as "except between alternatives in a template" are gone from
+  the main document, but no rule is.
+- **§T7.2** The result of an assembly is checked by the rules for validators, no longer "at the level the implementation claims".
+  Every tool therefore accepts the same results. That a style prints no number for a paragraph (`ref-not-enumerated`) is
+  reported when the document is rendered.
+- **§17.1** Render and Assemble each include Validate for the same files. A tool that reads one file only refuses to assemble a
+  template with other files, as before, unless it reads all of them.
+- **§11.1** The table of directives has no column "Level".
+
+#### Fixtures
+
+- `"requires"` is `validate`, `render`, or `assemble`; `"files": "all"` is written where one file is not enough. The script that
+  runs the fixtures needs the new names. `spec` names the new sections.
+- `python fixtures/verify.py` also checks that every section cited in the repository exists, and that both documents have the same
+  version and date.
+
+#### Affected
+
+- `spec/legaldown-spec.md` §1.3, §1.5, §2.3, §3.9, §3.10, §4.2, §4.4, §5.2, §5.5–§5.8, §7.2, §7.5, §8.4, §8.7, §10.1, §10.3, §10.7,
+  §11.1, §11.4, §12, §13.1, §14.2, §15, §16, §17; `spec/legaldown-templates.md`; `llm/legaldown-spec-llm.md` (references only);
+  `README.md`, `CONTRIBUTING.md`, `examples/README.md`, `fixtures/`, `tools/`
+
+---
 
 ### Templates: blanks anywhere, and answers without backslashes
 

@@ -17,7 +17,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.13",
   "note": "A note, which the released version 0.2 allowed, was never printed. The third parameter belongs to another type of blank."
 }

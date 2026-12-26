@@ -27,7 +27,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "4.1",
   "note": "A single hyphen, a paragraph of two lines, list items, and a block quote. Each is reported at the underline."
 }

@@ -9,7 +9,8 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "T10",
   "note": "Linked templates must carry identical conditions on corresponding units."
 }

@@ -9,6 +9,8 @@ This document is a part of the [LegalDown Specification](legaldown-spec.md) and 
 
 ## T1. Overview
 
+### T1.1 Parts of a Template
+
 A **template** is a LegalDown document that is filled in and tailored to produce other documents. Besides fillable blanks (`{{placeholder:}}`, §10.7), templates use:
 
 - **Questions** (§T2) — frontmatter declarations of what the person filling the template is asked
@@ -18,15 +20,7 @@ A **template** is a LegalDown document that is filled in and tailored to produce
 - **Assembly** (§T7) — the deterministic transformation of a template and a set of answers into an ordinary LegalDown document
 - **The final check** (§16.12) — a validation option that rejects anything left unfinished
 
-A template is not a separate file format. Any LegalDown document that declares `questions`, carries a `when=` condition, or contains a `{{choose:}}` directive is a template, and every other rule of this specification applies to it unchanged. The following states describe a document's progress:
-
-| State | `questions`, `when=`, `{{choose:}}` | `{{placeholder:}}` | Drafting notes |
-|---|---|---|---|
-| Template | Present | MAY | MAY |
-| Draft | Absent | MAY | MAY |
-| Final | Absent | Absent | Absent |
-
-Assembly turns a template into a draft; a draft whose blanks are all filled is final. All rendering (§13) takes place **after** assembly.
+A template is not a separate file format; §15 defines when a document is a template, a draft, or final. Assembly turns a template into a draft; a draft whose blanks are all filled is final. All rendering (§13) takes place **after** assembly.
 
 Two design constraints keep templates simple and safe:
 
@@ -35,7 +29,21 @@ Two design constraints keep templates simple and safe:
 
 Together with the absence of hardcoded numbers (§1.2), these constraints make the following property hold: **a template that validates without Errors assembles into a document without Errors for every valid answers set** (§T7.4).
 
-In this section, "template" means a document template. Presentation settings are always called the **style template** (§13.7).
+### T1.2 What Is Different in a Template
+
+Every rule of the main document applies to templates, with these differences:
+
+| In every document | In a template |
+|---|---|
+| A marker holds an identifier (§5.2, §5.7) | It can also hold a condition: `{#id when=...}`, or `{when=...}` alone, which may also stand in the preamble and after an `{{include:}}` (§T3) |
+| Identifiers of sections, items, paragraphs, definitions, and attachments are unique (§5.6) | Only those that can appear together must differ (§T4). This applies to `anchor-duplicate`, `def-duplicate-id`, `def-autogen-collision`, `attachment-id-duplicate`, and `attachment-id-collision` |
+| A heading receives no automatic identifier where another heading or an explicit identifier has the same one (§5.5) | Only headings and identifiers that can appear together with it count |
+| After a change, a reference points to the same place as before (§5.8) | A new alternative (§T4) may join its targets. Where the references also point to an alternative, the tool writes the old identifier explicitly at the changed heading or definition, instead of changing the references |
+| A definition imported from an earlier document is present (§7.5) | It is present for every answer |
+| A placeholder without `type` is a `text`, and its id is free (§10.7) | It has the type of its question, and some words are not allowed as its id (§T2) |
+| `attachments` may be written in any form of YAML (§3.9) | In block style, each entry beginning with `- id:` (§T2) |
+| An unknown parameter draws a Warning (§11.2) | In `{{choose:}}`, an Error (§T5) |
+| Sections are numbered (§13.1), and `ref-ambiguous` is checked (§13.3) | After assembly, or as §T8 defines for a template without answers |
 
 ---
 
@@ -80,7 +88,7 @@ questions:
 
 **Blanks and decisions.** Question types fall into two groups:
 
-- **Value questions** — `text`, `date`, `money`, `duration` — are filled through `{{placeholder:}}`. A placeholder id **is** a question id: when `questions` declares a value question with the same id as a placeholder, the declaration applies to every occurrence of that placeholder. The placeholder's effective type is then the declared type, and its inline `type` MAY be omitted; if written, it MUST equal the declared type. Declaring a value question is OPTIONAL — an undeclared placeholder behaves exactly as §10.7 defines, and for assembly it is an implicit value question of its effective type, with no prompt and no default
+- **Value questions** — `text`, `date`, `money`, `duration` — are filled through `{{placeholder:}}`. A placeholder id **is** a question id: when `questions` declares a value question with the same id as a placeholder, the declaration applies to every occurrence of that placeholder, also in frontmatter (§3.10). The placeholder's effective type is then the declared type, and its inline `type` MAY be omitted; if written, it MUST equal the declared type. Declaring a value question is OPTIONAL — an undeclared placeholder behaves exactly as §10.7 defines, and for assembly it is an implicit value question of its effective type, with no prompt and no default
 - **Decision questions** — `boolean`, `choice` — are used only by conditions (§T3) and `{{choose:}}` (§T5). They MUST be declared before they can be used, because both constructs depend on the set of possible answers. A `{{placeholder:}}` MUST NOT use a decision question's id
 
 All occurrences of a placeholder id that fix a `currency` or `unit` fix the same one (§10.7), so an answer can always satisfy them.
@@ -138,9 +146,11 @@ The identifier MUST be a declared decision question (§T2). The `:v` form MUST b
 
 In the preamble (§4.4) and on an `{{include:}}`, the marker holds only `when=`, without `#id`.
 
+Two versions of one attachment are two entries with the same `id` and `number`, different files, and conditions that exclude each other (§T4). An optional attachment SHOULD stand last, so that no number is missing when it is left out; where that is not possible, `number` and `title` MAY hold a placeholder (§3.10).
+
 **Presence.** The **presence condition** of a unit is the set of conditions that must all be true for it to appear in an assembled document: its own condition, if any, together with the conditions of every unit enclosing it **in the file where it is written** — its ancestor sections and the list items it is nested in — and, for content of an included file, the presence condition of the paragraph holding its `{{include:}}` directive, or, for content of an attachment file, the attachment's condition. For this purpose a section extends to the next heading of the same or a higher level in its own file, or to the end of that file, and an `{{include:}}` paragraph counts as one paragraph of the including file, whatever the included file contains. A unit with an empty presence condition is always present. Directives and definitions are present when the unit containing them is present.
 
-**Includes and attachment files in a template.** An included file in a template MAY contain placeholders and `{{choose:}}` directives, but MUST NOT contain conditions or drafting notes, so that assembly never has to change its structure (`template-fragment-invalid`, §T10). To make it conditional, put the condition on its `{{include:}}` paragraph, or on a section that contains that paragraph; to make an attachment conditional, use its `when` field. As a file is used only once (§12.2), every included file and every attachment has exactly one place and one presence condition.
+**Includes and attachment files in a template.** An included file in a template MAY contain placeholders and `{{choose:}}` directives, but MUST NOT contain conditions or drafting notes, so that assembly never has to change its structure (`template-fragment-invalid`, §T10). To make it conditional, put the condition on its `{{include:}}` paragraph, or on a section that contains that paragraph; to make an attachment conditional, use its `when` field. As a file is used only once (§12.2), also where conditions exclude each other, every included file and every attachment has exactly one place and one presence condition.
 
 **Heading hierarchy.** Removing any combination of conditional sections, items, paragraphs, and includes never breaks §4.1. A conditional section always takes its subsections and the includes in it with it, so the heading that follows a removed section is at the same level as the removed heading or higher, and included files only add levels below the heading above them (§12.2). The hierarchy is therefore checked once, on the template as written.
 
@@ -196,11 +206,12 @@ The fee is payable within thirty days of invoice{{choose: vat, true=", plus VAT"
 **Rules:**
 
 - The positional value MUST be the id of a declared decision question (§T2)
-- Neither `{{choose:}}` nor `{{placeholder:}}` may appear inside the quoted term that a `{{def:}}` defines (§7.2): the term — and any identifier derived from it — must be the same in every assembled document (`def-term-variable`)
 - For a `choice` question, the named parameters are its value ids; for a `boolean` question, they are `true` and `false`
 - The directive MUST list **every** possible answer, and MUST NOT list any other parameter — for `{{choose:}}`, an undefined parameter is an Error (`choose-invalid`) rather than the general Warning of §11.2. An empty value (`""`) produces no text. Because every answer must be listed, adding a value to a `choice` question makes each `{{choose:}}` that does not cover it invalid, so no phrase can go missing unnoticed
 - Values are plain text, in the document's `language`, and follow §11.3 — quote them when they contain a comma. They are inserted as literal text, so Markdown characters in a value render as written (§T7.3). They MUST NOT hold a character that a `text` answer must not hold (§T7.1; `choose-invalid`), and so no directive. A variant that needs a defined term, a reference, or a blank is written as a conditional unit instead (§T3–§T4)
-- `{{choose:}}` is recognized wherever directives are recognized in body text (§11.4). It MUST NOT appear in frontmatter, where it is reported as `choose-invalid`, or in headings (§4.2)
+- `{{choose:}}` is recognized wherever directives are recognized in body text (§11.4). It MUST NOT appear in headings (§4.2), or in frontmatter, where it is recognized like a placeholder, so not in a comment, and reported as `choose-invalid`
+- Like a `{{placeholder:}}`, it MUST NOT stand inside the quoted term of a `{{def:}}` (§7.2; `def-term-variable`), or in the two places that §10.7 names (`insertion-boundary`)
+- A paragraph, also in a list item or block quote, MUST NOT consist only of `{{choose:}}` directives that can each be empty, apart from spaces, tabs, line breaks (also with a `\` before them), comments, and a marker (`insertion-boundary`, reported once, at the first of them). A `{{choose:}}` **can be empty** if it lists a phrase that is empty or holds only spaces. To make a whole paragraph or list item optional, use a condition (§T3)
 
 Use a condition when a whole unit appears or disappears, and `{{choose:}}` when only words change.
 
@@ -237,7 +248,7 @@ HTML comments (§8.6) keep their role: notes to whoever edits the source, never 
 
 ## T7. Assembly
 
-**Assembly** transforms a template and an **answers set** into a LegalDown document with no template constructs. A draft — a document holding placeholders but no `questions`, conditions, or `{{choose:}}` — is filled by the same procedure: every step applies, and those with nothing to act on change nothing (so a draft's drafting notes are removed and its blank lines collapsed, exactly as for a template). It is a source-to-source transformation: its output is ordinary LegalDown, which can be validated, diffed, negotiated, and rendered like any other document. Assembly is a named capability (§17.6).
+**Assembly** transforms a template and an **answers set** into a LegalDown document with no template constructs. A draft (§15) is filled by the same procedure: every step applies, and those with nothing to act on change nothing (so a draft's drafting notes are removed and its blank lines collapsed, exactly as for a template). It is a source-to-source transformation: its output is ordinary LegalDown, which can be validated, diffed, negotiated, and rendered like any other document. Assemble is a capability of its own (§17.1).
 
 ### T7.1 Answers Set
 
@@ -262,11 +273,11 @@ effective-date: 2026-10-01
 
 A `text` answer MUST NOT hold `` ` ``, `<`, `>`, `{`, `}`, `|`, or a control character (Unicode category Cc, which includes the tab), a line or paragraph separator (U+2028, U+2029), or a code that is no character and that YAML does not allow (U+FFFE, U+FFFF, or half of a surrogate pair). They could complete something that stands before the blank, end a table cell, or begin a directive. All other characters are allowed. An address such as `Jan Novák <jan@example.com>` is written `Jan Novák, jan@example.com`. The diagnostic SHOULD name the character.
 
-A `default` in a question declaration takes the same form. Answers keyed by an id that is neither a declared question nor a placeholder id in the template, its included files, or its attachment files are reported (`answer-unknown`, §T10) and ignored. One answers set serves every language version of a template (§14). A `text` answer is inserted as given into each of them, so it suits names, addresses, and numbers, and not text that has to be translated.
+A `default` in a question declaration takes the same form. An amount in either also draws `money-amount-ambiguous` where §10.3 says so. Answers keyed by an id that is neither a declared question nor a placeholder id in the template, its included files, or its attachment files are reported (`answer-unknown`, §T10) and ignored. One answers set serves every language version of a template (§14). A `text` answer is inserted as given into each of them, so it suits names, addresses, and numbers, and not text that has to be translated.
 
 ### T7.2 Procedure
 
-An implementation MUST refuse to assemble a template that has Errors (§16). Given a template with no Errors and an answers set, it MUST produce its output by applying the following steps to the template and, with the same answers set, to each of its included files (§12.2) and LegalDown attachment files (§12.4). Steps 2–7 work file by file, using the extents and presence conditions of §T3; only step 8 looks at the combined document. Each included file whose `{{include:}}` paragraph remains after step 2, and each LegalDown attachment file whose entry remains, is written to an output file at the same relative path; the others produce no output, and where the output is written is implementation-defined. Non-LegalDown attachment files (§3.9) are not assembly output: they are referenced unchanged. Output keeps the template's relative layout, so that every relative path in it — to non-LegalDown attachments, images, amended documents, and linked translations — resolves as it did from the template. An implementation MUST NOT write outside the output location: where a path such as `../shared/terms.lgd` would lead out of it, the implementation places the whole layout deeper inside, or refuses. An implementation that writes the output away from the template SHOULD place copies of those files at the same relative paths. A translation group (§14) is assembled together: every linked template, with the same answers set, into the same output location. Frontmatter steps apply to the template's frontmatter. Assembling a template that has included files, LegalDown attachment files, or `translations` (whose linked templates are assembled with it) reads other files and therefore needs Full (§17.4, §17.6).
+An implementation MUST refuse to assemble a template that has Errors (§16, §T10). Given a template with no Errors and an answers set, it MUST produce its output by applying the following steps to the template and, with the same answers set, to each of its included files (§12.2) and LegalDown attachment files (§12.4). Steps 2–7 work file by file, using the extents and presence conditions of §T3; only step 8 looks at the combined document. Each included file whose `{{include:}}` paragraph remains after step 2, and each LegalDown attachment file whose entry remains, is written to an output file at the same relative path; the others produce no output, and where the output is written is implementation-defined. Non-LegalDown attachment files (§3.9) are not assembly output: they are referenced unchanged. Output keeps the template's relative layout, so that every relative path in it — to non-LegalDown attachments, images, amended documents, and linked translations — resolves as it did from the template. An implementation MUST NOT write outside the output location: where a path such as `../shared/terms.lgd` would lead out of it, the implementation places the whole layout deeper inside, or refuses. An implementation that writes the output away from the template SHOULD place copies of those files at the same relative paths. A translation group (§14) is assembled together: every linked template, with the same answers set, into the same output location. Frontmatter steps apply to the template's frontmatter. Assembling a template that has included files, LegalDown attachment files, or `translations` (whose linked templates are assembled with it) reads other files; §17.1 says when an implementation must refuse it.
 
 Two terms are used below. A **blank line** is a line that is empty or holds only spaces and tabs. An **empty line** is one that holds nothing but its line ending. Assembly keeps a byte order mark and the ending of every line it keeps; a line it adds ends like the first line of the same file. A frontmatter **entry** is a line together with every following line that is blank, a YAML comment line (its first non-space character is `#`), or indented more deeply than it, excluding blank and comment lines at its end — for example, the `questions:` line with the whole map beneath it, or one `- id:` item of `attachments` with its fields. Frontmatter edits are made entry by entry, which is why §T2 requires `questions` and `attachments` in YAML block style.
 
@@ -289,19 +300,13 @@ Two terms are used below. A **blank line** is a line that is empty or holds only
    Placeholders without an answer stay, and the output is a draft (§T1); because step 6 deletes `questions`, each one whose type came from its declaration gets that type written inline — `, type=TYPE` inserted directly after its id, unless a `type` is already written — so that it keeps its type, and with it any `currency` or `unit` parameter, in the draft.
 6. **Questions.** Delete the `questions` entry.
 7. **Blank lines.** In each output file, outside code blocks, replace each longest sequence of blank lines in the body with a single empty line that has the line ending of the first of them, and end the file with exactly one line break. An output file left with no non-blank line is written as an empty file (zero bytes).
-8. **Output check.** Validate the assembled document, with every output file, at the conformance level the implementation claims (§17), without the final option (§16.12), and report the diagnostics under their normal rule ids. Files that assembly leaves unchanged, such as non-LegalDown attachments and images, are resolved from the template's location. If the output has an Error, assembly has failed: the implementation MUST report the failure and MUST NOT present the output as an assembled document. It MAY make the output available for diagnosis, clearly marked as failed. For a translation group, an Error in one language version fails the whole group. This step changes nothing in the output.
+8. **Output check.** Validate the assembled document, with every output file, as a validator does, for the files covered by the claim to Assemble (§17.1), without the final option (§16.12), and report the diagnostics under their normal rule ids. Files that assembly leaves unchanged, such as non-LegalDown attachments and images, are resolved from the template's location. If the output has an Error, assembly has failed: the implementation MUST report the failure and MUST NOT present the output as an assembled document. It MAY make the output available for diagnosis, clearly marked as failed. For a translation group, an Error in one language version fails the whole group. This step changes nothing in the output.
 
 No other byte of the template changes. Two conforming implementations therefore produce byte-identical output from the same template and answers set. Only for a character that one of them does not know, because it uses an older version of Unicode, can one insert a text as it is and the other as `{{text: "…"}}` (§T7.3). Both print the same.
 
 ### T7.3 Inserting Text
 
 A phrase of a `{{choose:}}`, and the answer of a `{{placeholder:}}` whose effective type is `text`, is literal text: the assembled document prints it exactly as written. Placeholders of other types are replaced by directives.
-
-**Where a blank may stand.** A `{{placeholder:}}` or `{{choose:}}` may stand anywhere in body text, next to any character: `„{{placeholder: name}}“`, `**{{placeholder: name}}**`, `AT&{{placeholder: name}}`. Three cases are Errors (`insertion-boundary`, §T10), in any document:
-
-- It stands in the address or title of a link or image, in an autolink, or in raw HTML (§8.7). It is not recognized there (§11.4) and could never be filled
-- In its paragraph or table cell, `](`, or `<` directly followed by an ASCII letter or `/`, stands before it, and is neither written with a backslash (`\]`, `\<`) nor part of a complete autolink, tag, comment, code span, or directive, or of a complete link or image from its `](` to its `)`. An answer could complete the link or tag, as in `[terms](https://example.com "See {{placeholder: x}}`
-- A paragraph, also in a list item or block quote, consists only of `{{choose:}}` directives that can each be empty, apart from spaces, tabs, line breaks (also with a `\` before them), comments, and a marker. It is reported once, at the first of them. A `{{choose:}}` **can be empty** if it lists a phrase that is empty or holds only spaces. To make a whole paragraph or list item optional, use a condition (§T3)
 
 **How text is inserted.** A text is inserted as it is if all of the following conditions hold, and otherwise as `{{text: "…"}}`, with `\"` for `"` and `\\` for `\`. So ordinary names, addresses, and amounts stay plain, and only unusual text appears in a directive. Each blank and choice is judged in the text as it stands after step 3, before any of them is filled. "Directly before" and "directly after" it stand the characters written there, also those of a directive or comment. A line is a line of the file, with its list and quote markers and without its line ending. A space is U+0020. Letters are the characters of the Unicode categories L and M, digits those of category N.
 
@@ -338,7 +343,7 @@ An **empty phrase** is left out if all of the following hold, and otherwise inse
 
 ### T7.4 The Assembly Guarantee (Non-Normative)
 
-If a template has no Errors at a given conformance level, every document assembled from it has no Errors at that level — read where the files it references resolve at the same relative paths as they did from the template (§T7.2). The guarantee covers the Errors of §16 that depend on the document alone, provided that every check on the template was performed (§17.5). It does not cover the final option (§16.12), checks an implementation adds, or anything that depends on the style template (§13.7), which can change after assembly.
+If a template has no Errors, no document assembled from it has Errors — read where the files it references resolve at the same relative paths as they did from the template (§T7.2). The guarantee covers the Errors of §16 and §T10 that depend on the document alone, provided that every check on the template was performed (§17.2). It does not cover the final option (§16.12), checks an implementation adds, or anything that depends on the style template (§13.7), which can change after assembly.
 
 | Could fail after assembly | Prevented by |
 |---|---|
@@ -349,8 +354,8 @@ If a template has no Errors at a given conformance level, every document assembl
 | Text joined with its neighbors by a removal, such as an underline formed by a following `---` (§4.1) | What takes the place of a removed unit (§T7.2 step 2) |
 | Invalid dates, amounts, durations | Answer validation (§T7.2 step 1) |
 | A missing phrase | `{{choose:}}` lists every answer (§T5) |
-| Inserted text read as Markdown or directives | How text is inserted, and where a blank may stand (§T7.3) |
-| A defined term or its identifier changed by an answer | `def-term-variable` (§T5) |
+| Inserted text read as Markdown or directives | How text is inserted (§T7.3), and where a blank or choice may stand (§10.7, §T5) |
+| A defined term or its identifier changed by an answer | `def-term-variable` (§7.2, §T5) |
 
 The output check (§T7.2 step 8) is the safety net behind this guarantee. If it finds an Error, the implementation has a defect or this specification has a gap, and the case should be reported to its maintainers. It cannot find a fault that is not an Error in the output, such as text that became a list item by accident; preventing those is the task of the rules above.
 
@@ -369,26 +374,29 @@ A renderer asked to render a template **with** an answers set assembles it first
 - Numbering is implementation-defined; alternatives that share an identifier SHOULD share a number
 - A `{{choose:}}` that is not malformed (§11.4) but violates §T5 renders as `[INVALID CHOICE: question-id]`, or `[INVALID CHOICE]` when the question id cannot be determined, and the validation Error is reported
 
-A renderer MUST NOT resolve conditions or `{{choose:}}` without an answers set, and MUST NOT silently omit conditional content (§17.5).
+A renderer MUST NOT resolve conditions or `{{choose:}}` without an answers set, and MUST NOT silently omit conditional content (§17.2).
 
 ---
 
 ## T9. Linked Templates
 
-- Linked templates (§15) MUST match in the following, so that one answers set assembles every language version to the same state, draft or final:
-  - They declare the same question ids, types, choice value ids, and `default` values. A `text` question's default is translated, so they need only agree on whether it has one
-  - They use the same placeholder ids, with the same effective types and fixed `currency` or `unit`
-  - They carry the same conditions on the same units. For every identifier (section identifier, item or paragraph anchor, attachment id), the set of conditions on the units that carry it is identical, which covers alternatives sharing an identifier (§T4). Every conditional list item and ordinary top-level paragraph MUST therefore carry an explicit anchor. Units that cannot carry one are compared in order: conditional paragraphs and list items of the preamble (§4.4), and conditional `{{include:}}` paragraphs (§12.1) within their section
-  - They declare each definition under the same conditions: for every definition identifier, the presence conditions (§T3) of its `{{def:}}` directives are the same
-  - They list the same parameter names in corresponding `{{choose:}}` directives
+Linked translations (§14) that are templates MUST match in the following, so that one answers set assembles every language version to the same state, draft or final:
 
-  Only `prompt`, choice labels, `text` defaults, drafting notes, and `{{choose:}}` phrases are translated
+- They declare the same question ids, types, choice value ids, and `default` values. A `text` question's default is translated, so they need only agree on whether it has one
+- They use the same placeholder ids, also in frontmatter, with the same effective types and fixed `currency` or `unit`
+- They carry the same conditions on the same units. For every identifier (section identifier, item or paragraph anchor, attachment id), the set of conditions on the units that carry it is identical, which covers alternatives sharing an identifier (§T4). Every conditional list item and ordinary top-level paragraph MUST therefore carry an explicit anchor. Units that cannot carry one are compared in order: conditional paragraphs and list items of the preamble (§4.4), and conditional `{{include:}}` paragraphs (§12.1) within their section
+- They declare each definition under the same conditions: for every definition identifier, the presence conditions (§T3) of its `{{def:}}` directives are the same
+- They list the same parameter names in corresponding `{{choose:}}` directives
+
+Only `prompt`, choice labels, `text` defaults, drafting notes, and `{{choose:}}` phrases are translated.
+
+Where an item or paragraph anchor stands (`translation-position-mismatch`, §14.2) is compared before assembly, and alternatives that share an anchor (§T4) are compared where they carry the same condition.
 
 ---
 
 ## T10. Validation
 
-Template checks (§15) — these rows are Core (§17.2) within the document itself; where a check needs the content of included files or attachment files (for example, a reference into an attachment), that part is Full (§17.4):
+These checks apply to every document (§15):
 
 | ID | Check | Level |
 |---|---|---|
@@ -401,13 +409,11 @@ Template checks (§15) — these rows are Core (§17.2) within the document itse
 | `choose-invalid` | Each `{{choose:}}` names a declared decision question, lists exactly its possible answers, appears outside frontmatter, and has no phrase with a character that is not allowed (§T5) | Error |
 | `drafting-note-invalid` | Each drafting note stands at the top level of its file, and every line of it begins with `>` (§T6) | Error |
 | `drafting-note-def` | No `{{def:}}` appears inside a drafting note (§T6) | Error |
-| `def-term-variable` | No `{{placeholder:}}` or `{{choose:}}` appears inside the quoted term a `{{def:}}` defines (§T5) | Error |
-| `insertion-boundary` | Every `{{placeholder:}}` and `{{choose:}}` in the body stands where §T7.3 permits | Error |
 | `template-fragment-invalid` | No included file of a template contains a condition or a drafting note (§T3) | Error |
 | `drafting-note-unrecognized` | A block quote whose first line looks like an alert marker (`[!` letters `]`) but is not `[!DRAFTING]` (§T6) | Warning |
 | `translation-template-mismatch` | Linked templates match as §T9 requires | Error |
 
-Assembly checks — reported by implementations of the Assembly capability (§17.6) when assembling a template with an answers set:
+Assembly checks, reported only when a template or draft is assembled with an answers set:
 
 | ID | Check | Level |
 |---|---|---|

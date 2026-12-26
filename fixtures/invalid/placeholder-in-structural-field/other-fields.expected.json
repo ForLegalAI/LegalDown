@@ -22,7 +22,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "3.10",
   "note": "In fields without a meaning in LegalDown: a block text, a key, a text without quotation marks, and a key inside a party. The value within quotation marks is allowed."
 }

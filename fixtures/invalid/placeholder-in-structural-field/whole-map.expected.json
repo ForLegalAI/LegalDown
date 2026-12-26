@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "3.10",
   "note": "A placeholder in the place of a map. Neither its form nor its missing title is reported."
 }

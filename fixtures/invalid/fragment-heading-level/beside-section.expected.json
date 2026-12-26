@@ -8,7 +8,8 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "12.2",
   "note": "The heading would open a section beside Fees instead of a part of it. Below Fees, the first heading is level 3."
 }

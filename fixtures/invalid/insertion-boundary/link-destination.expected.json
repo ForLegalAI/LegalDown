@@ -17,7 +17,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
-  "spec": "T7.3",
+  "requires": "validate",
+  "spec": "10.7",
   "note": "In the address or title of a link or image, a blank is not recognized and could never be filled. The missing image is a second Error at the Full level."
 }

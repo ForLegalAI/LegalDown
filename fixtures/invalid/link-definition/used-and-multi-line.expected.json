@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.2",
   "note": "A definition is an Error also when a link uses it and when it is spread over two lines. The diagnostic is on the line where it begins."
 }

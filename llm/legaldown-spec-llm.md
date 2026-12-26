@@ -2,14 +2,14 @@
 
 LegalDown is a plain-text markup language for legal documents, including contracts, unilateral acts, and collective acts. It is based on CommonMark 0.31.2 plus GFM tables (no other GFM extension), with legal-specific directives and some restrictions. This document is a condensed technical reference for reading, understanding, and generating LegalDown documents.
 
-This reference covers the current draft, which corrects **v0.2** (templates are §15 of the specification). Full specification: [`spec/legaldown-spec.md`](../spec/legaldown-spec.md). Working documents: [`examples/`](../examples) (simple and advanced tiers, with a feature-coverage table). Conformance corpus: [`fixtures/`](../fixtures) (cases for the validation rules with their expected diagnostics).
+This reference covers the current draft, which corrects **v0.2** (sections with a T, such as §T7, are in LegalDown Templates). Full specification: [`spec/legaldown-spec.md`](../spec/legaldown-spec.md) and [`spec/legaldown-templates.md`](../spec/legaldown-templates.md). Working documents: [`examples/`](../examples) (simple and advanced tiers, with a feature-coverage table). Conformance corpus: [`fixtures/`](../fixtures) (cases for the validation rules with their expected diagnostics).
 
 ## File Format
 
 - Extension: `.lgd` or `.legaldown` (`.legal.md` for Markdown tooling compatibility)
 - Encoding: UTF-8, without a byte order mark
 - Line endings: LF preferred, CRLF accepted
-- File-reference paths (includes, attachments, `amends.file`, `translations`, images) must be **relative** and carry no URI scheme (`https://`, `file://` count as absolute → Error; remote resources are never fetched). When a document root is configured, paths must also resolve inside it (escaping it is an Error); there is **no default root**, so without configuration `../shared/x.lgd` is fine. Both checks are lexical (Core level); existence checks are Full, and with a root a file is read only if it still lies inside after symbolic links are followed. Separate folders with `/`, never `\` (Error); paths are used as written (`%20` is not a space)
+- File-reference paths (includes, attachments, `amends.file`, `translations`, images) must be **relative** and carry no URI scheme (`https://`, `file://` count as absolute → Error; remote resources are never fetched). When a document root is configured, paths must also resolve inside it (escaping it is an Error); there is **no default root**, so without configuration `../shared/x.lgd` is fine. Both checks look only at the path as written; whether the file exists is a separate check, and with a root a file is read only if it still lies inside after symbolic links are followed. Separate folders with `/`, never `\` (Error); paths are used as written (`%20` is not a space)
 
 ## Document Structure
 

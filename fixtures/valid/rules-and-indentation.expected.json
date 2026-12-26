@@ -1,7 +1,7 @@
 {
   "diagnostics": [],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "4.1",
   "note": "Rules after an empty line, an item, and a table; lines that continue a paragraph, nested lists, and paragraphs in items with more indentation than needed; code with a closing line; two texts that are no table, because their first line holds no vertical bar."
 }

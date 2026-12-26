@@ -9,8 +9,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
-  "requires_capability": "assembly",
+  "requires": "assemble",
   "requires_config": {
     "answers": "answers.yaml"
   },

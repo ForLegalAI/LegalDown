@@ -17,7 +17,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "5.5",
   "note": "The two headings can appear together, so neither receives an automatic identifier, for any answer."
 }

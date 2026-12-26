@@ -7,7 +7,8 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "7.5",
   "note": "The second amendment names the first, which names the second instead of the original agreement."
 }

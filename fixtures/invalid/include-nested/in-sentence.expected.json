@@ -8,7 +8,8 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "12.1",
   "note": "In an included file, only include-nested is reported, not include-not-alone, wherever the directive stands."
 }

@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "T2",
   "note": "No blank fixes the currency, so the number alone is not an answer."
 }

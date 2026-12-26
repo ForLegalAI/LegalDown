@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "11.4",
   "note": "A parameter given twice. The diagnostic should name it."
 }

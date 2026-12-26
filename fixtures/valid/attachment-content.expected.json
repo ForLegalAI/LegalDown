@@ -1,7 +1,7 @@
 {
   "diagnostics": [],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "12.4",
-  "note": "Attachment files start at level 2 or have no headings, and text before the first heading carries anchors, because the attachment title counts as the level 1 heading. An implementation that does not read attachments reports no Error either (§17.5)."
+  "note": "Attachment files start at level 2 or have no headings, and text before the first heading carries anchors, because the attachment title counts as the level 1 heading. An implementation that does not read attachments reports no Error either (§17.2)."
 }

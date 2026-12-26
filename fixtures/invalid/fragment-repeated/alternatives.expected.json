@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "12.2",
   "note": "Two versions of one attachment need two files, even though only one version remains."
 }

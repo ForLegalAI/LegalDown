@@ -1,7 +1,7 @@
 {
   "diagnostics": [],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "3.1",
   "note": "Values are read as written: the language is Norwegian, and the identification number keeps its zero. The subtitle has no value."
 }

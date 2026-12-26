@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "3.1",
   "note": "An anchor and an alias. The Error is reported once, at the first of them."
 }

@@ -8,7 +8,8 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "16.2",
   "note": "Identifiers must be unique across the combined document after inclusion."
 }

@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "3.10",
   "note": "A choice may not stand in frontmatter, also not in a field without a meaning in LegalDown."
 }

@@ -17,7 +17,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "5.5",
   "note": "Two headings have the same text, so neither receives an automatic identifier. The reference must not choose one of them."
 }

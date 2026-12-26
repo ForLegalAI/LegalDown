@@ -12,7 +12,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "9.1",
   "note": "Neither separator line holds a vertical bar, so neither pair is a table."
 }

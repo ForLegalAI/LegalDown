@@ -8,7 +8,8 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "12.2",
   "note": "A later heading of the file is of a higher level than its first one, so it would end the section of the main file."
 }

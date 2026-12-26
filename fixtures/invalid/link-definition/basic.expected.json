@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.2",
   "note": "CommonMark reads the line as a link reference definition with the destination 1.5%, so the rate would not be rendered."
 }

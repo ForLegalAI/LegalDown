@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.6",
   "note": "date_of_birth must be a valid date in the form YYYY-MM-DD."
 }

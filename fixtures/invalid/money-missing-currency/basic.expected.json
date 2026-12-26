@@ -12,7 +12,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "10.3",
   "note": "No currency given. A style template or renderer setting cannot supply one."
 }

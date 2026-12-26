@@ -37,7 +37,8 @@ Two tiers:
 
 ## Feature coverage
 
-Where to find a live example of each feature. Section numbers refer to the specification.
+Where to find a live example of each feature. Section numbers refer to
+[the specification](../spec/legaldown-spec.md), those with a T to [LegalDown Templates](../spec/legaldown-templates.md).
 
 | Feature | § | Example |
 |---|---|---|
@@ -108,13 +109,13 @@ without attribution. They illustrate the format and are not legal advice. The pa
 - **Binary placeholders.** The `.pdf` and `.png` files are minimal but structurally valid — the
   PDFs carry a correct cross-reference table, `/Size`, and `/Length`, so a renderer that opens them
   gets a parseable one-page document rather than a parse error. They exist so file-existence checks
-  (§16.10, §17.4) have something to resolve; their visible content is irrelevant.
+  (§16.10) have something to resolve; their visible content is irrelevant.
 - **Expected diagnostics.** These documents validate with **no Errors** under any conforming
   implementation (`advanced/czech` with its style, see below). Warnings and Info notes depend on render-time configuration and are expected in
   some setups — for example, `ref-ambiguous` (§16.3) depends on how the style template numbers
   paragraphs. "No Errors" is the portable bar; the rest is configuration-dependent.
   A tool that does not read attachment files cannot resolve a reference into one, as in `advanced/msa`
-  and `advanced/czech`: a validator reports `check-not-performed` for it (§17.5). The released renderer (0.9.0) does not read
+  and `advanced/czech`: a validator reports `check-not-performed` for it (§17.2). The released renderer (0.9.0) does not read
   them yet and prints `[BROKEN REF: …]` there.
 - **The template** (`advanced/template/`) validates with no Errors as a template (§15). Assembling
   it with `consulting-agreement.answers.yaml` answers every blank, so the result is a final

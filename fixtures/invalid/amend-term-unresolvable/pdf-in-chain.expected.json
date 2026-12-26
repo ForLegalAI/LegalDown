@@ -7,7 +7,8 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "7.5",
   "note": "The first amendment was read, but it amends a PDF."
 }

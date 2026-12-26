@@ -1,7 +1,7 @@
 {
   "diagnostics": [],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "12.2",
   "note": "The path of the image in an included file starts from the folder of that file. The lists in the main document and in the included files are separate lists."
 }

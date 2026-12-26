@@ -12,7 +12,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "10.7",
   "note": "A code that is not recognized draws a Warning. One that is not three capital letters is an Error, because no valid amount could be formed with it."
 }

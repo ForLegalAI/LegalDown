@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "8.6",
   "note": "CommonMark reads <!--> as a complete comment, so the note after it would be printed."
 }

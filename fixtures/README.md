@@ -1,7 +1,7 @@
 # LegalDown Validation Fixtures
 
 A conformance test corpus for LegalDown validators. Each fixture is a document engineered to
-exercise one validation rule from [specification §16](../spec/legaldown-spec.md), paired with the
+exercise one validation rule from [§16](../spec/legaldown-spec.md) or [§T10](../spec/legaldown-templates.md), paired with the
 diagnostic a conforming validator must produce.
 
 This corpus is part of the **specification**, not of any implementation: it is the operational
@@ -20,7 +20,7 @@ fixtures/
     <case>/                    supporting files of a multi-file case, or the whole case with
                                expected.json, as under invalid/
   invalid/
-    <rule-id>/                 one directory per §16 rule id
+    <rule-id>/                 one directory per rule id of §16 or §T10
       <case>.lgd               single-file case
       <case>.expected.json     (may name another entry point in "entry")
       <case>/                  supporting files of this case
@@ -32,9 +32,8 @@ fixtures/
     <case>/                    one template assembly (§T7)
       template.lgd             a template that MUST produce no Errors
       answers.yaml             the answers set
-      case.json                {"requires_level": "full"} — required when the template has included
-                                 files, LegalDown attachment files, or translations;
-                                 otherwise optional (default "core")
+      case.json                {"files": "all"} — required when the template has included files,
+                                 LegalDown attachment files, or translations; otherwise optional
       expected.lgd             the exact bytes assembly MUST produce — or, when assembly writes
       expected/                  several files, a tree of every output file: template.lgd plus
                                  each included file and LegalDown attachment file at its relative path
@@ -52,7 +51,7 @@ renumbering.
     { "rule": "heading-skip", "level": "error", "line": 7 }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.2",
   "note": "Level 1 followed by level 3 with no intervening level 2."
 }
@@ -63,8 +62,8 @@ renumbering.
 | `entry` | File the validator is pointed at. Optional for single-file cases (defaults to the sibling `.lgd`) |
 | `diagnostics` | Diagnostics that MUST appear. Matching is on `rule` + `level` (+ `line` when given, + `file` when given). `file` is the path, relative to the case directory, of the file the diagnostic is reported in; without it, the diagnostic is in the entry file |
 | `exhaustive` | When `true`, the listed diagnostics are the **only** ones permitted. Default `false` |
-| `requires_level` | Lowest conformance level (§17) that can evaluate the case: `core`, `rendering`, or `full` |
-| `requires_capability` | Optional. A named capability the case needs beyond its level — currently only `assembly` (§17.6) |
+| `requires` | The capability (§17.1) that the case needs: `validate`, `render`, or `assemble` |
+| `files` | `"all"` where the implementation has to read, or look for, other files than the entry file. Left out where one file is enough |
 | `requires_config` | Optional. Configuration the case depends on, e.g. `{"document_root": "."}` (paths relative to the case directory), `{"answers": "answers.yaml"}` (assemble with this answers set, §T7), or `{"final": true}` (validate under the final option, §16.12). Runners that cannot supply it skip the case and report it as skipped |
 | `spec` | Section the rule is defined in — informational |
 | `note` | Why the case trips the rule — informational |
@@ -83,9 +82,9 @@ Implementations supply their own runner; this repository defines the data, not t
 runner must:
 
 1. For each `valid/` case — validate and assert **no Error-level diagnostics**, and with
-   `exhaustive: true` no diagnostics at all beyond those listed. A case with
-   `requires_level: core` may refer to other files: an implementation that does not read them must not
-   report Errors because of that (§17.5).
+   `exhaustive: true` no diagnostics at all beyond those listed. A case
+   without `"files": "all"` may refer to other files: an implementation that does not read them must not
+   report Errors because of that (§17.2).
 2. For each `invalid/` case — validate `entry` and assert every listed diagnostic is present,
    matching on rule id and level (and line, where given). With `exhaustive: true`, assert nothing
    else is reported.
@@ -94,12 +93,12 @@ runner must:
    — or, for a case with an `expected/` tree, that the set of output files is exactly the files in
    that tree (a file absent there must not be written; an empty file there is written as zero
    bytes) and each is byte-identical. Validate the output and assert no Error-level diagnostics
-   (§T7.2 step 8). These cases need the Assembly capability (§17.6), and the level
-   named in the case's `case.json` (`core` when there is none).
-4. Skip any case whose `requires_level` (in its expectation file, or an assembly case's
-   `case.json`) exceeds the implementation's claimed conformance level, or that needs a capability
-   or configuration the implementation lacks, and report it as skipped
-   rather than passed — §17.5 forbids reporting checks that were not run.
+   (§T7.2 step 8). These cases need Assemble, for all files where the case's
+   `case.json` says so (§17.1).
+4. Run every case that the implementation's claim covers (§17.1): Render and Assemble include Validate, and
+   all files include one file. Skip a case that the claim does not cover, or whose configuration the
+   implementation cannot supply, and report it as skipped rather than passed — §17.2 forbids reporting
+   checks that were not run.
 
 The thirteen `assembly/` cases:
 
@@ -121,15 +120,15 @@ The thirteen `assembly/` cases:
 
 ## Coverage
 
-**114 of the 115 rules in §16 have fixtures.** The remaining one is recorded in
+**114 of the 115 rules in §16 and §T10 have fixtures.** The remaining one is recorded in
 [`coverage.json`](coverage.json) with a reason, so the corpus never implies coverage it does not
 have:
 
 | Rule | Why there is no fixture |
 |---|---|
-| `content-not-rendered` | Depends on the conformance level and the style template of a renderer, not on the document |
+| `content-not-rendered` | Depends on the files a renderer reads and on its style template, not on the document |
 
-`coverage.json` is the machine-readable form, and every rule id in §16 appears in exactly one of its
+`coverage.json` is the machine-readable form, and every rule id appears in exactly one of its
 three lists.
 
 ## Checking the corpus itself

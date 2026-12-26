@@ -12,7 +12,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.2",
   "note": "An unescaped | ends the table cell even inside a quoted value, so the directive never completes in its cell (§11.4). Written as \\| it is valid. The rest of the row becomes an excess cell."
 }

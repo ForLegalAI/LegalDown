@@ -7,7 +7,8 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "12.2",
   "note": "A file without text between the included file and the sentence about VAT changes nothing."
 }

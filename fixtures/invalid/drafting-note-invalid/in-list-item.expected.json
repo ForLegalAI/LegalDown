@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "T10",
   "note": "A drafting note stands at the top level, not inside a list item."
 }

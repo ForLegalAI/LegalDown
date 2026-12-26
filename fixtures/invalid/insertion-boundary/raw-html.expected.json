@@ -27,7 +27,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
-  "spec": "T7.3",
+  "requires": "validate",
+  "spec": "10.7",
   "note": "In a tag, in an HTML block, and in an autolink, a blank is not recognized and could never be filled."
 }

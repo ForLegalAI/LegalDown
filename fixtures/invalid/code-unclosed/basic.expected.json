@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "8.7",
   "note": "The rest of the document is code: the second heading and the wrong reference are not read."
 }

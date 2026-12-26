@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "T7.1",
   "note": "Values are read as text, so only true and false are answers to a boolean question."
 }

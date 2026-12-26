@@ -12,7 +12,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "7.2",
   "note": "Emphasis markers around the quotation marks and inside them. The terms are still defined."
 }

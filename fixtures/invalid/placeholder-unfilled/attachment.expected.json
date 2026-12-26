@@ -8,7 +8,8 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "requires_config": {
     "final": true
   },

@@ -14,7 +14,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.6",
   "note": "A party without id, a party without legal_name, and an empty id, for which no format check is reported."
 }

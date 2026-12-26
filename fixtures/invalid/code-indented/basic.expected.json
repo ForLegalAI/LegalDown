@@ -32,7 +32,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "8.7",
   "note": "Directly under a heading, after an empty line, after a list marker, in an item, and in a block quote. Directives in code are not recognized, so the wrong reference draws nothing. The block of three paragraphs, one of them indented with a tab, is reported once."
 }

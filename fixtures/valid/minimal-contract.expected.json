@@ -1,7 +1,7 @@
 {
   "diagnostics": [],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16",
   "note": "Smallest well-formed contract: frontmatter, two parties, one provision."
 }

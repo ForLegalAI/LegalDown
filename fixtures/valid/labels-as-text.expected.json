@@ -1,7 +1,7 @@
 {
   "diagnostics": [],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "11.3",
   "note": "Characters that are formatting in Markdown are ordinary characters in a label."
 }
