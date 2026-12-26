@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "rule": "choose-invalid",
+      "level": "error",
+      "line": 23
+    },
+    {
+      "rule": "choose-invalid",
+      "level": "error",
+      "line": 25
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "15.5",
+  "note": "A phrase does not hold a character that an answer must not hold, and so no directive. * and brackets are allowed."
+}

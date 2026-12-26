@@ -1,0 +1,29 @@
+---
+title: Fixture
+questions:
+  name:
+    type: text
+    prompt: Short name of the Client
+  courier:
+    type: boolean
+    prompt: Is delivery by courier permitted?
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
+---
+
+# Notices {#notices}
+
+{{choose: courier, true="By courier.", false=""}} <!-- partner: confirm -->
+
+- {{choose: courier, true="by courier", false=" "}}
+- by registered post to {{placeholder: name}}
+
+> {{choose: courier, true="By courier", false=""}}
+> {{choose: courier, true="or by post.", false=""}}

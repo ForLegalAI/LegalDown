@@ -1,4 +1,4 @@
-client-name: "Smith *& Co.* [UK] {{x}}"
+client-name: 'Smith *& Co.* [UK] "A\B"'
 reference: "1. draft"
 first-channel: "# Portal, AT&T line"
 year: "2026"

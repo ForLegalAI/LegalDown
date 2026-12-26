@@ -1,10 +1,10 @@
 ---
 title: Fixture
 questions:
-  client-short-name:
+  name:
     type: text
     prompt: Short name of the Client
-  by-courier:
+  courier:
     type: boolean
     prompt: Is delivery by courier permitted?
 parties:
@@ -20,5 +20,8 @@ parties:
 
 # Notices {#notices}
 
-{{choose: by-courier, true="By courier:", false=" "}}
-Notices are sent to the registered office of {{placeholder: client-short-name}}.
+Notices are sent {{choose: courier, true="by courier <DHL>", false="by post"}} to {{placeholder: name}}.
+
+The notice period is {{choose: courier, true="{{duration: 3 days}}", false="a week"}}.
+
+The Client signs *{{choose: courier, true="A*B", false="[C]"}}*.

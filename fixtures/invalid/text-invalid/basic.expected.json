@@ -8,21 +8,11 @@
     {
       "rule": "text-invalid",
       "level": "error",
-      "line": 14
-    },
-    {
-      "rule": "text-invalid",
-      "level": "error",
-      "line": 16
-    },
-    {
-      "rule": "text-invalid",
-      "level": "error",
       "line": 18
     }
   ],
   "exhaustive": true,
   "requires_level": "core",
   "spec": "10.6",
-  "note": "A text directive has a value, and no directive is read in it."
+  "note": "A text directive has a value, which may be empty or a space in quotation marks, and no directive is read in it."
 }

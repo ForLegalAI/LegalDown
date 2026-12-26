@@ -12,7 +12,8 @@ marks what a person should look at afterwards.
 Converted so far: sides, party labels, document_type, {{side:}}; currency= and unit=, answers and defaults written as maps,
 {{field:}}, field_types, note= (specification §16.13). Reported, but not changed: included and attached files that nest, are
 used twice, or have headings of the wrong level (§12);
-underlined headings, indented and unclosed code (§4.1, §8.7), and terms in single quotation marks (§7.2).
+underlined headings, indented and unclosed code (§4.1, §8.7), and terms in single quotation marks (§7.2); phrases, text defaults,
+and answers with a character that is not allowed, and misplaced blanks (§15.7).
 """
 import html
 import json
@@ -37,8 +38,13 @@ FILES = {
     'heading-skip': 'the heading skips a level in this file; one that continues a section of an included file moves there',
     'heading-underlined': 'the text above this line was a heading; write # for a heading, or an empty line before a rule',
     'include-nested': 'an included or attached file cannot include another; include both in the main document',
+    'insertion-boundary': 'a blank or choice cannot stand here: in a link address or HTML tag, after an unfinished link or tag, or as '
+                          'a paragraph that can be empty (give the paragraph a condition instead)',
     'include-text-after': 'the text after this include belongs to the last section of the included file; move it before the '
                           'include or into the file'}
+
+
+NOT_ALLOWED = 'an answer or phrase cannot hold ` < > { } | or a control character; write it differently'
 
 
 class Stop(Exception):
@@ -542,6 +548,9 @@ def convert_values(source, path, checks, original=None):
         if key.value == 'questions' and isinstance(node, yaml.MappingNode):
             pairs = [pair for _, question in node.value if isinstance(question, yaml.MappingNode)
                      for pair in question.value if pair[0].value == 'default']
+            for _, node_ in pairs:
+                if isinstance(node_, yaml.ScalarNode) and reader.REFUSED.search(node_.value):
+                    say(node_.start_mark.line + 1 + first, NOT_ALLOWED)
             edits += maps(front, pairs, lambda line, text: say(line + first, text))
         elif key.value == 'field_types' and not root.flow_style:
             types = [k.value for k, _ in node.value] if isinstance(node, yaml.MappingNode) else []
@@ -575,6 +584,8 @@ def convert_values(source, path, checks, original=None):
             line = lines + (token.map[0] if token.map else 0) + token.content.count('\n', 0, d.start)
             if d.name == 'def' and re.search(r'[‘‚‹][^‘‚‹\n]*[’‘›][*_]*[ \t]*\Z', token.content[:d.start]):
                 say(line, 'the term stands in single quotation marks; write double ones')
+            if d.name == 'choose' and any(reader.REFUSED.search(v or '') for v in d.params.values()):
+                say(line, f'{token.content[d.start:d.end]}: {NOT_ALLOWED}')
             new = directive(d, lambda text: say(line, f'{token.content[d.start:d.end]}: {text}'))
             if new:
                 edits.append((*place(body, token, cell, offsets, d), bars(new, cell)))
@@ -596,6 +607,8 @@ def convert_answers(path):
     if root is not None and not isinstance(root, yaml.MappingNode):
         raise Stop('the answers are not a map')
     edits = maps(plain, root.value if root else [], lambda line, reason: checks.append(f'{path}:{line}: {reason}'))
+    checks += [f'{path}:{node.start_mark.line + 1}: {NOT_ALLOWED}' for _, node in (root.value if root else [])
+               if isinstance(node, yaml.ScalarNode) and reader.REFUSED.search(node.value)]
     if edits:
         unchanged(plain, replace(plain, edits))
     return {path: mark + replace(text, edits)}, checks

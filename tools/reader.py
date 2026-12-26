@@ -22,15 +22,18 @@ from markdown_it import MarkdownIt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RULES = {'anchor-autogen-collision', 'anchor-duplicate', 'anchor-format', 'attach-undeclared',
-         'attachment-number-mismatch', 'code-indented', 'code-unclosed', 'directive-malformed',
+         'attachment-number-mismatch', 'choose-invalid', 'code-indented', 'code-unclosed', 'directive-malformed',
          'directive-unknown',
          'directive-unknown-param', 'duration-invalid-unit', 'duration-invalid-value', 'fragment-has-frontmatter',
          'fragment-heading-level', 'fragment-repeated', 'heading-skip', 'heading-underlined', 'include-nested',
-         'include-text-after',
+         'include-text-after', 'insertion-boundary',
          'label-invalid', 'metadata-form-invalid', 'money-amount-ambiguous', 'money-invalid-amount',
          'money-missing-currency', 'money-unknown-currency', 'old-syntax', 'party-id-duplicate', 'party-id-format',
          'party-type-invalid', 'party-unknown', 'placeholder-in-structural-field', 'placeholder-unknown-currency', 'ref-broken', 'ref-targets-attachment',
          'term-undefined', 'text-invalid'}
+# The rules that are also checked in a template, for its main file.
+IN_TEMPLATE = {'choose-invalid', 'code-indented', 'code-unclosed', 'directive-malformed', 'directive-unknown',
+               'directive-unknown-param', 'heading-underlined', 'insertion-boundary', 'label-invalid', 'text-invalid'}
 PARAMS = {'ref': {'label'}, 'def': set(), 'term': {'label'}, 'date': set(), 'money': set(), 'party': {'label'},
           'duration': set(), 'text': set(), 'placeholder': {'type', 'currency', 'unit'}, 'include': set(),
           'attach': {'label'}, 'choose': None}         # None: any parameter
@@ -56,6 +59,8 @@ LEGALDOWN = ('.lgd', '.legaldown', '.legal.md')
 PARTY = set('id legal_name side signs type address identification_number date_of_birth representatives'.split())
 ID = re.compile(r'[a-z][a-z0-9-]*\Z')
 OPEN = re.compile(r'\{\{([a-z]+):')
+BLANK = re.compile(r'\{\{(?:placeholder|choose):')
+REFUSED = re.compile('[`<>{}|\x00-\x1f\x7f-\x9f\u2028\u2029]')      # in a text answer, a text default, and a phrase (§15.7.1)
 PARAM = re.compile(r'([a-z][a-z0-9-]*)=')
 MARKER = re.compile(r'(?<!\\)\{(#[^{}]*|when=[^{}]*)\}\Z')
 ATTRIBUTE = re.compile(r'(#)[a-z][a-z0-9-]*\Z|(when=)!?[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)?\Z')
@@ -164,10 +169,12 @@ def read_marker(text):
     return None
 
 
-def scan(text):
+def scan(text, misplaced=None):
     """Phases 4 and 5 for one heading, paragraph, or cell: (ordinary text, directives, marker).
 
-    Everything that is not ordinary text is blanked, so that positions stay the same."""
+    Everything that is not ordinary text is blanked, so that positions stay the same. The list `misplaced` receives
+    the positions of blanks and choices that stand where §15.7.3 does not allow them."""
+    misplaced = [] if misplaced is None else misplaced
     plain, found, brackets, i = list(text), [], 0, 0
 
     def blank(a, b):
@@ -190,11 +197,14 @@ def scan(text):
             blank(i, end)
             if comment:
                 plain[i:end] = [c if c == '\n' else ' ' for c in text[i:end]]
+            else:
+                misplaced += [m.start() for m in BLANK.finditer(text, i, end)]
         elif text[i] == '[':
             brackets += 1
         elif text[i] == ']' and brackets:
             brackets -= 1
             if TARGET.match(text, end):
+                misplaced += [m.start() for m in BLANK.finditer(text, end, TARGET.match(text, end).end())]
                 end = TARGET.match(text, end).end()
                 blank(i + 1, end)
         elif OPEN.match(text, i):
@@ -208,7 +218,10 @@ def scan(text):
             blank(i, end)
         i = end
     left = ''.join(plain).rstrip()
-    return left, found, read_marker(left)
+    marker = read_marker(left)
+    unfinished = re.search(r'\]\(|<[A-Za-z/]', ''.join(plain))
+    misplaced += [d.start for d in found if d.name in ('placeholder', 'choose') and unfinished and unfinished.start() < d.start]
+    return left, found, marker
 
 
 def amount(value):
@@ -252,6 +265,10 @@ class Document:
         self.has_front = bool(front) or bool(re.match(r'---[ \t]*(?:\n|\Z)', source))
         self.with_blank = set()                        # nodes of the frontmatter that hold a placeholder
         self.diagnostics, self.directives = [], []     # (directive, (file, line))
+        if front:
+            for n, line in enumerate(front[1].split('\n'), 2):
+                if '{{choose:' in re.split(r'(?:^|\s)#', line)[0]:
+                    self.report('choose-invalid', n)
         self.headings, self.anchors = [], []           # (level, id or None, text, (file, line)), (id, (file, line))
         self.blocks = []                               # ('heading', level), ('include', path, line, number), ('text',)
         self.read(MD.parse(source), source.split('\n'))
@@ -267,6 +284,10 @@ class Document:
                 token.type, tokens[n + 2].type = 'paragraph_open', 'paragraph_close'
             elif token.type == 'code_block':
                 self.report('code-indented', token.map[0] + self.first)
+            elif token.type == 'html_block':
+                shown = re.sub(r'<!--.*?-->', lambda m: re.sub('[^\n]', ' ', m[0]), token.content, flags=re.S)
+                for m in BLANK.finditer(shown):
+                    self.report('insertion-boundary', token.map[0] + self.first + shown.count('\n', 0, m.start()))
             elif token.type == 'fence' and not token.meta['closed']:
                 self.report('code-unclosed', token.map[0] + self.first)
             if token.nesting == 1:
@@ -285,7 +306,13 @@ class Document:
                 continue
             around = [t.type for t in stack]
             block, line = around[-1], (token.map or stack[-1].map or stack[-2].map)[0] + self.first
-            left, found, marker = scan(token.content)
+            misplaced = []
+            left, found, marker = scan(token.content, misplaced)
+            if block == 'paragraph_open' and found and not (left[:-marker[0]] if marker else left).replace('\0', '').strip() \
+                    and all(d.name == 'choose' and any(not v.strip(' ') for v in d.params.values()) for d in found):
+                misplaced.append(found[0].start)               # the paragraph can be empty
+            for start in misplaced if block != 'heading_open' else ():
+                self.report('insertion-boundary', line + token.content.count('\n', 0, start))
             left = left.replace('\0', '').strip()
             alone = len(found) == 1 and found[0].name == 'include' and not found[0].malformed and len(stack) == 1 \
                 and found[0].value and (not left or re.fullmatch(r'\{when=[^{}]*\}', left))
@@ -344,8 +371,11 @@ class Document:
             self.report('directive-unknown-param', line, 'warning')
         if OPEN.search(d.params.get('label') or '') and known and 'label' in known:
             self.report('label-invalid', line)
-        if d.name == 'text' and (not value.strip() or OPEN.search(value)):
+        if d.name == 'text' and (d.value is None or OPEN.search(value)):
             self.report('text-invalid', line)
+        if d.name == 'choose' and (not self.answers(d.value) or self.answers(d.value) != set(d.params)
+                                   or any(REFUSED.search(v) for v in d.params.values())):
+            self.report('choose-invalid', line)
         if d.name == 'placeholder' and kind in (None, 'duration') and 'unit' in d.params \
                 and d.params['unit'] not in WORDS:
             self.report('old-syntax' if d.params['unit'] in UNITS else 'duration-invalid-unit', line)
@@ -374,6 +404,14 @@ class Document:
                 self.report('duration-invalid-unit', line)
             elif '.' in number and unit.rstrip('s') in ('month', 'year'):
                 self.report('duration-invalid-value', line)
+
+    def answers(self, question):
+        """The possible answers to a decision question (§15.2), empty for any other name."""
+        questions = (self.meta or {}).get('questions')
+        entry = questions.get(question) if isinstance(questions, dict) else None
+        choices = entry.get('choices') if isinstance(entry, dict) else None
+        return {'true', 'false'} if isinstance(entry, dict) and entry.get('type') == 'boolean' else \
+            set(choices) if isinstance(choices, dict) else set()
 
     def metadata(self):
         """The form of the fields (§3.1), the parties (§16.6), and earlier forms (§16.13). Returns the party ids or None."""
@@ -596,7 +634,7 @@ def main():
             for rule, level, name, line in found or []:
                 print(f'{os.path.join(os.path.dirname(path), name) if name else path}:{line}: {level}: {rule}')
         return 0
-    wrong = checked = skipped = 0
+    wrong = checked = partly = skipped = 0
     seen = set()
     cases = []
     for path in sorted(glob.glob(os.path.join(ROOT, 'fixtures/*valid/**/*expected.json'), recursive=True)):
@@ -606,26 +644,32 @@ def main():
         cases.append((entry, case))
     cases += [(p, None) for p in sorted(glob.glob(os.path.join(ROOT, 'examples/**/*.lgd'), recursive=True))]
     for entry, case in cases:
-        document = Document(entry)
-        found = document.check() if readable(document) and (case is not None or document.meta) else None
+        document, known = Document(entry), RULES
+        template = isinstance(document.meta, dict) and 'questions' in document.meta
+        if template:
+            found, known = [x for x in document.diagnostics if x[0] in IN_TEMPLATE], IN_TEMPLATE
+        else:
+            found = document.check() if readable(document) and (case is not None or document.meta) else None
         if found is None:
             skipped += 1
             continue
-        checked += 1
+        checked, partly = checked + 1, partly + template
         found, main_file = set(found), os.path.basename(entry)
         expected = {(d['rule'], d['level'], None if d.get('file') == main_file else d.get('file'), d.get('line'))
                     for d in case['diagnostics']} if case else set()
+        if template:
+            expected = {d for d in expected if d[0] in known and d[2] is None}
         seen |= {d[0] for d in expected}
         for rule, level, name, line in sorted(expected - found, key=str):
-            if rule in RULES and not (line is None and any(f[0] == rule for f in found)):
+            if rule in known and not (line is None and any(f[0] == rule for f in found)):
                 wrong += 1
                 print(f'{os.path.relpath(entry, ROOT)}: {name or main_file}:{line}: {rule} is expected, not found')
         for rule, level, name, line in sorted(found - expected, key=str):
             if (rule, level, name, None) not in expected:
                 wrong += 1
                 print(f'{os.path.relpath(entry, ROOT)}: {name or main_file}:{line}: {rule} is found, not expected')
-    print(f'{checked} documents checked against {len(RULES)} rules, {wrong} differences; '
-          f'{skipped} left out (amendments, translations, templates, fragments, missing files)')
+    print(f'{checked} documents checked against {len(RULES)} rules ({partly} templates against {len(IN_TEMPLATE)}), '
+          f'{wrong} differences; {skipped} left out (amendments, translations, fragments, missing files)')
     if RULES - seen:
         print('no checked fixture expects:', ', '.join(sorted(RULES - seen)))
     return 1 if wrong else 0

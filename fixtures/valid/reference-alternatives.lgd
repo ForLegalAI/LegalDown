@@ -1,0 +1,57 @@
+---
+title: Fixture
+questions:
+  audit:
+    type: boolean
+    prompt: Is there an audit?
+  forum:
+    type: choice
+    prompt: How are disputes resolved?
+    choices:
+      courts: State courts
+      arbitration: ICC arbitration
+      expert: Expert
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
+---
+
+# Courts {#disputes when=forum:courts}
+
+Disputes are resolved by the courts of Prague.
+
+# Arbitration {#disputes when=forum:arbitration}
+
+Disputes are settled under the ICC Rules.
+
+# Expert {#disputes when=forum:expert}
+
+Disputes are decided by an expert.
+
+# Audit {#audit when=audit}
+
+Section {{ref: disputes}} applies to the audit under Section {{ref: records}}.
+
+## Records {#records}
+
+The Client keeps records. {#records-kept}
+
+# Interim Relief {#interim-relief when=!forum:courts}
+
+Nothing in Section {{ref: disputes}} prevents interim relief. {when=!forum:expert}
+
+# Term {#term}
+
+This Agreement ends when an audit under Section {{ref: records}} finds a breach. {when=audit}
+
+Section {{ref: disputes}} survives termination.
+
+# No Audit {#no-audit when=!audit}
+
+The audit under Section {{ref: records}} is not free of charge. {when=audit}

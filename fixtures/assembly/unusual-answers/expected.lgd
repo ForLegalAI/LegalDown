@@ -13,13 +13,13 @@ parties:
 
 # Notices {#notices}
 
-Notices to the Client are addressed to Smith \*& Co.\* \[UK\] \{\{x}}.
+Notices to the Client are addressed to {{text: "Smith *& Co.* [UK] \"A\\B\""}}.
 
-1\. draft is the internal file reference.
+{{text: "1. draft"}} is the internal file reference.
 
 Notices are delivered through:
 
-- \# Portal, AT\&T line
+- {{text: "# Portal, AT&T line"}}
 - registered post
 
-2026\. The parties confirm the framework agreement of that year.
+{{text: "2026"}}. The parties confirm the framework agreement of that year.

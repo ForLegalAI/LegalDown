@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "rule": "def-no-quoted-span",
+      "level": "error",
+      "line": 16
+    },
+    {
+      "rule": "def-no-quoted-span",
+      "level": "error",
+      "line": 18
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "7.2",
+  "note": "A directive counts as the characters it is written with, so it stands between the word and the mark, or between the mark and the def directive. With a space before the mark, the term is defined."
+}

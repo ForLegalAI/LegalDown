@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
+      "line": 23
+    },
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
+      "line": 25
+    },
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
+      "line": 28
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "15.7.3",
+  "note": "A paragraph, a list item, and a quoted paragraph that consist only of phrases that can be empty. A condition makes the paragraph or item optional."
+}

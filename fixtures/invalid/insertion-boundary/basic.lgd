@@ -1,9 +1,12 @@
 ---
 title: Fixture
 questions:
-  client-short-name:
+  name:
     type: text
     prompt: Short name of the Client
+  courier:
+    type: boolean
+    prompt: Is delivery by courier permitted?
 parties:
   - id: acme
     side: Provider
@@ -17,4 +20,8 @@ parties:
 
 # Notices {#notices}
 
-Notices are sent by post to AT&{{placeholder: client-short-name}} at its registered office.
+Notices are sent as the [terms](https://example.com "See {{placeholder: name}} provide.
+
+| Party | Terms |
+|---|---|
+| Client | ![map](<https://example.com/{{choose: courier, true="a", false="b"}} |

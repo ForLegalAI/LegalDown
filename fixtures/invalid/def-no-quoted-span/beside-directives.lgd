@@ -1,0 +1,20 @@
+---
+title: Fixture
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
+---
+
+# Services {#services}
+
+The {{placeholder: name}}"Services" {{def: services}} are hosting and support.
+
+The "Fee"{{text: ""}} {{def: fee}} is due every month.
+
+The {{placeholder: name}} "Term" {{def: term}} is one year.

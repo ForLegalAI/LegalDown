@@ -1,9 +1,5 @@
 ---
 title: Fixture
-questions:
-  client-short-name:
-    type: text
-    prompt: Short name of the Client
 parties:
   - id: acme
     side: Provider
@@ -17,5 +13,4 @@ parties:
 
 # Notices {#notices}
 
-[Addressee]:
-{{placeholder: client-short-name}}
+Notices are sent to {{placeholder: contact}} at {{placeholder: address}}. The file mark is {{placeholder: mark}}.

@@ -13,28 +13,38 @@ parties:
 
 # Notices {#notices}
 
-Notices are sent to „AT\&T s.r.o.“ [Praha \*1\*] at this address:
+Notices are sent to „AT&T s.r.o.“ [{{text: "Praha *1*"}}] at this address:
 
-AT\&T s.r.o.  
-1\. května 5  
-Praha \*1\*
+AT&T s.r.o.  
+{{text: ""}}  
+{{text: "1. května 5"}}  
+{{text: "Praha *1*"}}
 
-The reference is # A\`7 \&/{{placeholder: contact, type=text}}.
+The reference is {{text: "# A7 &"}}/{{placeholder: contact, type=text}}.
 
-**1. května 5**, *no. 1. května 5*, are valid until
-31\. 12. 2026 at the latest.
+**1. května 5**, *no. {{text: "1. května 5"}}*, are valid until
+{{text: "31. 12. 2026"}} at the latest.
 
-- \- none
+- {{text: "- none"}}
 - by post
 
-The notice names the department
+The notice names the department {{text: ""}}
 and the reference.
 
 > Notices are sent to
+> {{text: ""}}
 > the registered office.
 
 | Reference | Contact |
 |---|---|
-| # A\`7 & | {{placeholder: contact, type=text}} |
+| # A7 & | {{placeholder: contact, type=text}} |
 
- \# A\`7 & is the file mark.
+ {{text: "# A7 &"}} is the file mark.
+
+**Addressee:**{{text: "AT&T s.r.o."}} (AT&{{text: "Praha *1*"}}; **{{text: "AT&T s.r.o."}}**).
+
+[Addressee]: {{text: "1. května 5"}}
+
+{{text: ""}}
+receives {{party: beta}}, and
+nobody else.

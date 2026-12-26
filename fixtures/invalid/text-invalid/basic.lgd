@@ -9,7 +9,7 @@ parties:
 
 # Fees {#fees}
 
-Empty: {{text:}}.
+No value: {{text:}}.
 
 Empty in quotation marks: {{text: ""}}.
 

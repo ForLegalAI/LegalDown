@@ -1,7 +1,7 @@
 # LegalDown Specification
 ## Version 0.2 DRAFT
 
-**Revision:** 2026-12-25 — change history in [CHANGELOG.md](../CHANGELOG.md)
+**Revision:** 2026-12-26 — change history in [CHANGELOG.md](../CHANGELOG.md)
 
 ---
 
@@ -665,7 +665,7 @@ The Provider shall perform the marketing services described in this Article
 **Term extraction:**
 
 - The defined term is the text inside the quotation marks of the quoted span that immediately precedes the directive, as it would be printed, with leading and trailing whitespace removed. Several languages set a space inside the marks — French typography writes `« Services »`, commonly with a narrow no-break space — so the spacing is typographic, not part of the term. Implementations MUST strip it: the term of `« Services »` is `Services`, identical to that of `"Services"`. In this section, **whitespace** means any character with the Unicode `White_Space` property, which includes U+0020, tab, U+00A0 (no-break space), and U+202F (narrow no-break space); stripping only ASCII space and tab is not conformant
-- The directive MUST be on the same line as the quoted span; only optional spaces or tabs (no line break) may appear between the closing quotation mark and the directive. If any other character intervenes, the directive is not attached to that span. Emphasis markers directly after the closing mark, as in `**"Services"** {{def: services}}`, are the one exception
+- The directive MUST be on the same line as the quoted span; only optional spaces or tabs (no line break) may appear between the closing quotation mark and the directive. If any other character intervenes, also that of another directive, the directive is not attached to that span. Emphasis markers directly after the closing mark, as in `**"Services"** {{def: services}}`, are the one exception
 - A `{{def:}}` without a quoted span before it is an Error (`def-no-quoted-span`, §16.4) and declares nothing
 - Defined terms MUST NOT carry emphasis markers in source, inside or around the quotation marks; they are not part of the term and draw the Warning `def-emphasis` (§16.4). How a defined term is displayed (bold, underline, small caps) is determined at render time by the style template (§13.7)
 - The quotation marks are not part of the defined term. Where the term is defined, renderers print the quoted span as it is written, with its marks and the spacing inside them, so that `(the "Services" {{def: services}})` reads *(the "Services")*. A style template MAY leave the marks, and the spacing inside them, out there and show the definition by styling alone (§13.7). A `{{term:}}` displays the term without marks
@@ -684,7 +684,7 @@ A quoted span is delimited by one of the pairs below. The set is fixed: it does 
 
 - The closing mark is the mark that the directive follows. The opening mark is the nearest one before it, on the same line and in the same table cell, that the table allows for this closing mark. In `„Fees” or ”Costs” {{def:}}`, the term is `Costs`
 - A mark counts only in text that phase 4 of §11.4 leaves as ordinary text: not in a directive, code span, comment, HTML tag, autolink, or link destination or title, and not when written with a backslash (`\"`) or as a character reference (`&quot;`)
-- The directive has no quoted span (`def-no-quoted-span`, §16.4) if there is no opening mark, if only whitespace stands between the marks, if the opening mark is `"` or `”` and directly follows, within its block or table cell, any character other than whitespace, `(`, `[`, `/`, `-`, `–`, `—`, `'`, `’`, `*`, or `_`, or if the text between them holds an odd number of the double marks `"`, `“`, `”`, `„`, `«`, `»`. The last two show that marks were nested or mixed, so that the term would be wrong: `"Company "Alpha" Ltd." {{def: company}}` would define `Ltd.`, and in `the "Fees" and the „Services" {{def: services}}`, the nearest `"` belongs to `"Fees"`. For quotation marks inside a term, use another pair, as in `« Contrat “Alpha” »`; write a single `"`, such as an inch mark, as `\"`. The diagnostic SHOULD name nested or mixed marks as a likely cause
+- The directive has no quoted span (`def-no-quoted-span`, §16.4) if there is no opening mark, if only whitespace stands between the marks, if the opening mark is `"` or `”` and directly follows, within its block or table cell, any character other than whitespace, `(`, `[`, `/`, `-`, `–`, `—`, `'`, `’`, `*`, or `_` (a directive, as in `{{placeholder: name}}"Services" {{def: services}}`, ends with `}`), or if the text between them holds an odd number of the double marks `"`, `“`, `”`, `„`, `«`, `»`. The last two show that marks were nested or mixed, so that the term would be wrong: `"Company "Alpha" Ltd." {{def: company}}` would define `Ltd.`, and in `the "Fees" and the „Services" {{def: services}}`, the nearest `"` belongs to `"Fees"`. For quotation marks inside a term, use another pair, as in `« Contrat “Alpha” »`; write a single `"`, such as an inch mark, as `\"`. The diagnostic SHOULD name nested or mixed marks as a likely cause
 - Single quotation marks do not define a term, because `’` is also the apostrophe. Inside a term they are ordinary characters, as in `"Client’s Data"`. Where a `{{def:}}` follows a single mark, as in `‘Services’ {{def: services}}`, the diagnostic SHOULD say that double marks are needed
 
 **Identifiers:**
@@ -733,7 +733,7 @@ An amendment uses the terms of the agreement it amends without declaring them ag
 - Only definitions are imported. An earlier document is not validated again, its other identifiers do not join those of the amendment, and it is not rendered. A `{{term:}}` that resolves to an imported definition displays its term or the `label` as usual (§7.3), without a hyperlink. To introduce it in quotation marks, write them around the directive: `(the "{{term: agreement}}")`. They are ordinary text, which a style template does not remove
 - A `{{def:}}` with the identifier of an imported definition replaces it. Validators MUST emit a Warning (`amend-def-override`, §16.8), so that this does not happen by accident
 - A chain that returns to a document already in it is an Error (`amends-cycle`, §16.8)
-- In a template, an imported definition counts as present under every combination of answers (§15.4)
+- In a template, an imported definition is always present (§15.4)
 
 **Files that were not read.** Where an earlier LegalDown document, or one of its included files or LegalDown attachment files, was not read, §17.5 applies to every `{{term:}}` whose identifier is not found, and the following paragraph does not.
 
@@ -1016,7 +1016,8 @@ Written as ordinary text, `2*3*4` would lose its asterisks and print the 3 in it
 **Rules:**
 
 - After parsing (§11.3), renderers MUST print the value unchanged. Nothing in it is formatting, a reference, or a value to be formatted
-- A value that is empty or holds only whitespace is an Error (`text-invalid`, §16.5), and so is one that holds the beginning of a directive: `{{`, a name, and `:`
+- A directive without a value is an Error (`text-invalid`, §16.5), and so is a value that holds the beginning of a directive: `{{`, a name, and `:`
+- `{{text: ""}}` is valid and prints nothing. Assembly writes it for an empty phrase where Markdown would read the line differently without it (§15.7.3)
 
 ### 10.7 Placeholder Directive
 
@@ -1113,7 +1114,7 @@ digit            ::= "0" ... "9"
 
 ### 11.3 Value Quoting
 
-Any positional value or named-parameter value MAY be enclosed in straight double quotes (U+0022). Quoting is part of directive syntax, not of the value: after parsing, a quoted and an unquoted spelling of the same value are indistinguishable, and all other rules apply to the decoded value.
+Any positional value or named-parameter value MAY be enclosed in straight double quotes (U+0022). Quoting is part of directive syntax, not of the value: after parsing, a quoted and an unquoted spelling of the same value are indistinguishable, and all other rules apply to the decoded value. `""` is an empty value; nothing at all, as in `{{text:}}`, is no value.
 
 Quoting exists to carry characters that are otherwise directive syntax:
 
@@ -1145,7 +1146,7 @@ Directives are **not** recognized inside:
 - Link reference definitions, which are themselves an Error (§8.7)
 - Autolinks, and link and image destinations and titles
 
-In those contexts, directive-like text is literal text. In the contexts of the last item it would become part of a URL or title, so validators report it as `brace-stray` (§16.2), or, for a `{{placeholder:}}` or `{{choose:}}`, as the Error `insertion-boundary` (§15.7.3). The same exclusion applies to anchor and condition markers (`{#id}`, `{when=...}`, §5.2, §5.7, §15.3): such a marker appearing in one of these contexts is not an anchor or condition, does not enter the anchor namespace, and MUST NOT trigger the misplaced-anchor Warning of §16.2. Drafting notes (§15.6) are block quotes, so directives inside them are recognized.
+In those contexts, directive-like text is literal text. A `{{placeholder:}}` or `{{choose:}}` in raw HTML or in a context of the last item could never be filled, so it is the Error `insertion-boundary` (§15.7.3). Any other directive in a context of the last item would become part of a URL or title, and validators report it as `brace-stray` (§16.2). The same exclusion applies to anchor and condition markers (`{#id}`, `{when=...}`, §5.2, §5.7, §15.3): such a marker appearing in one of these contexts is not an anchor or condition, does not enter the anchor namespace, and MUST NOT trigger the misplaced-anchor Warning of §16.2. Drafting notes (§15.6) are block quotes, so directives inside them are recognized.
 
 **Processing order.** Markdown and LegalDown constructs can overlap: a backtick inside a directive value, a `|` inside a directive in a table. So that every implementation reads such text the same way, the result MUST be that of the following phases, applied to each file in this order, however an implementation is built:
 
@@ -1371,7 +1372,7 @@ A directive that cannot be rendered is replaced by a marker, whatever its `label
 | `money-invalid-amount`, `money-missing-currency`, and `old-syntax` in a `{{money:}}` | `[INVALID AMOUNT: value]`, or `[INVALID AMOUNT]` where the value is empty |
 | `duration-invalid-value`, `duration-invalid-unit`, and `old-syntax` in a `{{duration:}}` | `[INVALID DURATION: value]`, or `[INVALID DURATION]` where the value is empty |
 | `party-unknown` | `[UNKNOWN PARTY: id]`, or `[UNKNOWN PARTY]` where the directive has no value |
-| `text-invalid` | `[INVALID TEXT: value]`, or `[INVALID TEXT]` where the value is empty |
+| `text-invalid` | `[INVALID TEXT: value]`, or `[INVALID TEXT]` where there is no value |
 | `placeholder-id-malformed`, `placeholder-type-invalid`, `placeholder-type-inconsistent` where the types differ, and a `currency` or `unit` that draws an Error | `[INVALID PLACEHOLDER: id]`, or `[INVALID PLACEHOLDER]` where no id can be read |
 | `choose-invalid` | `[INVALID CHOICE: question-id]`, or `[INVALID CHOICE]` where no id can be read |
 | `directive-unknown` | `[UNKNOWN DIRECTIVE: name]` |
@@ -1554,7 +1555,7 @@ questions:
 |---|---|---|
 | `type` | REQUIRED | `text`, `date`, `money`, `duration`, `boolean`, or `choice` |
 | `prompt` | RECOMMENDED | The question as presented to the person filling the template — plain text in the document's `language` |
-| `default` | OPTIONAL | The answer used when the answers set omits this question. It MUST meet every requirement assembly places on an answer (§15.7.1, §15.7.2 step 1) — including agreement with a currency or unit fixed by the question's placeholders, and no `{{` in a `text` default used in frontmatter — so that a template never fails assembly on its own default |
+| `default` | OPTIONAL | The answer used when the answers set omits this question. It MUST meet every requirement assembly places on an answer (§15.7.1, §15.7.2 step 1) — including agreement with a currency or unit fixed by the question's placeholders — so that a template never fails assembly on its own default |
 | `choices` | REQUIRED for `choice`; MUST NOT appear otherwise | Map of value id → label, with at least two entries. Value ids follow the identifier format (§5.2); labels are non-empty plain text in the document's `language`. Map order is presentation order |
 
 **Rules:**
@@ -1594,7 +1595,7 @@ condition ::= [ "!" ] identifier [ ":" identifier ]
 
 - Each attribute appears at most once in a marker; writing `#id` first is RECOMMENDED. A marker that repeats an attribute, or that carries `#id` where no anchor is allowed (in the preamble, §4.4, or after an `{{include:}}`, §12.1), is not a marker but literal text. It draws `anchor-misplaced` (§16.2), or `condition-invalid` instead when it holds `when=`. After an `{{include:}}`, `include-not-alone` (§16.11) takes the place of `anchor-misplaced`
 - A unit has at most one marker. A marker is likewise literal text, with the same diagnostics, when only spaces, tabs, or a line break separate it from marker syntax before it, or when it has no text before it in its heading, paragraph, or list item. In `The fee is fixed. {#fee} {when=fixed}`, neither part is a marker; write `{#fee when=fixed}`
-- A condition that does not take effect is an Error (`condition-invalid`, §16.12), not a Warning: the text would be present for every answer, with `{when=...}` printed in it. This covers marker syntax holding `when=` that is not a marker under the rules above, that stands outside the positions listed below, or that belongs to the first item of a list with which the item around it begins, on the same line (`- - text`) or on the next; without that item, the text after it could leave the list. It also covers a condition on a paragraph or list item that would begin with a link reference definition (§8.7) once its `when=` is deleted (§15.7.2 step 3), as `[Note]: TBC {when=draft}` would; write `\[`
+- A condition that does not take effect is an Error (`condition-invalid`, §16.12), not a Warning: the text would be present for every answer, with `{when=...}` printed in it. This covers marker syntax holding `when=` that is not a marker under the rules above, that stands outside the positions listed below, or that belongs to the first item of a list with which the item around it begins, on the same line (`- - text`) or on the next; without that item, the text after it could leave the list. It also covers a condition on a paragraph or list item that would begin with a link reference definition (§8.7) once its `when=` is deleted (§15.7.2 step 3), as `[Note]: TBC {when=draft}` would; write `\[`. Finally, it covers a paragraph or list item in which text, but no letter (Unicode category L or M), stands on the line before a marker holding only `when=`, as in `=== {when=fixed}` or `2024 {when=fixed}`: without the marker, some such lines are an underline or an empty list item
 - For that rule, text from an unescaped `{` to the next `}` in the same block, or to the end of the block where none follows, holds `when=` if it contains the word `when`, in any letter case, followed by `=` or `:`, with or without spaces between them. A mistyped marker is therefore reported: `{when = fixed}`, `{When=fixed}`, `{when: fixed}`, `{#fee, when=fixed}`, `{fee when=fixed}`. Directives (`{{...}}`), a brace escaped as `\{`, and the contexts of §11.4 are excluded
 - `{#id}` alone is the anchor marker of §5.2 and §5.7, unchanged
 - A marker holding only `when=` makes the unit conditional without creating an anchor; on a heading, the section identifier is then auto-generated as usual (§5.3)
@@ -1646,7 +1647,13 @@ Disputes are finally settled under the ICC Rules by a sole arbitrator seated in
 {{placeholder: forum-city}}.
 ```
 
-**Reference safety.** Every `{{ref:}}`, `{{term:}}`, and `{{attach:}}` MUST resolve in every assembled document in which it is present. References inside drafting notes are exempt: assembly removes every note, so they never appear in an assembled document (they are still checked against the template as written, §15.6). Validators check this as follows: for a reference with presence condition *P* whose identifier is declared by units with presence conditions *T₁ … Tₙ*, every combination of values of the questions mentioned in *P* and *T₁ … Tₙ* that makes *P* true MUST make at least one *Tᵢ* true. The number of combinations is finite and usually small, because each question has two values or a short list of choices. An implementation MAY limit how many combinations it tries for one reference, but MUST NOT set the limit below 4,096. A check that would exceed the limit is not performed, which `check-not-performed` reports (§16.9). In the example above, an unconditional `{{ref: disputes}}` is safe, because `forum` has exactly the two values `courts` and `arbitration`.
+**Reference safety.** Every `{{ref:}}`, `{{term:}}`, and `{{attach:}}` MUST resolve in every assembled document in which it is present. References inside drafting notes are exempt: assembly removes every note, so they never appear in an assembled document (they are still checked against the template as written, §15.6). A declaration **covers** a reference if, for each question, every answer that the presence condition of the reference allows is also allowed by the presence condition of the declaration. A condition says nothing about other questions, so all their answers are allowed. A reference is safe in each of these cases, and otherwise an Error (`condition-reference-unsafe`, §16.12):
+
+- one declaration of its identifier covers it
+- there is one question for which, whichever of the answers that the reference allows is given, some declaration covers the reference. It may be a different declaration for each answer
+- the reference can never be present (`condition-never-true`)
+
+In the example above, an unconditional `{{ref: disputes}}` is safe, because `forum` has exactly the two values `courts` and `arbitration`, and each has its declaration. In a section with `when=!forum:courts`, the second declaration alone is enough. Where the alternatives depend on two questions together, such as `when=a`, `when=b`, and `when=!b` in a section with `when=!a`, give each its own identifier, or ask one `choice` question instead of the two.
 
 ### 15.5 Inline Choices
 
@@ -1673,8 +1680,8 @@ The fee is payable within thirty days of invoice{{choose: vat, true=", plus VAT"
 - The positional value MUST be the id of a declared decision question (§15.2)
 - Neither `{{choose:}}` nor `{{placeholder:}}` may appear inside the quoted term that a `{{def:}}` defines (§7.2): the term — and any identifier derived from it — must be the same in every assembled document (`def-term-variable`)
 - For a `choice` question, the named parameters are its value ids; for a `boolean` question, they are `true` and `false`
-- The directive MUST list **every** possible answer, and MUST NOT list any other parameter — for `{{choose:}}`, an undefined parameter is an Error (`choose-invalid`) rather than the general Warning of §11.2. An empty value (`""`) produces no text; §15.7.3 limits where such a choice may stand. Because every answer must be listed, adding a value to a `choice` question makes each `{{choose:}}` that does not cover it invalid, so no phrase can go missing unnoticed
-- Values are plain text, in the document's `language`, and follow §11.3 — quote them when they contain a comma. They are inserted as literal text, so Markdown characters in a value render as written (§15.7.3), and they cannot hold directives: a `{{` inside a value is literal text and draws `brace-stray` (§16.2). A variant that needs a defined term, a reference, or a blank is written as a conditional unit instead (§15.3–§15.4)
+- The directive MUST list **every** possible answer, and MUST NOT list any other parameter — for `{{choose:}}`, an undefined parameter is an Error (`choose-invalid`) rather than the general Warning of §11.2. An empty value (`""`) produces no text. Because every answer must be listed, adding a value to a `choice` question makes each `{{choose:}}` that does not cover it invalid, so no phrase can go missing unnoticed
+- Values are plain text, in the document's `language`, and follow §11.3 — quote them when they contain a comma. They are inserted as literal text, so Markdown characters in a value render as written (§15.7.3). They MUST NOT hold a character that a `text` answer must not hold (§15.7.1; `choose-invalid`), and so no directive. A variant that needs a defined term, a reference, or a blank is written as a conditional unit instead (§15.3–§15.4)
 - `{{choose:}}` is recognized wherever directives are recognized in body text (§11.4). It MUST NOT appear in frontmatter, where it is reported as `choose-invalid`, or in headings (§4.2)
 
 Use a condition when a whole unit appears or disappears, and `{{choose:}}` when only words change.
@@ -1724,12 +1731,14 @@ effective-date: 2026-10-01
 
 | Type | Answer |
 |---|---|
-| `text` | A non-empty string without line breaks or other control characters except tabs, and without leading or trailing whitespace (as defined in §15.7.3) |
+| `text` | A non-empty text on one line, without leading or trailing whitespace (a space or any other character of Unicode category Zs, such as the no-break space U+00A0), and without the characters named below |
 | `date` | An ISO 8601 calendar date (`YYYY-MM-DD`) |
 | `money` | The value of a `{{money:}}` (§10.3), such as `48000.00 EUR`, with a recognized currency; or the number alone when every placeholder for the question fixes the same `currency` |
 | `duration` | The value of a `{{duration:}}` (§10.5), such as `6 months`; or the number alone when every placeholder for the question fixes the same `unit`, if the number is valid with that unit |
 | `boolean` | `true` or `false`, in lower case |
 | `choice` | One of the question's declared value ids |
+
+A `text` answer MUST NOT hold `` ` ``, `<`, `>`, `{`, `}`, `|`, or a control character (Unicode category Cc, which includes the tab), a line separator, or a paragraph separator (U+2028, U+2029). They could complete something that stands before the blank, end a table cell, or begin a directive. All other characters are allowed. An address such as `Jan Novák <jan@example.com>` is written `Jan Novák, jan@example.com`. The diagnostic SHOULD name the character.
 
 A `default` in a question declaration takes the same form. Answers keyed by an id that is neither a declared question nor a placeholder id in the template, its included files, or its attachment files are reported (`answer-unknown`, §16.12) and ignored. One answers set serves every language version of a template (§14). A `text` answer is inserted as given into each of them, so it suits names, addresses, and numbers, and not text that has to be translated.
 
@@ -1739,66 +1748,69 @@ An implementation MUST refuse to assemble a template that has Errors (§16). Giv
 
 Two terms are used below. A **blank line** is a line that is empty or holds only spaces and tabs. An **empty line** is one that holds nothing but its line ending. Assembly keeps a byte order mark and the ending of every line it keeps; a line it adds ends like the first line of the same file. A frontmatter **entry** is a line together with every following line that is blank, a YAML comment line (its first non-space character is `#`), or indented more deeply than it, excluding blank and comment lines at its end — for example, the `questions:` line with the whole map beneath it, or one `- id:` item of `attachments` with its fields. Frontmatter edits are made entry by entry, which is why §15.2 requires `questions` and `attachments` in YAML block style.
 
-1. **Answers.** Every question — declared, or implicit (an undeclared placeholder, §15.2) — takes its answer from the answers set, or else from its declaration's `default`. All answers are validated before any output is produced. An answer of the wrong form for its question's type (§15.7.1), one that disagrees with a currency or unit fixed by a placeholder, or a `text` answer containing `{{` for a placeholder in frontmatter is an Error (`answer-invalid`). A decision question is **needed** when a condition or `{{choose:}}` that uses it lies in a unit whose enclosing conditions are all true and outside any drafting note — so a question asked only inside an absent section, or only inside a drafting note, needs no answer; a needed decision question with neither an answer nor a `default` is an Error (`answer-missing`). Either Error stops assembly.
+1. **Answers.** Every question — declared, or implicit (an undeclared placeholder, §15.2) — takes its answer from the answers set, or else from its declaration's `default`. All answers are validated before any output is produced. An answer of the wrong form for its question's type (§15.7.1), or one that disagrees with a currency or unit fixed by a placeholder, is an Error (`answer-invalid`). A decision question is **needed** when a condition or `{{choose:}}` that uses it lies in a unit whose enclosing conditions are all true and outside any drafting note — so a question asked only inside an absent section, or only inside a drafting note, needs no answer; a needed decision question with neither an answer nor a `default` is an Error (`answer-missing`). Either Error stops assembly.
 2. **Removal.** Delete every drafting note — its whole extent (§15.6). Then evaluate the presence condition of every conditional unit and remove each unit that is absent, with everything it contains. A removed unit's lines run from its first line through its last non-blank line; for a section, through the last non-blank line before the next heading of the same or a higher level in the same file, or the end of that file. What is left in their place is stated below. A removed `{{include:}}` paragraph is removed like any paragraph, and its file produces no output. A removed attachment's entry is deleted from `attachments`; if no attachment remains, the `attachments` entry itself is deleted.
 
    A **run** is a longest sequence of deleted drafting notes and removed units with nothing but blank lines between them; those blank lines are deleted with it. Let *A* be the last non-blank line before the run and *B* the first non-blank line after it, both read as they stand in the template. The first case that applies decides what takes the place of the run:
 
    - **Nothing**, where *B* begins an item of a list that *A* belongs to, directly or through a nested list
-   - **A separator**, where *B* could otherwise become part of what stands before the run: *A* belongs to a list that *B* does not belong to, and *B* begins with a space, a tab, or one of the two list-item patterns of §15.7.3. An empty line, the line `<!-- -->`, and an empty line are inserted. The comment is indented like the first line of the least indented note or unit in the run (in columns, as CommonMark counts them), with spaces. It is not rendered (§8.6), and it keeps two lists apart, so that the items of the second are not numbered on from the first
+   - **A separator**, where *B* could otherwise become part of what stands before the run: *A* belongs to a list that *B* does not belong to, and *B* begins with a space, a tab, or a list-item marker: `-`, `+`, or `*`, or one to nine ASCII digits and `.` or `)`, and then a space, a tab, or the end of the line. An empty line, the line `<!-- -->`, and an empty line are inserted. The comment is indented like the first line of the least indented note or unit in the run (in columns, as CommonMark counts them), with spaces. It is not rendered (§8.6), and it keeps two lists apart, so that the items of the second are not numbered on from the first
    - **One empty line**, in every other case. Without it, a `---` that follows a removed item could become the underline of the text before the item (§4.1)
 
    When some but not all items of an ordered list are removed, the remaining items are renumbered in source: the first remaining item is given the number of the first item of the list, with the digits written in the template, the second remaining item that of the second item, and so on. A list numbered 1, 2, 3 that loses its first item becomes 1, 2; a list numbered 1, 1, 1 becomes 1, 1. A number with fewer digits than the one it replaces is filled with leading zeros to the same width (`10.` becomes `09.`), so that the item's content keeps its column; where the number would have more digits, the item keeps its own. Without this step, a list could begin with `2.` or skip a number, and draw `list-suspicious` (§8.2). Each nested list is treated separately.
-3. **Markers.** In every remaining marker, delete the `when=` attribute together with the whitespace that separated it from the other attribute. A marker left empty (`{}`) is deleted together with the spaces and tabs between it and the text before it; at the start of a line, the indentation stays. If that leaves the line blank or holding only comments, an active `\` that ends the line before it is deleted, and so is the line itself if it is blank; otherwise its start is checked as in §15.7.3 (**Line starts**). On every remaining attachment, delete its `when` entry.
-4. **Choices.** Replace each remaining `{{choose:}}` with the phrase listed for the answer, escaped as in §15.7.3.
+3. **Markers.** In every remaining marker, delete the `when=` attribute together with the whitespace that separated it from the other attribute. A marker left empty (`{}`) is deleted together with the spaces and tabs between it and the text before it; at the start of a line, the indentation stays. If that leaves the line blank or holding only comments, a `\` that ends the line before it and is not itself escaped is deleted, and so is the line itself if it is blank. On every remaining attachment, delete its `when` entry.
+4. **Choices.** Replace each remaining `{{choose:}}` with the phrase listed for the answer, inserted as §15.7.3 defines.
 5. **Blanks.** Replace each remaining `{{placeholder:}}` whose question has an answer (step 1):
-   - in the body — `text` by the answer, escaped as in §15.7.3; `date` by `{{date: YYYY-MM-DD}}`; `money` by `{{money: NUMBER CODE}}`; `duration` by `{{duration: NUMBER UNIT}}`: the number as the answer writes it, one space, and the currency or unit from the answer or else from the placeholder. The unit is written in the singular when the number is exactly `1`, and in the plural otherwise
+   - in the body — `text` by the answer, inserted as §15.7.3 defines; `date` by `{{date: YYYY-MM-DD}}`; `money` by `{{money: NUMBER CODE}}`; `duration` by `{{duration: NUMBER UNIT}}`: the number as the answer writes it, one space, and the currency or unit from the answer or else from the placeholder. The unit is written in the singular when the number is exactly `1`, and in the plural otherwise
    - in frontmatter — the directive text inside the quoted scalar is replaced by the answer as plain text: `text` as written; `date` as `YYYY-MM-DD`; `money` as `NUMBER CODE`; `duration` as `NUMBER UNIT`, formed in the same way. The result is escaped for the enclosing YAML scalar: in a double-quoted scalar, `\` and `"` become `\\` and `\"`; in a single-quoted scalar, `'` becomes `''`
 
-   Placeholders without an answer stay, and the output is a draft (§15.1); because step 6 deletes `questions`, each one whose type came from its declaration gets that type written inline — `, type=TYPE` inserted directly after its id, unless a `type` is already written — so that it keeps its type, and with it any `currency` or `unit` parameter, in the draft. A body line that held a `{{choose:}}` before step 4 and, after steps 4 and 5, holds nothing but `>` markers, spaces, and tabs is deleted — for example a `{{choose:}}` on its own line whose phrase is `""`. Every other blank line is left to step 7.
+   Placeholders without an answer stay, and the output is a draft (§15.1); because step 6 deletes `questions`, each one whose type came from its declaration gets that type written inline — `, type=TYPE` inserted directly after its id, unless a `type` is already written — so that it keeps its type, and with it any `currency` or `unit` parameter, in the draft.
 6. **Questions.** Delete the `questions` entry.
 7. **Blank lines.** In each output file, outside code blocks, replace each longest sequence of blank lines in the body with a single empty line that has the line ending of the first of them, and end the file with exactly one line break. An output file left with no non-blank line is written as an empty file (zero bytes).
 8. **Output check.** Validate the assembled document, with every output file, at the conformance level the implementation claims (§17), without the final option (§15.9), and report the diagnostics under their normal rule ids. Files that assembly leaves unchanged, such as non-LegalDown attachments and images, are resolved from the template's location. If the output has an Error, assembly has failed: the implementation MUST report the failure and MUST NOT present the output as an assembled document. It MAY make the output available for diagnosis, clearly marked as failed. For a translation group, an Error in one language version fails the whole group. This step changes nothing in the output.
 
 No other byte of the template changes. Two conforming implementations therefore produce byte-identical output from the same template and answers set.
 
-#### 15.7.3 Escaping Inserted Text
+#### 15.7.3 Inserting Text
 
-In this section, an **insertion** is a `{{choose:}}`, or a `{{placeholder:}}` whose effective type is `text`, in the body of any document holding placeholders: a template, its included files and LegalDown attachment files, or a draft. Placeholders of other types are replaced by directives, which cannot combine with the text around them. An insertion **can be empty** when it is a `{{choose:}}` that lists a phrase that is empty or holds only spaces and tabs. A character of the template text is **active** unless it is part of a backslash escape, a directive, or a complete code span, autolink, HTML tag, or comment, or of a complete link or image from its `](` to its closing `)`. **Whitespace** is a space, a tab, a line ending, or any other character of Unicode category Zs, such as the no-break space U+00A0.
+A phrase of a `{{choose:}}`, and the answer of a `{{placeholder:}}` whose effective type is `text`, is literal text: the assembled document prints it exactly as written. Placeholders of other types are replaced by directives.
 
-**Where an insertion may stand.** Escaping works on the inserted text alone, so a template must keep every insertion apart from Markdown that it could complete, break, or create. Ordinary punctuation does no harm: `„{{placeholder: name}}“`, `{{placeholder: rate}}%`, and `[{{placeholder: city}}]` are all permitted. Each insertion MUST satisfy all of the following; a violation is an Error (`insertion-boundary`, §16.12):
+**Where a blank may stand.** A `{{placeholder:}}` or `{{choose:}}` may stand anywhere in body text, next to any character: `„{{placeholder: name}}“`, `**{{placeholder: name}}**`, `AT&{{placeholder: name}}`. Three cases are Errors (`insertion-boundary`, §16.12), in any document:
 
-- **Neighbors.** The character directly before it is not an active `]`, and the character directly after it is not an active `[` or `|`, nor any `` ` ``, even one that begins a complete code span: with an empty phrase between them, two code spans would become one
-- **Emphasis.** It touches an active `*` or `_` only where it begins or ends an emphasis, as in `**{{placeholder: name}}**` or `**No. {{placeholder: number}}**`. The emphasis is a longest run of `*` or of `_`, text, and the same run again, with no other active `*`, `_`, `[`, or `]` between the two runs and no whitespace directly inside them. The insertion stands directly after the first run, directly before the second, or both. After the second run stands whitespace, a punctuation mark (Unicode category P), or the end of the line or table cell. Before the first stands whitespace or the start of the line or table cell; or a punctuation mark, as in `„**{{placeholder: name}}**“`, if every active `*` and `_` before it in the paragraph or table cell is read by CommonMark as part of an emphasis that is closed before it. An insertion that touches a run cannot be empty, and none of its phrases begins or ends with whitespace
-- **Nothing unfinished before it.** No active `{`, `` ` ``, or `](` stands before it in its paragraph or table cell, and no active `<` that is directly followed by anything other than a space, a tab, or the end of the line. Nor does it directly follow an active `&`, or an active `&` and then only ASCII letters, digits, and `#`, as in `AT&{{placeholder: x}}`. An answer could otherwise finish the construct and hide or change text: in `<b {{placeholder: x}} >`, the answer `y` would create an HTML tag. Where the character is text, write it with a backslash
-- **Not where a link reference definition could form.** It does not lie in a paragraph that begins with a bracketed label and a colon (`[label]:`) once every insertion in the paragraph, and any space, tab, or line break then left at its start, is taken out. The label begins with an unescaped `[` and ends at the next unescaped `]`, with no other unescaped `[` between them. An answer there, or an empty phrase, could complete a definition, which is an Error and is not rendered (§8.7). Where the bracket is text, write `\[`
-- **Table rows.** A table row that holds an insertion begins and ends with an unescaped `|`; spaces and tabs may surround the row. A line that holds a `|` counts as a table row when the next line holds a `-` and consists only of `|`, `-`, `:`, spaces, and tabs
-- **Lines that can become empty.** A line whose content holds nothing but insertions that can be empty, spaces, and tabs, with or without a marker (§5.7, §15.3), carries no marker and is not the first line of its paragraph. The line before it does not end with an active `\`, and the next line of the paragraph does not consist only of `|`, `-`, `:`, spaces, and tabs. If the content of any other line would begin with an unescaped `<` once the insertions that can be empty, and the spaces and tabs then left at its start, are taken out, the line holds no such insertion. At the end of a line, an insertion that can be empty does not follow an active `\`, even with spaces, tabs, or other such insertions between them. To make a whole paragraph or list item optional, use a condition (§15.3)
+- It stands in the address or title of a link or image, in an autolink, or in raw HTML (§8.7). It is not recognized there (§11.4) and could never be filled
+- In its paragraph or table cell, `](`, or `<` directly followed by an ASCII letter or `/`, stands before it, and is neither written with a backslash (`\]`, `\<`) nor part of a complete link, image, autolink, tag, comment, code span, or directive. An answer could complete the link or tag, as in `[terms](https://example.com "See {{placeholder: x}}`
+- A paragraph, also in a list item or block quote, consists only of `{{choose:}}` directives that can each be empty, apart from spaces, comments, and a marker. A `{{choose:}}` **can be empty** if it lists a phrase that is empty or holds only spaces. To make a whole paragraph or list item optional, use a condition (§15.3)
 
-An insertion is not recognized inside a link or image destination, a title, or an autolink (§11.4), so it could never be filled. A `{{choose:}}`, or a `{{placeholder:}}` of any type, that is written there is an `insertion-boundary` Error as well.
+**How text is inserted.** A text is inserted as it is if all of the following conditions hold, and otherwise as `{{text: "…"}}`, with `\"` for `"` and `\\` for `\`. So ordinary names, addresses, and amounts stay plain, and only unusual text appears in a directive. Each blank and choice is judged in the text as it stands after step 3, before any of them is filled. "Directly before" and "directly after" it stand the characters written there, also those of a directive or comment. A line is a line of the file, with its list and quote markers and without its line ending. A space is U+0020. Letters are the characters of the Unicode categories L and M, digits those of category N.
 
-**Escaping.** Text answers and `{{choose:}}` phrases are literal text, and assembly MUST insert them so that the assembled document renders them exactly as written. The assembler inserts a backslash (§11.4, CommonMark backslash escapes):
+- **Before it.** In its paragraph or table cell, no `[`, `<`, or `{` stands before it, and no `&` stands between it and the last space or line ending before it, or the start of the paragraph or cell. Directives and comments do not count here
+- **Characters.** The text holds only letters, digits, spaces, and `, . : ' ’ ( ) / % § $ € £ @ # & + - – —`, and at least one letter or digit
+- **Start of a line.** The text begins with a letter, or a letter or `|` stands anywhere before it on its line
+- **Bold and italics.** No `*` or `_` stands directly before or after it
+- **End.** If the text ends with a space, a letter or digit stands directly after it. If the text holds an `&` after its last space, a space, `,`, `.`, `)`, the end of the line, or the end of the emphasis that the text fills stands directly after it
 
-- before every `\`, `` ` ``, `*`, `_`, `[`, `]`, `<`, `|`, and `{` in the inserted text — so that no emphasis, link, code, table cell, directive (`{{`), anchor (`{#`), or condition (`{when=`) can form
-- before every `&` in the inserted text, unless a space, a tab, or the end of the line follows it in the output — so that no character reference can form, even with template text or a later answer that follows
+A text that **fills an emphasis**, as in `**{{placeholder: name}}**`, needs neither "Start of a line" nor "Bold and italics". It fills one if all of the following hold:
 
-**Starts and ends of lines.** The content of a line that holds an insertion begins and ends with exactly the spaces and tabs with which the content of the template line begins and ends: any others at its start or end, whether they come from the inserted text or are left around an empty insertion, are removed. (The content of a line is what follows its list-item and block-quote markers.) A hard line break that the template line ends with is therefore kept, and none can form by accident.
+- the same run of `*`, or of `_`, stands directly before and directly after it
+- the first run stands at the start of the line, or directly after a space or `(`
+- the second run stands at the end of the line, or directly before a space, `,`, `.`, `;`, `:`, or `)`
+- no other `*` or `_` stands before it in its paragraph or table cell, outside directives and comments
+- the text neither begins nor ends with a space
 
-**Line starts.** The assembler then compares the content of the filled line, without the spaces and tabs at its start and end, with the content of the template line taken the same way. If the filled content begins with one of the patterns below and the template content begins with none, the assembler inserts one backslash: before the `.` or `)` for the ordered-list pattern, and before the first character for every other. The comparison looks at the line alone, not at whether the construct could begin there, so `31. 12. 2026` at the start of a line always becomes `31\. 12. 2026`, which renders the same. Table rows are exempt.
+An **empty phrase** is left out if all of the following hold, and otherwise inserted as `{{text: ""}}`:
 
-| Pattern | Would begin |
-|---|---|
-| One to six `#`, then a space, a tab, or the end | An ATX heading |
-| `>` | A block quote |
-| `-`, `+`, or `*`, then a space, a tab, or the end | A list item |
-| One to nine ASCII digits, `.` or `)`, then a space, a tab, or the end | An ordered-list item |
-| `` ``` `` or `~~~` | A code fence |
-| Three or more of the same character `-`, `*`, or `_`, with any spaces and tabs between them, and nothing else | A thematic break |
-| Only `=` | An underline (§4.1) |
-| Only `-`, `:`, `\|`, spaces, and tabs, with at least one `-` | An underline (§4.1) or a table |
-| `[!`, one or more ASCII letters, `]`, and nothing else | A drafting note (§15.6) |
+- "Before it" holds, and a letter stands anywhere before it on its line
+- the nearest character before it on the line that is not a space is a letter, a digit, or one of `, . ; : ( ) { }`
+- the nearest character after it on the line that is not a space is one of these as well; or the line ends directly after it, and a letter, a digit, or one of `, . ; : )` stands directly before it
 
-No other character is escaped, so ordinary legal text — names, addresses, `s.r.o.`, `Smith & Co.` — is inserted unchanged.
+| Template text | Answer or phrase | Assembled text |
+|---|---|---|
+| `sold to {{placeholder: name}} in 2026` | `Smith & Co.` | `sold to Smith & Co. in 2026` |
+| `**{{placeholder: name}}** (the` | `Novák s.r.o.` | `**Novák s.r.o.** (the` |
+| `due on {{placeholder: day}}` | `31. 12. 2026` | `due on 31. 12. 2026` |
+| `{{placeholder: day}}`, first on its line | `31. 12. 2026` | `{{text: "31. 12. 2026"}}` |
+| `write to {{placeholder: mail}}` | `jan_novak@example.com` | `write to {{text: "jan_novak@example.com"}}` |
+| `invoice{{choose: vat, true=", plus VAT", false=""}}.` | empty | `invoice.` |
 
 #### 15.7.4 The Assembly Guarantee (Non-Normative)
 
@@ -1813,7 +1825,7 @@ If a template has no Errors at a given conformance level, every document assembl
 | Text joined with its neighbors by a removal, such as an underline formed by a following `---` (§4.1) | What takes the place of a removed unit (§15.7.2 step 2) |
 | Invalid dates, amounts, durations | Answer validation (§15.7.2 step 1) |
 | A missing phrase | `{{choose:}}` lists every answer (§15.5) |
-| Inserted text read as Markdown or directives | Escaping and insertion boundaries (§15.7.3) |
+| Inserted text read as Markdown or directives | How text is inserted, and where a blank may stand (§15.7.3) |
 | A defined term or its identifier changed by an answer | `def-term-variable` (§15.5) |
 
 The output check (§15.7.2 step 8) is the safety net behind this guarantee. If it finds an Error, the implementation has a defect or this specification has a gap, and the case should be reported to its maintainers. It cannot find a fault that is not an Error in the output, such as text that became a list item by accident; preventing those is the task of the rules above.
@@ -1925,7 +1937,7 @@ Validators MUST categorize issues at three levels:
 | `party-unknown` | Each `{{party:}}` names the `id` of a party declared in frontmatter (§10.4) | Error |
 | `duration-invalid-value` | The value of a `{{duration:}}` begins with a number that is not zero, followed by a space or tab or by nothing, and is written without a decimal point for months and years (§10.5) | Error |
 | `duration-invalid-unit` | The unit of a `{{duration:}}` or a `type=duration` placeholder is one of those of §10.5 | Error |
-| `text-invalid` | The value of a `{{text:}}` is not empty and does not hold the beginning of a directive (§10.6) | Error |
+| `text-invalid` | Each `{{text:}}` has a value, which may be `""`, and the value does not hold the beginning of a directive (§10.6) | Error |
 | `placeholder-id-malformed` | `{{placeholder:}}` `placeholder-id` value is non-empty and matches identifier format | Error |
 | `placeholder-type-invalid` | `{{placeholder:}}` `type` parameter, when present, is one of `text`, `date`, `money`, or `duration` | Error |
 | `placeholder-type-inconsistent` | Repeated `{{placeholder:}}` occurrences with the same `placeholder-id` use the same effective `type`, and those that fix a `currency` or `unit` fix the same one (§10.7) | Error |
@@ -1994,7 +2006,7 @@ Two Warnings report what an implementation did not do:
 
 | ID | Check | Level |
 |---|---|---|
-| `check-not-performed` | Every check that applies to the document was performed: no file was unread, no construct lay beyond the claimed level, and no limit on combinations of answers was exceeded (§15.4, §17.5) | Warning; Info where only the existence of files was not checked; Error under the final option in the cases of §15.9 |
+| `check-not-performed` | Every check that applies to the document was performed: no file was unread, and no construct lay beyond the claimed level (§17.5) | Warning; Info where only the existence of files was not checked; Error under the final option in the cases of §15.9 |
 | `content-not-rendered` | Everything that belongs to the document is in the rendered output: nothing is replaced by a `[NOT PROCESSED: ...]` marker (§17.5), every image was loaded (§8.7), and no slip sheet is turned off (§13.8). Reported by renderers | Warning |
 
 ### 16.10 Attachment Validation
@@ -2037,12 +2049,12 @@ Template checks (§15) — these rows are Core (§17.2) within the document itse
 | `placeholder-question-mismatch` | A placeholder's inline `type` equals the type of its declared question, and no placeholder uses a decision question's id (§15.2) | Error |
 | `condition-invalid` | Each condition names a declared decision question and value in the right form, and no text holding `when=` fails to be a condition (§15.3) | Error |
 | `condition-never-true` | Each conditional unit's presence condition is satisfiable (§15.4); otherwise the unit can never appear | Warning |
-| `condition-reference-unsafe` | Each `{{ref:}}`, `{{term:}}`, and `{{attach:}}` outside drafting notes resolves under every combination of answers in which it is present (§15.4) | Error |
-| `choose-invalid` | Each `{{choose:}}` names a declared decision question, lists exactly its possible answers, and appears outside frontmatter (§15.5) | Error |
+| `condition-reference-unsafe` | Each `{{ref:}}`, `{{term:}}`, and `{{attach:}}` outside drafting notes resolves whenever it is present (§15.4) | Error |
+| `choose-invalid` | Each `{{choose:}}` names a declared decision question, lists exactly its possible answers, appears outside frontmatter, and has no phrase with a character that is not allowed (§15.5) | Error |
 | `drafting-note-invalid` | Each drafting note stands at the top level of its file, and every line of it begins with `>` (§15.6) | Error |
 | `drafting-note-def` | No `{{def:}}` appears inside a drafting note (§15.6) | Error |
 | `def-term-variable` | No `{{placeholder:}}` or `{{choose:}}` appears inside the quoted term a `{{def:}}` defines (§15.5) | Error |
-| `insertion-boundary` | Every insertion stands where §15.7.3 permits | Error |
+| `insertion-boundary` | Every `{{placeholder:}}` and `{{choose:}}` in the body stands where §15.7.3 permits | Error |
 | `template-fragment-invalid` | No included file of a template contains a condition or a drafting note (§15.3) | Error |
 | `drafting-note-unrecognized` | A block quote whose first line looks like an alert marker (`[!` letters `]`) but is not `[!DRAFTING]` (§15.6) | Warning |
 

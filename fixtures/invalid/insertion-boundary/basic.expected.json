@@ -3,11 +3,16 @@
     {
       "rule": "insertion-boundary",
       "level": "error",
-      "line": 20
+      "line": 23
+    },
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
+      "line": 27
     }
   ],
-  "exhaustive": true,
+  "exhaustive": false,
   "requires_level": "core",
-  "spec": "16.12",
-  "note": "A blank directly after \"&\" could combine with the answer into a character reference."
+  "spec": "15.7.3",
+  "note": "An unfinished link, and an unfinished image in a table cell. An answer such as \") Ltd\" would complete the link, even in a text directive."
 }

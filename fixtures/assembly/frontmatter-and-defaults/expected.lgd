@@ -17,7 +17,7 @@ attachments:
     file: contacts.pdf
 ---
 
-This notice is issued by {{party: acme}} to O'Brien "Holdings" Ltd. as addressee.
+This notice is issued by {{party: acme}} to {{text: "O'Brien \"Holdings\" Ltd."}} as addressee.
 
 # Notice {#notice}
 
@@ -25,7 +25,8 @@ The notice period is {{duration: 30 days}}.
 
 The contacts listed in {{attach: contacts}} remain responsible for the assets.
 
-Delivery is made by e-mail \[only\].
+Delivery is made {{text: "by e-mail [only]"}}.
 
 The notice takes effect immediately
+{{text: ""}}
 upon delivery.

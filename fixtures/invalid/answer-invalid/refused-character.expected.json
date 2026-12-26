@@ -1,0 +1,19 @@
+{
+  "entry": "contacts.lgd",
+  "diagnostics": [
+    {
+      "rule": "answer-invalid",
+      "level": "error",
+      "file": "refused-character.yaml",
+      "line": 1
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "requires_capability": "assembly",
+  "requires_config": {
+    "answers": "refused-character.yaml"
+  },
+  "spec": "15.7.1",
+  "note": "An answer does not hold < or >. *, _, brackets, a backslash, and quotation marks are allowed."
+}

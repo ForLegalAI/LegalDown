@@ -141,6 +141,20 @@ def markdown(check):
           ['11: the term stands', '6: the text is', '9: the text above', '13: the code block'])
 
 
+def not_allowed(check):
+    """Characters that an answer cannot hold, and misplaced blanks (specification §15.7)."""
+    text = ('---\ntitle: T\nquestions:\n  who:\n    type: text\n    default: J <j@x.cz>\n  q:\n    type: boolean\n---\n\n# A\n\n'
+            'To {{placeholder: who}}{{choose: q, true="{x}", false=""}}.\n\n{{choose: q, true="A_B", false=""}}\n')
+    with tempfile.TemporaryDirectory() as folder:
+        paths = [os.path.join(folder, name) for name in ('a.lgd', 'a.yaml')]
+        for path, content in zip(paths, (text, 'who: "*J*"\nx: a|b\n')):
+            with open(path, 'w', encoding='utf-8') as file:
+                file.write(content)
+        result = migrate.plan(paths)
+    check('not allowed: nothing changes', [result[p][0][p] for p in paths], [text, 'who: "*J*"\nx: a|b\n'])
+    check('not allowed: named', [c[len(p) + 1:].split(':')[0] for p in paths for c in result[p][1]], ['6', '13', '15', '2'])
+
+
 def main():
     same = lambda name, body, want, **more: check(name, run(body, **more)[0], want)
     same('names', '{{party: acme}} and {{party: beta}} and {{side: buyers}}.',
@@ -262,6 +276,7 @@ parties:
 ''')
     values(check)
     markdown(check)
+    not_allowed(check)
     once = migrate.convert(front)[0]
     check('a second run changes nothing', migrate.convert(once)[0], once)
     print('test_migrate:', 'OK' if not check.failed else f'{check.failed} failed')

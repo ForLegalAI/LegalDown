@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "condition-reference-unsafe",
+      "level": "error",
+      "line": 37
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "15.4",
+  "note": "The alternatives depend on two questions together. No single question decides whether a declaration is present, so the reference is an Error although one is always there."
+}

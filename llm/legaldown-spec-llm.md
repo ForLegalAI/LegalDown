@@ -305,7 +305,7 @@ Value must be valid ISO 8601 (`YYYY-MM-DD`). To explain a value to a reader of t
 {{text: 2*3*4 m}}
 ```
 
-- Prints its value exactly as written, for text that Markdown or LegalDown would otherwise read as formatting or syntax. Quote a value with a comma or `}}`. Not empty, and no directive inside (Error)
+- Prints its value exactly as written, for text that Markdown or LegalDown would otherwise read as formatting or syntax. Quote a value with a comma or `}}`. No directive inside (Error), and not without a value (`{{text:}}`, Error); `{{text: ""}}` prints nothing and is written by assembly
 - An invoice number, case number, or other identifier is ordinary text: write `INV-2026-0042`, without a directive
 
 ### Placeholder
@@ -402,7 +402,7 @@ In this order: a section present when a boolean is true; a section present when 
 - Nested conditional units need **both** conditions — there is no `and`/`or`. Nesting is read in the file where a unit is written; the content of an included file inherits the condition of its `{{include:}}` paragraph
 - **Alternatives:** in a template, two anchors or definitions MAY share an id when their conditions can never both hold (see Templates)
 - **Includes in a template:** an included file may hold placeholders and `{{choose:}}` but **no conditions or drafting notes**. Make it conditional on its `{{include:}}` line or on a section around it
-- Every `{{ref:}}`/`{{term:}}`/`{{attach:}}` must resolve under every combination of answers where it is present (Error otherwise); references inside drafting notes are exempt, since notes never reach the output
+- Every `{{ref:}}`/`{{term:}}`/`{{attach:}}` must have a target whenever it is present (Error otherwise): either one target that is present whenever the reference is, such as a target without conditions or with the same ones, or alternatives that cover every answer to **one** question (`when=forum:courts` and `when=forum:arbitration`, if these are all its values). Alternatives that depend on two questions together are an Error. References inside drafting notes are exempt
 
 **Inline choice** — a plain-text phrase chosen by a decision; every possible answer must be listed (`""` = no text):
 
@@ -411,16 +411,15 @@ In this order: a section present when a boolean is true; a section present when 
 {{choose: vat, true=", plus VAT", false=""}}
 ```
 
-Phrases are plain text — no directives or formatting inside. Not allowed in headings or frontmatter.
+Phrases are plain text — no directives or formatting inside, and none of `` ` `` `<` `>` `{` `}` `|`. Not allowed in headings or frontmatter.
 
-**Where text blanks and choices may sit** (in any document with placeholders — templates, their included files and attachment files, and drafts): ordinary punctuation around them is fine (`„{{placeholder: name}}“`, `{{placeholder: rate}}%`). Errors:
+**Where blanks and choices may stand:** anywhere in body text, next to any character (`„{{placeholder: name}}“`, `**{{placeholder: name}}**`, `AT&{{placeholder: name}}`), but not in a heading. Errors:
+
 - inside the quoted term of a `{{def:}}` (the term must not vary)
-- directly after `]`, or directly before `` ` ``, `[`, or `|` (put a space before a cell's `|`)
-- touching `*` or `_`, except to begin or end a whole emphasis that has a space, punctuation, or line start before it and a space, punctuation, or line end after it: `**{{placeholder: name}}**`, `(„**{{placeholder: name}}**“)`, and `**No. {{placeholder: number}}**,` are fine, `**Notice:**{{placeholder: x}}` is not; a `{{choose:}}` with an empty phrase never touches them
-- in a paragraph or cell after an unfinished construct: a `{`, `` ` ``, `](`, or `<` (unless a space follows it) that is not part of a complete code span, link, or tag; directly after `&`, as in `AT&{{placeholder: x}}`
-- inside a link destination or title, or in a paragraph that begins with `[label]:` (write `\[` if the bracket is text)
-- in a table row that does not begin and end with `|`
-- a `{{choose:}}` with an empty phrase standing alone on the first line of a paragraph, list item, or block quote, on a line with a marker, after a line that ends with `\`, or before a line of only `|`, `-`, and `:` — use `when=` to make a whole unit optional; or at the start of a line before `<` (such as a comment)
+- in a link address or title, an autolink, or raw HTML, or after an unfinished link (`](`) or tag (`<b`) in the same paragraph or cell
+- a paragraph or list item that consists only of `{{choose:}}` with an empty phrase — make it optional with `when=`
+
+A paragraph or list item with `{when=...}` needs a letter before the marker on its line: `2024 {when=a}` is an Error.
 
 **Drafting notes** — guidance for the template user, removed on assembly; the marker is case-insensitive, directives inside are validated, `{{def:}}` inside is an Error; a note stands at the top level (not in a list or another quote), every line of it begins with `>`, and a blank line follows it, because a clause directly below would be deleted with the note (Error); separate a following block quote with an empty line, not a `>` line, or it becomes part of the note; a look-alike marker such as `[!DRAFT]` draws a Warning (it would be an ordinary quote):
 
@@ -429,9 +428,9 @@ Phrases are plain text — no directives or formatting inside. Not allowed in he
 > Twelve months is the firm's standard. Do not extend beyond twenty-four.
 ```
 
-**Answers set** — a flat YAML/JSON map, read like frontmatter (values as written, no repeated keys; an empty value or `null` is no answer): `text` single-line string with no leading/trailing whitespace; `date` `YYYY-MM-DD`; `money` `48000.00 EUR`; `duration` `6 months` (both written as in the directive; the number alone where every placeholder for it fixes the `currency` or `unit`; never a map); `boolean` `true`/`false` in lower case (not `yes`); `choice` a value id. Unanswered questions take their `default`; blanks with neither stay as placeholders (the result is a draft), with their declared type written inline (`type=money`, …) since `questions` is removed. An undeclared placeholder is answered by its id like a declared one. Only decisions actually reached need an answer — one asked only inside an absent section or a drafting note does not.
+**Answers set** — a flat YAML/JSON map, read like frontmatter (values as written, no repeated keys; an empty value or `null` is no answer): `text` on one line, with no leading/trailing whitespace and without `` ` `` `<` `>` `{` `}` `|` or a tab (write `Jan Novák, jan@example.com`, not `Jan Novák <jan@example.com>`; other characters are fine; the same holds for `text` defaults and phrases); `date` `YYYY-MM-DD`; `money` `48000.00 EUR`; `duration` `6 months` (both written as in the directive; the number alone where every placeholder for it fixes the `currency` or `unit`; never a map); `boolean` `true`/`false` in lower case (not `yes`); `choice` a value id. Unanswered questions take their `default`; blanks with neither stay as placeholders (the result is a draft), with their declared type written inline (`type=money`, …) since `questions` is removed. An undeclared placeholder is answered by its id like a declared one. Only decisions actually reached need an answer — one asked only inside an absent section or a drafting note does not.
 
-**Assembly** first removes drafting notes, then removes absent units (one empty line takes the place of whatever is removed, nothing between items of the same list, and a `<!-- -->` line where two lists, or a list and an indented paragraph, would otherwise join), renumbers the remaining items of an ordered list that lost some, and strips `when=`, resolves `{{choose:}}`, turns answered placeholders into `{{date:}}`/`{{money:}}`/`{{duration:}}` or escaped text (every `{` and Markdown-significant character in inserted text is backslash-escaped, and if a filled line begins like a heading, list item, quote, rule, underline (`===`), code fence, table delimiter row, or drafting-note marker and the template line did not, it is escaped: before the first character, or for a numbered-list marker before its `.`/`)` — e.g. `1\. draft`; a line left empty by an empty phrase is deleted; the line keeps exactly the spaces at its start and end that the template line had), removes `questions`, and collapses blank lines — byte-identical across implementations. Removal works file by file: a section ends at the next heading of the same or a higher level in its own file, and an `{{include:}}` paragraph is one paragraph whatever its file holds. Included files and LegalDown attachment files are assembled with the same answers; each one whose include line or attachment entry remains is written (as an empty file if nothing is left), and non-LegalDown attachments are left untouched. Templates with includes, LegalDown attachments, or `translations` need a Full implementation. A draft (placeholders, no questions/conditions/choices) is filled by the same procedure — all steps apply, so its drafting notes are removed too. A question's `default` must itself be a valid answer. Output keeps the template's relative layout so paths to PDFs, images, and translations still resolve; a translation group is assembled together with one answers set. The optional **final** validation option (offered by validators and renderers as a job setting) rejects any remaining placeholder, drafting note, or template construct. A template with Errors is refused, and the assembled document is validated: if it has an Error, the assembly has failed.
+**Assembly** first removes drafting notes, then removes absent units (one empty line takes the place of whatever is removed, nothing between items of the same list, and a `<!-- -->` line where two lists, or a list and an indented paragraph, would otherwise join), renumbers the remaining items of an ordered list that lost some, and strips `when=`, resolves `{{choose:}}`, turns answered placeholders into `{{date:}}`/`{{money:}}`/`{{duration:}}` or plain text (ordinary names, addresses, and amounts are inserted as they are; text that Markdown could read differently at its place is inserted as `{{text: "…"}}`, such as `jan_novak@example.com`, or `31. 12. 2026` at the start of a line; the exact test is in §15.7.3 of the full specification), removes `questions`, and collapses blank lines — byte-identical across implementations. Removal works file by file: a section ends at the next heading of the same or a higher level in its own file, and an `{{include:}}` paragraph is one paragraph whatever its file holds. Included files and LegalDown attachment files are assembled with the same answers; each one whose include line or attachment entry remains is written (as an empty file if nothing is left), and non-LegalDown attachments are left untouched. Templates with includes, LegalDown attachments, or `translations` need a Full implementation. A draft (placeholders, no questions/conditions/choices) is filled by the same procedure — all steps apply, so its drafting notes are removed too. A question's `default` must itself be a valid answer. Output keeps the template's relative layout so paths to PDFs, images, and translations still resolve; a translation group is assembled together with one answers set. The optional **final** validation option (offered by validators and renderers as a job setting) rejects any remaining placeholder, drafting note, or template construct. A template with Errors is refused, and the assembled document is validated: if it has an Error, the assembly has failed.
 
 **Bilingual templates:** every conditional list item and ordinary paragraph needs an explicit `{#id}` so it can be matched across languages (for every id — section, item/paragraph anchor, attachment — the set of conditions on the units carrying it must match, alternatives included; conditional units of the preamble and include lines, which take no anchor, match in order); linked files share question ids, types, choice value ids, defaults (a `text` default is translated, but must be present in every language or in none), placeholder ids with their types and fixed currency/unit, conditions (each `{{def:}}` present under the same conditions in every language), and `{{choose:}}` parameter names; only prompts, labels, `text` defaults, notes, and phrases are translated. One answers set assembles every language.
 
@@ -472,7 +471,7 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - A form of the released version 0.2: `sides`, `document_type`, a party `label`, `currency=` on `{{money:}}`, `unit=` on `{{duration:}}`, or a unit such as `MO` on a placeholder
 - Heading or `{{def:}}` without an explicit identifier in a translation file (non-authoritative linked file)
 - Invalid `{{date:}}`, `{{money:}}`, or `{{duration:}}` values, among them an amount without a currency and a period without a unit; an invalid `currency` or `unit` on a placeholder
-- `{{text:}}` that is empty or holds a directive
+- `{{text:}}` without a value or with a directive inside
 - `{{party:}}` whose value is the `id` of no party in frontmatter
 - Invalid `{{placeholder:}}` identifiers, a `type` other than `text`, `date`, `money`, or `duration`, or repeated uses with inconsistent types or with different fixed currencies/units
 - `{{placeholder:}}` in a frontmatter identifier, structural, or format-checked field (a party's `id`, `type`, or `signs`, `legaldown`, a whole list or map such as `parties`, anything inside `questions`, file paths, attachment `id`/`when`, language codes), in a key, or in a value without quotation marks — a representative's `name` and `title` are display values and MAY hold placeholders
@@ -498,17 +497,17 @@ Every check in the specification carries a stable **rule id** (`heading-skip`, `
 - `{{attach:}}` references undeclared attachment id
 - Malformed `questions` entry (bad id, unknown type, `choice` with fewer than two choices, a question, choice value, or undeclared placeholder id that YAML reads as a boolean/null, a `default` that would not be a valid answer, `questions` or a template's `attachments` not in block style)
 - Placeholder type contradicting its declared question, or a placeholder using a `boolean`/`choice` question
-- `when=` naming an undeclared question, the wrong form for its type, or an undeclared value
-- `{{ref:}}`/`{{term:}}`/`{{attach:}}` that may point to an absent unit where the reference is present
-- `{{choose:}}` on a non-decision question, not listing exactly every possible answer, or placed in a heading or frontmatter
+- `when=` naming an undeclared question, the wrong form for its type, or an undeclared value; `{when=...}` after text without a letter
+- `{{ref:}}`/`{{term:}}`/`{{attach:}}` that may point to an absent unit where the reference is present, or whose alternatives depend on two questions together
+- `{{choose:}}` on a non-decision question, not listing exactly every possible answer, with a character in a phrase that is not allowed, or placed in a heading or frontmatter
 - Unclosed comment, or text after a comment on a line that begins with the comment
 - Link reference definition (`[label]: destination`)
 - Table row with more cells than the header row
 - Drafting note inside a list item or another block quote, or with a line that does not begin with `>`
-- `{{def:}}` inside a drafting note; a `{{placeholder:}}` or `{{choose:}}` inside a defined term's quotes, inside a link/image destination or title, or next to Markdown it could complete or break (see Templates)
+- `{{def:}}` inside a drafting note; a `{{placeholder:}}` or `{{choose:}}` inside a defined term's quotes, inside a link/image destination or title or raw HTML, or after an unfinished link or tag; a paragraph or list item that consists only of `{{choose:}}` with an empty phrase
 - Linked templates with different questions, non-text defaults, a `text` default present in one language but not another, placeholder types/currencies/units, conditions, or `{{choose:}}` parameter names — or a conditional item or ordinary paragraph without an explicit anchor to match it by (units of the preamble and include lines excepted: they match in order)
 - In a template: an included file that holds a condition or a drafting note
-- Assembly: an answers set that cannot be read or repeats a key; a needed decision with no answer and no default; an answer of the wrong form, disagreeing with a currency/unit fixed by its placeholder, or a text answer with `{{` used in frontmatter
+- Assembly: an answers set that cannot be read or repeats a key; a needed decision with no answer and no default; an answer of the wrong form, disagreeing with a currency/unit fixed by its placeholder, or with a character that is not allowed
 - Under the final option: a remaining placeholder, `questions` key, condition, `{{choose:}}`, or drafting note, also in included files and LegalDown attachment files; or such a file that the tool did not read (`check-not-performed`)
 
 **Warnings** (should fix):

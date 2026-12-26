@@ -15,10 +15,11 @@ parties:
 
 The Client shall pay {{placeholder: fee, type=money, currency=EUR}} for the services.
 
-2\. of Schedule A applies to every invoice.
+{{text: ""}} 2. of Schedule A applies to every invoice.
 
 Payment works as follows.
+{{text: " "}}
 The Client pays within thirty days.
 
-The fee is net
+The fee is {{text: "net  "}}
 of VAT.

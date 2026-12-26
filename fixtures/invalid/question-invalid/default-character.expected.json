@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "question-invalid",
+      "level": "error",
+      "line": 7
+    }
+  ],
+  "exhaustive": true,
+  "requires_level": "core",
+  "spec": "15.7.1",
+  "note": "A default meets the same requirements as an answer, which does not hold < or >."
+}

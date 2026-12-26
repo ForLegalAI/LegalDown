@@ -1,9 +1,10 @@
 ---
 title: Fixture
 questions:
-  client-short-name:
+  contact:
     type: text
-    prompt: Short name of the Client
+    prompt: Contact person
+    default: Jan Novák <jan@example.com>
 parties:
   - id: acme
     side: Provider
@@ -17,4 +18,4 @@ parties:
 
 # Notices {#notices}
 
-**Addressee:**{{placeholder: client-short-name}} at its registered office.
+Notices are sent to {{placeholder: contact}}.

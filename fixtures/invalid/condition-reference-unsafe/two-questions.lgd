@@ -1,0 +1,37 @@
+---
+title: Fixture
+questions:
+  audit:
+    type: boolean
+    prompt: Is there an audit?
+  courier:
+    type: boolean
+    prompt: Is delivery by courier permitted?
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
+---
+
+# Fees {#fees when=audit}
+
+The Client pays for the audit.
+
+# Other Fees {#other-fees when=!audit}
+
+## By Post {#fees when=!courier}
+
+The Client pays the postage.
+
+## By Courier {#fees when=courier}
+
+The Client pays the courier.
+
+# Term {#term}
+
+This Agreement ends when the amount in Section {{ref: fees}} is not paid.

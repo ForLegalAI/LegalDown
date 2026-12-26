@@ -1,0 +1,33 @@
+{
+  "diagnostics": [
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
+      "line": 23
+    },
+    {
+      "rule": "raw-html",
+      "level": "warning",
+      "line": 23
+    },
+    {
+      "rule": "raw-html",
+      "level": "warning",
+      "line": 25
+    },
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
+      "line": 26
+    },
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
+      "line": 29
+    }
+  ],
+  "exhaustive": false,
+  "requires_level": "core",
+  "spec": "15.7.3",
+  "note": "In a tag, in an HTML block, and in an autolink, a blank is not recognized and could never be filled."
+}

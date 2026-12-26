@@ -3,5 +3,5 @@
   "exhaustive": false,
   "requires_level": "core",
   "spec": "15.7.3",
-  "note": "Permitted positions of insertions: next to quotation marks of any kind, brackets, and symbols, next to escaped punctuation, at the beginning and end of an emphasis, next to one another, in a table cell, and alone on a middle line of a block quote."
+  "note": "A blank or choice may stand next to any character, in a paragraph that looks like a link definition, after a complete link, after an escaped or harmless <, first or alone on a line of a paragraph with other text, and in table rows of any form."
 }

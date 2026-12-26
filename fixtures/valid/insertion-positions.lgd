@@ -1,10 +1,10 @@
 ---
 title: Fixture
 questions:
-  client-short-name:
+  name:
     type: text
     prompt: Short name of the Client
-  by-courier:
+  courier:
     type: boolean
     prompt: Is delivery by courier permitted?
 parties:
@@ -20,16 +20,32 @@ parties:
 
 # Notices {#notices}
 
-Notices are sent to „{{placeholder: client-short-name}}“ (“{{placeholder: client-short-name}}”), [{{placeholder: client-short-name}}], {{placeholder: client-short-name}}% and €{{placeholder: client-short-name}}.
+Notices are sent to „{{placeholder: name}}“ (“{{placeholder: name}}”), [{{placeholder: name}}], {{placeholder: name}}% and €{{placeholder: name}}.
 
-The addressee is **{{placeholder: client-short-name}}**, *the company {{placeholder: client-short-name}}*. It is called („**{{placeholder: client-short-name}}**“). A literal \*{{placeholder: client-short-name}}\* and R&D {{placeholder: client-short-name}} are text, and so is a < {{placeholder: client-short-name}}.
+**Addressee:**{{placeholder: name}}, *the company {{placeholder: name}}*. It is called („**{{placeholder: name}}**“). AT&{{placeholder: name}}, R&D {{placeholder: name}}, a*{{placeholder: name}}, a < {{placeholder: name}}, and <5{{placeholder: name}} are text, and so are \<b {{placeholder: name}} and `[a](b` {{placeholder: name}}.
 
-{{placeholder: client-short-name}}{{choose: by-courier, true="by courier", false=""}}{{placeholder: client-short-name}}
+[Addressee]: {{placeholder: name}}
 
-| Party | Name |
-|---|---|
-| Client | {{placeholder: client-short-name}} {{choose: by-courier, true="by courier", false=""}} |
+[Addressee]:
+{{placeholder: name}}
+
+See the [terms](https://example.com "Terms") and <https://example.com> for {{placeholder: name}}, or [the site of
+the Client](https://example.com) for {{placeholder: name}}.
+
+{{placeholder: name}}{{choose: courier, true="by courier", false=""}}{{placeholder: name}}
+
+{{choose: courier, true="By courier:", false=""}}
+Notices are sent to the registered office.\
+{{choose: courier, true="by courier", false=""}}
+
+- {{choose: courier, true="by courier", false=""}} to {{placeholder: name}}
+- {{choose: courier, true="by courier", false="by post"}}
+
+Party | Name
+---|---
+Client | {{placeholder: name}}
+| Delivery | {{choose: courier, true="by courier", false=""}}|
 
 > Notices are sent
-> {{choose: by-courier, true="by courier", false=""}}
+> {{choose: courier, true="by courier", false=""}}
 > to the registered office.

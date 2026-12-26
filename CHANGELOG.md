@@ -53,8 +53,12 @@ will be recorded here with a migration note.
 > - linked translations whose attachment ids or attachment files do not match
 >   (`translation-anchor-mismatch`, `translation-hierarchy-mismatch`, `translation-def-mismatch`,
 >   `translation-implicit-id`)
-> - a blank or choice after an unfinished construct, in a table row without outer `|`, or alone on the
->   first line of a paragraph with an empty phrase (`insertion-boundary`)
+> - a blank or choice in raw HTML or after an unfinished link or tag, and a paragraph or list item that consists only
+>   of choices with an empty phrase (`insertion-boundary`)
+> - an answer, a `text` default, or a phrase of a `{{choose:}}` with one of `` ` ``, `<`, `>`, `{`, `}`, `|`, or a tab
+>   (`answer-invalid`, `question-invalid`, `choose-invalid`)
+> - a reference whose alternatives depend on two questions together (`condition-reference-unsafe`)
+> - `{when=...}` after text without a letter, as in `2024 {when=a}` (`condition-invalid`)
 >
 > *Migration:* put comments on lines of their own or after the text they concern. Move a note above the list
 > it concerns, and leave a blank line after every note. Write links inline, as `[text](url)`, or escape the
@@ -117,6 +121,68 @@ will be recorded here with a migration note.
 > to bind the parties, and add quotation marks where they are missing.
 >
 > Tools no longer have a mode that prints unknown directives as they are written.
+>
+> Assembled documents hold no backslashes for answers any more, but `{{text: "…"}}` around unusual ones. A line whose only
+> phrase is empty is no longer deleted. In an address with line breaks, it prints an empty line. *Migration:* write
+> `Jan Novák, jan@example.com` instead of `Jan Novák <jan@example.com>`; `tools/migrate.py` names answers, defaults, and
+> phrases that need this. Give alternatives that depend on two questions different identifiers, or ask one `choice`
+> question instead. Put an optional line of an address into the line before it, as
+> `{{placeholder: company}}{{choose: department, true=", Legal Department", false=""}}`.
+
+### Templates: blanks anywhere, and answers without backslashes
+
+Six rules said what may stand next to a blank, and a drafter could hardly know them. Blanks and choices may now stand next to
+any character. The assembler decides how to write the answer, so that the text is always printed as it was given:
+
+| Template | Answer | Assembled text |
+| --- | --- | --- |
+| `**{{placeholder: name}}**` | `Novák s.r.o.` | `**Novák s.r.o.**` |
+| `due on {{placeholder: day}}` | `31. 12. 2026` | `due on 31. 12. 2026` |
+| `{{placeholder: day}}` at the start of a line | `31. 12. 2026` | `{{text: "31. 12. 2026"}}` |
+| `write to {{placeholder: mail}}` | `jan_novak@example.com` | `write to {{text: "jan_novak@example.com"}}` |
+| `**Addressee:**{{placeholder: name}}` (was an Error) | `Acme` | `**Addressee:**{{text: "Acme"}}` |
+
+This replaces the rules described below under "Where blanks and choices may stand".
+
+#### Changed
+
+- **§15.7.3** Where a blank may stand: three cases remain Errors. How a text is inserted: a test of its characters and of what
+  stands beside it replaces the escaping with backslashes, the nine patterns for line starts, and the rules for spaces at the
+  start and end of a line.
+- **§15.7.1, §15.5** Six characters and all control characters are refused in answers, `text` defaults, and phrases. They could
+  complete Markdown that stands before the blank, end a table cell, or begin a directive.
+- **§15.4** A reference is safe if one declaration covers it, or if the declarations cover it for every answer to one question. This
+  replaces the trial of all combinations of answers, with its limit of 4,096.
+- **§10.6, §11.3** `{{text: ""}}` is valid and prints nothing. `{{text:}}` stays an Error.
+- **§15.3** A marker that holds only `when=` stands after text with a letter, so that removing it cannot leave an underline or an
+  empty list item. It used to be escaped.
+- **§7.2** A directive beside the quotation marks of a defined term counts as a character: `{{placeholder: name}}"Services" {{def: services}}`
+  is an Error, and a space before the mark mends it.
+
+#### Validation (§16)
+
+| Rule | Before | Now |
+| --- | --- | --- |
+| `insertion-boundary` | Six conditions | Three cases: in a link address, autolink, or raw HTML; after an unfinished link or tag; a paragraph that can be empty |
+| `answer-invalid`, `question-invalid`, `choose-invalid` | – | Also a character that is not allowed |
+| `condition-reference-unsafe` | Every combination of answers | One declaration, or one question |
+| `condition-invalid` | – | Also after text without a letter |
+| `text-invalid` | Also an empty value and a value of spaces | No value, or a directive in it |
+| `check-not-performed` | Also for a limit on combinations | No longer for it |
+
+#### For implementers
+
+- `fixtures/assembly/escaping` is now `unusual-answers`. Four assembly cases have new results.
+- Judge every blank in the text as it stands after the markers are removed (§15.7.2 step 3), before any blank is filled.
+- The rules were tested with random hostile templates and answers: the assembled document always had the structure and text of the
+  template with the answers read into it.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §7.2, §7.5, §10.6, §11.3, §11.4, §13.5, §15.2–§15.5, §15.7, §16.5, §16.9, §16.12
+- `llm/legaldown-spec-llm.md`, `fixtures/README.md`, `tools/reader.py`, `tools/migrate.py`, `tools/test_migrate.py`
+- `fixtures/`: `insertion-boundary`, `text-invalid`, `choose-invalid`, `question-invalid`, `answer-invalid`, `condition-invalid`,
+  `condition-reference-unsafe`, `def-no-quoted-span`, `valid/insertion-positions`, `valid/reference-alternatives`, and four cases of `assembly/`
 
 ### Seven metadata fields and rarely used rules are gone
 

@@ -65,3 +65,11 @@ and the reference.
 | {{placeholder: code}} | {{placeholder: contact}} |
 
  {{placeholder: code}} is the file mark.
+
+**Addressee:**{{placeholder: company}} (AT&{{placeholder: city}}; **{{placeholder: company}}**).
+
+[Addressee]: {{placeholder: street}}
+
+{{choose: second-line, true="The department", false=""}}
+receives {{party: beta}}{{choose: second-line, true=", Legal Department", false=""}}, and
+nobody {{choose: second-line, true="but the department ", false=""}}else.
