@@ -12,14 +12,18 @@ Two tiers:
 - **[`advanced/`](advanced)** — larger documents exercising the full feature surface: includes,
   attachments, anchors below heading level, bilingual pairs, and templates.
 
+**How often things are marked.** The examples mark a defined term with `{{term:}}` once in each file, at its first use after
+the definition, and write plain words after that (§7.3). They write an identifier only where something refers to it (§5.2),
+except in the bilingual pair, where §14.2 asks for all of them.
+
 ---
 
 ## simple/
 
 | Example | Shows |
 |---|---|
-| [`nda/mutual-nda.lgd`](simple/nda/mutual-nda.lgd) | Two parties, definitions (sectioned and inline), `{{term:}}`, `{{party:}}`, `{{date:}}`, attachments (LegalDown + PDF), `{{attach:}}` |
-| [`notice/termination-notice.lgd`](simple/notice/termination-notice.lgd) | An addressee who does not sign (`signs: false`), a definition whose body is a `{{date:}}` |
+| [`nda/mutual-nda.lgd`](simple/nda/mutual-nda.lgd) | Two parties, definitions (sectioned and inline), `{{term:}}`, `{{party:}}`, `{{date:}}`, attachments (LegalDown + PDF), `{{attach:}}`, a cross-reference |
+| [`notice/termination-notice.lgd`](simple/notice/termination-notice.lgd) | An addressee who does not sign (`signs: false`); a short document that needs no defined terms |
 | [`policy/remote-work-policy.lgd`](simple/policy/remote-work-policy.lgd) | A document of one party, adopted by its board; the text names the dates and the policy it replaces |
 | [`amendment/first-amendment.lgd`](simple/amendment/first-amendment.lgd) | `amends` metadata; definitions imported from the amended NDA (§7.5) — `{{term: agreement}}` and `{{term: confidential-info}}` resolve without redeclaration |
 
@@ -27,7 +31,7 @@ Two tiers:
 
 | Example | Shows |
 |---|---|
-| [`msa/`](advanced/msa) | The flagship contract: several parties in one role, a `natural_person` party, item and paragraph anchors, `{{include:}}`, two LegalDown attachments + one PDF, recitals, tables, an other field (`contract_number`) |
+| [`msa/`](advanced/msa) | The flagship contract: several parties in one role, a `natural_person` party, item anchors, `{{include:}}`, two LegalDown attachments + one PDF, recitals, tables, an other field (`contract_number`) |
 | [`amendment/`](advanced/amendment) | Amends the MSA above; declares its own definitions while using imported ones, among them the roles of the parties |
 | [`bilingual/`](advanced/bilingual) | An en/fr pair: `translations`, `authoritative`, explicit identifiers throughout, French guillemet term delimiters (§7.2) |
 | [`czech/`](advanced/czech) | A services agreement in Czech with numbered paragraphs, so that references read "čl. 2 odst. 2", a reference into the attachment, and `style.yaml`, the style for [`legaldown-render`](https://github.com/ForLegalAI/legaldown-render) that prints it this way (the specification does not define a style format, §13.7) |
@@ -43,7 +47,7 @@ Where to find a live example of each feature. Section numbers refer to
 | Feature | § | Example |
 |---|---|---|
 | Frontmatter, parties | 3.2–3.5 | every example |
-| Role of a party as a defined term | 3.3, 7.2 | every example except `simple/amendment`; `advanced/amendment` uses the roles of the original |
+| Role of a party as a defined term | 3.3, 7.2 | every example except `simple/amendment` and `simple/notice`; `advanced/amendment` uses the roles of the original |
 | `natural_person` party, `date_of_birth` | 3.4 | `advanced/msa` |
 | Several parties grouped with `side` | 3.3 | `advanced/msa` (three Clients) |
 | Multiple representatives | 3.5 | `advanced/msa` |
@@ -54,10 +58,10 @@ Where to find a live example of each feature. Section numbers refer to
 | Other fields | 3.7 | `advanced/msa` (`contract_number`) |
 | Preamble before the first heading | 4.4 | every example |
 | Heading depth to level 4 | 4.1 | `advanced/msa` (attachment `service-description`) |
-| Explicit section identifiers | 5.2 | every example |
+| Explicit section identifiers | 5.2 | `simple/nda` (`confidentiality`), `advanced/bilingual` (every heading) |
 | Auto-generated identifiers | 5.3 | `advanced/msa` attachment `pricing` (`## Currency and Taxes` → `currency-and-taxes`) |
-| Item and paragraph anchors | 5.7 | `advanced/msa`, its included file |
-| `{{ref:}}` to a section | 6.2 | `advanced/msa` attachment `pricing` → `scope-changes` |
+| Item and paragraph anchors | 5.7 | items in `advanced/msa`, a paragraph in `advanced/czech` (`odmena-splatnost`) |
+| `{{ref:}}` to a section | 6.2 | `simple/nda`; `advanced/msa` attachment `pricing` → `scope-changes` |
 | `{{ref:}}` into an attachment | 13.3 | `advanced/msa` (`service-availability`, and `support`, an item before the attachment's first heading), `advanced/czech` |
 | `{{ref:}}` to a numbered paragraph | 5.7, 13.3 | `advanced/czech` (`odmena-splatnost`), with a style that numbers paragraphs |
 | `{{ref:}}` to an item anchor | 5.7, 13.3 | `advanced/msa` (`change-approval`, `cause-breach`) |
@@ -85,7 +89,7 @@ Where to find a live example of each feature. Section numbers refer to
 | Attachment files (body-only, no `#`) | 12.4 | `simple/nda`, `advanced/msa` |
 | Bilingual primary/translation pair | 14 | `advanced/bilingual` |
 | Template questions — value and decision | T2 | `advanced/template` |
-| Conditional section, item, and paragraph (`when=`) | T3 | `advanced/template` (`non-solicit`, `scope-data`, the "Client Data" definition) |
+| Conditional section, item, and paragraph (`when=`) | T3 | `advanced/template` ("Non-Solicitation", the item on Client Data, the "Client Data" definition) |
 | Conditional attachment (`attachments[].when`) | T3 | `advanced/template` (`dpa`) |
 | Alternatives sharing an identifier | T4 | `advanced/template` (the two `disputes` sections) |
 | `{{choose:}}` inline choice | T5 | `advanced/template` (Governing Law) |

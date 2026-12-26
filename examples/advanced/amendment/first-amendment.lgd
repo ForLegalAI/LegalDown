@@ -48,38 +48,38 @@ language: en
 {{party: acme}} (the "{{term: provider}}") and {{party: beta}}, {{party: gamma}}, and
 {{party: john-novak}} (the "{{term: clients}}") hereby amend the Master Service Agreement dated
 {{date: 2026-03-01}} (the "{{term: agreement}}") as follows. Capitalised terms not defined in this amendment have the meaning
-given in the {{term: agreement}}. This amendment takes effect on {{date: 2026-09-01}}.
+given in the Agreement. This amendment takes effect on {{date: 2026-09-01}}.
 
-# Payment Terms {#amend-payment}
+# Payment Terms
 
 <!-- Citations reference the executed rendering of the original under the decimal scheme (§3.8):
      1 Definitions, 2 Scope of Work, 3 Payment Terms, 4 Service Levels, 5 Intellectual Property,
      6 Limitation of Liability, 7 Term and Termination, 8 Governing Law and Jurisdiction, 9 Notices. -->
 
-The first sentence of Article 3 (Payment Terms) of the {{term: agreement}} is amended to read as
+The first sentence of Article 3 (Payment Terms) of the Agreement is amended to read as
 follows:
 
 > Each Client shall pay every invoice within {{duration: 15 days}} of its date.
 
-In the first sentence of Section 3.1 (Late Payment) of the {{term: agreement}}, the interest rate is
+In the first sentence of Section 3.1 (Late Payment) of the Agreement, the interest rate is
 increased from 8% to 10% per annum.
 
-# Data Protection {#amend-data-protection}
+# Data Protection
 
 The following new Article 6a (Data Protection) is added after Article 6 (Limitation of Liability)
-of the {{term: agreement}}:
+of the Agreement:
 
 > "Personal Data" {{def: personal-data}} means any information relating to an identified or
-> identifiable natural person that the {{term: provider}} processes in performing the {{term: services}}.
+> identifiable natural person that the Provider processes in performing the {{term: services}}.
 >
-> The {{term: provider}} shall process all {{term: personal-data}} in accordance with applicable data
+> The Provider shall process all {{term: personal-data}} in accordance with applicable data
 > protection laws and only on documented instructions from the relevant {{term: client}}.
 
-# Service Levels {#amend-service-levels}
+# Service Levels
 
-In the severity table in Article 4 (Service Levels) of the {{term: agreement}}, the restoration
+In the severity table in Article 4 (Service Levels) of the Agreement, the restoration
 target for Minor incidents is reduced from {{duration: 2 weeks}} to {{duration: 1 week}}.
 
-# Unchanged Provisions {#amend-unchanged}
+# Unchanged Provisions
 
-All other terms and conditions of the {{term: agreement}} remain in full force and effect.
+All other terms and conditions of the Agreement remain in full force and effect.

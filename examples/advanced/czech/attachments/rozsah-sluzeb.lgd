@@ -1,4 +1,4 @@
-## Druhy služeb {#druhy-sluzeb}
+## Druhy služeb
 
 {{term: poskytovatel}} poskytuje tyto {{term: sluzby}}:
 
@@ -6,7 +6,7 @@
 - odstraňování havárií do 4 hodin od nahlášení {#havarie}
 - vedení technické dokumentace domu
 
-## Součinnost objednatele {#soucinnost}
+## Součinnost objednatele
 
-{{term: objednatel}} umožní {{term: poskytovatel, label=Poskytovateli}} přístup do domu v rozsahu potřebném k poskytování
-{{term: sluzby, label=Služeb}}.
+{{term: objednatel}} umožní Poskytovateli přístup do domu v rozsahu potřebném k poskytování
+Služeb.

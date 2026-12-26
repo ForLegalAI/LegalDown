@@ -453,6 +453,8 @@ Any heading MAY include an explicit identifier:
 
 A marker with a badly formed identifier, such as `{#Late Fees}`, is still a marker. This holds for text from an unescaped `{#` to the next `}` wherever a marker with a valid identifier would be recognized (§11.4, §T3), unless the text holds `when=` or a second `#`, for which §T3 applies. The marker draws `anchor-format` (§16.2) and is not printed. It gives no identifier, so a heading receives an automatic one (§5.3), made without the marker.
 
+**When to write one.** An explicit identifier is useful where something refers to the heading, and where the heading would receive no automatic one (§5.5) or one that says nothing (§5.3, `anchor-lossy-slug`). Elsewhere it can be left out, so that the text reads like an ordinary document. In linked translations, §14.2 decides.
+
 ### 5.3 Automatic Identifier Generation
 
 If no explicit identifier is provided, implementations MUST auto-generate one using the following algorithm. The algorithm is **fully deterministic**: two conformant implementations MUST produce the identical identifier for the same input text. It is used for section identifiers and, via §7.2, for auto-derived definition identifiers.
@@ -564,7 +566,7 @@ A tool made for editing LegalDown documents MUST therefore update the references
 - writes the old identifier explicitly at its heading or definition, where that would otherwise have no identifier of its own; and
 - writes a different identifier explicitly at any other heading or definition that would otherwise take over the identifier of a changed or deleted one
 
-This applies in the document, its included files, its LegalDown attachment files, linked translations, whose explicit identifiers follow the primary (§14.2), and amendments that import the definition (§7.5). The tool MUST name the files it could not read or write, and say so if other documents may use the file that it changed. It SHOULD list every `{{term:}}` with a `label` for a changed term, because the label holds the old wording.
+This applies in the document, its included files, its LegalDown attachment files, linked translations, whose explicit identifiers follow the primary (§14.2), and amendments that import the definition (§7.5). The tool MUST name the files it could not read or write, and say so if other documents may use the file that it changed. For a changed term, it SHOULD list every `{{term:}}` with a `label`, because the label holds the old wording, and the uses of the old term in plain words (§7.3).
 
 **Changes by hand.** A person who edits the text without such a tool updates the references themselves. A reference that was missed is an Error (`ref-broken`, `term-undefined`), and the diagnostic SHOULD name a similar identifier that exists. No validator can see that a heading or term has taken over the identifier that another one had before. An explicit identifier avoids both: it does not change with the text.
 
@@ -716,6 +718,8 @@ Client may suspend any single {{term: services, label=Service}} on ten days' not
 ```
 
 In the last example, the defined term is "Services", and the label prints its singular. A label SHOULD be a grammatical form of the defined term. Other words, such as `label=Hosted Services`, look like a different term that the document does not define.
+
+**Not every use needs the directive.** A document reads more easily when a term is marked once in each file, at its first use after the definition, and written in plain words after that. Validators do not check the uses in plain words, and a person who renames the term also changes those (§5.8). Where the style template highlights defined terms (§13.7), mark every use, because otherwise only some of them stand out.
 
 **Rules:**
 

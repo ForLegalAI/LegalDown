@@ -4,7 +4,7 @@
 
 ### Markdown for Legal Documents
 
-**Write contracts in plain text. Render to PDF or DOCX. Track changes with Git.**
+**Write contracts in plain text. Render to Word or HTML. Track changes with Git.**
 
 LegalDown is an open specification that extends Markdown with legal-specific constructs —
 structured sections, cross-references, defined terms, and party references —
@@ -39,7 +39,7 @@ source. Move, add, or remove sections freely — all numbering and cross-referen
 update automatically when you render.
 
 🎨 **Content and presentation are separate.** Write the document once. Render
-it to PDF, DOCX, or HTML using any style template you want. Change fonts, margins,
+it to Word or HTML using any style template you want. Change fonts, margins,
 and numbering style without ever touching the document text.
 
 ✅ **Errors are caught before you send.** Broken cross-references, undefined
@@ -85,7 +85,7 @@ language: en
 This Agreement between {{party: acme}} (the "Discloser" {{def: discloser}}) and {{party: beta}}
 (the "Recipient" {{def: recipient}}) takes effect on {{date: 2026-02-01}} and is governed by the laws of Delaware.
 
-# Definitions {#definitions}
+# Definitions
 
 "Confidential Information" {{def: confidential-info}} means any non-public information disclosed
 by the {{term: discloser}} to the {{term: recipient}}, whether orally or in writing, that is designated
@@ -93,11 +93,10 @@ as confidential or that reasonably should be understood to be confidential.
 
 # Confidentiality Obligations {#confidentiality}
 
-The {{term: recipient}} shall protect the
-{{term: confidential-info}} using at least the same degree of care it uses
-for its own confidential information.
+The Recipient shall protect the {{term: confidential-info}} using at least the same
+degree of care it uses for its own confidential information.
 
-# Exceptions {#confidentiality-exceptions}
+# Exceptions
 
 The obligations in Section {{ref: confidentiality}} do not apply to information
 that was publicly known at the time of disclosure.
@@ -106,13 +105,11 @@ that was publicly known at the time of disclosure.
 This source renders automatically as a professionally formatted document with:
 
 - 🔢 Section numbers generated (1., 1.1, 2., 2.1, 2.2...) according to your chosen style
-- 🔗 "Confidential Information" linked to its definition wherever `{{term:}}` appears (with optional custom display text via `label`)
+- 🔗 "Confidential Information" linked to its definition where `{{term:}}` stands
 - 📌 "Section 2" printed and hyperlinked for `Section {{ref: confidentiality}}`
 - 🎨 Professional typography and layout applied from a style template
 
-The source file itself remains clean, readable, and numbering-free. To try it,
-render the example with [`legaldown-render`](https://github.com/ForLegalAI/legaldown-render)
-(see Tools below).
+The source file itself remains clean, readable, and numbering-free.
 
 ---
 
@@ -125,11 +122,10 @@ Heading levels must not skip — no jumping from `#` to `###`.
 Underlining a text with `---` does not make a heading: it is an Error, because
 a signature line or a rule would otherwise become an article by accident.
 
-**Identifiers make references stable.** Add `{#payment-terms}` after any
-heading to give it a stable identifier. Cross-references use this identifier,
-not the section number, so they never break when sections move. Anchors also
-work below headings — at the end of a list item or paragraph — so clause-level
-references like "Section 4.2(b)" stay stable too, and reorder just as safely.
+**Identifiers make references stable.** Add `{#payment-terms}` to a heading that
+something refers to. Cross-references use this identifier, not the section number,
+so they never break when sections move. It also works at the end of a list item, so
+that "Section 4.2(b)" stays right too. Headings that nothing refers to need none.
 
 **Cross-references always resolve.** Write `Section {{ref: payment-terms}}` in
 your text. The renderer looks up the section and prints its number: "Section 5"
@@ -138,12 +134,14 @@ just works.
 
 **Definitions are tracked.** Declare a defined term by writing it in quotes
 and placing `{{def: id}}` right after it — in a Definitions section or inline
-at first use — then reference it anywhere with `{{term: id}}`. An optional
-`label` parameter — `{{term: id, label=Custom Text}}` — lets you display a
-different form of the term (e.g., a grammatically inflected form).
-The renderer validates that every referenced term is actually defined,
-links it back to its definition, and formats it consistently throughout
-the document.
+at first use. `{{term: id}}` prints the term, links it to its definition, and is an
+Error if there is no such definition. Another grammatical form is written
+`{{term: id, label=Custom Text}}`.
+
+**Mark what matters, and write the rest.** A contract in LegalDown should read like a
+contract. Mark a defined term once in each file, at its first use after the definition,
+and write "the Provider" or "the Services" after that. Use directives for references and
+for exact dates, amounts, and periods. Everything else is ordinary text.
 
 **Parties are listed once.** A YAML block at the top of the file, the frontmatter,
 gives the full name, address, and representatives of each party. The text prints
@@ -183,30 +181,36 @@ which is reproduced exactly as written.
 The text after each `←` explains the line and is not part of the syntax.
 
 ```
-# Top-level Provision {#identifier}      ← Article / Section
-## Subsection                            ← Nested provision
-### Further detail                       ← Deeper nesting (up to 5 levels)
+# Top-level Provision {#identifier}      ← Article / Section; identifier only if referred to
+## Subsection                            ← Nested provision (up to 5 levels)
+- provision text {#item-id}              ← List item, printed as (a), (b), (c)
 
-- provision text {#item-id}              ← Anchor a list item (clause-level reference target)
-
-"Defined Term" {{def: term-id}} means... ← Declare a defined term (term in quotes, tag after)
-
-{{term: term-id}}                        ← Use a defined term
-{{term: term-id, label=Alt Text}}        ← Use a defined term with custom display text
-{{ref: identifier}}                      ← Cross-reference a section
-{{date: 2026-06-01}}                     ← Inline date value
-{{money: 10000 CZK}}                     ← Inline monetary amount
-{{text: 2*3*4 m}}                        ← Text printed exactly as written
-{{placeholder: governing-law}}          ← Inline fillable blank (type from its declared question, else `text`)
-{{placeholder: fee, type=money, currency=EUR}} ← Typed inline blank
-# Clause {#id when=question}             ← Optional clause in a template (also q:value, !q)
-{{choose: forum, courts=..., arbitration=...}} ← Inline phrase chosen by a template answer
-> [!DRAFTING]                            ← Drafting note: guidance, removed on assembly
 {{party: acme}}                          ← Full name of a party
-{{duration: 30 days}}                    ← Inline duration (second … year, always in English)
-Schedule {{attach: pricing}}             ← Print the number of an attachment: Schedule B
+"Defined Term" {{def: term-id}} means... ← Declare a defined term
+{{term: term-id}}                        ← Use it; add label=... for another form
+Section {{ref: identifier}}              ← Number of a section or list item
+Schedule {{attach: pricing}}             ← Number of an attachment
+{{date: 2026-06-01}}                     ← Date
+{{money: 10000 CZK}}                     ← Amount
+{{duration: 30 days}}                    ← Period, with an English unit in every language
+{{placeholder: fee, type=money}}         ← Blank to be filled in
+{{text: 2*3*4 m}}                        ← Text printed exactly as written
 {{include: clauses/late-payment.lgd}}    ← Insert a clause from another file
+
+# Clause {when=question}                 ← Template: optional clause
+{{choose: question, a=..., b=...}}       ← Template: phrase chosen by an answer
+> [!DRAFTING]                            ← Template: note for the person who fills it in
 ```
+
+---
+
+### Writing with AI 🤖
+
+Give the model the short [LLM reference](llm/legaldown-spec-llm.md), about 2,200 words with
+the syntax, advice, and complete samples, and describe the document you need. Then read the
+result as you would any draft, and check it: `python tools/reader.py contract.lgd` in this
+repository follows the current draft of the specification, though it knows only some of the
+rules. The released validator still follows v0.2 (see Tools below).
 
 ---
 
@@ -230,9 +234,8 @@ The specification has two parts:
   conditions, choices, drafting notes, and assembly. You need it only for
   templates and drafting notes, or to build tools
 
-Working documents live in [`examples/`](examples) — a simple tier mirroring the
-specification's own examples, and an advanced tier exercising the full feature
-surface, with a table mapping every feature to a live example.
+Working documents live in [`examples/`](examples) — simple ones to start with, and
+advanced ones that use every feature, with a table that says where to find each.
 
 Implementers should also see [`fixtures/`](fixtures), the conformance corpus:
 cases for the validation rules, paired with the diagnostics a conforming validator
@@ -271,7 +274,9 @@ only. Implementations verify themselves against [`fixtures/`](fixtures).
 
 ### Tools 🛠️
 
-The reference implementations are developed in separate repositories:
+The reference implementations are developed in separate repositories. The released versions
+follow v0.2, so they report Errors in the new forms of the current draft, such as the sample
+above. [`examples/` at v0.2](../../tree/v0.2/examples) has documents that they read.
 
 | Package | What it does | Capabilities (§17.1) |
 |---|---|---|
@@ -312,8 +317,9 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting.
 This repository, except the examples, is released under
 Creative Commons Attribution 4.0 International (CC BY 4.0).
 
-The documents in [`examples/`](examples) are released under CC0 1.0: use them
-in your own contracts without attribution. See [LICENSE](LICENSE).
+The documents in [`examples/`](examples) and the samples in this README and in the
+[LLM reference](llm/legaldown-spec-llm.md) are released under CC0 1.0: use them in
+your own contracts without attribution. See [LICENSE](LICENSE).
 
 These licenses do not govern software implementations of the specification.
 Parsers, renderers, editors, and other tools implementing LegalDown

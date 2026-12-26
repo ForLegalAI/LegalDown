@@ -31,7 +31,7 @@ This Mutual Non-Disclosure Agreement (this "Agreement" {{def: agreement}}) is en
 {{date: 2026-02-01}} between {{party: acme}} ("Acme" {{def: acme}}) and
 {{party: beta}} ("Beta" {{def: beta}}).
 
-# Definitions {#definitions}
+# Definitions
 
 "Confidential Information" {{def: confidential-info}} means any non-public information disclosed by
 one party to the other in connection with evaluating a potential business relationship.
@@ -41,16 +41,16 @@ one party to the other in connection with evaluating a potential business relati
 Each party shall protect the {{term: confidential-info}} of the other party
 using at least reasonable care.
 
-# Use Restrictions {#use}
+# Use Restrictions
 
-Each party may use the {{term: confidential-info}} of the other party solely for
+Each party may use the Confidential Information of the other party solely for
 evaluating a potential business relationship between {{term: acme}} and
-{{term: beta}}.
+{{term: beta}}. This does not limit the duty of care under Section {{ref: confidentiality}}.
 
-Categories of {{term: confidential-info}} are described in Schedule {{attach: schedule-a}}.
+Categories of Confidential Information are described in Schedule {{attach: schedule-a}}.
 
 The {{term: agreement}} supersedes all prior agreements listed in Exhibit {{attach: exhibit-1}}.
 
-# Governing Law {#governing-law}
+# Governing Law
 
-The {{term: agreement}} is governed by the laws of Delaware.
+The Agreement is governed by the laws of Delaware.

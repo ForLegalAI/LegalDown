@@ -58,34 +58,34 @@ This Consulting Agreement (this "Agreement" {{def: agreement}}) is entered into 
 > Use this template for fixed-fee advisory engagements only. For time-and-materials work, use
 > the time-and-materials template instead.
 
-# Definitions {#definitions}
+# Definitions
 
 "Consulting Services" {{def: consulting-services}} means the advisory services described in
 Section {{ref: scope}}.
 
 "Client Data" {{def: client-data}} means personal data processed by
-the {{term: consultant}} on behalf of the {{term: client}} under the {{term: agreement}}. {when=personal-data}
+the Consultant on behalf of the Client under the Agreement. {when=personal-data}
 
 # Scope of Engagement {#scope}
 
-The {{term: consultant}} shall provide the {{term: consulting-services}},
+The {{term: consultant}} shall provide the {{term: consulting-services}} to the {{term: client}},
 comprising:
 
-- a strategic review of the {{term: client}}'s operations {#scope-review}
-- a written recommendations report {#scope-report}
-- processing of {{term: client-data}} strictly in accordance with Schedule {{attach: dpa}} {#scope-data when=personal-data}
+- a strategic review of the Client's operations
+- a written recommendations report
+- processing of {{term: client-data}} strictly in accordance with Schedule {{attach: dpa}} {when=personal-data}
 
 The engagement begins on {{placeholder: effective-date, type=date}} and continues for
 {{placeholder: engagement-term, unit=months}} unless terminated earlier.
 
-# Fees {#fees}
+# Fees
 
-The {{term: client}} shall pay {{placeholder: fee-amount, currency=EUR}} for the
-{{term: consulting-services}}, payable within {{duration: 30 days}} of invoice.
+The Client shall pay {{placeholder: fee-amount, currency=EUR}} for the
+Consulting Services, payable within {{duration: 30 days}} of invoice.
 
 Expenses are reimbursed only where approved in advance in writing.
 
-# Non-Solicitation {#non-solicit when=non-solicit}
+# Non-Solicitation {when=non-solicit}
 
 > [!DRAFTING]
 > Twelve months is the firm's standard. Do not extend beyond twenty-four months without partner
@@ -93,25 +93,25 @@ Expenses are reimbursed only where approved in advance in writing.
 
 During the engagement and for {{duration: 12 months}} after it ends, neither party shall
 solicit for employment any employee of the other who was involved in the
-{{term: consulting-services}}.
+Consulting Services.
 
-# Confidentiality {#confidentiality}
+# Confidentiality
 
 Each party shall keep confidential all non-public information received from the other in
-connection with the {{term: agreement}}.
+connection with the Agreement.
 
 # Dispute Resolution {#disputes when=forum:courts}
 
-Any dispute arising out of the {{term: agreement}} shall be resolved exclusively by the courts of
+Any dispute arising out of the Agreement shall be resolved exclusively by the courts of
 {{placeholder: forum-city}}.
 
 # Dispute Resolution {#disputes when=forum:arbitration}
 
-Any dispute arising out of the {{term: agreement}} shall be finally settled under the Rules of
+Any dispute arising out of the Agreement shall be finally settled under the Rules of
 Arbitration of the International Chamber of Commerce by a sole arbitrator. The seat of
 arbitration is {{placeholder: forum-city}}.
 
-# Governing Law {#governing-law}
+# Governing Law
 
 The {{term: agreement}} is governed by the laws of {{placeholder: governing-law}}. Nothing in
 Section {{ref: disputes}} prevents either party from seeking interim relief from

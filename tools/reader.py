@@ -7,7 +7,7 @@ the specification changes: it reads a document with its included and attached fi
 checks the rules in RULES. It is not a validator. It knows few rules and opens no earlier document or translation.
 
     pip install markdown-it-py pyyaml
-    python tools/reader.py              check all fixtures and examples
+    python tools/reader.py              check all fixtures, examples, and samples
     python tools/reader.py FILE...      print what the reader finds in a file
 """
 import glob
@@ -15,6 +15,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import unicodedata
 
 import yaml
@@ -56,6 +57,7 @@ NO_BLANK = {('legaldown',), ('language',), ('authoritative',), ('translations', 
             ('parties', '*', 'representatives', '*'), ('parties', '*', 'id'), ('parties', '*', 'type'), ('parties', '*', 'signs'),
             ('attachments', '*', 'id'), ('attachments', '*', 'when'), ('attachments', '*', 'file')}
 LEGALDOWN = ('.lgd', '.legaldown', '.legal.md')
+SAMPLES = ('README.md', 'llm/legaldown-spec-llm.md')       # their code blocks with frontmatter are documents
 PARTY = set('id legal_name side signs type address identification_number date_of_birth representatives'.split())
 ID = re.compile(r'[a-z][a-z0-9-]*\Z')
 OPEN = re.compile(r'\{\{([a-z]+):')
@@ -638,6 +640,24 @@ def readable(document):
         and not any(d.name == 'choose' for d, _ in document.directives)
 
 
+def samples(folder):
+    """The complete sample documents in SAMPLES, each written to `folder` with a short file for every file it names."""
+    for path in SAMPLES:
+        with open(os.path.join(ROOT, path), encoding='utf-8') as f:
+            blocks = re.findall(r'^```markdown\n(---\n.*?)^```', f.read(), re.M | re.S)
+        for number, text in enumerate(blocks, 1):
+            place = os.path.join(folder, f'{os.path.basename(path)}-{number}')
+            for name in re.findall(r'^ +file: (\S+)$|\{\{include: (\S+)\}\}', text, re.M):
+                name = os.path.join(place, *filter(None, name))
+                os.makedirs(os.path.dirname(name), exist_ok=True)
+                with open(name, 'w', encoding='utf-8') as f:
+                    f.write('Text.\n')
+            os.makedirs(place, exist_ok=True)
+            with open(os.path.join(place, 'sample.lgd'), 'w', encoding='utf-8') as f:
+                f.write(text)
+            yield os.path.join(place, 'sample.lgd'), f'{path}, sample {number}'
+
+
 def main():
     if sys.argv[1:]:
         for path in sys.argv[1:]:
@@ -647,16 +667,27 @@ def main():
             for rule, level, name, line in found or []:
                 print(f'{os.path.join(os.path.dirname(path), name) if name else path}:{line}: {level}: {rule}')
         return 0
+    with tempfile.TemporaryDirectory() as folder:
+        return compare(folder)
+
+
+def compare(folder):
+    """Compare the diagnostics of the fixtures with the expected ones. Examples and samples expect none."""
     wrong = checked = partly = skipped = 0
     seen = set()
-    cases = []
+    cases, names = [], dict(samples(folder))
+    if len(names) < len(SAMPLES):
+        print('samples are missing in', ' or '.join(SAMPLES))
+        wrong += 1
     for path in sorted(glob.glob(os.path.join(ROOT, 'fixtures/*valid/**/*expected.json'), recursive=True)):
         with open(path, encoding='utf-8') as f:
             case = json.load(f)
         entry = os.path.join(os.path.dirname(path), case.get('entry') or os.path.basename(path)[:-13] + 'lgd')
         cases.append((entry, case))
     cases += [(p, None) for p in sorted(glob.glob(os.path.join(ROOT, 'examples/**/*.lgd'), recursive=True))]
+    cases += [(p, None) for p in names]
     for entry, case in cases:
+        shown = names.get(entry) or os.path.relpath(entry, ROOT)
         document, known = Document(entry), RULES
         template = isinstance(document.meta, dict) and 'questions' in document.meta
         if template:
@@ -676,11 +707,11 @@ def main():
         for rule, level, name, line in sorted(expected - found, key=str):
             if rule in known and not (line is None and any(f[0] == rule for f in found)):
                 wrong += 1
-                print(f'{os.path.relpath(entry, ROOT)}: {name or main_file}:{line}: {rule} is expected, not found')
+                print(f'{shown}: {name or main_file}:{line}: {rule} is expected, not found')
         for rule, level, name, line in sorted(found - expected, key=str):
             if (rule, level, name, None) not in expected:
                 wrong += 1
-                print(f'{os.path.relpath(entry, ROOT)}: {name or main_file}:{line}: {rule} is found, not expected')
+                print(f'{shown}: {name or main_file}:{line}: {rule} is found, not expected')
     print(f'{checked} documents checked against {len(RULES)} rules ({partly} templates against {len(IN_TEMPLATE)}), '
           f'{wrong} differences; {skipped} left out (amendments, translations, fragments, missing files)')
     if RULES - seen:

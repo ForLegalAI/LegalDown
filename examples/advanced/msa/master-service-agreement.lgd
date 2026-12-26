@@ -65,12 +65,12 @@ This Master Service Agreement (this "Agreement" {{def: agreement}}) is entered i
 > WHEREAS, the {{term: provider}} possesses expertise in software development and
 > hosting services; and
 >
-> WHEREAS, the {{term: clients}} desire to engage the {{term: provider}} for certain
+> WHEREAS, the {{term: clients}} desire to engage the Provider for certain
 > technology services;
 >
 > NOW, THEREFORE, in consideration of the mutual covenants herein, the parties agree as follows:
 
-# Definitions {#definitions}
+# Definitions
 
 "Services" {{def: services}} means the software development, hosting, and support services
 described in Schedule {{attach: schedule-a}}.
@@ -89,26 +89,26 @@ a Saturday, Sunday, or public holiday in the State of Delaware.
 "Acceptance Criteria" {{def:}} means the written criteria against which a {{term: deliverable}} is
 tested before promotion to production.
 
-## Interpretation {#definitions-interpretation}
+## Interpretation
 
 Defined terms apply equally to their singular and plural forms. References to a *statute* include
 any amendment to it. The words `include` and `including` are not limiting.
 
-# Scope of Work {#scope-of-work}
+# Scope of Work
 
 The Provider shall perform the {{term: services}} with the degree of skill and care reasonably
 expected of a qualified provider of comparable services.
 
 The Provider shall assign a technical account manager to each Client within
-{{duration: 10 days}} of the {{term: effective-date}}. {#scope-account-manager}
+{{duration: 10 days}} of the {{term: effective-date}}.
 
 ## Change Requests {#scope-changes}
 
-The {{term: provider}} or the {{term: clients}} may request a change to the {{term: services}}. A change becomes binding only when all
+The Provider or the Clients may request a change to the Services. A change becomes binding only when all
 of these conditions are met:
 
-- the request is submitted in writing {#change-written}
-- the Provider confirms the schedule and price impact {#change-impact}
+- the request is submitted in writing
+- the Provider confirms the schedule and price impact
 - an authorised representative of each affected party approves it {#change-approval}
   - approval by electronic signature is sufficient
   - approval may not be withheld unreasonably
@@ -116,11 +116,11 @@ of these conditions are met:
 A change approved under Section {{ref: change-approval}} amends
 Schedule {{attach: schedule-b}} from the date stated in the approval.
 
-# Payment Terms {#payment-terms}
+# Payment Terms
 
 {{include: includes/payment-terms.lgd}}
 
-# Service Levels {#service-levels}
+# Service Levels
 
 As part of the support under item {{ref: support}}, the Provider shall acknowledge critical
 incidents within {{duration: 30 minutes}} of receipt and shall restore service within the targets set out below, measured during {{term: business-hours}}.
@@ -135,54 +135,54 @@ Incidents are tracked by ticket reference, for example TCK-2026-0417.
 
 The availability of the production environment is governed by Section {{ref: service-availability}}.
 
-# Intellectual Property {#intellectual-property}
+# Intellectual Property
 
-Each {{term: deliverable}} becomes the property of the commissioning Client on payment in full of
+Each Deliverable becomes the property of the commissioning Client on payment in full of
 the invoice covering it, provided it satisfies the {{term: acceptance-criteria}}.
 
 The Provider retains all rights in its pre-existing materials and in any general know-how acquired
-while performing the {{term: services}}. Nothing in this Article transfers rights in any
+while performing the Services. Nothing in this Article transfers rights in any
 {{term: deliverable, label=Deliverables}} that remain unpaid.
 
-# Limitation of Liability {#limitation-of-liability}
+# Limitation of Liability
 
-The Provider shall not be liable for any failure of the {{term: services}} caused by a Client's own
+The Provider shall not be liable for any failure of the Services caused by a Client's own
 systems, network, or third-party software.
 
 No party excludes liability for fraud or for death or personal injury caused by negligence.
 
-# Term and Termination {#term-and-termination}
+# Term and Termination
 
-The {{term: agreement}} commences on the {{term: effective-date}} and continues for
-{{duration: 24 months}} unless terminated earlier under this Article. On the {{term: effective-date}}, it
+The Agreement commences on the Effective Date and continues for
+{{duration: 24 months}} unless terminated earlier under this Article. On the Effective Date, it
 replaces the Master Service Agreement (2024) between the parties.
 
-## Termination for Convenience {#termination-convenience}
+## Termination for Convenience
 
-The {{term: provider}} or the {{term: clients}} may terminate the {{term: agreement}} on
+The Provider or the Clients may terminate the Agreement on
 {{duration: 90 days}} written notice.
 
-## Termination for Cause {#termination-cause}
+## Termination for Cause
 
 A party may terminate immediately if the other party:
 
 - commits a material breach that remains uncured after {{duration: 30 days}}, or {#cause-breach}
-- becomes insolvent or enters liquidation {#cause-insolvency}
+- becomes insolvent or enters liquidation
 
 Termination under Section {{ref: cause-breach}} does not affect any accrued right to payment.
 
-# Governing Law and Jurisdiction {#governing-law}
+# Governing Law and Jurisdiction
 
-The {{term: agreement}} is governed by the laws of the State of Delaware. The parties submit to
+The Agreement is governed by the laws of the State of Delaware. The parties submit to
 the exclusive jurisdiction of the state and federal courts located in Wilmington, Delaware.
 
-# Notices {#notices}
+# Notices
 
 Notices to the Provider shall be sent to {{party: acme}} at its registered address, marked for the
 attention of its Chief Financial Officer.
 
 Notices to a Client shall be sent to that Client at the address stated in this
-{{term: agreement}}, with a copy to {{party: john-novak}} where the notice concerns
+Agreement, with a copy to {{party: john-novak}} where the notice concerns
 Exhibit {{attach: exhibit-1}}.
 
 <!-- Major division: the schedules and exhibits declared in frontmatter are appended after this

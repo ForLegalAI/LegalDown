@@ -12,13 +12,13 @@ until payment.
 The Provider shall not suspend the {{term: services}} for late payment unless both of
 these conditions are met:
 
-- the sum has been overdue for more than {{duration: 45 days}} {#suspend-overdue}
-- the Provider has given {{duration: 10 days}} written notice of its intention to suspend {#suspend-notice}
+- the sum has been overdue for more than {{duration: 45 days}}
+- the Provider has given {{duration: 10 days}} written notice of its intention to suspend
 
 Suspension under Section {{ref: payment-late}} does not relieve the Client of its payment
 obligations.
 
-## Invoicing Disputes {#payment-disputes}
+## Invoicing Disputes
 
 A Client disputing an invoice in good faith shall notify the Provider within
 {{duration: 15 days}} of receipt and shall pay all undisputed amounts when due. The parties

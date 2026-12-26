@@ -58,8 +58,10 @@ A specification change usually touches more than the specification. Before openi
 - [ ] **[`spec/legaldown-spec.md`](spec/legaldown-spec.md)** or
       **[`spec/legaldown-templates.md`](spec/legaldown-templates.md)** — the normative change, including any
       validation rows (§16, §T10)
-- [ ] **[`llm/legaldown-spec-llm.md`](llm/legaldown-spec-llm.md)** — the condensed reference, if the
-      change is authoring-facing (skip for implementation-only changes, and say so in the PR)
+- [ ] **[`llm/legaldown-spec-llm.md`](llm/legaldown-spec-llm.md)** — the short reference for AI models, if
+      an author must know the change to write a document. It has syntax and advice, no list of rules, and
+      at most 2,500 words (`python fixtures/verify.py` counts them): when something goes in, look for
+      something that can go
 - [ ] **[`README.md`](README.md)** — if the change affects the introductory material or examples
 - [ ] **[`examples/`](examples)** — if the change adds a feature, add or extend an example, and
       update the feature-coverage table in [`examples/README.md`](examples/README.md)
@@ -143,8 +145,8 @@ specified to be byte-identical across implementations, so these cases are compar
 ## Licensing
 
 The specification is licensed under [CC BY 4.0](LICENSE). By contributing, you agree that your
-contribution is licensed under the same terms. The documents in [`examples/`](examples) are released
-under CC0 1.0, so that anyone can copy them into a contract; by contributing one, you agree to that.
+contribution is licensed under the same terms. The documents in [`examples/`](examples), and the samples in
+the README and in the reference for AI models, are released under CC0 1.0, so that anyone can copy them into a contract; by contributing one, you agree to that.
 
 These licenses cover this repository's contents. They do **not** cover
 software that implements LegalDown — parsers, validators, renderers, and editors may be released

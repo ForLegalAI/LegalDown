@@ -26,40 +26,40 @@ Podle § 1746 odst. 2 zákona č. 89/2012 Sb., občanský zákoník, ve znění 
 {{party: petr-svoboda, label=Petrem Svobodou}} (dále jen „Objednatel“ {{def: objednatel}}) uzavírá tato smlouva
 (dále jen „Smlouva“ {{def: smlouva}}).
 
-# Předmět smlouvy {#predmet}
+# Předmět smlouvy
 
 {{term: poskytovatel}} se zavazuje poskytovat {{term: objednatel, label=Objednateli}} služby správy domu na adrese
 Ukázková 2, Brno, uvedené v příloze č. {{attach: priloha-1}}
-(dále jen „Služby“ {{def: sluzby}}), a {{term: objednatel}} se zavazuje platit za ně
+(dále jen „Služby“ {{def: sluzby}}), a Objednatel se zavazuje platit za ně
 odměnu.
 
-{{term: poskytovatel}} poskytuje {{term: sluzby}} s odbornou péčí.
+Poskytovatel poskytuje {{term: sluzby}} s odbornou péčí.
 
-# Odměna {#odmena}
+# Odměna
 
 Odměna činí {{money: 15000 CZK}} měsíčně.
 
 Odměna je splatná do {{duration: 14 days}} ode dne doručení faktury. {#odmena-splatnost}
 
-# Doba trvání {#trvani}
+# Doba trvání
 
 {{term: smlouva}} nabývá účinnosti dne {{date: 2026-09-01}} a uzavírá se na dobu neurčitou.
 
-Každá smluvní strana může {{term: smlouva, label=Smlouvu}} vypovědět i bez uvedení důvodu. Výpovědní
+Každá smluvní strana může Smlouvu vypovědět i bez uvedení důvodu. Výpovědní
 doba činí {{duration: 2 months}} a počíná běžet prvním dnem kalendářního měsíce
 následujícího po doručení výpovědi.
 
-{{term: objednatel}} může od {{term: smlouva, label=Smlouvy}} odstoupit, jestliže {{term: poskytovatel}}:
+Objednatel může od Smlouvy odstoupit, jestliže Poskytovatel:
 
 - přes písemnou výzvu neposkytuje službu uvedenou v čl. {{ref: havarie}}, nebo
-- pozbude oprávnění potřebné k poskytování {{term: sluzby, label=Služeb}}.
+- pozbude oprávnění potřebné k poskytování Služeb.
 
-{{term: poskytovatel}} může od {{term: smlouva, label=Smlouvy}} odstoupit, je-li {{term: objednatel}} v prodlení
+Poskytovatel může od Smlouvy odstoupit, je-li Objednatel v prodlení
 se zaplacením odměny splatné podle čl. {{ref: odmena-splatnost}} déle než {{duration: 30 days}}.
 
-# Závěrečná ustanovení {#zaverecna}
+# Závěrečná ustanovení
 
-{{term: smlouva}} se řídí právem České republiky.
+Smlouva se řídí právem České republiky.
 
-Ukončením {{term: smlouva, label=Smlouvy}} nejsou dotčena práva na odměnu za již poskytnuté
-{{term: sluzby}}.
+Ukončením Smlouvy nejsou dotčena práva na odměnu za již poskytnuté
+Služby.

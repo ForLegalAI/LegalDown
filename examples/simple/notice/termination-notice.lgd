@@ -16,21 +16,13 @@ parties:
 language: en
 ---
 
-This notice is issued by {{party: acme}} (the "Issuer" {{def: issuer}}) to
-{{party: beta}} on {{date: 2026-05-01}}. It concerns the Services Agreement between them dated
-{{date: 2025-03-01}} (the "Services Agreement" {{def: services-agreement}}).
+{{party: acme}} gives this notice to {{party: beta}} on {{date: 2026-05-01}}.
 
-# Definitions {#definitions}
+# Termination
 
-"Termination Date" {{def: termination-date}} means {{date: 2026-06-01}}.
+{{party: acme}} terminates the Services Agreement between them dated {{date: 2025-03-01}} under its
+Section 8 (Termination for Convenience). The Services Agreement ends on {{date: 2026-06-01}}.
 
-# Notice {#notice}
+# Delivery
 
-The {{term: issuer}} hereby terminates the
-{{term: services-agreement}} under its Section 8 (Termination for Convenience),
-effective on the {{term: termination-date}}.
-
-# Delivery {#delivery}
-
-This notice shall be delivered in accordance with the notice provisions of the
-{{term: services-agreement}}.
+This notice is delivered in accordance with the notice provisions of the Services Agreement.

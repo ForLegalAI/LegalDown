@@ -133,6 +133,39 @@ will be recorded here with a migration note.
 > *For tools:* the levels Core, Rendering, and Full are replaced by three capabilities (§17.1), and the fields
 > `requires_level` and `requires_capability` of the fixtures by `requires` and `files`.
 
+### A short reference for AI models, and documents that read like contracts
+
+The reference for AI models was a second specification of 8,683 words, and the examples marked almost
+every use of every term. Both made documents hard to read. No document becomes invalid, and no rule changes.
+
+#### Changed
+
+- **Reference for AI models:** rewritten, about 2,200 words. It has syntax, advice, and two complete samples, and says when
+  plain words are better than a directive. The lists of Errors and Warnings, the algorithm for automatic identifiers,
+  and the details of assembly are only in the specification.
+- **Defined terms (§7.3):** new advice. Mark a term with `{{term:}}` once in each file, at its first use after the definition,
+  and write plain words after that. Where the style highlights defined terms, mark every use.
+- **Explicit identifiers (§5.2):** new advice on when to write one: where something refers to the heading, or where the
+  heading receives no useful automatic one.
+- **Renaming a term (§5.8):** a tool SHOULD also list the uses of the old term in plain words.
+- **Examples:** 209 directives instead of 280, and 25 identifiers instead of 82. The notice needs no defined terms, and the NDA
+  has a cross-reference.
+- **README:** the sample follows the same advice. It no longer promises PDF, which no tool writes yet, and says that the released
+  tools follow v0.2.
+
+#### Added
+
+- `fixtures/verify.py` reports a reference for AI models of more than 2,500 words.
+- `tools/reader.py` also checks the complete samples in the README and in the reference.
+- **License:** the samples in the README and in the reference for AI models are released under CC0 1.0, like `examples/`.
+
+#### Affected
+
+- `spec/legaldown-spec.md` §5.2, §5.8, §7.3
+- `llm/legaldown-spec-llm.md`, `README.md`, `LICENSE`, `CONTRIBUTING.md`, `examples/`, `fixtures/verify.py`, `tools/reader.py`
+
+---
+
 ### Capabilities instead of levels, and templates in a document of their own
 
 No document changes its meaning. Two things that a reader or a tool author met everywhere are now in one place.

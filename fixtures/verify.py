@@ -9,6 +9,7 @@ It checks that the corpus itself is well-formed and honest:
   * every referenced file exists and every asserted line is in range and non-blank
   * coverage.json matches what is actually on disk
   * every section cited with § exists, and both documents of the specification have the same version and date
+  * the reference for AI models stays short
 
 Run from the repository root:  python fixtures/verify.py
 """
@@ -20,6 +21,7 @@ import sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(ROOT)
 LEVELS = {'error', 'warning', 'info'}
+LLM_WORDS = 2500
 CAPABILITIES = {'validate', 'render', 'assemble'}
 ASSEMBLY_INPUTS = ('template.lgd', 'answers.yaml')
 # Template constructs that must not survive assembly. Body patterns ignore escaped text
@@ -79,11 +81,14 @@ def spec_rule_ids():
 
 
 def check_sections():
-    """Every cited section exists, and the two documents of the specification belong together."""
+    """Every cited section exists, the two documents of the specification belong together, and the reference is short."""
     problems = []
     documents = [read('spec', name) for name in ('legaldown-spec.md', 'legaldown-templates.md')]
     if len({tuple(text.split('\n')[1:4]) for text in documents}) > 1:
         problems.append('spec/: the two documents have different versions or revision dates')
+    words = len(read('llm', 'legaldown-spec-llm.md').split())
+    if words > LLM_WORDS:
+        problems.append('llm/legaldown-spec-llm.md has %d words; at most %d are allowed' % (words, LLM_WORDS))
     sections = {s for text in documents for s in re.findall(r'^#{2,4} (T?\d+(?:\.\d+)*)', text, re.M)}
     files = ['README.md', 'CONTRIBUTING.md']
     for folder in ('spec', 'llm', 'examples', 'fixtures', 'tools'):

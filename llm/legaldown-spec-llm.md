@@ -1,554 +1,13 @@
-# LegalDown Spec — LLM Reference
+# Writing LegalDown: Reference for AI Models
 
-LegalDown is a plain-text markup language for legal documents, including contracts, unilateral acts, and collective acts. It is based on CommonMark 0.31.2 plus GFM tables (no other GFM extension), with legal-specific directives and some restrictions. This document is a condensed technical reference for reading, understanding, and generating LegalDown documents.
+LegalDown is Markdown (CommonMark with GFM tables) for contracts, notices, policies, and other legal documents. This page is enough to write and edit them. The full rules are in the [specification](../spec/legaldown-spec.md) and in [LegalDown Templates](../spec/legaldown-templates.md). Check every document with a validator that supports this version, if you have one.
 
-This reference covers the current draft, which corrects **v0.2** (sections with a T, such as §T7, are in LegalDown Templates). Full specification: [`spec/legaldown-spec.md`](../spec/legaldown-spec.md) and [`spec/legaldown-templates.md`](../spec/legaldown-templates.md). Working documents: [`examples/`](../examples) (simple and advanced tiers, with a feature-coverage table). Conformance corpus: [`fixtures/`](../fixtures) (cases for the validation rules with their expected diagnostics).
-
-## File Format
-
-- Extension: `.lgd` or `.legaldown` (`.legal.md` for Markdown tooling compatibility)
-- Encoding: UTF-8, without a byte order mark
-- Line endings: LF preferred, CRLF accepted
-- File-reference paths (includes, attachments, `amends.file`, `translations`, images) must be **relative** and carry no URI scheme (`https://`, `file://` count as absolute → Error; remote resources are never fetched). When a document root is configured, paths must also resolve inside it (escaping it is an Error); there is **no default root**, so without configuration `../shared/x.lgd` is fine. Both checks look only at the path as written; whether the file exists is a separate check, and with a root a file is read only if it still lies inside after symbolic links are followed. Separate folders with `/`, never `\` (Error); paths are used as written (`%20` is not a space)
-
-## Document Structure
-
-A document has two parts in order:
-
-1. **Frontmatter** (optional) — YAML metadata block delimited by `---`
-2. **Body** (required) — LegalDown markup
-
-## Frontmatter
-
-YAML block at the top of the file:
-
-```yaml
----
-legaldown: "0.2"                        # OPTIONAL: spec version targeted
-title: Document Title                    # REQUIRED
-subtitle: Optional Subtitle             # OPTIONAL
-parties:                                # RECOMMENDED: everyone who takes part, each once
-  - id: acme                            # REQUIRED, unique identifier
-    legal_name: Acme Corporation        # REQUIRED
-    side: Provider                      # OPTIONAL: groups parties, printed as a heading
-    identification_number: ID-123       # RECOMMENDED unless the party is an individual
-    address: Full Address               # RECOMMENDED
-    representatives:                    # RECOMMENDED unless the party is an individual
-      - name: Person Name               # REQUIRED
-        title: Role Title               # OPTIONAL
-  - id: john-novak
-    legal_name: John Novak
-    side: Client
-    type: natural_person                # OPTIONAL: natural_person | legal_entity
-    date_of_birth: 1985-03-15           # OPTIONAL; may be printed
-    address: Full Address
-language: en                            # RECOMMENDED, ISO 639-1
-translations:                           # OPTIONAL
-  fr: document-fr.lgd
-authoritative: en                       # OPTIONAL, ISO 639-1; the version that prevails, as the body says; leave out if all are equally authentic
-amends:                                  # OPTIONAL: amendment metadata
-  title: Original Document Title         # REQUIRED when amends is present
-  file: ../original/document.lgd         # OPTIONAL: relative path to original
-attachments:                             # OPTIONAL: array of attachment objects
-  - id: schedule-a                       # REQUIRED: unique identifier
-    number: A                            # OPTIONAL: printed by {{attach:}}; the title contains it too
-    title: "Schedule A: Service Description"  # REQUIRED: rendered verbatim
-    file: attachments/service-description.lgd # REQUIRED: relative path
-  - id: exhibit-1
-    number: 1
-    title: "Exhibit 1: Prior Agreements"
-    file: attachments/prior-agreements.pdf
-    when: personal-data                  # OPTIONAL, templates only: condition (see Templates); quote it when it starts with ! — when: "!schedule"
-questions:                               # OPTIONAL, templates only: block style required (see Templates)
-  personal-data:
-    type: boolean
-    prompt: Will personal data be processed?
-  forum:
-    type: choice                         # text | date | money | duration | boolean | choice
-    prompt: How are disputes resolved?   # RECOMMENDED, in the document's language
-    choices:                             # REQUIRED for choice: value id → label, at least two; ids — like question ids and undeclared placeholder ids — must not be yes/no/on/off/true/false/y/n/null
-      courts: State courts
-      arbitration: ICC arbitration
-    default: courts                      # OPTIONAL; must be a valid answer (see Templates)
-file_number: 2026-117                   # any other field is allowed and has no meaning
----
-```
-
-Frontmatter is optional as a block but recommended: without it the document is valid but untitled (validators warn). REQUIRED/RECOMMENDED/OPTIONAL statuses apply when frontmatter is present; frontmatter must be a YAML map between two `---` lines, without repeated keys, tags (`!x`), anchors (`&x`), or aliases (`*x`) (Error otherwise), `title` must be non-empty, `date_of_birth` must be a valid `YYYY-MM-DD` date, and language codes valid ISO 639-1. A `{{placeholder:}}` value satisfies a required field's presence and is exempt from that field's format checks (the placeholder's own checks apply instead); it must stand in a quoted value (Error otherwise).
-
-Every value is read as the text you write: `01234567`, `1.10`, and `no` stay as they are, with or without quotes. A field with nothing after the colon, or with an unquoted `null` or `~`, has no value. A field must have its form (Error otherwise): `parties`, `representatives`, and `attachments` are lists, `amends`, `translations`, and `questions` are maps, and the others shown above are texts. Put a text in quotation marks when it begins with a punctuation mark or symbol (such as `[`, `{`, `!`, `&`, `*`, `"`, `@`, `%`, `-`), contains `: ` or ` #`, or is the word `null`. Never begin an included file, an attachment file, or a body without frontmatter with a `---` line; write `***`.
-
-Frontmatter describes the document and may stay unprinted. Terms that bind the parties belong in the body: governing law, effective date, replacement of an earlier document, prevailing language. Do not repeat them in frontmatter; only `authoritative` repeats the prevailing language for tools. Other fields (`file_number`, `effective_date`, `governing_law`) are allowed for a contract register, but tools give them no meaning.
-
-### Parties
-
-- `parties` is one flat list. The text introduces each party and gives it its role as a defined term; use the role from then on:
-
-  ```markdown
-  This Agreement is made between {{party: acme}} (the "Provider" {{def: provider}}) and {{party: beta}}
-  (the "Client" {{def: client}}).
-
-  The {{term: provider}} shall perform the Services.
-  ```
-
-- For several parties in one role, define the group: `{{party: beta}} and {{party: john-novak}} (together, the "Buyers" {{def: buyers}})`, and give each of them the same `side: Buyers`
-- `side` only groups parties for display (exactly the same text = one group); write it for all parties or for none. Write in the body whether the parties of a group are liable jointly
-- Every listed party signs. Only for one that does not, such as the addressee of a notice, write `signs: false` (the only values are `true` and `false`):
-
-  ```yaml
-  parties:
-    - id: acme
-      legal_name: Acme Corporation
-    - id: beta
-      legal_name: Beta Industries Inc.
-      signs: false                      # receives the notice
-  ```
-
-- `type` is optional: `natural_person` for an individual (also a trader), `legal_entity` for every other party. For a trust that cannot itself be a party, declare the trustee
-- In an amendment, the roles come from the original like its other terms: write `(the "{{term: provider}}")`, not a new `{{def:}}`. If the original does not define them, or is a PDF, the amendment defines them
-- Forms of the released version 0.2 are Errors: `sides`, `document_type`, a party `label`, `{{side:}}`, `currency=` on `{{money:}}`, `unit=` on `{{duration:}}`, `{{field:}}`
-- A representative may be an entity; `title` can then say who signs for it
-- Renderers should print a parties block (full names, numbers, addresses, representatives) before the preamble; a style template may leave it out where the preamble gives these details. Include no more personal data than identification needs
-- `identification_number` is the field for every registration or national ID; prefer it over a custom field
-- Template/draft frontmatter MAY use `{{placeholder:}}` in every **quoted** value (e.g. `legal_name: "{{placeholder: client-name}}"`), also in other fields, but NOT in a key or in identifier/structural fields (a party's `id`, `type`, and `signs`, `legaldown`, a whole list or map such as `parties`, anything inside `questions`); same id in frontmatter and body means the same blank; in `date_of_birth` the placeholder must be the whole value and of type `date`; never in file paths (`attachments[].file`, `amends.file`, `translations`), attachment `id`/`when`, or language codes
-
-### Amendments
-
-When `amends` is present in frontmatter, the document is an amendment to an existing document:
-
-- `amends.title` (required): non-empty title of the original agreement, also in a second or later amendment
-- `amends.file` (optional): relative path to the agreement or, if it was amended before, to its latest earlier amendment (`.lgd`, `.legaldown`, `.pdf`, `.docx`, etc.)
-- If the latest earlier amendment is only a PDF or other format, `amends.file` may name the latest earlier LegalDown document instead. Then declare again every term that the skipped amendment introduced or changed (`"Fees" {{def: fees}} has the meaning given in the First Amendment.`)
-- Name every earlier amendment in the text
-- The amendment follows the same structure rules as any other LegalDown document
-- An amendment MAY declare its own `{{def:}}` definitions for new terms
-
-**Definition resolution in amendments:**
-
-- Definitions of all earlier LegalDown documents along the `amends.file` chain, with their included and attached files, are imported; the latest wins. Use `{{term:}}` without redeclaring; a `{{def:}}` with the same id replaces the imported one (Warning)
-- If the chain ends at a PDF or other format, or `file` is absent: give every `{{term:}}` that the amendment does not define a `label` (then Info only); without a `label` it is an Error, since there is no text to print
-- Say in the text that terms not defined in the amendment have the meaning given in the agreement
-- To introduce an imported term in quotation marks, write `(the "{{term: agreement}}")`, not a new `{{def:}}`
-
-### Attachments
-
-When `attachments` is present in frontmatter, the document has attached files (schedules, annexes, exhibits) that are integral parts of the document.
-
-- Each attachment has `id` (required, unique identifier), `title` (required, rendered verbatim), `file` (required, relative path), and `number` (optional text, such as `A` or `1`)
-- `number` is written by you and also stands in the `title` (Warning otherwise). When you insert an attachment, change both at every one that follows; the references then print the new numbers. Put an optional attachment last, so that no number is missing when it is left out. In a template, two versions of one attachment have the same `id` and `number`, different files, and conditions that exclude each other
-- Attachment ids share the same namespace as section identifiers — collisions are not allowed
-- The `title` is author-written; the renderer does not generate labels like "Schedule" or "Annex"
-- `.lgd`, `.legaldown`, and `.legal.md` files: rendered inline after the main body, content validated like the main body, body-only format without frontmatter. The title counts as the level 1 heading: the first heading is `##`, and there is no `#`. Text before the first `##` may carry `{#id}` anchors. Each attachment numbers its own sections from 1
-- Other file types (`.pdf`, `.docx`, etc.): not validated; the output shows a slip sheet with the title and file name in the declared position, unless the renderer can insert the file
-- Attachments are rendered in declared order after the main body
-- LegalDown attachment files inherit the parent document's context (definitions, metadata)
-- Section identifiers in attachment files must be unique across the entire combined document
-- In a template, `when: <condition>` on an attachment entry makes the whole attachment conditional (see Templates)
-
-## Heading Hierarchy
-
-The text after `←` is an explanation, not syntax:
-
-```
-# Top-level Provision          ← Articles / Sections (level 1)
-## Subsection                  ← Level 2
-### Sub-subsection             ← Level 3
-#### Level 4
-##### Level 5
-```
-
-**Rules:**
-- Heading levels must not skip (no `#` → `###` without `##`)
-- Maximum depth is 5 (`#####`); `######` is an Error. Write headings with `#` only. **Never put `---`, `===`, or `-` directly under a line of text** (Error; Markdown would make the text a heading): leave an empty line before a rule, and use `\_\_\_\_` for a signature line
-- Heading text must be plain text only — no numbering, no directives (including `{{choose:}}`), no Markdown formatting; only a trailing `{#id}` / `{#id when=...}` marker and comments may follow it; escapes and character references are allowed
-- All section numbering is generated at render time — never write numbers in headings
-- The first heading must be level 1 (Error). A heading inside a list item (`1. # Fees`) opens no section (Warning)
-- Content before the first heading is a valid, unnumbered **preamble** — all directives allowed there (including `{{def:}}`), but no anchors and not referenceable; in a template, a preamble paragraph or list item may end with a `{when=...}` condition (no `#id`)
-
-## Section Identifiers
-
-Explicit identifier syntax appended to headings:
-
-```markdown
-# Payment Terms {#payment-terms}
-```
-
-**Identifier rules:**
-- Lowercase ASCII letters (`a-z`), ASCII digits (`0-9`), and hyphens only
-- Must start with a lowercase ASCII letter
-- Must be unique within the document (template alternatives excepted — see Templates)
-- Auto-generated if omitted, via a **fully deterministic** algorithm (identical output across implementations): Unicode NFKD + strip combining marks (`é`→`e`, `ř`→`r`) → apply the fixed transliteration table (`ß`→`ss`, `æ`→`ae`, `œ`→`oe`, `ø`→`o`, `đ`/`ð`→`d`, `þ`→`th`, `ł`→`l`, `ħ`→`h`, `ı`→`i` — exhaustive, no other mappings) → remove remaining non-ASCII (Cyrillic/Greek/CJK are removed, **not** romanized) → lowercase → spaces/tabs/underscores to hyphens → remove other characters → collapse hyphen runs → trim hyphens → truncate to 64 chars → trim trailing hyphen → use `section` if empty → prefix `section-` if not starting with a lowercase letter (prefix exempt from the 64-char cap — no re-truncation)
-- If the removal step dropped letters or digits (non-transliterable script), validators warn and recommend an explicit identifier; removed punctuation and symbols (em dashes, curly apostrophes) do not warn. The same applies to auto-derived definition ids
-- A heading whose automatic identifier is also that of another heading, or an explicit identifier anywhere in the document (attachment ids included), receives **none** (Warning): with two headings `Fees`, `{{ref: fees}}` is an Error. Give a heading that you refer to an explicit `{#id}` (in a template, headings whose conditions can never both hold do not count)
-- **When you change a heading or defined term without an explicit identifier, its identifier changes. Update every `{{ref:}}` / `{{term:}}` to it in the same edit**, also in included files, attachment files, translations (there also the explicit identifier), and amendments. Every reference must point to the same section or definition as before. Write the old identifier explicitly at the heading where it would otherwise lose it (you add a second heading with the same text) or where a template alternative shares it. After deleting a section or definition, do not point its references elsewhere unless asked, and make sure no other heading takes over its identifier: report the broken references. Check `label=` texts for the old wording. Name the files you could not check
-- The trailing marker (`{#id}`, `{when=...}`) and comments are not part of the heading text the algorithm reads; the rest is read as written in the source (`&amp;` gives `amp`)
-
-**Identifier scope:**
-- Each section identifier must be unique within the document (template alternatives excepted)
-- Cross-references resolve the exact identifier directly
-- Dot-separated hierarchical paths are not used
-
-**Item and paragraph anchors:** `{#id}` may also be placed at the very end of a list item's first paragraph (any list depth, but not in lists inside block quotes/tables) or at the very end of a top-level paragraph directly inside a section (neither of them before the first heading, except in an attachment file, whose title counts as one). Explicit only — never auto-generated. Same format/uniqueness rules; they join the anchor namespace and are targeted with plain `{{ref:}}`. Rendered designation = section number + item path or paragraph number (`3.1(a)`, `3.1(b)(ii)`, `5.2`; ordered list item 2: `3(2)`); when the style numbers paragraphs, an item's path begins with the paragraph before its list (`5.2(a)`). A list with a referenced item is always enumerated. A ref to a paragraph works only when the style template numbers paragraphs (off by default), otherwise it is an Error: prefer a subsection or list item as the target. Two lists in one section both start at (a), so a ref to an item in either is ambiguous (Warning) unless paragraphs are numbered: give each list its own subsection. A `{#id}`-like marker anywhere else is literal text (Warning — likely misplaced); one that holds `when=`, even mistyped (`{when = q}`, `{when: q}`), is an Error. In templates the same marker also carries conditions: `{#id when=q}` (see Templates).
-
-**Identifier namespaces:** all identifiers share one format but live in separate namespaces — each directive resolves only against its own:
-- **Anchor:** section identifiers + item/paragraph anchors + attachment ids share one namespace (collisions are Errors); `{{ref:}}` resolves section identifiers and item/paragraph anchors, `{{attach:}}` only attachment ids — a `{{ref:}}` targeting an attachment id is an Error (use `{{attach:}}`)
-- **Definitions:** `{{def:}}` ids are unique among definitions only; a definition id may equal a section id (e.g., both `services`) — not a collision
-- **Placeholders / questions:** own namespace; repeated placeholder ids = the same logical blank; a placeholder id equal to a `questions` key is that question; may coincide with any other identifier
-- **Alternatives:** in a template, two anchors or definitions MAY share an id when their conditions can never both hold (see Templates)
-- Party ids are a namespace of their own
-- Renderers disambiguate output anchors themselves (e.g., `def-services` vs `services`)
-
-## Directives
-
-All directives use `{{directive: argument}}` syntax. Case-sensitive, always lowercase. Must not span multiple lines.
-
-**Shared syntax rules (all directives):**
-
-- Form: `{{name: positional, param=value, ...}}` — at most one positional value, always first; named parameters are order-insensitive; the same parameter must not appear twice (Error); a parameter unknown to the directive is ignored with a Warning (except `{{choose:}}`, where it is an Error)
-- No whitespace between `{{` and the name or between the name and `:`; whitespace after `:`, around commas, and before `}}` is syntax, not value content
-- **Quoting:** any value may be wrapped in straight double quotes (`"`, U+0022) to include commas or `}}`: `label="Smith, Jones & Co."`, `{{text: "see {#fees}, below"}}`. Inside quotes, `\"` = literal quote, `\\` = literal backslash. Unquoted values must not contain `,`, `}}`, or line breaks (leading/trailing whitespace trimmed); quoted and unquoted spellings parse to the same value. Straight quotes only — typographic quotes (`“ ” „ « »`) do not delimit values (validators warn when an unquoted value starts with one)
-- Directives are recognized in body text (paragraphs, lists, table cells, block quotes) and in frontmatter only as quoted placeholder strings; they are **not** recognized inside code spans, code blocks, HTML comments or other raw HTML, nor in a link or image destination, title, or autolink (Warning)
-- Text is read left to right, and whichever construct starts first wins: a backtick inside a directive value does not open a code span, and a directive inside a code span is literal
-- In a table, write `|` as `\|`, also inside a directive or code span; an unescaped `|` always ends the cell. A row with more cells than the header is an Error, because the excess text would not be rendered
-- Literal `{{` in text: escape the first brace — `\{{ref: x}}` renders as literal `{{ref: x}}` (CommonMark backslash escape)
-- A `{{` followed by a name and `:` that cannot be completed as a directive on the same line is malformed (Error), and so is a directive with an unquoted comma in a `label`, or with a repeated parameter. It has no effect and renders as `[INVALID DIRECTIVE: name]`; a stray `{{` not followed by `name:` is literal text (Warning)
-- A `label` never suppresses a failure marker — an unresolved target renders its bracketed marker (`[UNKNOWN PARTY:]`, `[UNDEFINED:]`, …) even when a `label` was supplied (exception: a `{{term:}}` in an amendment of a PDF, or of a document without `file`)
-- An unknown directive name is an Error and renders as `[UNKNOWN DIRECTIVE: name]` — it is never printed verbatim into output. If the document declares a `legaldown` version newer than the implementation supports, validators downgrade the Error to a Warning (the directive may come from the newer version)
-
-### Cross-References
-
-```markdown
-{{ref: identifier}}
-```
-
-Prints the section number only (e.g., "3.2"), linked to the target. The word before it is yours: `Section {{ref: identifier}}`.
-Broken references render as `[BROKEN REF: identifier]`. Only section identifiers and item/paragraph anchors are valid targets — referencing an attachment id with `{{ref:}}` is an Error (use `{{attach:}}`). Under a style template with no section numbering ("None" scheme), refs render the target's heading text (for item/paragraph anchors: heading text + enumeration path, "Termination (a)"); a ref between the main body and an attachment, or between two attachments, adds the **target's** title in parentheses after the number — "Section {{ref: service-levels}}" renders as "Section 2 (Schedule A: Service Description)", and "Section 5 (Master Service Agreement)" when the target is in the main body. Do not write the title after such a ref yourself.
-
-### Definitions
-
-**Declare** a defined term by writing it in quotation marks and placing `{{def: id}}` immediately after it. The defined term is the text inside the quotes. The same syntax works in a Definitions section or inline at first use:
-
-```markdown
-"Term Name" {{def: term-id}} means ...
-
-The Provider performs marketing services (the "Services" {{def: services}}).
-```
-
-**Rules:**
-
-- `{{def:}}` MUST be on the same line as, and immediately preceded by, a quoted span (only optional spaces/tabs — no line break — in between); the term is the text inside the quotation marks
-- Defined terms carry NO emphasis markers in source (`**bold**`); styling is applied by the renderer. The quotation marks are printed where the term is defined (a style template may leave them out), and not at a `{{term:}}` reference
-- Accepted quotation pairs (a fixed set): `"…"` (U+0022), `“…”` (U+201C/D), `„…”`, `”…”`, `„…“`, `«…»`, `»…«`. Single marks (`‘Services’`) do not define a term (Error); inside a term they are ordinary characters (`"Client’s Data"`). The opening mark is the nearest valid one before the closing mark. Do not mix kinds (`„Services"` is an Error). Inside a term, use another pair, as in `« Contrat “Alpha” »`: `"Company "Alpha" Ltd."` is an Error. Write a single one with a backslash (`\"`)
-- Whitespace inside the marks is typographic, not part of the term: `« Services »` and `"Services"` both define the term `Services`. "Whitespace" means any Unicode `White_Space` character — including U+00A0 and U+202F, which French typography uses inside guillemets — not just ASCII space and tab
-- The `id` follows section-identifier format rules and MUST be unique **among definitions** (definitions are their own namespace — a def id may equal a section id without conflict); it MAY be omitted and is then auto-derived from the term via the §5.3 slug algorithm (`"Services" {{def:}}` → `services`). Explicit ids are recommended and required to break slug collisions
-- A `{{def:}}` MAY appear anywhere in the body — there is no required, single, or first-positioned Definitions section. A top "Definitions" heading is a recommended convention only
-- Definitions MAY be introduced inside attachment files (they register document-wide terms)
-- A definition records (id, term, location); no "definition text" is stored. A `{{term:}}` link leads to its place
-
-**Reference** a defined term inline:
-
-```markdown
-{{term: term-id}}
-{{term: term-id, label=Alternative Display Text}}
-```
-
-- `label` is optional; when present, displays that text instead of the defined term (only for grammatical forms of the term; authoring tools may generate the `label` automatically)
-- Unquoted `label` values must not contain commas or `}}`; use the quoted form to include them (`label="Smith, Jones & Co."`)
-- Undefined references render as `[UNDEFINED: id]`
-
-### Date
-
-```markdown
-{{date: 2026-06-01}}
-```
-
-Value must be valid ISO 8601 (`YYYY-MM-DD`). To explain a value to a reader of the source, write a comment after the directive: `{{date: 2026-06-01}}<!-- closing date -->`.
-
-### Money
-
-```markdown
-{{money: 12500 USD}}
-{{money: 0.50 EUR}}
-```
-
-- A number, a space, and an ISO 4217 code of three capital letters. All parts are required; no style may add a currency
-- The number: digits, optionally a point and decimals. No separators between thousands, no symbol, sign, or leading zeros: `12500 USD`, never `12,500 USD`, `$12500`, or `12 500 Kč`
-- Renderers print the number in the format of the document's language and never round or alter it. An unknown code is printed as written, with a Warning
-- `{{money: 12.500 EUR}}` is twelve and a half euros; a point before exactly three digits draws a Warning. For twelve thousand five hundred write `12500 EUR`
-
-### Party
-
-```markdown
-{{party: party-id}}
-{{party: party-id, label=Inflected Name}}
-```
-
-- Prints the `legal_name` of the party with this `id`; an unknown id is an Error, printed as `[UNKNOWN PARTY: party-id]`
-- `label`: printed instead, for grammatical forms of the name (`{{party: novak, label=Petrem Novákem}}`). For a role or short name, define a term (see Parties)
-
-### Duration
-
-```markdown
-{{duration: 30 days}}
-{{duration: 1 month}}
-```
-
-- A number greater than zero (written as for money), a space, and a unit: `second`, `minute`, `hour`, `day`, `week`, `month`, `year`, singular or plural
-- The units are **always these English words, in lower case**, also in a document in another language: `{{duration: 30 days}}` prints "30 dnů" in a Czech document
-- Months and years take whole numbers only (write 1.5 years as `18 months`)
-- `days` means calendar days; write business days as text ("ten business days"). Renderers never convert units
-- The printed form has one grammatical case. Where a sentence needs another (Czech "do 4 hodin"), write the duration as text
-
-### Text
-
-```markdown
-{{text: 2*3*4 m}}
-```
-
-- Prints its value exactly as written, for text that Markdown or LegalDown would otherwise read as formatting or syntax. Quote a value with a comma or `}}`. No directive inside (Error), and not without a value (`{{text:}}`, Error); `{{text: ""}}` prints nothing and is written by assembly
-- An invoice number, case number, or other identifier is ordinary text: write `INV-2026-0042`, without a directive
-
-### Placeholder
-
-```markdown
-{{placeholder: governing-jurisdiction}}
-{{placeholder: delivery-date, type=date}}
-{{placeholder: fee, type=money, currency=EUR}}
-```
-
-- No separate declaration needed (a `questions` entry with the same id is optional and adds a prompt and default — see Templates); appears in document text, and MAY also appear as a quoted string value in frontmatter value fields (not identifier/structural fields) for templates and drafts
-- `type`: optional; defaults to the type of the matching `questions` entry, else `text`. If both are given they must agree
-- Supported types: `text` | `date` | `money` | `duration` (`{{placeholder: term, type=duration, unit=months}}`; `currency` and `unit` optional)
-- A placeholder must not use a `boolean` or `choice` question's id — those are decisions (see Templates)
-- Same placeholder id used multiple times means the same logical blank
-- Repeated uses of the same placeholder id must keep the same effective type, and any that fix a `currency` or `unit` must fix the same one (Error)
-- Render as a visible blank such as `[_____]`; if unavailable, fall back to `[TBD: id]`
-
-### File Inclusion
-
-```markdown
-# Payment {#payment}
-
-The Client pays within {{duration: 30 days}}.
-
-{{include: clauses/late-payment.lgd}}
-
-# Term {#term}
-```
-
-- The directive is alone in a top-level or preamble paragraph of the main file (only `{when=...}` and comments may follow it), with a blank line before and after it: not in a sentence, list item, table, or block quote (Error)
-- The target is a `.lgd`/`.legaldown`/`.legal.md` file with body text only, no frontmatter. It contains no `{{include:}}`, and neither does an attachment file. Each file is used once in a document, as an included file or an attachment (Errors)
-- **Heading level:** the first heading of the file is exactly one level below the heading above the `{{include:}}` in the main file (in the example above, the file begins with `##`), and level 1 (`#`) where no heading stands above it; no later heading of the file is of a higher level (Error). Each file also keeps the heading hierarchy on its own: never continue in the main file with a `###` below a `##` that stands in the included file
-- **Do not write text after the `{{include:}}` of a file with headings**: it would belong to the last section of that file (Warning). Write it before the include, or into the file
-- For a long contract, write one file per chapter, each beginning with `#`, and only includes in the main file. A chapter that uses shared clauses keeps its `#` heading in the main file; its parts begin with `##`
-- Paths in an included or attached file (images) start from the folder of that file. Lists never join across files. A `{{def:}}` in the file declares a term for the whole document; identifiers are unique across all files
-
-### Attachment Reference
-
-```markdown
-Schedule {{attach: pricing}}
-{{attach: price-list}}
-```
-
-- Prints the `number` of the attachment; without a number, its `title`; with a `label`, the label (which contains the number, if there is one)
-- **With a number, always write the word yourself**: `Schedule {{attach: pricing}}` → "Schedule B", `v příloze č. {{attach: rozsah}}` → "v příloze č. 1". The directive alone would print "in B". Use the word of the title (Schedule, Exhibit, …). Look up in the frontmatter whether there is a `number`; when you add one, add the word at every `{{attach:}}`
-- Creates a hyperlink to the attachment (rendered section for LegalDown files, external file for others)
-- If the id is not found, renders as `[UNKNOWN ATTACHMENT: id]`
-
-## Text Formatting
-
-Standard CommonMark:
-- `**bold**` — emphasis (NOT used for defined terms; terms use quotes + `{{def:}}`, styled by the renderer)
-- `*italic*`
-- Lists (ordered and unordered) with blank lines before/after. Number ordered lists 1, 2, 3 (or all 1); numbers are replaced at render time. Items of unordered lists print as (a), (b), (c), so never write the letters
-- **A paragraph must not begin with a number and a period followed by a space**: `31. prosince 2026` is a list item, and its number changes on rendering. Write `{{date: 2026-12-31}}` or `31\. prosince 2026`; likewise `\- 5 %`. Accidental-looking lists draw a Warning
-- Tables (GFM pipe tables with header row)
-- Block quotes (used for recitals/WHEREAS clauses and quoted text): reproduced as written, so list numbers inside them are kept and headings inside them are not sections; a block quote whose first line is `[!DRAFTING]` is a template drafting note (see Templates)
-- HTML comments `<!-- ... -->` — stripped from rendered output. Put a comment on lines of its own or **after** the text it concerns, and always close it: text following a comment that begins a line, or an unclosed comment, is an Error, because Markdown and directives there are not read. Never put a comment on an unindented line between list items or table rows
-- Horizontal rules `---` — for major document divisions, with an empty line before them (directly under text: Error)
-- **Never indent a paragraph** by four or more spaces or a tab, not even under a heading: it would be code (Error). A list indented that far directly under text is no list (Warning). Code that is meant stands between ` ``` ` lines; every block needs its closing line (Error)
-- Raw HTML other than comments: no effect, printed as written + Warning. Do not write blanks as `<Client name>`; use `{{placeholder:}}`, and write a literal `<` as `\<`
-- Links `[text](url)` and autolinks `<https://…>` (a bare URL is plain text): rendered as hyperlinks (print style templates may show the URL visibly). The address must begin with `https:`, `http:`, `mailto:`, or `tel:`; otherwise only the text is printed (Warning)
-- Link reference definitions (`[label]: url`): Error, because they are not rendered. Write links inline; where the line is text, escape the bracket: `\[Note]: TBC`
-- Images `![alt](path)`: allowed; relative path under the document-root rule; alt text where the format has no images
-
-## Bilingual Documents
-
-Separate files per language with identical heading structure and section identifiers. Linked via `translations` and `authoritative` in frontmatter. Linked files must declare the same set of languages (each file's `language` + `translations` keys); structural or language-set mismatches are Errors. Attachments follow the same rules: same attachment ids in the same order, and the same headings and identifiers in LegalDown attachment files.
-
-A translation is a **secondary** document: the **primary** is the linked file whose `language` equals `authoritative`. Without it, no version is declared to prevail. Identifiers originate in the primary and are mirrored **explicitly** into translations — every heading and `{{def:}}` in a translation file must carry an explicit id (its counterpart's id from the primary); auto-generation is never relied on in translation files. Updating a translation = mirror the primary's change under the same id + translate the text. Without `authoritative`, validators check symmetrically and warn on auto-generated ids in linked files.
-
-## Templates
-
-A **template** is a document that declares `questions`, uses `when=`, or contains `{{choose:}}`. Assembly with an **answers set** turns it into an ordinary document (a draft if blanks remain). Numbering happens after assembly.
-
-**Questions** (frontmatter `questions`, block style): `text`/`date`/`money`/`duration` questions are blanks, filled by `{{placeholder:}}` with the same id — declaring them is optional (adds `prompt`, `default`). `boolean`/`choice` questions are decisions — they must be declared, and are used only by `when=` and `{{choose:}}`.
-
-**Conditions** — `when=` on the anchor marker, one marker per unit (`{#id when=q}`, never `{#id} {when=q}`), one test per marker, no spaces or words; a `{when=...}` that is not a condition (wrong position, second marker, repeated attribute, or on the first item of a list with which another item begins, as in `- - text`) is an Error, because the clause would always be present:
-
-```markdown
-# Non-Solicitation {#non-solicit when=non-solicit}
-
-# Dispute Resolution {#disputes when=forum:arbitration}
-
-- data processing item {#scope-data when=personal-data}
-
-A conditional paragraph. {when=!fixed-term}
-```
-
-In this order: a section present when a boolean is true; a section present when a choice has that value; a list item; a paragraph present when a boolean is false. `!q:v` means that the choice is not `v`. Nothing but a comment may follow the marker on its line.
-
-- Only whole units are conditional: a section (with all its subsections), a list item, a top-level paragraph (in the preamble both take `when=` only, no `#id`), a paragraph holding only `{{include:}}`, and an attachment (`attachments[].when`)
-- Nested conditional units need **both** conditions — there is no `and`/`or`. Nesting is read in the file where a unit is written; the content of an included file inherits the condition of its `{{include:}}` paragraph
-- **Alternatives:** in a template, two anchors or definitions MAY share an id when their conditions can never both hold (see Templates)
-- **Includes in a template:** an included file may hold placeholders and `{{choose:}}` but **no conditions or drafting notes**. Make it conditional on its `{{include:}}` line or on a section around it
-- Every `{{ref:}}`/`{{term:}}`/`{{attach:}}` must have a target whenever it is present (Error otherwise): either one target that is present whenever the reference is, such as a target without conditions or with the same ones, or alternatives that cover every answer to **one** question (`when=forum:courts` and `when=forum:arbitration`, if these are all its values). Alternatives that depend on two questions together are an Error. References inside drafting notes are exempt
-
-**Inline choice** — a plain-text phrase chosen by a decision; every possible answer must be listed (`""` = no text):
-
-```markdown
-{{choose: forum, courts="any competent court", arbitration="any competent court or an emergency arbitrator"}}
-{{choose: vat, true=", plus VAT", false=""}}
-```
-
-Phrases are plain text — no directives or formatting inside, and none of `` ` `` `<` `>` `{` `}` `|`. Not allowed in headings or frontmatter.
-
-**Where blanks and choices may stand:** anywhere in body text, next to any character (`„{{placeholder: name}}“`, `**{{placeholder: name}}**`, `AT&{{placeholder: name}}`), but not in a heading. Errors:
-
-- inside the quoted term of a `{{def:}}` (the term must not vary)
-- in a link address or title, an autolink, or raw HTML, or after an unfinished link (`](`) or tag (`<b`) in the same paragraph or cell
-- a paragraph or list item that consists only of `{{choose:}}` with an empty phrase — make it optional with `when=`
-
-In a paragraph or list item, the text before a marker that holds only `when=` needs a letter on that line: `2024 {when=a}` is an Error. A marker alone on its line is fine.
-
-**Drafting notes** — guidance for the template user, removed on assembly; the marker is case-insensitive, directives inside are validated, `{{def:}}` inside is an Error; a note stands at the top level (not in a list or another quote), every line of it begins with `>`, and a blank line follows it, because a clause directly below would be deleted with the note (Error); separate a following block quote with an empty line, not a `>` line, or it becomes part of the note; a look-alike marker such as `[!DRAFT]` draws a Warning (it would be an ordinary quote):
-
-```markdown
-> [!DRAFTING]
-> Twelve months is the firm's standard. Do not extend beyond twenty-four.
-```
-
-**Answers set** — a flat YAML/JSON map, read like frontmatter (values as written, no repeated keys; an empty value or `null` is no answer): `text` on one line, with no leading/trailing whitespace and without `` ` `` `<` `>` `{` `}` `|` or a tab (write `Jan Novák, jan@example.com`, not `Jan Novák <jan@example.com>`; other characters are fine; the same holds for `text` defaults and phrases); `date` `YYYY-MM-DD`; `money` `48000.00 EUR`; `duration` `6 months` (both written as in the directive; the number alone where every placeholder for it fixes the `currency` or `unit`; never a map); `boolean` `true`/`false` in lower case (not `yes`); `choice` a value id. Unanswered questions take their `default`; blanks with neither stay as placeholders (the result is a draft), with their declared type written inline (`type=money`, …) since `questions` is removed. An undeclared placeholder is answered by its id like a declared one. Only decisions actually reached need an answer — one asked only inside an absent section or a drafting note does not.
-
-**Assembly** first removes drafting notes, then removes absent units (one empty line takes the place of whatever is removed, nothing between items of the same list, and a `<!-- -->` line where two lists, or a list and an indented paragraph, would otherwise join), renumbers the remaining items of an ordered list that lost some, and strips `when=`, resolves `{{choose:}}`, turns answered placeholders into `{{date:}}`/`{{money:}}`/`{{duration:}}` or plain text (ordinary names, addresses, and amounts are inserted as they are; text that Markdown could read differently at its place is inserted as `{{text: "…"}}`, such as `jan_novak@example.com`, or `31. 12. 2026` at the start of a line; the exact test is in §T7.3 of the full specification), removes `questions`, and collapses blank lines — byte-identical across implementations. Removal works file by file: a section ends at the next heading of the same or a higher level in its own file, and an `{{include:}}` paragraph is one paragraph whatever its file holds. Included files and LegalDown attachment files are assembled with the same answers; each one whose include line or attachment entry remains is written (as an empty file if nothing is left), and non-LegalDown attachments are left untouched. Templates with includes, LegalDown attachments, or `translations` need a Full implementation. A draft (placeholders, no questions/conditions/choices) is filled by the same procedure — all steps apply, so its drafting notes are removed too. A question's `default` must itself be a valid answer. Output keeps the template's relative layout so paths to PDFs, images, and translations still resolve; a translation group is assembled together with one answers set. The optional **final** validation option (offered by validators and renderers as a job setting) rejects any remaining placeholder, drafting note, or template construct. A template with Errors is refused, and the assembled document is validated: if it has an Error, the assembly has failed.
-
-**Bilingual templates:** every conditional list item and ordinary paragraph needs an explicit `{#id}` so it can be matched across languages (for every id — section, item/paragraph anchor, attachment — the set of conditions on the units carrying it must match, alternatives included; conditional units of the preamble and include lines, which take no anchor, match in order); linked files share question ids, types, choice value ids, defaults (a `text` default is translated, but must be present in every language or in none), placeholder ids with their types and fixed currency/unit, conditions (each `{{def:}}` present under the same conditions in every language), and `{{choose:}}` parameter names; only prompts, labels, `text` defaults, notes, and phrases are translated. One answers set assembles every language.
-
-## Not in the language
-
-These do not exist. Do not invent syntax for them — if a document needs one, express it in ordinary body text or frontmatter.
-
-- **No signature block markup.** Renderers generate signature blocks from frontmatter; generation and layout are implementation-defined
-- **No `{{meta:}}`** or any directive that inserts a frontmatter value into body text — write the value, or use `{{date:}}` / `{{placeholder:}}`
-- **No cross-document references.** `{{ref:}}` resolves only within the current document (plus its includes and attachments); an amendment cites the original's provisions as literal text
-- **No section-scoped definitions, no definition "kinds", no paired `{{def:}}…{{/def}}` form, no `{{lang:}}` blocks** (bilingual documents are separate files)
-- **No document-level locale or default currency**, and no numbering-scheme field in frontmatter — all presentation lives in the style template
-- **No export or interchange format** — the source file is the canonical machine-readable representation
-- **No template logic beyond single-test conditions** — no `and`/`or`, no `{{if:}}…{{endif}}` spans, no loops, no computed values, no conditions on text/money/date answers, no directives inside `{{choose:}}` phrases, no conditional parties or table rows
-
-## Validation Summary
-
-Every check in the specification carries a stable **rule id** (`heading-skip`, `ref-broken`, `fragment-repeated`, …) that validators report with each diagnostic; message wording is implementation-defined. The lists below group the checks by severity.
-
-**Errors** (must fix):
-- Skipped heading levels in a file, or a first heading of the main file that is not level 1
-- Heading depth beyond level 5
-- Unknown directive name (renders as `[UNKNOWN DIRECTIVE: name]`)
-- Absolute, URI-scheme, backslash, or root-escaping file-reference path (root check only when a root is configured)
-- Duplicate explicit anchors (section identifiers, item/paragraph anchors — one shared namespace), also across included files and attachment files — except template alternatives whose conditions can never both hold
-- Malformed identifiers: section, item and paragraph anchors, definition ids, attachment ids
-- A directive or Markdown formatting in a heading
-- A line of only `-` or `=` directly under text
-- Text that is code because of its indentation, or a code block without a closing line
-- Malformed directive after a `{{name:` opener (grammar violation, including an unterminated quoted value and a repeated parameter; renders as `[INVALID DIRECTIVE: name]`)
-- `{{def:}}` not immediately preceded by a recognized quoted span, such as after single marks (`‘Services’`), or by one that is empty or has nested marks of the same kind or mixed marks
-- An automatic definition identifier (omitted id) that equals that of another definition
-- Broken `{{ref:}}` or `{{term:}}` targets
-- `{{ref:}}` targeting an attachment id (attachments are referenced with `{{attach:}}`)
-- `{{ref:}}` to a paragraph anchor when the style template does not number paragraphs (the default)
-- Duplicate `{{def:}}` identifiers (within the definitions namespace)
-- Party `id` that is malformed or used twice; party `type` other than `legal_entity` or `natural_person`; `signs` other than `true` or `false`
-- A form of the released version 0.2: `sides`, `document_type`, a party `label`, `currency=` on `{{money:}}`, `unit=` on `{{duration:}}`, or a unit such as `MO` on a placeholder
-- Heading or `{{def:}}` without an explicit identifier in a translation file (non-authoritative linked file)
-- Invalid `{{date:}}`, `{{money:}}`, or `{{duration:}}` values, among them an amount without a currency and a period without a unit; an invalid `currency` or `unit` on a placeholder
-- `{{text:}}` without a value or with a directive inside
-- `{{party:}}` whose value is the `id` of no party in frontmatter
-- Invalid `{{placeholder:}}` identifiers, a `type` other than `text`, `date`, `money`, or `duration`, or repeated uses with inconsistent types or with different fixed currencies/units
-- `{{placeholder:}}` in a frontmatter identifier, structural, or format-checked field (a party's `id`, `type`, or `signs`, `legaldown`, a whole list or map such as `parties`, anything inside `questions`, file paths, attachment `id`/`when`, language codes), in a key, or in a value without quotation marks — a representative's `name` and `title` are display values and MAY hold placeholders
-- Frontmatter that is not a valid YAML map, has no closing `---`, or uses repeated keys, tags, anchors, or aliases
-- A frontmatter field of the wrong form, such as `title: [Name]`
-- Missing or empty `title` when frontmatter is present
-- Invalid `date_of_birth` (not a valid `YYYY-MM-DD` date; placeholders exempt)
-- Missing or empty required field: party `id` or `legal_name`; attachment `id`, `title`, or `file`; representative `name`
-- Missing image file
-- A directive (`{{name:`) inside a `label`
-- Translation file that does not exist at its declared path
-- `{{include:}}` that is not alone in a top-level or preamble paragraph
-- Include target missing or not a LegalDown file
-- Included or attached LegalDown file: with frontmatter, with an `{{include:}}`, used twice in the document, or with headings of the wrong level for its place
-- Mismatched bilingual structure (heading hierarchy, section ids, definition ids, or declared language sets)
-- `amends.title` is empty or missing when `amends` is present
-- `amends.file` path does not exist when specified
-- `amends.file` chain that returns to a document already in it
-- Attachment `id` is not unique across document
-- Attachment `id` collides with a section identifier or item/paragraph anchor
-- Attachment `file` path does not exist
-- Section identifiers in attachment files are not unique across entire combined document
-- `{{attach:}}` references undeclared attachment id
-- Malformed `questions` entry (bad id, unknown type, `choice` with fewer than two choices, a question, choice value, or undeclared placeholder id that YAML reads as a boolean/null, a `default` that would not be a valid answer, `questions` or a template's `attachments` not in block style)
-- Placeholder type contradicting its declared question, or a placeholder using a `boolean`/`choice` question
-- `when=` naming an undeclared question, the wrong form for its type, or an undeclared value; `{when=...}` after text without a letter
-- `{{ref:}}`/`{{term:}}`/`{{attach:}}` that may point to an absent unit where the reference is present, or whose alternatives depend on two questions together
-- `{{choose:}}` on a non-decision question, not listing exactly every possible answer, with a character in a phrase that is not allowed, or placed in a heading or frontmatter
-- Unclosed comment, or text after a comment on a line that begins with the comment
-- Link reference definition (`[label]: destination`)
-- Table row with more cells than the header row
-- Drafting note inside a list item or another block quote, or with a line that does not begin with `>`
-- `{{def:}}` inside a drafting note; a `{{placeholder:}}` or `{{choose:}}` inside a defined term's quotes, inside a link/image destination or title or raw HTML, or after an unfinished link or tag; a paragraph or list item that consists only of `{{choose:}}` with an empty phrase
-- Linked templates with different questions, non-text defaults, a `text` default present in one language but not another, placeholder types/currencies/units, conditions, or `{{choose:}}` parameter names — or a conditional item or ordinary paragraph without an explicit anchor to match it by (units of the preamble and include lines excepted: they match in order)
-- In a template: an included file that holds a condition or a drafting note
-- Assembly: an answers set that cannot be read or repeats a key; a needed decision with no answer and no default; an answer of the wrong form, disagreeing with a currency/unit fixed by its placeholder, or with a character that is not allowed
-- Under the final option: a remaining placeholder, `questions` key, condition, `{{choose:}}`, or drafting note, also in included files and LegalDown attachment files; or such a file that the tool did not read (`check-not-performed`)
-
-**Warnings** (should fix):
-- Hardcoded numbering in headings
-- Raw HTML other than comments in body (printed as plain text)
-- Named parameter not defined for the directive (ignored for rendering)
-- Stray `{{` in body text that is not followed by a directive name and `:`, or a directive inside a link or image destination or title, or an autolink
-- Link address that does not begin with `https:`, `http:`, `mailto:`, or `tel:`
-- Unquoted directive value beginning with a typographic quotation mark (auto-curled quote)
-- `{#id}`-like marker outside an anchor position (likely misplaced), after another marker, or repeating an attribute
-- List that looks accidental or lost: a line `- …` or `1. …` that continues a paragraph because it is indented too far; a list directly after paragraph text without a blank line; followed by an unindented text line; a list with one item (unless nested); an ordered list not numbered 1, 2, 3… (or all 1); an item that begins with another list (`31. 12. 2026`) or contains a heading
-- Block quote starting with an alert-like marker (`[!...]`) other than `[!DRAFTING]` — a mistyped drafting note would reach the finished document
-- A check that was not performed (`check-not-performed`): tools that do not read includes, attachments, or other linked files report this instead of an Error when the missing file could change the result (for example a `{{ref:}}` into an attachment). It is not a mistake in the document
-- Rendered output in which something is left out (`content-not-rendered`), shown for example as `[NOT PROCESSED: include path]`
-- `{{ref:}}` whose printed number fits two places, such as item (a) of two lists in one section
-- A heading that receives no automatic identifier because another heading or an explicit identifier has the same one (a reference to it is an Error)
-- Auto-generated section or definition identifier lost non-transliterable letters or digits (removed punctuation does not warn; explicit id recommended)
-- Emphasis markers (`**`, `__`, `*`, `_`) inside or around the quotation marks of a defined term
-- Declared definitions never referenced
-- Linked translations: an item or paragraph anchor that stands in a different place, such as item (a) in one language and item (b) in the other
-- An amount with a point before exactly three digits, such as `12.500 EUR`
-- Attachment declared but never referenced via `{{attach:}}`
-- Attachment `number` that its `title`, or the `label` of an `{{attach:}}` to it, does not contain
-- Text after the `{{include:}}` of a file with headings
-- Document has no frontmatter
-- Invalid ISO 639-1 code in `language`, `authoritative`, or `translations` keys; `authoritative` not among the document's languages
-- Auto-generated identifiers in bilingual linked files when `authoritative` is absent, so that there is no primary
-- Declared `legaldown` spec version newer than the implementation supports (implementations must not fail on an unknown version)
-- Unknown currency on `{{money:}}` or `{{placeholder: ..., type=money}}`
-- Amendment declares `{{def:}}` with the id of an imported definition
-- Declared question never used; conditional unit that can never appear (its condition contradicts an enclosing one)
-- Assembly: answer for an id that is neither a question nor a placeholder
-
-**Info** (suggestions):
-- `{{term:}}` with a `label` in an amendment whose original is not a LegalDown file or has no `file`, so the term cannot be looked up
-
-## Minimal Example
+## An example
 
 ```markdown
 ---
-title: Non-Disclosure Agreement
+title: Hosting Agreement
+language: en
 parties:
   - id: acme
     legal_name: Acme Corporation
@@ -557,36 +16,198 @@ parties:
     representatives:
       - name: John Smith
         title: Chief Executive Officer
-  - id: beta
-    legal_name: Beta Industries Inc.
-    identification_number: TX-87654321
-    address: 456 Oak Avenue, Austin, TX 78701
-    representatives:
-      - name: Jane Doe
-        title: General Counsel
-language: en
+  - id: novak
+    legal_name: Jan Novák
+    type: natural_person
+    address: Dlouhá 5, 110 00 Praha 1, Czech Republic
+attachments:
+  - id: schedule-a
+    number: A
+    title: "Schedule A: Service Levels"
+    file: attachments/service-levels.lgd
 ---
 
-This Non-Disclosure Agreement (this "Agreement" {{def: agreement}}) is entered into
-between {{party: acme}} (the "Discloser" {{def: discloser}}) and {{party: beta}} (the "Recipient" {{def: recipient}}).
-It is governed by the laws of Delaware.
+This Agreement is made on {{date: 2026-03-01}} between {{party: acme}} (the "Provider" {{def: provider}})
+and {{party: novak}} (the "Client" {{def: client}}).
 
-# Definitions {#definitions}
+# Services
 
-"Confidential Information" {{def: confidential-info}} means any non-public information disclosed
-by the {{term: discloser}} to the {{term: recipient}}, whether orally or in writing, that is designated as confidential.
+The {{term: provider}} hosts the website of the {{term: client}} (the "Services" {{def: services}}) as described in
+Schedule {{attach: schedule-a}}. The {{term: services}} include support by e-mail.
 
-"Effective Date" {{def: effective-date}} means {{date: 2026-02-01}}.
+# Fees {#fees}
 
-# Confidentiality Obligations {#confidentiality}
+The Client pays {{money: 1200 EUR}} a month for the Services, within {{duration: 30 days}}
+of receiving an invoice. If the Client pays late, the Provider may suspend the Services.
 
-The {{term: recipient}} shall protect the
-{{term: confidential-info}} using at least the same degree of care it uses
-for its own confidential information.
+# Termination
 
-# Term and Termination {#term}
+The Provider may terminate this Agreement with immediate effect if:
 
-The {{term: agreement}} commences on the {{term: effective-date}} and continues
-until {{date: 2028-02-01}} unless earlier terminated by either party upon
-{{duration: 30 days}} written notice.
+- the Client has not paid under Section {{ref: fees}} for more than {{duration: 60 days}}; or {#non-payment}
+- the Client becomes insolvent.
+
+After termination under Section {{ref: non-payment}}, the Provider keeps the fees already paid.
+
+# Governing Law
+
+This Agreement is governed by the laws of Delaware.
 ```
+
+It prints with a title, a block with the details of the parties, numbered sections ("Section 2", "Section 3(a)"), Schedule A at the end, and a signature block for each party.
+
+## What is generated, so never write it
+
+- **Section numbers.** Write `# Fees`, not `# 2. Fees`.
+- **Letters and numbers of list items.** Write `- text`. It prints as (a), (b), (c).
+- **The title**, which stands in the frontmatter. `#` is the first level of sections.
+- **Signature blocks and lines.** Everyone in `parties` signs, unless `signs: false`.
+- **The details of the parties** (address, number, representatives). They print from the frontmatter.
+
+## When to use a directive, and when plain words
+
+A contract in LegalDown should read like a contract. Use a directive where the text below asks for one, and ordinary words everywhere else.
+
+**Always:**
+
+- `Section {{ref: fees}}` and `Schedule {{attach: schedule-a}}` for every reference inside the document. References to other documents and to laws are ordinary text.
+- `{{date: 2026-03-01}}`, `{{money: 1200 EUR}}`, and `{{duration: 30 days}}` for every exact date, amount, and period, so that all of them print alike. Write ordinary text where the directive does not fit: "ten business days", "0.05% a day", or a grammatical form that it does not print. In Czech, `do {{duration: 7 days}}` prints "do 7 dnů", which fits, but `{{duration: 4 hours}}` prints "4 hodiny", so write "do 4 hodin" as text.
+- `{{party: acme}}` where the text introduces a party. After that, use the role: "the Provider".
+
+**Once, not at every use:**
+
+- `{{term: services}}` for a defined term, also for the role of a party: at its first use after the definition, and at its first use in every other file. After that, write plain words: "the Services", "the Client". A term that is never marked draws a Warning. In a template, mark it in text that is always present.
+- `{#fees}` at a heading or list item: only if something refers to it, if two headings have the same text, or if the heading is not in Latin letters (accents, as in `# Předmět díla`, are fine).
+
+```markdown
+Too many: The {{term: provider}} may suspend the {{term: services}} if the {{term: client}} does not pay.
+          The {{term: provider}} resumes the {{term: services}} after payment.
+Right:    The Provider may suspend the Services if the Client does not pay.
+          The Provider resumes the Services after payment.
+```
+
+"This Agreement" needs no definition. If a fact is missing, write a `{{placeholder:}}` and do not invent it.
+
+## Frontmatter
+
+YAML between two `---` lines at the top of the file.
+
+- `title` is required. `language` is an ISO 639-1 code; dates, amounts, and periods print in this language.
+- `parties`: one flat list. `id` and `legal_name` are required. Use `identification_number` for any registration or national ID, `type: natural_person` for an individual, and `signs: false` for one who does not sign, such as the addressee of a notice. If several parties share a role, give each the same `side: Sellers`, and the others a `side` too; the text then says "(together, the "Sellers" {{def: sellers}})".
+- `attachments`: `id`, `title`, and `file` are required. `number` is what `{{attach:}}` prints, and the `title` contains it too.
+- Other fields, such as `file_number`, are allowed and have no meaning. A party has no `label`, and there is no `sides`.
+
+Put a value in quotation marks if it contains `: ` or ` #`, or begins with a symbol. Numbers need none. **What binds the parties stands in the body**, never only in the frontmatter: the date of effect, the governing law, the agreement that is replaced.
+
+## Structure
+
+- Headings are plain text, `#` to `#####`, without skipping a level. Begin with `#`. Only `{#id}` may follow the text.
+- Text before the first heading is the preamble. It has no number and takes no `{#id}`.
+- An identifier `{#id}` has lowercase letters `a-z`, digits, and hyphens, begins with a letter, and is unique. It differs from the `id` of every attachment. It stands at the end of a heading or list item. To refer to a paragraph, make it a subsection or a list item.
+- Leave an empty line before and after every list, table, and `---`. A line of `-` or `=` directly under text is an Error.
+- Do not indent paragraphs. Do not begin one with a number and a period: `31. 12. 2026` would become a list item.
+- `**bold**`, `*italics*`, links, and tables work as usual. In a table, write `|` as `\|`.
+- A block quote (`>`) is for recitals and quoted text. Numbers in it print as you write them, and directives work in it.
+- `<!-- comment -->` is never printed. Put it on a line of its own. Other HTML has no effect.
+
+## Directives
+
+Form: `{{name: value, label=text}}`, on one line, in lower case. Directives work in paragraphs, lists, tables, and block quotes, never in a heading. Put a value in straight double quotes if it contains a comma: `label="Smith, Jones & Co."`.
+
+- **`{{ref: id}}`** prints only the number: "2" for a section, "3(a)" for a list item. A reference from the main text into a schedule, or back, adds the title: "2 (Schedule A: Service Levels)". So do not name the section or schedule again. Write only the word before it: `Section {{ref: fees}}`, `Article {{ref: fees}}`, `čl. {{ref: fees}}`.
+- **`{{attach: id}}`** prints only the `number` of the attachment, or the whole title if there is no number. Write the word: `Schedule {{attach: schedule-a}}`.
+- **`{{party: id}}`** prints the legal name.
+- **`{{def: id}}`** stands directly after a term in double quotation marks, `"…"`, `“…”`, `„…“`, or `«…»`, on the same line. Do not put the term in bold. Define each term once, in a section of definitions or where it first occurs.
+- **`{{term: id}}`** prints the defined term.
+- **`label`** prints another grammatical form of the same term or name: `{{term: services, label=Service}}`, `{{party: novak, label=Janem Novákem}}`. Leave it out where the form is the same.
+- **`{{date: YYYY-MM-DD}}`**
+- **`{{money: 12500.50 EUR}}`**: digits, a point for decimals, a space, and the currency code. No thousands separators and no symbols.
+- **`{{duration: 30 days}}`**: a number and an **English** unit in every language (`seconds`, `minutes`, `hours`, `days`, `weeks`, `months`, `years`).
+- **`{{placeholder: id}}`** is a blank to be filled in with text; other types: `{{placeholder: fee, type=money, currency=EUR}}`, `{{placeholder: start, type=date}}`, `{{placeholder: term, type=duration, unit=months}}`. The same id is the same blank. In the frontmatter, it stands in quotation marks: `legal_name: "{{placeholder: client-name}}"`. Never write blanks as `____` or `<name>`.
+- **`{{text: 2*3*4 m}}`** prints characters that Markdown would read as formatting.
+- **`{{include: clauses/liability.lgd}}`**, alone in a paragraph, inserts a file. See Files.
+
+There are no other directives, except `{{choose:}}` in templates. For anything else, write ordinary text.
+
+## Files
+
+An attachment or included file ends with `.lgd` and holds only body text, without frontmatter. An attachment can also be a PDF or another format. Create every `.lgd` file that you name, with placeholders for what you do not know.
+
+- Headings in an attachment begin at `##`, because its title counts as the first level. It may also have no heading. Its sections are numbered from 1.
+- The first heading of an included file is one level below the heading above the `{{include:}}`. Write no text after the `{{include:}}` in the same section.
+- Definitions and identifiers are shared by all files of a document. Each file is used once, and contains no `{{include:}}`.
+- Paths are relative, with `/`.
+
+## Editing
+
+- When you change the text of a heading, keep its `{#id}`. If it has none, its identifier comes from its text: `{{ref: late-fees}}` finds `# Late Fees`. After such a change, update every `{{ref:}}` to it in all files, or write the old identifier at the heading. The same applies to `{{def:}}` without an identifier and `{{term:}}`.
+- When you rename a term, search for its uses in plain words and change them too.
+- If you delete a section or definition, search for references to it. Leave each sentence that holds one as it is and report it, since what becomes of it is a legal decision.
+- If you insert an attachment, change `number` and `title` of those that follow.
+
+## Amendments
+
+```yaml
+# title, language, parties: as in every document
+amends:
+  title: Hosting Agreement
+  file: hosting-agreement.lgd      # or the latest earlier amendment
+```
+
+- The terms of the amended document, also the roles of the parties, are available: write `{{term: services}}` without a new `{{def:}}`. Name the original in plain words, `(the "Agreement")`, and introduce the parties as in `{{party: acme}} (the "{{term: provider}}")`. If it is a PDF, or there is no `file`, define the terms that you need.
+- `{{ref:}}` does not reach into another document. Write its section numbers as plain text, as printed there: `Section 2 (Fees) of the Agreement is replaced by:`, followed by the new wording in a block quote.
+- In the block quote, write letters and numbers yourself, as they will stand in the agreement: `> (a) after 15 days;`. A list with `-` would print with bullets.
+- If the replaced wording defined a term, the new wording defines it too, with `{{term:}}` in place of `{{def:}}`: `(the "{{term: monthly-fee}}")`.
+- Say that terms not defined in the amendment have the meaning given in the agreement.
+
+## Languages
+
+A bilingual contract is one file for each language, with the same headings in the same order, and the same identifiers written out at every heading and `{{def:}}`. Each file names the others: `translations: {cs: contract-cs.lgd}`. `authoritative: en` names the version that prevails, and the text says so too.
+
+## Templates
+
+A template asks questions, and a tool makes an ordinary document from the answers. For a contract with a few blanks, `{{placeholder:}}` alone is enough.
+
+```markdown
+---
+title: Consulting Agreement
+questions:
+  fee:
+    type: money
+    prompt: Monthly fee?
+  non-compete:
+    type: boolean
+    prompt: Include a non-compete clause?
+  disputes:
+    type: choice
+    prompt: Who decides disputes?
+    choices:
+      courts: State courts
+      arbitration: Arbitration
+    default: courts
+---
+
+The monthly fee is {{placeholder: fee}}.
+
+# Non-Compete {#non-compete when=non-compete}
+
+> [!DRAFTING]
+> Not enforceable in every state. Ask the employment team.
+
+The Consultant does not work for competitors for {{duration: 6 months}}.
+
+# Disputes {#disputes when=disputes:courts}
+
+The courts of Delaware decide all disputes.
+
+# Disputes {#disputes when=disputes:arbitration}
+
+All disputes are decided by arbitration in Wilmington.
+```
+
+- `text`, `date`, `money`, and `duration` questions are filled in with `{{placeholder:}}` of the same id. They add a prompt or a `default`; without them, give the type in the placeholder. A fixed currency or unit also stands there (`currency=EUR`). `boolean` and `choice` questions are for conditions and `{{choose:}}`.
+- **Conditions:** `when=q` (yes), `when=!q` (no), `when=q:value`, `when=!q:value`. One test, no spaces, in the same braces as the identifier. Without an identifier: `{when=q}`. They stand at the end of a heading (for the whole section), a list item, a paragraph, or an `{{include:}}`; for an attachment, write `when: q` in its entry. There is no "and"; put one condition inside another.
+- **Alternatives** may have the same identifier if they exclude each other, as `disputes` above. `{{ref: disputes}}` finds the one that is present. A reference must have a target for every answer.
+- **`{{choose: vat, true=", plus VAT", false=""}}`** changes a few words. List every possible answer; for a `choice`, these are its values: `{{choose: disputes, courts="a court", arbitration="an arbitrator"}}`. The phrases are plain text, without directives.
+- **`> [!DRAFTING]`** is a note to the person who uses the template, and is removed later, or with the section in which it stands. Leave an empty line after it.
+- An **answers file** has one line for each answer: `fee: 5000 EUR`, `non-compete: true`, `disputes: arbitration`, `start: 2026-10-01`, `term: 6 months`.
