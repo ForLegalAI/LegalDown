@@ -125,7 +125,8 @@ a signature line or a rule would otherwise become an article by accident.
 **Identifiers make references stable.** Add `{#payment-terms}` to a heading that
 something refers to. Cross-references use this identifier, not the section number,
 so they never break when sections move. It also works at the end of a list item, so
-that "Section 4.2(b)" stays right too. Headings that nothing refers to need none.
+that "Section 4.2(b)" stays right too. To refer to a paragraph, make it a list item or
+a subsection. Headings that nothing refers to need no identifier.
 
 **Cross-references always resolve.** Write `Section {{ref: payment-terms}}` in
 your text. The renderer looks up the section and prints its number: "Section 5"
@@ -153,6 +154,20 @@ under the title, so do not repeat them in the text. The text prints the name wit
 blocks, if its style has them; write the place and date of signing in the text. Terms
 that bind the parties, such as the governing law, still belong in the text.
 
+**Schedules are files of their own.** List each one in the frontmatter, and print its
+number with `Schedule {{attach: schedule-a}}`:
+
+```yaml
+attachments:
+  - id: schedule-a                       # different from the identifier of every section
+    number: A
+    title: "Schedule A: Service Levels"  # contains the number; in quotation marks because of the colon
+    file: attachments/service-levels.lgd
+```
+
+The file holds only the text, without frontmatter, and its headings begin with `##`.
+A PDF can be attached in the same way.
+
 **Placeholders stay inline.** Write `{{placeholder: closing-date}}` or
 `{{placeholder: fee, type=money, currency=EUR}}` directly in the text when a
 document needs a fillable blank. No frontmatter declaration is required.
@@ -175,10 +190,9 @@ identifiers are ordinary text.
 **Numbering is never in the source.** This is worth repeating. Section
 numbers, list enumeration (a), (b), (i), (ii), and cross-reference text
 like "Section 3.2" are all generated at render time. The source file
-contains none of them. There are three exceptions: text you quote in a block quote,
-which is reproduced exactly as written, the `number` you give an attachment, and
-references to another document. An
-amendment names "Section 2 (Fees)" of the agreement in plain words, and nothing updates it.
+contains none of them. There are two exceptions: text you quote in a block quote,
+which is reproduced exactly as written, and the `number` you give an attachment.
+References to another document are plain words too: an amendment names "Section 2 (Fees)" of the agreement in plain words, and nothing updates it.
 
 ---
 
@@ -212,7 +226,7 @@ Schedule {{attach: pricing}}             ← Number of an attachment
 
 ### Writing with AI 🤖
 
-Give the model the short [LLM reference](llm/legaldown-spec-llm.md), about 2,400 words with
+Give the model the short [LLM reference](llm/legaldown-spec-llm.md), about 2,500 words with
 the syntax, advice, and complete samples, and describe the document you need. Then read the
 result as you would any draft, and check it: `python tools/reader.py contract.lgd` in this
 repository follows the current draft of the specification, though it knows only some of the

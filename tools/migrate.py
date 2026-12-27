@@ -49,6 +49,7 @@ FILES = {
 UNCHECKED = '''This script and reader.py do not find every new Error. Look yourself for formatting in headings, two markers in a row,
 drafting notes in lists, conditions that are printed as text, text after a comment on its line, `[label]: address`, an
 {{include:}} beside other text, and table rows that are too long. CHANGELOG.md, "Overview", lists all of them.'''
+NOT_PRINTED = ('effective_date', 'governing_law', 'supersedes', 'adopted_by', 'adoption_date')
 NOT_ALLOWED = 'an answer or phrase cannot hold ` < > { } | or a control character; write it differently'
 
 
@@ -194,7 +195,8 @@ def convert_front(text, checks):
                 names.parties[pid] = (label or None, legal)
                 if label and label not in (legal, printed):
                     checks.append(f'the frontmatter no longer holds the short name "{label}" of {legal}: define it in '
-                                  f'the text, as in {{{{party: {pid}}}}} ("{label}" {{{{def: {pid}}}}})')
+                                  f'the text at the first use, as in {{{{party: {pid}}}}} ("{label}" {{{{def: {pid}}}}}), and '
+                                  f'write "{label}" after that')
                 first, last = party.start_mark.line, party.end_mark.line      # a block ends where the next begins
                 while last > first + 1 and (not lines[last - 1].strip() or lines[last - 1].lstrip().startswith('#')):
                     last -= 1
@@ -394,7 +396,7 @@ def value(number, unit, words):
     """The present form of an amount or a period, or the reason why a person must write it."""
     number = number or ''
     if not reader.NUMBER.fullmatch(number):
-        return None, 'the number is not written with digits, without leading zeros'
+        return None, 'the number has a leading zero or a character that is not allowed; write it like 500 or 12500.50'
     if unit is None:
         return number, None
     if words:
@@ -552,6 +554,10 @@ def convert_values(source, path, checks, original=None):
 
     root = compose(front, 'the fields of the frontmatter') if front else None
     edits, first = [], opening.count('\n')
+    found = [key for key, _ in root.value if key.value in NOT_PRINTED] if isinstance(root, yaml.MappingNode) else []
+    if found:
+        say(found[0].start_mark.line + 1 + first, f'not printed or checked any more: {", ".join(key.value for key in found)}; '
+                                                  'say in the text whatever is to bind the parties')
     for key, node in root.value if isinstance(root, yaml.MappingNode) else []:
         if key.value == 'questions' and isinstance(node, yaml.MappingNode):
             pairs = [pair for _, question in node.value if isinstance(question, yaml.MappingNode)
@@ -652,6 +658,8 @@ def read(path):
     try:
         with open(path, encoding='utf-8', newline='') as f:
             return f.read()
+    except FileNotFoundError as error:
+        raise Stop(f'there is no file {path}') from error
     except (OSError, UnicodeDecodeError) as error:
         raise Stop(f'{path} cannot be read as UTF-8 text') from error
 
@@ -760,7 +768,7 @@ def plan(paths):
 
 def main():
     paths = [a for a in sys.argv[1:] if a != '--write']
-    if not paths:
+    if not paths or '--help' in paths or '-h' in paths:
         print(__doc__)
         return 2
     stopped = 0

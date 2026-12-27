@@ -44,7 +44,7 @@ LegalDown also restricts CommonMark, so not every CommonMark document is a valid
 
 - Headings are written with `#`, have at most five levels, and do not skip levels (§4.1), and heading text is plain text (§4.2)
 - Indented code and code blocks without an end are not allowed (§8.7)
-- Raw HTML other than comments has no effect and is printed as written (§8.7)
+- Raw HTML other than comments has no meaning and is printed as written (§8.7)
 - Link reference definitions are not allowed (§8.7)
 - A table row has no more cells than the header row, and the header row and the separator row hold a `|` (§9.1)
 - Image paths are relative file references, never URLs (§2.3)
@@ -663,7 +663,7 @@ The Provider shall perform the marketing services described in this Article
 - The defined term is the text inside the quotation marks of the quoted span that immediately precedes the directive, as it would be printed, with leading and trailing whitespace removed. Several languages set a space inside the marks — French typography writes `« Services »`, commonly with a narrow no-break space — so the spacing is typographic, not part of the term. Implementations MUST strip it: the term of `« Services »` is `Services`, identical to that of `"Services"`. In this section, **whitespace** means any character with the Unicode `White_Space` property, which includes U+0020, tab, U+00A0 (no-break space), and U+202F (narrow no-break space); stripping only ASCII space and tab is not conformant
 - The directive MUST be on the same line as the quoted span; only optional spaces or tabs (no line break) may appear between the closing quotation mark and the directive. If any other character intervenes, also that of another directive, the directive is not attached to that span. Emphasis markers directly after the closing mark, as in `**"Services"** {{def: services}}`, are the one exception
 - A `{{def:}}` without a quoted span before it is an Error (`def-no-quoted-span`, §16.4) and declares nothing
-- A `{{placeholder:}}` MUST NOT stand inside the quoted term (`def-term-variable`, §16.4): the term, and any identifier derived from it, must be the same whatever fills the blank. The definition is still declared, so that its uses draw no further Errors
+- A `{{placeholder:}}` MUST NOT stand inside the quoted term (`def-term-variable`, §16.4): the term, and any identifier derived from it, must be the same whatever fills the blank. A definition with a written identifier is still declared, so that its uses draw no further Errors
 - Defined terms MUST NOT carry emphasis markers in source, inside or around the quotation marks; they are not part of the term and draw the Warning `def-emphasis` (§16.4). How a defined term is displayed (bold, underline, small caps) is determined at render time by the style template (§13.7)
 - The quotation marks are not part of the defined term. Where the term is defined, renderers print the quoted span as it is written, with its marks and the spacing inside them, so that `(the "Services" {{def: services}})` reads *(the "Services")*. A style template MAY leave the marks, and the spacing inside them, out there and show the definition by styling alone (§13.7). A `{{term:}}` displays the term without marks
 

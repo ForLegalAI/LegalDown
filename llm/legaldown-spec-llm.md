@@ -93,7 +93,7 @@ Right:    The Provider may suspend the Services if the Client does not pay.
 YAML between two `---` lines at the top of the file.
 
 - `title` is required. `language` is an ISO 639-1 code; dates, amounts, and periods print in this language.
-- `parties`: one flat list. `id` and `legal_name` are required. Use `identification_number` for any registration or national ID, `type: natural_person` for an individual, and `signs: false` for one who does not sign, such as the addressee of a notice. If several parties share a role, give each the same `side: Sellers`, and the others a `side` too; the text then says "(together, the "Sellers" {{def: sellers}})".
+- `parties`: one flat list. `id` and `legal_name` are required. Use `identification_number` for any registration or national ID, `type: natural_person` (with `date_of_birth: 1985-03-15`) for an individual, and `signs: false` for one who does not sign, such as the addressee of a notice. If several parties share a role, give each the same `side: Sellers`, and the others a `side` too; the text then says "(together, the "Sellers" {{def: sellers}})".
 - `attachments`: `id`, `title`, and `file` are required. `number` is what `{{attach:}}` prints, and the `title` contains it too.
 - Other fields, such as `file_number`, are allowed and have no meaning. A party has no `label`, and there is no `sides`.
 
@@ -122,7 +122,7 @@ Form: `{{name: value, label=text}}`, on one line, in lower case. Directives work
 - **`label`** prints another grammatical form of the same term or name: `{{term: services, label=Service}}`, `{{party: novak, label=Janem Novákem}}`. Leave it out where the form is the same.
 - **`{{date: YYYY-MM-DD}}`**
 - **`{{money: 12500.50 EUR}}`**: digits, a point for decimals, a space, and the currency code. No thousands separators and no symbols.
-- **`{{duration: 30 days}}`**: a number and an **English** unit in every language (`seconds`, `minutes`, `hours`, `days`, `weeks`, `months`, `years`).
+- **`{{duration: 30 days}}`**: a number (whole for months and years) and an **English** unit in every language (`seconds`, `minutes`, `hours`, `days`, `weeks`, `months`, `years`).
 - **`{{placeholder: id}}`** is a blank to be filled in with text; other types: `{{placeholder: fee, type=money, currency=EUR}}`, `{{placeholder: start, type=date}}`, `{{placeholder: term, type=duration, unit=months}}`. The same id is the same blank. In the frontmatter, it stands in quotation marks: `legal_name: "{{placeholder: client-name}}"`. Never write blanks as `____` or `<name>`.
 - **`{{text: 2*3*4 m}}`** prints characters that Markdown would read as formatting.
 - **`{{include: clauses/liability.lgd}}`**, alone in a paragraph, inserts a file. See Files.
@@ -133,7 +133,7 @@ There are no other directives, except `{{choose:}}` in templates. For anything e
 
 An attachment or included file ends with `.lgd` and holds only body text, without frontmatter. An attachment can also be a PDF or another format. Create every `.lgd` file that you name, with placeholders for what you do not know.
 
-- Headings in an attachment begin at `##`, because its title counts as the first level. It may also have no heading. Its sections are numbered from 1.
+- Headings in an attachment begin at `##`, because its title counts as the first level. It may also have no heading; its list items can still take `{#id}`. Its sections are numbered from 1.
 - The first heading of an included file is one level below the heading above the `{{include:}}`. Write no text after the `{{include:}}` in the same section.
 - Definitions and identifiers are shared by all files of a document. An attachment or included file is used once and contains no `{{include:}}`.
 - Paths are relative, with `/`.
@@ -214,6 +214,6 @@ All disputes are decided by arbitration in Wilmington.
 - `text`, `date`, `money`, and `duration` questions are filled in with `{{placeholder:}}` of the same id. Declare one to add a prompt or a `default`. Without a declared question, give the type in the placeholder: `{{placeholder: start, type=date}}`. A fixed currency or unit also stands there (`currency=EUR`). `boolean` and `choice` questions are for conditions and `{{choose:}}`.
 - **Conditions:** `when=q` (yes), `when=!q` (no), `when=q:value`, `when=!q:value`. One test, no spaces, in the same braces as the identifier. Without an identifier: `{when=q}`. They stand at the end of a heading (for the whole section), a list item, a paragraph, or an `{{include:}}`; for an attachment, write `when: q` in its entry and put it last, so that no number is missing. There is no "and"; put one condition inside another. In a numbered list with a conditional item, write `1.` before every item.
 - **Alternatives** may have the same identifier if they exclude each other, as `disputes` above. `{{ref: disputes}}` finds the one that is present. A reference must have a target for every answer.
-- **`{{choose: vat, true=", plus VAT", false=""}}`** changes a few words. List every possible answer; for a `choice`, these are its values: `{{choose: disputes, courts="a court", arbitration="an arbitrator"}}`. The phrases are plain text, without directives.
+- **`{{choose: vat, true=", plus VAT", false=""}}`** changes a few words. List every possible answer; for a `choice`, these are its values: `{{choose: disputes, courts="a court", arbitration="an arbitrator"}}`. The phrases are plain text; where one needs a directive, write two conditional paragraphs instead.
 - **`> [!DRAFTING]`** is a note to the person who uses the template, and is removed when the template is filled in. It stands between paragraphs, never in a list; put a note about an item above the list. Leave an empty line after it. An included file has no notes and no conditions.
 - An **answers file** has one line for each answer: `fee: 5000 EUR`, `non-compete: true`, `disputes: arbitration`, `start: 2026-10-01`, `consultant-name: Jan Novák`. A period is written `6 months`.

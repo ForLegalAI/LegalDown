@@ -3,3 +3,4 @@
 Overdue amounts bear interest from the date in item {{ref: due}}.
 
 - the invoice is due after {{duration: 30 days}} {#due}
+- the interest is due with the next invoice

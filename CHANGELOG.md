@@ -22,11 +22,12 @@ reads a converted document yet.
 To convert a document:
 
 1. Keep a copy, or commit it. The script changes the files in place.
-2. `python tools/migrate.py FILE` says what would change, and `python tools/migrate.py --write FILE` changes it, with the included and
-   attached files. Name answers files, and all documents that share an included file, in one call. The wording of the text stays.
-3. Decide what the script leaves to you, and look at the lines marked `check:`.
-4. `python tools/reader.py FILE` finds many of the new Errors, but not all: the first two tables below name every one. "Text that prints
-   differently" names what draws no message at all.
+2. Run `pip install markdown-it-py pyyaml` once. `python tools/migrate.py FILE` names the files that would change and what is left to
+   you; `python tools/migrate.py --write FILE` changes them, with the included and attached files. Name answers files, and all documents
+   that share an included file, in one call. The wording of the text stays. Leave the field `legaldown` as it is.
+3. Compare the result with your copy, and decide what the lines marked `check:` name. Their line numbers are those of the old file.
+4. `python tools/reader.py FILE` finds many of the new Errors, but not all: the first two tables below name nearly every one. "Text that prints
+   differently" names what draws no Error.
 
 The entries after this overview are the full record, newest first. Each describes its own time, so an older one can name a
 section, form, or rule that a newer one changed.
@@ -80,6 +81,8 @@ Each of these used to be accepted, and most of them could change or lose text wi
 
 - **The parties block is new.** Renderers should print the legal name, number, date of birth, address, and representatives of each
   party between the title and the text. Where the text states them too, use a style that leaves the block out.
+- `effective_date` is not printed. The renderer of version 0.2 printed "Effective date: …" under the title. Nothing checks the seven fields
+  in the last row above, so say in the text when the document takes effect, who adopted it, and what it replaces.
 - `{{party:}}` prints the full legal name.
 - The quotation marks around a term are printed where it is defined. A style template can leave them out.
 - Numbering restarts in every attachment. A reference into one prints "Section 2 (Schedule A: Services)", so do not write the title
@@ -159,10 +162,14 @@ Sections of version 0.2 that moved or hold something else now. All others keep t
 - **§7.2** A definition whose term holds a blank (`def-term-variable`) is still declared.
 - **§T1.1** Assembly makes a draft, or a final document where every blank has an answer.
 - **§T5** A `{{choose:}}` in a heading draws `heading-not-plain`, and only one in frontmatter draws `choose-invalid`.
-- **Fixtures** `condition-invalid/after-signs` had a list with one item, which draws a Warning that the case did not name.
+- **Fixtures** `condition-invalid/after-signs` and `valid/chapters` had a list with one item, which draws a Warning that the case did not
+  name.
   `assembly/removal` tests the empty line before `---`, which could otherwise make a heading.
-- **`README.md`** What the numbers and the parties block print; the project status names what comes next.
-- **`llm/legaldown-spec-llm.md`** HTML is printed as written, where a drafting note may stand, and which grammatical forms are written as text.
+- **`README.md`** What the numbers and the parties block print; how to write a schedule, and how to refer to a paragraph; the project
+  status names what comes next.
+- **`llm/legaldown-spec-llm.md`** HTML is printed as written, where a drafting note may stand, which grammatical forms are written as text,
+  `date_of_birth`, whole months and years, and what to do where a phrase of a `{{choose:}}` needs a directive.
+- **`tools/migrate.py`** It names a file that does not exist, and the fields that are not printed or checked any more, such as `effective_date`.
 
 #### Removed
 
@@ -170,8 +177,9 @@ Sections of version 0.2 that moved or hold something else now. All others keep t
 
 #### Files touched
 
-- `spec/legaldown-spec.md` §1.2, §3.2, §7.2, §7.3, §8.6, §8.7, §12.2, §16.11; `spec/legaldown-templates.md` §T1.1, §T3, §T4, §T5
-- `llm/legaldown-spec-llm.md`, `README.md`, `CONTRIBUTING.md`; `fixtures/invalid/condition-invalid`, `fixtures/assembly/removal`
+- `spec/legaldown-spec.md` §1.2, §1.3, §3.2, §7.2, §7.3, §8.6, §8.7, §12.2, §16.11; `spec/legaldown-templates.md` §T1.1, §T3, §T4, §T5
+- `llm/legaldown-spec-llm.md`, `README.md`, `CONTRIBUTING.md`; `tools/migrate.py`, `tools/test_migrate.py`
+- `fixtures/invalid/condition-invalid`, `fixtures/valid/chapters`, `fixtures/assembly/removal`
 
 ### Four cuts
 

@@ -93,6 +93,9 @@ questions:
 ---
 """
     empty = '---\ntitle: T\nfield_types:\n---\n'
+    notes, dated = [], '---\ntitle: T\neffective_date: 2026-05-01\ntags: [a]\nadopted_by: Board\n---\n'
+    check('fields without a meaning', (migrate.convert_values(dated, 'x', notes), notes),
+          (dated, ['x:3: not printed or checked any more: effective_date, adopted_by; say in the text whatever is to bind the parties']))
     check('field_types without a value', migrate.convert_values(empty, 'x', []), '---\ntitle: T\n---\n')
     checks = []
     check('frontmatter', migrate.convert_values(front, 'x', checks), """---
@@ -227,7 +230,7 @@ def main():
     done = run('{{party: acme}}\n')[2]['main.lgd']
     check('a converted document stays', migrate.convert(done)[0], done)
     check('a file that cannot be read', migrate.plan(['/nowhere/x.lgd'])['/nowhere/x.lgd'],
-          '/nowhere/x.lgd cannot be read as UTF-8 text')
+          'there is no file /nowhere/x.lgd')
     files = run('{{include: part.lgd}}', part='{{party: acme}} pays the {{side: buyers}}.\n')[2]
     check('fragment', files['part.lgd'], '{{party: acme, label=Acme}} pays the Buyers.\n')
     second = FRONT % ('', 'Seller', 'ACME') + '{{include: part.lgd}}\n'
