@@ -11,6 +11,12 @@ will be recorded here with a migration note.
 
 ## [Unreleased]
 
+Nothing yet.
+
+---
+
+## [0.3] — 2026-12-27
+
 ### Overview: what changes from version 0.2
 
 This version says the same with fewer forms: one list of parties, one form for each value, and one place for each fact. It is a
@@ -24,7 +30,8 @@ To convert a document:
 1. Keep a copy, or commit it. The script changes the files in place.
 2. Run `pip install markdown-it-py pyyaml` once. `python tools/migrate.py FILE` names the files that would change and what is left to
    you; `python tools/migrate.py --write FILE` changes them, with the included and attached files. Name answers files, and all documents
-   that share an included file, in one call. The wording of the text stays. Leave the field `legaldown` as it is.
+   that share an included file, in one call. The wording of the text stays. The field
+   `legaldown` becomes `"0.3"`.
 3. Compare the result with your copy, and decide what the lines marked `check:` name. Their line numbers are those of the old file.
 4. `python tools/reader.py FILE` finds many of the new Errors, but not all: the first two tables below name nearly every one. "Text that prints
    differently" names what draws no Error.
@@ -150,6 +157,11 @@ Sections of version 0.2 that moved or hold something else now. All others keep t
 | 17.1 to 17.4, 17.6 (levels, assembly) | 17.1 |
 | 17.5 Constructs Beyond the Claimed Level | 17.2 |
 | 18.1 to 18.4 (examples) | `examples/` |
+
+### Version number
+
+- Both parts of the specification and the examples name version 0.3.
+- **`tools/migrate.py`** It writes `legaldown: "0.3"` where a document names version 0.1 or 0.2.
 
 ### Four rules that tools could read differently
 
@@ -1924,6 +1936,7 @@ amendments, a `{{meta:}}` directive for inserting frontmatter values into body t
 `adopted_by` for collective acts, template-generated attachment labels, a structured signature
 model, template-supplied reference label words, and a machine-readable export format.
 
-[Unreleased]: https://github.com/ForLegalAI/LegalDown/compare/v0.2...HEAD
+[Unreleased]: https://github.com/ForLegalAI/LegalDown/compare/v0.3...HEAD
+[0.3]: https://github.com/ForLegalAI/LegalDown/releases/tag/v0.3
 [0.2]: https://github.com/ForLegalAI/LegalDown/releases/tag/v0.2
 [0.1]: https://github.com/ForLegalAI/LegalDown/releases/tag/v0.1

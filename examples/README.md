@@ -119,8 +119,8 @@ without attribution. They illustrate the format and are not legal advice. The pa
   some setups — for example, `ref-ambiguous` (§16.3) depends on how the style template numbers
   paragraphs. "No Errors" is the portable bar; the rest is configuration-dependent.
   A tool that does not read attachment files cannot resolve a reference into one, as in `advanced/msa`
-  and `advanced/czech`: a validator reports `check-not-performed` for it (§17.2). The released renderer (0.9.0) does not read
-  them yet and prints `[BROKEN REF: …]` there.
+  and `advanced/czech`: a validator reports `check-not-performed` for it (§17.2). The released tools read version 0.2 only,
+  and so none of these documents yet.
 - **The template** (`advanced/template/`) validates with no Errors as a template (§15). Assembling
   it with `consulting-agreement.answers.yaml` answers every blank, so the result is a final
   document; no assembled copy is kept here, since the byte-exact assembly cases live in

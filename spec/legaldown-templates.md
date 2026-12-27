@@ -1,5 +1,5 @@
 # LegalDown Templates
-## Version 0.2 DRAFT
+## Version 0.3 DRAFT
 
 **Revision:** 2026-12-27 — change history in [CHANGELOG.md](../CHANGELOG.md)
 
