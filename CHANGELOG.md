@@ -155,8 +155,8 @@ Sections of version 0.2 that moved or hold something else now. All others keep t
 
 #### Changed
 
-- **§4.2** An exact list says when a heading begins with a number of its own: `1. Fees`, `1.1 Fees`, `B. Fees`, `Article I`, `§ 5a Fees`, but
-  not `2026 Budget` or `Phase 1`.
+- **§4.2** An exact list says when a heading, as it is printed, begins with a number of its own: `1. Fees`, `1.1 Fees`, `B. Fees`, `§ 5a Fees`,
+  and Article, Section, Clause, Part, or Chapter with a number, but not `2026 Budget` or `Phase 1`.
 - **§10.3, §T7.1** The recognized currency codes are those of the current ISO 4217 list, funds and precious metals included. `XTS`, `XXX`,
   and withdrawn codes such as `HRK` are not recognized. A code without a minor unit draws no `money-amount-ambiguous`.
 - **§11.2, §11.4** A directive ends at the first `}}` outside a quoted value, and `{{{ref: fees}}}` holds a directive between two
