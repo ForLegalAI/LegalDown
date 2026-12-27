@@ -1,0 +1,14 @@
+---
+title: Hosting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Services {#services}
+
+The hosting of the website (the "{{placeholder: name}} Services" {{def:}}) begins at once.
+
+The Provider may suspend the {{term: services}}.

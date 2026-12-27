@@ -18,6 +18,7 @@
   ],
   "exhaustive": true,
   "requires": "validate",
+  "files": "all",
   "spec": "T6",
   "note": "Uses in a drafting note do not count, because assembly removes the note."
 }

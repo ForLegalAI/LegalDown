@@ -661,7 +661,7 @@ def read(path):
     except FileNotFoundError as error:
         raise Stop(f'there is no file {path}') from error
     except IsADirectoryError as error:
-        raise Stop(f'{path} is a folder; name the files') from error
+        raise Stop('this is a folder; name the files') from error
     except (OSError, UnicodeDecodeError) as error:
         raise Stop(f'{path} cannot be read as UTF-8 text') from error
 

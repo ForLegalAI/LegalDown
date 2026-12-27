@@ -11,6 +11,7 @@ checks the rules in RULES. It is not a validator. It knows few rules and opens n
     python tools/reader.py FILE...      print what the reader finds in a file
 """
 import glob
+import html
 import json
 import os
 import re
@@ -50,8 +51,8 @@ CURRENCIES = set('''AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD 
     BOV CHE CHW CLF COU MXV USN UYI UYW XAD XAG XAU XBA XBB XBC XBD XCG XDR XPD XPT XSU XUA'''.split())      # §10.3; keep it up to date with ISO 4217
 THREE_DECIMALS = set('''BHD IQD JOD KWD LYD OMR TND CLF UYW
     XAG XAU XBA XBB XBC XBD XDR XPD XPT XSU XUA'''.split())             # or more, or no minor unit
-OWN_NUMBER = re.compile(r'(?:[0-9]+[.)]|[0-9]+(?:\.[0-9]+)+[.)]?|[IVXLCDM]+[.)]|[A-Z][.)])(?:[ \t]|\Z)'
-                        r'|(?:(?i:article|section|clause)[ \t]+|§[ \t]*)(?:[0-9]+|[IVXLCDM]+)(?![^\W_])')      # §4.2
+OWN_NUMBER = re.compile(r'(?:[0-9]+[.)]|[0-9]+(?:\.[0-9]+)+[.)]?|[IVXLCDM]+[.)]|[A-Z][.)])(?:\s|\Z)'
+                        r'|(?:(?i:article|section|clause|part|chapter)\s+|§\s*)(?:[0-9]+[a-z]?|[IVXLCDM]+)(?![^\W_])')      # §4.2
 LISTS = {'parties', 'representatives', 'attachments'}
 MAPS = {'amends', 'translations', 'questions'}
 FIELDS = LISTS | MAPS | set('legaldown title subtitle language authoritative'.split())
@@ -345,6 +346,8 @@ class Document:
             elif stack[0] is not note and (left or found):
                 self.blocks.append(('text', stack[0].map))
             for d in found:
+                d.nameless = d.name == 'def' and not d.value and re.search(
+                    r'["“„”«»][^"“„”«»]*\{\{(?:placeholder|choose):[^"“„”«»]*["“”«»][*_ \t]*\Z', token.content[:d.start])      # §7.2
                 self.directive(d, line + token.content.count('\n', 0, d.start), block == 'heading_open')
             identifier = None
             holders = [t for t in stack if t.type == 'list_item_open']
@@ -516,7 +519,8 @@ class Document:
         """The heading levels of this file (§4.1, §12.2)."""
         level = 0
         for n, (depth, _, text, line) in enumerate(self.headings):
-            if OWN_NUMBER.match(text.strip()):
+            printed = html.unescape(re.sub(r'\\([!-/:-@\[-`{-~])', r'\1', text)).strip()
+            if OWN_NUMBER.match(printed):
                 self.report('heading-hardcoded-number', line, 'warning')
             if self.above is None:
                 if depth > level + 1:
@@ -637,7 +641,7 @@ class Document:
                        for n in numbers):
                     self.report('attachment-number-mismatch', line, 'warning')
             elif d.name == 'term' and d.value not in terms and not any(
-                    x.name == 'def' and not x.value for x, _ in self.directives):
+                    x.name == 'def' and not x.value and not x.nameless for x, _ in self.directives):
                 self.report('term-undefined', line)
         return sorted(set(self.diagnostics), key=lambda x: (x[2] or '', x[3], x[0]))
 

@@ -155,7 +155,7 @@ Sections of version 0.2 that moved or hold something else now. All others keep t
 
 #### Changed
 
-- **§4.2** An exact list says when a heading begins with a number of its own: `1. Fees`, `1.1 Fees`, `B. Fees`, `Article I`, `§ 5 Fees`, but
+- **§4.2** An exact list says when a heading begins with a number of its own: `1. Fees`, `1.1 Fees`, `B. Fees`, `Article I`, `§ 5a Fees`, but
   not `2026 Budget` or `Phase 1`.
 - **§10.3, §T7.1** The recognized currency codes are those of the current ISO 4217 list, funds and precious metals included. `XTS`, `XXX`,
   and withdrawn codes such as `HRK` are not recognized. A code without a minor unit draws no `money-amount-ambiguous`.
@@ -169,7 +169,7 @@ Sections of version 0.2 that moved or hold something else now. All others keep t
 
 - `spec/legaldown-spec.md` §4.2, §7.2, §8.5, §10.3, §11.2, §11.4, §16.2, §16.4, §16.10; `spec/legaldown-templates.md` §T6, §T7.1, §T10
 - `README.md`; `tools/reader.py`, `tools/migrate.py`, `tools/test_migrate.py`; new cases in `fixtures/invalid/heading-hardcoded-number`,
-  `money-unknown-currency`, `brace-stray`, and `attachment-unreferenced`
+  `money-unknown-currency`, `brace-stray`, `attachment-unreferenced`, and `def-term-variable`
 
 ### Clearer wording and small corrections after the final review
 

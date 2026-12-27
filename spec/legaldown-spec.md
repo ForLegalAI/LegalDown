@@ -407,12 +407,12 @@ LegalDown uses Markdown heading syntax to define legal document hierarchy:
 
 Heading text MUST be plain text. Backslash escapes, character references such as `&amp;`, and comments (§8.6) are allowed. Heading text MUST NOT contain:
 
-- A number of its own, because the renderer numbers the sections. Validators MUST emit the Warning `heading-hardcoded-number` (§16.2) for a heading that begins with one of these, where digits are `0` to `9`:
+- A number of its own, because the renderer numbers the sections. Validators MUST emit the Warning `heading-hardcoded-number` (§16.2) for a heading whose text, as it would be printed, begins with one of these. Digits are `0` to `9`, and a space is one or more whitespace characters (§7.2):
   - digits, a Roman numeral, or a single letter `A` to `Z`, then `.` or `)`, and then a space or the end of the heading: `1. Fees`, `IV) Fees`, `B. Fees`
   - groups of digits joined by `.`, with or without a `.` or `)` after the last, and then a space or the end of the heading: `1.1 Fees`, `2.3.1. Fees`
-  - "Article", "Section", or "Clause", in any letter case, and a space, or `§` with or without a space, then digits or a Roman numeral, and after them no letter or digit: `Article I`, `SECTION 5: Fees`, `§ 5 Fees`
+  - "Article", "Section", "Clause", "Part", or "Chapter", in any letter case, and a space, or `§` with or without a space; then a Roman numeral, or digits that one letter `a` to `z` may follow; and after them no letter or digit: `Article I`, `SECTION 5: Fees`, `§ 5a Fees`
 
-  A Roman numeral consists of the capital letters `I`, `V`, `X`, `L`, `C`, `D`, and `M`, in any order. Validators MAY emit the Warning for the corresponding words of other languages, as in `Článek I`. Other numbers, as in `2026 Budget` or `Phase 1`, belong to the text
+  A Roman numeral consists of the capital letters `I`, `V`, `X`, `L`, `C`, `D`, and `M`, in any order. Validators MAY emit the Warning for the corresponding words of other languages, as in `Článek I`. Other numbers, as in `2026 Budget` or `Phase 1`, belong to the text. A heading of an amendment begins with another word, as in `# Change of Section 2 (Fees)`
 - Directives of any kind (`{{ref:}}`, `{{placeholder:}}`, etc.), or Markdown formatting: emphasis, code spans, links, images, or raw HTML. Each such heading is an Error (`heading-not-plain`, §16.2), which for raw HTML replaces the Warning `raw-html`
 
 Section identifiers (anchors) in `{#id}` syntax are permitted after heading text (see §5). The marker is not part of the heading text.

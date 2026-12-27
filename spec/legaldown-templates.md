@@ -247,7 +247,7 @@ For {{duration: 12 months}} after the engagement ends, neither party shall solic
 - A block quote whose first line looks like an alert marker — `[!` followed by letters and `]` — but is not `[!DRAFTING]` is an ordinary quote; validators MUST emit a Warning (`drafting-note-unrecognized`), since a mistyped marker would otherwise leak guidance into the finished document
 - Drafting notes MAY appear in templates and drafts — in a template, not inside an included file (§T3). Assembly removes them first, before resolving anything else (§T7.2); the final check rejects any that remain (§16.12)
 - Directives inside a drafting note are recognized and validated, so that a `{{ref:}}` in a note cannot go stale unnoticed. A `{{def:}}` MUST NOT appear inside a drafting note, because assembly would remove the definition
-- A use inside a drafting note does not count, because assembly removes it. A term, an attachment, or a question that nothing else uses draws `def-unreferenced`, `attachment-unreferenced`, or `question-unused`
+- For the Warnings `def-unreferenced`, `attachment-unreferenced`, and `question-unused`, a use inside a drafting note does not count, because assembly removes it
 - Drafting notes are not conditional units, carry no anchors, and are never numbered
 - `[!DRAFTING]` is a fixed keyword, like a directive name, and is never rendered as written: renderers label the note using text from the style template (§13.7), so the label follows the document's language
 
