@@ -14,9 +14,19 @@ will be recorded here with a migration note.
 ### Overview: what changes from version 0.2
 
 This version says the same with fewer forms: one list of parties, one form for each value, and one place for each fact. It is a
-breaking change. **The conversion script does most of the work:** `python tools/migrate.py --write FILE` converts a document with its
-included and attached files, and answers files named in the same call. It keeps the wording of the text and names what a person must decide. Then
-`python tools/reader.py FILE` checks many of the rules, but not all of the new ones below. The released validator and renderer still read version 0.2 only.
+breaking change.
+
+**Wait with a document that you must still print:** the released validator and renderer read version 0.2 only, and no released tool
+reads a converted document yet.
+
+To convert a document:
+
+1. Keep a copy, or commit it. The script changes the files in place.
+2. `python tools/migrate.py FILE` says what would change, and `python tools/migrate.py --write FILE` changes it, with the included and
+   attached files. Name answers files, and all documents that share an included file, in one call. The wording of the text stays.
+3. Decide what the script leaves to you, and look at the lines marked `check:`.
+4. `python tools/reader.py FILE` finds many of the new Errors, but not all: the first two tables below name every one. "Text that prints
+   differently" names what draws no message at all.
 
 The entries after this overview are the full record, newest first. Each describes its own time, so an older one can name a
 section, form, or rule that a newer one changed.
@@ -35,6 +45,7 @@ section, form, or rule that a newer one changed.
 | `{{field: INV-2026-0042, type=invoice-id}}`, `field_types` | ordinary text, or `{{text: 2*3*4 m}}` for text that Markdown would change |
 | `note=` in a directive | a comment after it: `<!-- closing date -->` |
 | `{{attach: pricing, label=Schedule B}}` | the same, or better `number: B` at the attachment and `Schedule {{attach: pricing}}`, which stays right |
+| `amends.file` of a second or later amendment: the original agreement | the amendment before it, so that the terms it added are known. No tool reports this |
 | answers as maps, such as `{amount: 500, currency: EUR}`; `yes` and `no` | `500 EUR`; `true` and `false` |
 | `effective_date`, `governing_law`, `version`, `supersedes`, `adopted_by`, `adoption_date`, `tags` | a sentence in the text for whatever is to bind the parties; the fields are allowed and mean nothing |
 
@@ -83,11 +94,9 @@ Each of these used to be accepted, and most of them could change or lose text wi
 - Under a style that is not the default: a list continues where the letters of its section stop, so 1(a)(i) and not 1(a)(a);
   numbered paragraphs in a section with subsections are (1), (2); and a list that something refers to always has letters.
 - Placeholders work in nearly every frontmatter field (§3.10), and the final check reports those that are not filled.
-- Assembly writes unusual answers as `{{text: "…"}}`, not with backslashes. A line whose only phrase is empty stays, as an empty line.
+- Assembly writes unusual answers as `{{text: "…"}}`, not with backslashes. A line whose only phrase is empty stays, as `{{text: ""}}`.
   Put an optional line of an address at the end of the line before it:
   `{{placeholder: company}}{{choose: department, true=", Legal Department", false=""}}`.
-
-`amends.file` names the latest earlier amendment, where there is one, and no longer always the original.
 
 #### What was given up
 
@@ -138,6 +147,31 @@ Sections of version 0.2 that moved or hold something else now. All others keep t
 | 17.1 to 17.4, 17.6 (levels, assembly) | 17.1 |
 | 17.5 Constructs Beyond the Claimed Level | 17.2 |
 | 18.1 to 18.4 (examples) | `examples/` |
+
+### Clearer wording and small corrections after the final review
+
+#### Changed
+
+- **Overview** It says when to convert a document and in which steps, and lists `amends.file` among the forms that are written differently.
+- **§7.2, §T3** The cases of `def-no-quoted-span` and `condition-invalid` are lists. The rules are the same.
+- **§8.6, §8.7, §12.2, §T4** Sentences that could be read in two ways. The rules are the same.
+- **§1.2, `CONTRIBUTING.md`, `README.md`** The `number` of an attachment is written by the author, like the numbers in quoted text.
+- **§7.2** A definition whose term holds a blank (`def-term-variable`) is still declared.
+- **§T1.1** Assembly makes a draft, or a final document where every blank has an answer.
+- **§T5** A `{{choose:}}` in a heading draws `heading-not-plain`, and only one in frontmatter draws `choose-invalid`.
+- **Fixtures** `condition-invalid/after-signs` had a list with one item, which draws a Warning that the case did not name.
+  `assembly/removal` tests the empty line before `---`, which could otherwise make a heading.
+- **`README.md`** What the numbers and the parties block print; the project status names what comes next.
+- **`llm/legaldown-spec-llm.md`** HTML is printed as written, where a drafting note may stand, and which grammatical forms are written as text.
+
+#### Removed
+
+- **§7.3** The sentence about word forms and authoring tools, which stated no rule.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §1.2, §3.2, §7.2, §7.3, §8.6, §8.7, §12.2, §16.11; `spec/legaldown-templates.md` §T1.1, §T3, §T4, §T5
+- `llm/legaldown-spec-llm.md`, `README.md`, `CONTRIBUTING.md`; `fixtures/invalid/condition-invalid`, `fixtures/assembly/removal`
 
 ### Four cuts
 

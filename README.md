@@ -104,7 +104,7 @@ that was publicly known at the time of disclosure.
 
 This source renders automatically as a professionally formatted document with:
 
-- 🔢 Section numbers generated (1., 1.1, 2., 2.1, 2.2...) according to your chosen style
+- 🔢 Section numbers generated from the headings: 1., 2., and 3. here, and 1.1 for a `##` heading. Paragraphs have no numbers unless your style gives them some
 - 🔗 "Confidential Information" linked to its definition where `{{term:}}` stands
 - 📌 "Section 2" printed and hyperlinked for `Section {{ref: confidentiality}}`
 - 🎨 Professional typography and layout applied from a style template
@@ -132,7 +132,7 @@ your text. The renderer looks up the section and prints its number: "Section 5"
 (or whatever number it is). Rearrange the document and it
 just works.
 
-**Definitions are tracked.** Declare a defined term by writing it in quotes
+**Definitions are tracked.** Declare a defined term by writing it in double quotation marks
 and placing `{{def: id}}` right after it — in a Definitions section or inline
 at first use. `{{term: id}}` prints the term, links it to its definition, and is an
 Error if there is no such definition. Another grammatical form is written
@@ -140,16 +140,18 @@ Error if there is no such definition. Another grammatical form is written
 
 **Mark what matters, and write the rest.** A contract in LegalDown should read like a
 contract. Mark a defined term once in each file, at its first use after the definition,
-and write "the Provider" or "the Services" after that. Use directives for references and
-for exact dates, amounts, and periods. Everything else is ordinary text.
+and write "the Provider" or "the Services" after that. (If your style highlights defined
+terms, mark every use.) Use directives for references and for exact dates, amounts, and
+periods. Everything else is ordinary text.
 
-**Parties are listed once.** A YAML block at the top of the file, the frontmatter,
-gives the full name, address, and representatives of each party. The text prints
-the name with `{{party: acme}}` and gives the party its role as a defined term,
-as in `{{party: acme}} (the "Provider" {{def: provider}})`. Everyone listed signs,
-except a party marked `signs: false`, such as the addressee of a notice. The renderer
-makes the signature blocks, if its style has them; write the place and date of signing in the text. Terms that
-bind the parties, such as the governing law, still belong in the text.
+**Parties are listed once.** A YAML block at the top of the file, the frontmatter, gives
+the full name, address, and representatives of each party. They are printed in a block
+under the title, so do not repeat them in the text. The text prints the name with
+`{{party: acme}}` and gives the party its role as a defined term, as in `{{party: acme}}
+(the "Provider" {{def: provider}})`. Everyone listed signs, except a party marked
+`signs: false`, such as the addressee of a notice. The renderer makes the signature
+blocks, if its style has them; write the place and date of signing in the text. Terms
+that bind the parties, such as the governing law, still belong in the text.
 
 **Placeholders stay inline.** Write `{{placeholder: closing-date}}` or
 `{{placeholder: fee, type=money, currency=EUR}}` directly in the text when a
@@ -173,8 +175,9 @@ identifiers are ordinary text.
 **Numbering is never in the source.** This is worth repeating. Section
 numbers, list enumeration (a), (b), (i), (ii), and cross-reference text
 like "Section 3.2" are all generated at render time. The source file
-contains none of them. There are two exceptions: text you quote in a block quote,
-which is reproduced exactly as written, and references to another document. An
+contains none of them. There are three exceptions: text you quote in a block quote,
+which is reproduced exactly as written, the `number` you give an attachment, and
+references to another document. An
 amendment names "Section 2 (Fees)" of the agreement in plain words, and nothing updates it.
 
 ---
@@ -248,7 +251,7 @@ assembler must generate.
 | Version | Status | Document |
 |---------|--------|----------|
 | Unreleased | 🚧 DRAFT — current: simpler than v0.2 and not compatible with it, see the [overview in the changelog](CHANGELOG.md) | [spec/legaldown-spec.md](spec/legaldown-spec.md), [spec/legaldown-templates.md](spec/legaldown-templates.md) |
-| [v0.2](../../releases/tag/v0.2) | Latest release: adds templates (§15) | [spec/legaldown-spec.md @ v0.2](../../blob/v0.2/spec/legaldown-spec.md) |
+| [v0.2](../../releases/tag/v0.2) | Latest release: adds templates | [spec/legaldown-spec.md @ v0.2](../../blob/v0.2/spec/legaldown-spec.md) |
 | [v0.1](../../releases/tag/v0.1) | Previous draft | [spec/legaldown-spec.md @ v0.1](../../blob/v0.1/spec/legaldown-spec.md) |
 
 The specification is in early draft. It is not yet stable and may change
@@ -261,17 +264,12 @@ following this repository for changes.
 
 LegalDown is in early draft stage. Current priorities:
 
-- [x] Complete the v0.1 specification text
-- [x] Publish reference examples for common document types
-- [x] Publish the validation fixtures corpus (conformance test suite)
-- [x] Tag v0.1
-- [x] Specify the template language — questions, conditions, inline choices, drafting notes, assembly (§15)
-- [x] Publish template assembly cases in the conformance corpus
-- [x] Tag v0.2
-- [ ] Gather community feedback on v0.2, especially template assembly (§T7)
+- [ ] Update the released validator and renderer to the current draft
+- [ ] Release it as v0.3
+- [ ] Gather community feedback, especially on template assembly (§T7)
 
-This repository holds the specification, examples, and conformance fixtures
-only. Implementations verify themselves against [`fixtures/`](fixtures).
+This repository holds the specification, examples, conformance fixtures, and two
+small scripts in [`tools/`](tools). Implementations verify themselves against [`fixtures/`](fixtures).
 
 ---
 
@@ -281,8 +279,9 @@ The reference implementations are developed in separate repositories. The releas
 follow v0.2, so they report Errors in the new forms of the current draft, such as the sample
 above. [`examples/` at v0.2](../../tree/v0.2/examples) has documents that they read.
 
-To bring a document of v0.2 to the current draft, run `python tools/migrate.py --write FILE`
-(it needs `pip install markdown-it-py pyyaml`). It keeps the wording and names what you must decide.
+To bring a document of v0.2 to the current draft, use `tools/migrate.py`. It keeps the wording and names
+what you must decide. The released tools cannot read the result, so first see the
+[overview in the changelog](CHANGELOG.md).
 
 | Package | What it does | Capabilities (§17.1) |
 |---|---|---|

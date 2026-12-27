@@ -1,7 +1,7 @@
 # LegalDown Templates
 ## Version 0.2 DRAFT
 
-**Revision:** 2026-12-26 — change history in [CHANGELOG.md](../CHANGELOG.md)
+**Revision:** 2026-12-27 — change history in [CHANGELOG.md](../CHANGELOG.md)
 
 This document is a part of the [LegalDown Specification](legaldown-spec.md) and has the same version. It defines templates, drafting notes, and assembly. Its sections have the letter T (§T3); a section without it (§5.2) is one of the main document. The words of §1.5 have the same meaning here.
 
@@ -20,7 +20,7 @@ A **template** is a LegalDown document that is filled in and tailored to produce
 - **Assembly** (§T7) — the deterministic transformation of a template and a set of answers into an ordinary LegalDown document
 - **The final check** (§16.12) — a validation option that rejects anything left unfinished
 
-A template is not a separate file format; §15 defines when a document is a template, a draft, or final. Assembly turns a template into a draft; a draft whose blanks are all filled is final. All rendering (§13) takes place **after** assembly.
+A template is not a separate file format; §15 defines when a document is a template, a draft, or final. Assembly turns a template into a draft or, where every blank has an answer, into a final document. All rendering (§13) takes place **after** assembly.
 
 Two design constraints keep templates simple and safe:
 
@@ -118,7 +118,12 @@ condition ::= [ "!" ] identifier [ ":" identifier ]
 
 - Each attribute appears at most once in a marker; writing `#id` first is RECOMMENDED. A marker that repeats an attribute, or that carries `#id` where no anchor is allowed (in the preamble, §4.4, or after an `{{include:}}`, §12.1), is not a marker but literal text. It draws `anchor-misplaced` (§16.2), or `condition-invalid` instead when it holds `when=`. After an `{{include:}}`, `include-not-alone` (§16.11) takes the place of `anchor-misplaced`
 - A unit has at most one marker. A marker is likewise literal text, with the same diagnostics, when it follows other marker syntax directly or after only spaces, tabs, or a line break, or when it has no text before it in its heading, paragraph, or list item. In `The fee is fixed. {#fee} {when=fixed}`, neither part is a marker; write `{#fee when=fixed}`
-- A condition that does not take effect is an Error (`condition-invalid`, §T10), not a Warning: the text would be present for every answer, with `{when=...}` printed in it. This covers marker syntax holding `when=` that is not a marker under the rules above, that stands outside the positions listed below, or that belongs to the first item of a list with which the item around it begins, on the same line (`- - text`) or on the next; without that item, the text after it could leave the list. It covers a condition on an item of a list whose items do not all begin in the same column (a nested list is a list of its own): without the item, the next could become part of the one before it. It also covers a condition on a paragraph or list item that would begin with a link reference definition (§8.7) once its `when=` is deleted (§T7.2 step 3), as `[Note]: TBC {when=draft}` would; write `\[`. Finally, it covers a paragraph or list item in which text, but no letter (Unicode category L or M; those of a directive or comment count as well), stands on the line before a marker holding only `when=`, as in `=== {when=fixed}` or `2024 {when=fixed}`: without the marker, some such lines are an underline or an empty list item
+- A condition that does not take effect is an Error (`condition-invalid`, §T10), not a Warning: the text would be present for every answer, with `{when=...}` printed in it. This covers marker syntax holding `when=` in each of these cases:
+  - It is not a marker under the rules above, or stands outside the positions listed below
+  - It belongs to the first item of a list that is the first thing in an item of another list, whether that list begins on the line of the outer item (`- - text`) or on the next line. Without the item, the text after it could leave the list
+  - It belongs to an item of a list whose items do not all begin in the same column (a nested list is a list of its own). Without the item, the next could become part of the one before it
+  - Its paragraph or list item would begin with a link reference definition (§8.7) once `when=` is deleted (§T7.2 step 3), as `[Note]: TBC {when=draft}` would; write `\[`
+  - It holds only `when=`, and the text before it on its line has no letter (Unicode category L or M; those of a directive or comment count as well), as in `=== {when=fixed}` or `2024 {when=fixed}`. Without the marker, some such lines are an underline or an empty list item
 - For that rule, text from an unescaped `{` to the next `}` in the same block, or to the end of the block where none follows, holds `when=` if it contains the word `when`, in any letter case, followed by `=` or `:`, with or without spaces between them. A mistyped marker is therefore reported: `{when = fixed}`, `{When=fixed}`, `{when: fixed}`, `{#fee, when=fixed}`, `{fee when=fixed}`. Directives (`{{...}}`), a brace escaped as `\{`, and the contexts of §11.4 are excluded
 - `{#id}` alone is the anchor marker of §5.2 and §5.7, unchanged
 - A marker holding only `when=` makes the unit conditional without creating an anchor; on a heading, the section identifier is then auto-generated as usual (§5.3)
@@ -177,7 +182,7 @@ Disputes are finally settled under the ICC Rules by a sole arbitrator seated in
 **Reference safety.** Every `{{ref:}}`, `{{term:}}`, and `{{attach:}}` MUST resolve in every assembled document in which it is present. References inside drafting notes are exempt: assembly removes every note, so they never appear in an assembled document (they are still checked against the template as written, §T6). Only a declaration to which the directive can resolve counts: an attachment id for `{{attach:}}`, and any other anchor for `{{ref:}}` (§5.6). In a template, `ref-targets-attachment` is reported only where nothing but attachments has the identifier. A declaration **covers** a reference if, for each question, every answer that the presence condition of the reference allows is also allowed by the presence condition of the declaration. A condition says nothing about other questions, so all their answers are allowed. A reference is safe in each of these cases, and otherwise an Error (`condition-reference-unsafe`, §T10):
 
 - one declaration of its identifier covers it
-- there is one question for which, whichever of the answers that the reference allows is given, some declaration covers the reference. It may be a different declaration for each answer
+- there is one question such that, for each answer to it that the reference allows, some declaration covers the reference once that answer is given. It may be a different declaration for each answer
 - the reference can never be present (`condition-never-true`)
 
 In the example above, an unconditional `{{ref: disputes}}` is safe, because `forum` has exactly the two values `courts` and `arbitration`, and each has its declaration. In a section with `when=!forum:courts`, the second declaration alone is enough. Where the alternatives depend on two questions together, such as `when=a`, `when=b`, and `when=!b` in a section with `when=!a`, give each its own identifier, or ask one `choice` question instead of the two.
@@ -212,7 +217,7 @@ The fee is payable within thirty days of invoice{{choose: vat, true=", plus VAT"
 - For a `choice` question, the named parameters are its value ids; for a `boolean` question, they are `true` and `false`
 - The directive MUST list **every** possible answer, and MUST NOT list any other parameter — for `{{choose:}}`, an undefined parameter is an Error (`choose-invalid`) rather than the general Warning of §11.2. An empty value (`""`) produces no text. Because every answer must be listed, adding a value to a `choice` question makes each `{{choose:}}` that does not cover it invalid, so no phrase can go missing unnoticed
 - Values are plain text, in the document's `language`, and follow §11.3 — quote them when they contain a comma. They are inserted as literal text, so Markdown characters in a value render as written (§T7.3). They MUST NOT hold a character that a `text` answer must not hold (§T7.1; `choose-invalid`), and so no directive. A variant that needs a defined term, a reference, or a blank is written as a conditional unit instead (§T3–§T4)
-- `{{choose:}}` is recognized wherever directives are recognized in body text (§11.4). It MUST NOT appear in headings (§4.2), or in frontmatter, where it is recognized like a placeholder, so not in a comment, and reported as `choose-invalid`
+- `{{choose:}}` is recognized wherever directives are recognized in body text (§11.4). It MUST NOT appear in a heading, where it draws `heading-not-plain` (§4.2), or in frontmatter, where it draws `choose-invalid`. In frontmatter it is recognized like a placeholder, so not in a comment
 - Like a `{{placeholder:}}`, it MUST NOT stand inside the quoted term of a `{{def:}}` (§7.2; `def-term-variable`), or in the two places that §10.7 names (`insertion-boundary`)
 - A paragraph, also in a list item or block quote, MUST NOT consist only of `{{choose:}}` directives that can each be empty, apart from spaces, tabs, line breaks (also with a `\` before them), comments, and a marker (`insertion-boundary`, reported once, at the first of them). A `{{choose:}}` **can be empty** if it lists a phrase that is empty or holds only spaces. To make a whole paragraph or list item optional, use a condition (§T3)
 

@@ -71,7 +71,7 @@ A contract in LegalDown should read like a contract. Use a directive where the t
 **Always:**
 
 - `Section {{ref: fees}}` and `Schedule {{attach: schedule-a}}` for every reference inside the document. References to other documents and to laws are ordinary text.
-- `{{date: 2026-03-01}}`, `{{money: 1200 EUR}}`, and `{{duration: 30 days}}` for every exact date, amount, and period, so that all of them print alike. Write ordinary text where the directive does not fit: "ten business days", "0.05% a day", or a grammatical form that it does not print. It prints the form that stands alone: in Czech "3 dny", "4 hodiny", "7 dnů". So `do {{duration: 7 days}}` is right, but for 1 to 4 write text: "do 3 dnů", "do 4 hodin".
+- `{{date: 2026-03-01}}`, `{{money: 1200 EUR}}`, and `{{duration: 30 days}}` for every exact date, amount, and period, so that all of them print alike. Write ordinary text where the directive does not fit: "ten business days", "0.05% a day", or a grammatical form that it does not print. It prints the form that stands alone: in Czech "3 dny", "4 hodiny", "7 dnů". So `do {{duration: 7 days}}` is right, but write text for any other form: "do 3 dnů", "do 4 hodin", "po 30 dnech".
 - `{{party: acme}}` where the text introduces a party. After that, use the role: "the Provider".
 
 **Once, not at every use:**
@@ -108,7 +108,7 @@ Put a value in quotation marks if it contains `: ` or ` #`, or begins with a sym
 - Do not indent paragraphs. Do not begin one with a number and a period: `31. 12. 2026` would become a list item.
 - `**bold**`, `*italics*`, links, and tables work as usual. In a table, write `|` as `\|`.
 - A block quote (`>`) is for recitals and quoted text. Numbers in it print as you write them, and directives work in it.
-- `<!-- comment -->` is never printed. Put it on a line of its own, not between list items or table rows. Other HTML has no effect.
+- `<!-- comment -->` is never printed. Put it on a line of its own, not between list items or table rows. Do not use other HTML: it prints as written, tags included.
 
 ## Directives
 
@@ -211,9 +211,9 @@ The courts of Delaware decide all disputes.
 All disputes are decided by arbitration in Wilmington.
 ```
 
-- `text`, `date`, `money`, and `duration` questions are filled in with `{{placeholder:}}` of the same id. They add a prompt or a `default`; without them, give the type in the placeholder. A fixed currency or unit also stands there (`currency=EUR`). `boolean` and `choice` questions are for conditions and `{{choose:}}`.
+- `text`, `date`, `money`, and `duration` questions are filled in with `{{placeholder:}}` of the same id. Declare one to add a prompt or a `default`. Without a declared question, give the type in the placeholder: `{{placeholder: start, type=date}}`. A fixed currency or unit also stands there (`currency=EUR`). `boolean` and `choice` questions are for conditions and `{{choose:}}`.
 - **Conditions:** `when=q` (yes), `when=!q` (no), `when=q:value`, `when=!q:value`. One test, no spaces, in the same braces as the identifier. Without an identifier: `{when=q}`. They stand at the end of a heading (for the whole section), a list item, a paragraph, or an `{{include:}}`; for an attachment, write `when: q` in its entry and put it last, so that no number is missing. There is no "and"; put one condition inside another. In a numbered list with a conditional item, write `1.` before every item.
 - **Alternatives** may have the same identifier if they exclude each other, as `disputes` above. `{{ref: disputes}}` finds the one that is present. A reference must have a target for every answer.
 - **`{{choose: vat, true=", plus VAT", false=""}}`** changes a few words. List every possible answer; for a `choice`, these are its values: `{{choose: disputes, courts="a court", arbitration="an arbitrator"}}`. The phrases are plain text, without directives.
-- **`> [!DRAFTING]`** is a note to the person who uses the template, and is removed later, or with the section in which it stands. Leave an empty line after it.
+- **`> [!DRAFTING]`** is a note to the person who uses the template, and is removed when the template is filled in. It stands between paragraphs, never in a list; put a note about an item above the list. Leave an empty line after it. An included file has no notes and no conditions.
 - An **answers file** has one line for each answer: `fee: 5000 EUR`, `non-compete: true`, `disputes: arbitration`, `start: 2026-10-01`, `consultant-name: Jan Novák`. A period is written `6 months`.

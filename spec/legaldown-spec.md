@@ -1,7 +1,7 @@
 # LegalDown Specification
 ## Version 0.2 DRAFT
 
-**Revision:** 2026-12-26 — change history in [CHANGELOG.md](../CHANGELOG.md)
+**Revision:** 2026-12-27 — change history in [CHANGELOG.md](../CHANGELOG.md)
 
 ---
 
@@ -15,7 +15,7 @@ LegalDown is a plain text markup language for authoring legal documents — incl
 
 **Human-readable first.** Legal professionals must be able to read and edit LegalDown source files without specialized tools. A document in LegalDown should be immediately comprehensible to any lawyer opening it in a plain text editor.
 
-**Separation of content and presentation.** Document structure, hierarchy, and content are defined independently of visual formatting, numbering, and styling. A LegalDown document contains no hardcoded section numbers. All numbering is generated at render time by the renderer according to a configurable scheme. This means sections can be freely added, removed, or reordered without any manual renumbering. Text quoted in a block quote is the one exception: it is reproduced as written, numbers included (§8.4).
+**Separation of content and presentation.** Document structure, hierarchy, and content are defined independently of visual formatting, numbering, and styling. A LegalDown document contains no hardcoded section numbers. All numbering is generated at render time by the renderer according to a configurable scheme. This means sections can be freely added, removed, or reordered without any manual renumbering. There are two exceptions: text quoted in a block quote is reproduced as written, numbers included (§8.4), and the author writes the `number` of an attachment (§3.9).
 
 **Machine-parseable.** Document structure must be unambiguous for automated processing, validation, transformation, and AI analysis.
 
@@ -165,7 +165,7 @@ Frontmatter is OPTIONAL as a block (§2.2) but RECOMMENDED (§3.1). The Status c
 | `language` | RECOMMENDED | Primary language (ISO 639-1) |
 | `translations` | OPTIONAL | Map of translation files (see §14) |
 | `authoritative` | OPTIONAL | Language of the version that prevails, as stated in the body (ISO 639-1); this version is also the primary document of a translation group (§14.2) |
-| `amends` | OPTIONAL | Object identifying the original document this document amends (see §3.8) |
+| `amends` | OPTIONAL | Object identifying the agreement that this document amends (see §3.8) |
 | `attachments` | OPTIONAL | Array of attachment objects declaring documents attached to this document (see §3.9) |
 | `questions` | OPTIONAL | Map of template question declarations (§T2) |
 
@@ -663,7 +663,7 @@ The Provider shall perform the marketing services described in this Article
 - The defined term is the text inside the quotation marks of the quoted span that immediately precedes the directive, as it would be printed, with leading and trailing whitespace removed. Several languages set a space inside the marks — French typography writes `« Services »`, commonly with a narrow no-break space — so the spacing is typographic, not part of the term. Implementations MUST strip it: the term of `« Services »` is `Services`, identical to that of `"Services"`. In this section, **whitespace** means any character with the Unicode `White_Space` property, which includes U+0020, tab, U+00A0 (no-break space), and U+202F (narrow no-break space); stripping only ASCII space and tab is not conformant
 - The directive MUST be on the same line as the quoted span; only optional spaces or tabs (no line break) may appear between the closing quotation mark and the directive. If any other character intervenes, also that of another directive, the directive is not attached to that span. Emphasis markers directly after the closing mark, as in `**"Services"** {{def: services}}`, are the one exception
 - A `{{def:}}` without a quoted span before it is an Error (`def-no-quoted-span`, §16.4) and declares nothing
-- A `{{placeholder:}}` MUST NOT stand inside the quoted term (`def-term-variable`, §16.4): the term, and any identifier derived from it, must be the same whatever fills the blank
+- A `{{placeholder:}}` MUST NOT stand inside the quoted term (`def-term-variable`, §16.4): the term, and any identifier derived from it, must be the same whatever fills the blank. The definition is still declared, so that its uses draw no further Errors
 - Defined terms MUST NOT carry emphasis markers in source, inside or around the quotation marks; they are not part of the term and draw the Warning `def-emphasis` (§16.4). How a defined term is displayed (bold, underline, small caps) is determined at render time by the style template (§13.7)
 - The quotation marks are not part of the defined term. Where the term is defined, renderers print the quoted span as it is written, with its marks and the spacing inside them, so that `(the "Services" {{def: services}})` reads *(the "Services")*. A style template MAY leave the marks, and the spacing inside them, out there and show the definition by styling alone (§13.7). A `{{term:}}` displays the term without marks
 
@@ -681,7 +681,12 @@ A quoted span is delimited by one of the pairs below. The set is fixed: it does 
 
 - The closing mark is the mark that the directive follows. The opening mark is the nearest one before it, on the same line and in the same table cell, that the table allows for this closing mark. In `„Fees” or ”Costs” {{def:}}`, the term is `Costs`
 - A mark counts only in text that phase 4 of §11.4 leaves as ordinary text: not in a directive, code span, comment, HTML tag, autolink, or link destination or title, and not when written with a backslash (`\"`) or as a character reference (`&quot;`)
-- The directive has no quoted span (`def-no-quoted-span`, §16.4) if there is no opening mark, if only whitespace stands between the marks, if the opening mark is `"` or `”` and directly follows, within its block or table cell, any character other than whitespace, `(`, `[`, `/`, `-`, `–`, `—`, `'`, `’`, `*`, or `_` (a directive, as in `{{placeholder: name}}"Services" {{def: services}}`, ends with `}`), or if the text between them holds an odd number of the double marks `"`, `“`, `”`, `„`, `«`, `»`. The last two show that marks were nested or mixed, so that the term would be wrong: `"Company "Alpha" Ltd." {{def: company}}` would define `Ltd.`, and in `the "Fees" and the „Services" {{def: services}}`, the nearest `"` belongs to `"Fees"`. For quotation marks inside a term, use another pair, as in `« Contrat “Alpha” »`; write a single `"`, such as an inch mark, as `\"`. The diagnostic SHOULD name nested or mixed marks as a likely cause
+- The directive has no quoted span (`def-no-quoted-span`, §16.4) in each of these cases:
+  1. There is no opening mark
+  2. Only whitespace stands between the marks
+  3. The opening mark is `"` or `”` and directly follows, within its block or table cell, any character other than whitespace, `(`, `[`, `/`, `-`, `–`, `—`, `'`, `’`, `*`, or `_`. A directive, as in `{{placeholder: name}}"Services" {{def: services}}`, ends with `}`
+  4. The text between the marks holds an odd number of the double marks `"`, `“`, `”`, `„`, `«`, `»`
+- Cases 3 and 4 show that marks were nested or mixed, so that the term would be wrong: `"Company "Alpha" Ltd." {{def: company}}` would define `Ltd.`, and in `the "Fees" and the „Services" {{def: services}}`, the nearest `"` belongs to `"Fees"`. For quotation marks inside a term, use another pair, as in `« Contrat “Alpha” »`; write a single `"`, such as an inch mark, as `\"`. The diagnostic SHOULD name nested or mixed marks as a likely cause
 - Single quotation marks do not define a term, because `’` is also the apostrophe. Inside a term they are ordinary characters, as in `"Client’s Data"`. Where a `{{def:}}` follows a single mark, as in `‘Services’ {{def: services}}`, the diagnostic SHOULD say that double marks are needed
 
 **Identifiers:**
@@ -703,7 +708,7 @@ Defined terms are referenced using the `{{term:}}` directive:
 {{term: definition-id, label=Custom Display Text}}
 ```
 
-The optional `label` parameter specifies text to display in place of the defined term. This is useful when the defined term must appear in a grammatically inflected form (e.g., declension, conjugation, or other morphological variation required by the document's language). LegalDown does not encode morphological variants in the schema; supplying the correct inflected `label` is left to authoring tools, which MAY generate it automatically.
+The optional `label` parameter specifies text to display in place of the defined term. This is useful when the defined term must appear in a grammatically inflected form (e.g., declension, conjugation, or other morphological variation required by the document's language).
 
 **Examples:**
 
@@ -864,13 +869,13 @@ Close every comment, and write no text after a comment on a line that begins wit
 
 `<!-->` and `<!--->` count as comments that are not closed. Renderers MUST print a comment that is not closed, like other raw HTML, so that no clause is lost.
 
-Write a comment on lines of its own between paragraphs, or after the text it concerns, but never on an unindented line between the items of a list or the rows of a table, which it would divide: `The fee is due in advance. <!-- reviewed -->`. A literal `<!--` is written `\<!--`.
+Write a comment on lines of its own between paragraphs, or after the text it concerns: `The fee is due in advance. <!-- reviewed -->`. Do not write one on an unindented line between the items of a list or the rows of a table, because it would divide the list or table. A literal `<!--` is written `\<!--`.
 
 ### 8.7 Inherited CommonMark Features
 
 Because LegalDown is based on CommonMark (§1.3), documents may contain constructs to which this specification assigns no legal-drafting semantics. They are handled as follows:
 
-- **Raw HTML** (inline or block), other than comments (§8.6): has no effect. Renderers MUST print it as plain text, exactly as written but without comments, and validators MUST emit a Warning (`raw-html`, §16.2). So nothing is lost where a drafter writes a blank as `<Client name>`, which Markdown reads as a tag; the tag itself is probably a mistake, and a literal `<` is best written `\<`. An HTML block, such as the lines from `<div>` to the next blank line, is printed as one piece of text, and neither Markdown nor directives in it are recognized. Text between two inline tags is ordinary text.
+- **Raw HTML** (inline or block), other than comments (§8.6): has no meaning. Renderers MUST print it as plain text, exactly as written but without comments, and validators MUST emit a Warning (`raw-html`, §16.2). So nothing is lost where a drafter writes a blank as `<Client name>`, which Markdown reads as a tag; the tag itself is probably a mistake, and a literal `<` is best written `\<`. An HTML block, such as the lines from `<div>` to the next blank line, is printed as one piece of text, and neither Markdown nor directives in it are recognized. Text between two inline tags is ordinary text.
 - **Links** (`[text](url)` and autolinks, `<https://example.com>`): the address MUST begin with `https:`, `http:`, `mailto:`, or `tel:`, in any letter case; an autolink MAY also be an e-mail address. The address is read as CommonMark does, after backslash escapes and character references. Renderers MUST render such links as hyperlinks in formats that support linking. For any other address, such as `javascript:…`, `//host/page`, or `terms.html`, they MUST print only the text, and validators MUST emit a Warning (`link-address-invalid`, §16.2); refer to other parts of the document with `{{ref:}}` and `{{attach:}}`. This keeps a document from running code or opening files on the reader's computer. In print-oriented output, style templates MAY additionally print the address of a hyperlink (e.g., in parentheses or a note). A bare URL without angle brackets is plain text, as in CommonMark.
 - **Link reference definitions** (`[label]: destination`, possibly spread over several lines): an Error (`link-definition`, §16.2). CommonMark leaves a definition out of the output, so a line such as `[Note]: TBC`, meant as text, would disappear without notice. Write links inline, as `[text](url)`, and escape the bracket where the line is text: `\[Note]: TBC`. A line such as `[Note]: see the annex` is ordinary text, because what follows the colon is not a destination
 - **Code blocks**: text between two lines of ` ``` ` or `~~~` is printed as it is written, and directives in it are not recognized (§11.4). Two kinds of code arise by accident, and both are Errors (§16.2), anywhere in a file. Text that is indented by four or more columns, after an empty line or directly under a heading, is code in CommonMark (`code-indented`, reported at the first line of the block); begin the text further to the left. A code block that no closing line ends extends to the end of its list item, block quote, or file, and takes the text there with it (`code-unclosed`, reported at its first line). Otherwise, both are read as CommonMark does
@@ -1212,7 +1217,7 @@ An included file and a LegalDown attachment file follow the same model: each is 
 - It MUST be a LegalDown file (`.lgd`, `.legaldown`, or `.legal.md`). Other formats can only be attached (§12.4)
 - It MUST NOT contain frontmatter (`fragment-has-frontmatter`, §16.11)
 - It is used only once in a document, as an included file or as an attachment, because its definitions and identifiers would otherwise exist twice (`fragment-repeated`, §16.11). The later use is not expanded; a renderer shows the marker of §17.2 there
-- The first heading of an included file MUST be exactly one level below the heading above its `{{include:}}` in the main file, or level 1 where no heading stands above it. In an attachment file, the `title` counts as the level 1 heading, so the first heading is `##`. No heading in the file may be of a higher level than its first one (`fragment-heading-level`, §16.11). Heading levels are never adjusted: a file with `##` cannot be included under `## Fees`, where its heading would open a section beside Fees instead of a part of it
+- The first heading of an included file MUST be exactly one level below the heading above its `{{include:}}` in the main file, or level 1 where no heading stands above it. In an attachment file, the `title` counts as the level 1 heading, so the first heading is `##`. No heading in the file may have fewer `#` than its first one (`fragment-heading-level`, §16.11). Heading levels are never adjusted: a file with `##` cannot be included under `## Fees`, where its heading would open a section beside Fees instead of a part of it
 - Every file is read on its own, as a complete Markdown text. The content of an included file then takes the place of the paragraph, and the result, with the attachment files, is the **combined document**, on which sections, identifiers, and numbering are based. A list, a code block, or any other construct therefore never continues from one file into the next: a list at the end of an included file and a list after the `{{include:}}` are two lists
 - A `{{def:}}` in the file declares a term for the whole document
 
@@ -1228,7 +1233,7 @@ As every file keeps the rules for headings on its own (§4.1), the combined docu
 All amounts are exclusive of VAT.
 ```
 
-The last sentence is part of 1.1 Late Payment, not of 1. Payment. Where an included file contains a heading, no text SHOULD stand between the end of that file and the next heading of the combined body, neither in the main file nor at the start of a file included after it. Comments, drafting notes, and thematic breaks are not text here. Otherwise validators MUST emit a Warning (`include-text-after`, §16.11). Such text belongs before the `{{include:}}` or into the included file.
+The last sentence is part of 1.1 Late Payment, not of 1. Payment. Where an included file contains a heading, no text SHOULD stand between the end of that file and the next heading of the combined document, neither in the main file nor at the start of a file included after it. Comments, drafting notes, and thematic breaks are not text here. Otherwise validators MUST emit a Warning (`include-text-after`, §16.11). Such text belongs before the `{{include:}}` or into the included file.
 
 ### 12.4 Attachment Files
 
@@ -1674,7 +1679,7 @@ All other checks of body content in §16 apply to LegalDown attachment files as 
 | `include-nested` | No included file or attachment file contains an `{{include:}}` (§12.1) | Error |
 | `include-text-after` | No text follows an included file that contains a heading, before the next heading (§12.2). Reported at the `{{include:}}` of that file | Warning |
 | `fragment-has-frontmatter` | No included file or attachment file contains frontmatter (§12.2) | Error |
-| `fragment-heading-level` | The first heading of an included file or an attachment file has the level that §12.2 requires, and no later one a higher level. Reported at the heading | Error |
+| `fragment-heading-level` | The first heading of an included file or an attachment file has the level that §12.2 requires, and no later one has fewer `#`. Reported at the heading | Error |
 | `fragment-repeated` | No LegalDown file is used twice in a document, as an included file, an attachment, or both (§12.2). Reported at the later use in document order (§5.5) | Error |
 
 All other §16 checks apply to the combined document after inclusion (§12.2), among them `anchor-duplicate` (§16.2).
