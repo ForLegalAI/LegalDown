@@ -97,6 +97,10 @@ questions:
     check('fields without a meaning', (migrate.convert_values(dated, 'x', notes), notes),
           (dated, ['x:3: no longer checked, and printed only by a style that says so: effective_date, adopted_by; '
                    'say in the text whatever is to bind the parties']))
+    for old in ('"0.2"', '0.1', "'0.2'"):
+        check('the version', migrate.convert_values(f'---\nlegaldown: {old}   # v\ntitle: T\n---\n', 'x', []),
+              '---\nlegaldown: "0.3"   # v\ntitle: T\n---\n')
+    check('a newer version stays', migrate.convert_values('---\nlegaldown: "0.4"\n---\n', 'x', []), '---\nlegaldown: "0.4"\n---\n')
     check('field_types without a value', migrate.convert_values(empty, 'x', []), '---\ntitle: T\n---\n')
     checks = []
     check('frontmatter', migrate.convert_values(front, 'x', checks), """---

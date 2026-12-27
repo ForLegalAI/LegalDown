@@ -1,5 +1,5 @@
 ---
-legaldown: "0.2"
+legaldown: "0.3"
 title: "Consulting Agreement with {{placeholder: client-short-name}}"
 questions:
   client-short-name:

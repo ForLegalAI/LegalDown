@@ -229,7 +229,7 @@ Schedule {{attach: pricing}}             ← Number of an attachment
 Give the model the short [LLM reference](llm/legaldown-spec-llm.md), about 2,500 words with
 the syntax, advice, and complete samples, and describe the document you need. Then read the
 result as you would any draft, and check it: `python tools/reader.py contract.lgd` in this
-repository follows the current draft of the specification, though it knows only some of the
+repository follows v0.3, though it knows only some of the
 rules (it needs `pip install markdown-it-py pyyaml`). The released validator still follows v0.2 (see Tools below).
 
 ---
@@ -264,8 +264,8 @@ assembler must generate.
 
 | Version | Status | Document |
 |---------|--------|----------|
-| Unreleased | 🚧 DRAFT — current: simpler than v0.2 and not compatible with it, see the [overview in the changelog](CHANGELOG.md) | [spec/legaldown-spec.md](spec/legaldown-spec.md), [spec/legaldown-templates.md](spec/legaldown-templates.md) |
-| [v0.2](../../releases/tag/v0.2) | Latest release: adds templates | [spec/legaldown-spec.md @ v0.2](../../blob/v0.2/spec/legaldown-spec.md) |
+| [v0.3](../../releases/tag/v0.3) | 🚧 DRAFT — latest release: simpler than v0.2 and not compatible with it, see the [overview in the changelog](CHANGELOG.md) | [spec/legaldown-spec.md](spec/legaldown-spec.md), [spec/legaldown-templates.md](spec/legaldown-templates.md) |
+| [v0.2](../../releases/tag/v0.2) | Previous draft: adds templates. The released tools still read this version | [spec/legaldown-spec.md @ v0.2](../../blob/v0.2/spec/legaldown-spec.md) |
 | [v0.1](../../releases/tag/v0.1) | Previous draft | [spec/legaldown-spec.md @ v0.1](../../blob/v0.1/spec/legaldown-spec.md) |
 
 The specification is in early draft. It is not yet stable and may change
@@ -278,8 +278,7 @@ following this repository for changes.
 
 LegalDown is in early draft stage. Current priorities:
 
-- [ ] Update the released validator and renderer to the current draft
-- [ ] Release it as v0.3
+- [ ] Update the released validator and renderer to v0.3
 - [ ] Gather community feedback, especially on template assembly (§T7)
 
 This repository holds the specification, examples, conformance fixtures, and two
@@ -290,10 +289,10 @@ small scripts in [`tools/`](tools). Implementations verify themselves against [`
 ### Tools 🛠️
 
 The reference implementations are developed in separate repositories. The released versions
-follow v0.2, so they report Errors in the new forms of the current draft, such as the sample
+follow v0.2, so they report Errors in the new forms of v0.3, such as the sample
 above. [`examples/` at v0.2](../../tree/v0.2/examples) has documents that they read.
 
-To bring a document of v0.2 to the current draft, use `tools/migrate.py`. It keeps the wording and names
+To bring a document of v0.2 to v0.3, use `tools/migrate.py`. It keeps the wording and names
 what you must decide. The released tools cannot read the result, so first see the
 [overview in the changelog](CHANGELOG.md).
 

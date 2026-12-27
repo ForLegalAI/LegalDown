@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Converts LegalDown documents to the syntax of the current draft. The wording of the text stays the same.
+"""Converts LegalDown documents of version 0.2 to version 0.3. The wording of the text stays the same.
 CHANGELOG.md says what prints differently nevertheless, such as quotation marks where a term is defined.
 
     pip install markdown-it-py pyyaml
@@ -10,7 +10,7 @@ Name the main documents; their included files and LegalDown attachment files are
 that share such a file in one call. Name answers files (.yaml, .yml, .json) too. A document that needs a person's decision is left as it is, with the reason. "check"
 marks what a person should look at afterwards.
 
-Converted so far: sides, party labels, document_type, {{side:}}; currency= and unit=, answers and defaults written as maps,
+Converted: `legaldown`, sides, party labels, document_type, {{side:}}; currency= and unit=, answers and defaults written as maps,
 {{field:}}, field_types, note= (specification §16.13). Headings with the same text receive the identifiers that they had, where
 something refers to them (§5.5). Reported, but not changed: included and attached files that nest, are
 used twice, or have headings of the wrong level (§12);
@@ -491,12 +491,13 @@ def compose(text, what):
 
 
 def unchanged(old, new, left_out=()):
-    """Stop unless both YAML texts say the same."""
+    """Stop unless both YAML texts say the same, apart from the fields in `left_out`."""
     try:
         old, new = (simple(yaml.load(text, yaml.BaseLoader) or {}) for text in (old, new))
     except (yaml.YAMLError, TypeError) as error:
         raise Stop('the converted values cannot be read') from error
-    if {k: v for k, v in old.items() if k not in left_out} != new:
+    old, new = ({k: v for k, v in x.items() if k not in left_out} for x in (old, new))
+    if old != new:
         raise Stop('a value cannot be converted without changing another one; write it as one text by hand')
 
 
@@ -566,6 +567,8 @@ def convert_values(source, path, checks, original=None):
                 if isinstance(node_, yaml.ScalarNode) and reader.REFUSED.search(node_.value):
                     say(node_.start_mark.line + 1 + first, NOT_ALLOWED)
             edits += maps(front, pairs, lambda line, text: say(line + first, text))
+        elif key.value == 'legaldown' and isinstance(node, yaml.ScalarNode) and node.value in ('0.1', '0.2'):
+            edits.append((node.start_mark.index, node.end_mark.index, '"0.3"'))
         elif key.value == 'field_types' and not root.flow_style:
             types = [k.value for k, _ in node.value] if isinstance(node, yaml.MappingNode) else []
             last = max([key.end_mark.index] + [x.end_mark.index for pair in (node.value if types else []) for x in pair]
@@ -577,7 +580,7 @@ def convert_values(source, path, checks, original=None):
                 say(key.start_mark.line + 1 + first, f'comment removed: {comment}')
     if edits:
         new_front = replace(front, edits)
-        unchanged(front, new_front, ['field_types'])
+        unchanged(front, new_front, ['field_types', 'legaldown'])
         front = new_front
 
     def blank(match):

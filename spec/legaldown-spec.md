@@ -1,5 +1,5 @@
 # LegalDown Specification
-## Version 0.2 DRAFT
+## Version 0.3 DRAFT
 
 **Revision:** 2026-12-27 — change history in [CHANGELOG.md](../CHANGELOG.md)
 
@@ -110,7 +110,7 @@ Documents SHOULD include YAML frontmatter as the first element, delimited by tri
 
 ```yaml
 ---
-legaldown: "0.2"
+legaldown: "0.3"
 title: Master Service Agreement
 subtitle: Between Acme Corporation and Beta Industries Inc.
 parties:
@@ -160,7 +160,7 @@ Frontmatter is OPTIONAL as a block (§2.2) but RECOMMENDED (§3.1). The Status c
 |---|---|---|
 | `title` | REQUIRED | Document title |
 | `subtitle` | OPTIONAL | Document subtitle |
-| `legaldown` | OPTIONAL | LegalDown specification version the document targets (e.g., `"0.2"`) |
+| `legaldown` | OPTIONAL | LegalDown specification version the document targets (e.g., `"0.3"`) |
 | `parties` | RECOMMENDED | List of the parties (§3.3) |
 | `language` | RECOMMENDED | Primary language (ISO 639-1) |
 | `translations` | OPTIONAL | Map of translation files (see §14) |
@@ -1711,7 +1711,7 @@ Both are Errors under the final option and are not reported without it. A docume
 |---|---|---|
 | `old-syntax` | No form in the table below is present | Error |
 
-| Form in the released version 0.2 | Now |
+| Form in version 0.2 | Now |
 |---|---|
 | `sides` in frontmatter | `parties`, with `side` where parties are grouped (§3.3) |
 | `document_type` in frontmatter | `signs: false` for each party that does not sign (§3.3) |
@@ -1780,7 +1780,7 @@ Complete documents are in the repository: a contract, a notice, a policy, and an
 
 ## 19. Roadmap and Known Limitations (Non-Normative)
 
-Candidates considered during the v0.1 and v0.2 drafts and deliberately deferred. Their absence from this version is a decision, not an oversight:
+Candidates considered during the v0.1 to v0.3 drafts and deliberately deferred. Their absence from this version is a decision, not an oversight:
 
 - **Qualified cross-document references for amendments** — a `{{ref: id, doc=amends}}` form resolving against the imported original (§3.8, §7.5); this version instead provides authoring guidance in §3.8
 - **An organ as a party type** — so that a collective act can name the body that adopts it through a directive rather than plain text
@@ -1790,5 +1790,5 @@ Candidates considered during the v0.1 and v0.2 drafts and deliberately deferred.
 - **Style-template-supplied reference label words** — e.g., `{{ref: id, style=full}}` rendering "Article I.A" with the label word chosen by the style template (§6.2 note)
 - **Machine-readable export** — a JSON document model as a companion specification; the source file remains the canonical machine-readable representation (§10.1)
 - **Richer template logic** — combined conditions (`and`/`or`), conditions on `text`, `money`, or `date` answers, repetition over collections (one clause per property), computed values, conditional parties and table rows; v0.2 keeps conditions to a single test on whole structural units (§T1)
-- **Directives inside `{{choose:}}` phrases** — so a phrase can vary a defined term or reference inline; v0.2 phrases are plain text (§T5)
+- **Directives inside `{{choose:}}` phrases** — so a phrase can vary a defined term or reference inline; phrases are plain text now (§T5)
 - **Assembly provenance** — recording in an assembled document which template (and version) it came from, so tooling can re-assemble after the template changes
