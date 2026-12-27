@@ -1789,6 +1789,6 @@ Candidates considered during the v0.1 to v0.3 drafts and deliberately deferred. 
 - **A structured signature model** — per-representative signing lines, date and place, signing capacities; signature block generation is implementation-defined in this version (§2.2)
 - **Style-template-supplied reference label words** — e.g., `{{ref: id, style=full}}` rendering "Article I.A" with the label word chosen by the style template (§6.2 note)
 - **Machine-readable export** — a JSON document model as a companion specification; the source file remains the canonical machine-readable representation (§10.1)
-- **Richer template logic** — combined conditions (`and`/`or`), conditions on `text`, `money`, or `date` answers, repetition over collections (one clause per property), computed values, conditional parties and table rows; v0.2 keeps conditions to a single test on whole structural units (§T1)
+- **Richer template logic** — combined conditions (`and`/`or`), conditions on `text`, `money`, or `date` answers, repetition over collections (one clause per property), computed values, conditional parties and table rows; this version keeps conditions to a single test on whole structural units (§T1)
 - **Directives inside `{{choose:}}` phrases** — so a phrase can vary a defined term or reference inline; phrases are plain text now (§T5)
 - **Assembly provenance** — recording in an assembled document which template (and version) it came from, so tooling can re-assemble after the template changes
