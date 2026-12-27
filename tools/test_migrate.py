@@ -95,7 +95,8 @@ questions:
     empty = '---\ntitle: T\nfield_types:\n---\n'
     notes, dated = [], '---\ntitle: T\neffective_date: 2026-05-01\ntags: [a]\nadopted_by: Board\n---\n'
     check('fields without a meaning', (migrate.convert_values(dated, 'x', notes), notes),
-          (dated, ['x:3: not printed or checked any more: effective_date, adopted_by; say in the text whatever is to bind the parties']))
+          (dated, ['x:3: no longer checked, and printed only by a style that says so: effective_date, adopted_by; '
+                   'say in the text whatever is to bind the parties']))
     check('field_types without a value', migrate.convert_values(empty, 'x', []), '---\ntitle: T\n---\n')
     checks = []
     check('frontmatter', migrate.convert_values(front, 'x', checks), """---

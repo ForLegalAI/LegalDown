@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "rule": "question-unused",
+      "level": "warning",
+      "line": 4
+    },
+    {
+      "rule": "attachment-unreferenced",
+      "level": "warning",
+      "line": 8
+    },
+    {
+      "rule": "def-unreferenced",
+      "level": "warning",
+      "line": 18
+    }
+  ],
+  "exhaustive": true,
+  "requires": "validate",
+  "spec": "T6",
+  "note": "Uses in a drafting note do not count, because assembly removes the note."
+}

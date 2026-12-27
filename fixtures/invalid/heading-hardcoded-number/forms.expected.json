@@ -1,0 +1,63 @@
+{
+  "diagnostics": [
+    {
+      "rule": "heading-hardcoded-number",
+      "level": "warning",
+      "line": 10
+    },
+    {
+      "rule": "heading-hardcoded-number",
+      "level": "warning",
+      "line": 14
+    },
+    {
+      "rule": "heading-hardcoded-number",
+      "level": "warning",
+      "line": 18
+    },
+    {
+      "rule": "heading-hardcoded-number",
+      "level": "warning",
+      "line": 22
+    },
+    {
+      "rule": "heading-hardcoded-number",
+      "level": "warning",
+      "line": 26
+    },
+    {
+      "rule": "heading-hardcoded-number",
+      "level": "warning",
+      "line": 30
+    },
+    {
+      "rule": "heading-hardcoded-number",
+      "level": "warning",
+      "line": 34
+    },
+    {
+      "rule": "heading-hardcoded-number",
+      "level": "warning",
+      "line": 38
+    },
+    {
+      "rule": "heading-hardcoded-number",
+      "level": "warning",
+      "line": 42
+    },
+    {
+      "rule": "heading-hardcoded-number",
+      "level": "warning",
+      "line": 46
+    },
+    {
+      "rule": "heading-hardcoded-number",
+      "level": "warning",
+      "line": 50
+    }
+  ],
+  "exhaustive": true,
+  "requires": "validate",
+  "spec": "4.2",
+  "note": "Each form of a number that a heading begins with, and headings in which a number or a letter belongs to the text."
+}

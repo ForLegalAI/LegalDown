@@ -556,7 +556,7 @@ def convert_values(source, path, checks, original=None):
     edits, first = [], opening.count('\n')
     found = [key for key, _ in root.value if key.value in NOT_PRINTED] if isinstance(root, yaml.MappingNode) else []
     if found:
-        say(found[0].start_mark.line + 1 + first, f'not printed or checked any more: {", ".join(key.value for key in found)}; '
+        say(found[0].start_mark.line + 1 + first, f'no longer checked, and printed only by a style that says so: {", ".join(key.value for key in found)}; '
                                                   'say in the text whatever is to bind the parties')
     for key, node in root.value if isinstance(root, yaml.MappingNode) else []:
         if key.value == 'questions' and isinstance(node, yaml.MappingNode):
@@ -660,6 +660,8 @@ def read(path):
             return f.read()
     except FileNotFoundError as error:
         raise Stop(f'there is no file {path}') from error
+    except IsADirectoryError as error:
+        raise Stop(f'{path} is a folder; name the files') from error
     except (OSError, UnicodeDecodeError) as error:
         raise Stop(f'{path} cannot be read as UTF-8 text') from error
 

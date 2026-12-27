@@ -26,7 +26,7 @@ RULES = {'anchor-autogen-collision', 'anchor-duplicate', 'anchor-format', 'attac
          'attachment-number-mismatch', 'choose-invalid', 'code-indented', 'code-unclosed', 'directive-malformed',
          'directive-unknown',
          'directive-unknown-param', 'duration-invalid-unit', 'duration-invalid-value', 'fragment-has-frontmatter',
-         'fragment-heading-level', 'fragment-repeated', 'heading-skip', 'heading-underlined', 'include-nested',
+         'fragment-heading-level', 'fragment-repeated', 'heading-hardcoded-number', 'heading-skip', 'heading-underlined', 'include-nested',
          'include-text-after', 'insertion-boundary',
          'label-invalid', 'metadata-form-invalid', 'money-amount-ambiguous', 'money-invalid-amount',
          'money-missing-currency', 'money-unknown-currency', 'old-syntax', 'party-id-duplicate', 'party-id-format',
@@ -46,8 +46,12 @@ CURRENCIES = set('''AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD 
     HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD
     MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF
     SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS
-    VED VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW ZWG'''.split())      # in general use; enough for the fixtures
-THREE_DECIMALS = set('BHD IQD JOD KWD LYD OMR TND'.split())
+    VED VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW ZWG
+    BOV CHE CHW CLF COU MXV USN UYI UYW XAD XAG XAU XBA XBB XBC XBD XCG XDR XPD XPT XSU XUA'''.split())      # §10.3; keep it up to date with ISO 4217
+THREE_DECIMALS = set('''BHD IQD JOD KWD LYD OMR TND CLF UYW
+    XAG XAU XBA XBB XBC XBD XDR XPD XPT XSU XUA'''.split())             # or more, or no minor unit
+OWN_NUMBER = re.compile(r'(?:[0-9]+[.)]|[0-9]+(?:\.[0-9]+)+[.)]?|[IVXLCDM]+[.)]|[A-Z][.)])(?:[ \t]|\Z)'
+                        r'|(?:(?i:article|section|clause)[ \t]+|§[ \t]*)(?:[0-9]+|[IVXLCDM]+)(?![^\W_])')      # §4.2
 LISTS = {'parties', 'representatives', 'attachments'}
 MAPS = {'amends', 'translations', 'questions'}
 FIELDS = LISTS | MAPS | set('legaldown title subtitle language authoritative'.split())
@@ -511,7 +515,9 @@ class Document:
     def own_levels(self):
         """The heading levels of this file (§4.1, §12.2)."""
         level = 0
-        for n, (depth, _, _, line) in enumerate(self.headings):
+        for n, (depth, _, text, line) in enumerate(self.headings):
+            if OWN_NUMBER.match(text.strip()):
+                self.report('heading-hardcoded-number', line, 'warning')
             if self.above is None:
                 if depth > level + 1:
                     self.report('heading-skip', line)

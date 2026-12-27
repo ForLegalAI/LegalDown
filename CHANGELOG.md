@@ -81,7 +81,7 @@ Each of these used to be accepted, and most of them could change or lose text wi
 
 - **The parties block is new.** Renderers should print the legal name, number, date of birth, address, and representatives of each
   party between the title and the text. Where the text states them too, use a style that leaves the block out.
-- `effective_date` is not printed. The renderer of version 0.2 printed "Effective date: …" under the title. Nothing checks the seven fields
+- `effective_date` is printed only by a style that says so. The renderer of version 0.2 printed "Effective date: …" under the title. Nothing checks the seven fields
   in the last row above, so say in the text when the document takes effect, who adopted it, and what it replaces.
 - `{{party:}}` prints the full legal name.
 - The quotation marks around a term are printed where it is defined. A style template can leave them out.
@@ -151,6 +151,26 @@ Sections of version 0.2 that moved or hold something else now. All others keep t
 | 17.5 Constructs Beyond the Claimed Level | 17.2 |
 | 18.1 to 18.4 (examples) | `examples/` |
 
+### Four rules that tools could read differently
+
+#### Changed
+
+- **§4.2** An exact list says when a heading begins with a number of its own: `1. Fees`, `1.1 Fees`, `B. Fees`, `Article I`, `§ 5 Fees`, but
+  not `2026 Budget` or `Phase 1`.
+- **§10.3, §T7.1** The recognized currency codes are those of the current ISO 4217 list, funds and precious metals included. `XTS`, `XXX`,
+  and withdrawn codes such as `HRK` are not recognized. A code without a minor unit draws no `money-amount-ambiguous`.
+- **§11.2, §11.4** A directive ends at the first `}}` outside a quoted value, and `{{{ref: fees}}}` holds a directive between two
+  ordinary braces, with one Warning.
+- **§T6** A use inside a drafting note does not count for `def-unreferenced`, `attachment-unreferenced`, and `question-unused`.
+- **§7.2** A definition whose term holds a blank declares nothing if its identifier is not written.
+- **`tools/reader.py`** It checks `heading-hardcoded-number`, so it knows 39 rules.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §4.2, §7.2, §8.5, §10.3, §11.2, §11.4, §16.2, §16.4, §16.10; `spec/legaldown-templates.md` §T6, §T7.1, §T10
+- `README.md`; `tools/reader.py`, `tools/migrate.py`, `tools/test_migrate.py`; new cases in `fixtures/invalid/heading-hardcoded-number`,
+  `money-unknown-currency`, `brace-stray`, and `attachment-unreferenced`
+
 ### Clearer wording and small corrections after the final review
 
 #### Changed
@@ -159,7 +179,7 @@ Sections of version 0.2 that moved or hold something else now. All others keep t
 - **§7.2, §T3** The cases of `def-no-quoted-span` and `condition-invalid` are lists. The rules are the same.
 - **§8.6, §8.7, §12.2, §T4** Sentences that could be read in two ways. The rules are the same.
 - **§1.2, `CONTRIBUTING.md`, `README.md`** The `number` of an attachment is written by the author, like the numbers in quoted text.
-- **§7.2** A definition whose term holds a blank (`def-term-variable`) is still declared.
+- **§7.2** A definition whose term holds a blank (`def-term-variable`) is still declared, if its identifier is written.
 - **§T1.1** Assembly makes a draft, or a final document where every blank has an answer.
 - **§T5** A `{{choose:}}` in a heading draws `heading-not-plain`, and only one in frontmatter draws `choose-invalid`.
 - **Fixtures** `condition-invalid/after-signs` and `valid/chapters` had a list with one item, which draws a Warning that the case did not
@@ -169,7 +189,7 @@ Sections of version 0.2 that moved or hold something else now. All others keep t
   status names what comes next.
 - **`llm/legaldown-spec-llm.md`** HTML is printed as written, where a drafting note may stand, which grammatical forms are written as text,
   `date_of_birth`, whole months and years, and what to do where a phrase of a `{{choose:}}` needs a directive.
-- **`tools/migrate.py`** It names a file that does not exist, and the fields that are not printed or checked any more, such as `effective_date`.
+- **`tools/migrate.py`** It names a file that does not exist, and the fields that nothing checks any more, such as `effective_date`.
 
 #### Removed
 

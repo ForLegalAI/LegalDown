@@ -192,7 +192,7 @@ numbers, list enumeration (a), (b), (i), (ii), and cross-reference text
 like "Section 3.2" are all generated at render time. The source file
 contains none of them. There are two exceptions: text you quote in a block quote,
 which is reproduced exactly as written, and the `number` you give an attachment.
-References to another document are plain words too: an amendment names "Section 2 (Fees)" of the agreement in plain words, and nothing updates it.
+References to another document are not updated: an amendment names "Section 2 (Fees)" of the agreement in plain words.
 
 ---
 

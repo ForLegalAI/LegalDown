@@ -407,7 +407,12 @@ LegalDown uses Markdown heading syntax to define legal document hierarchy:
 
 Heading text MUST be plain text. Backslash escapes, character references such as `&amp;`, and comments (§8.6) are allowed. Heading text MUST NOT contain:
 
-- Hardcoded numbering ("1.", "1.1", "Article I"), which draws the Warning `heading-hardcoded-number` (§16.2)
+- A number of its own, because the renderer numbers the sections. Validators MUST emit the Warning `heading-hardcoded-number` (§16.2) for a heading that begins with one of these, where digits are `0` to `9`:
+  - digits, a Roman numeral, or a single letter `A` to `Z`, then `.` or `)`, and then a space or the end of the heading: `1. Fees`, `IV) Fees`, `B. Fees`
+  - groups of digits joined by `.`, with or without a `.` or `)` after the last, and then a space or the end of the heading: `1.1 Fees`, `2.3.1. Fees`
+  - "Article", "Section", or "Clause", in any letter case, and a space, or `§` with or without a space, then digits or a Roman numeral, and after them no letter or digit: `Article I`, `SECTION 5: Fees`, `§ 5 Fees`
+
+  A Roman numeral consists of the capital letters `I`, `V`, `X`, `L`, `C`, `D`, and `M`, in any order. Validators MAY emit the Warning for the corresponding words of other languages, as in `Článek I`. Other numbers, as in `2026 Budget` or `Phase 1`, belong to the text
 - Directives of any kind (`{{ref:}}`, `{{placeholder:}}`, etc.), or Markdown formatting: emphasis, code spans, links, images, or raw HTML. Each such heading is an Error (`heading-not-plain`, §16.2), which for raw HTML replaces the Warning `raw-html`
 
 Section identifiers (anchors) in `{#id}` syntax are permitted after heading text (see §5). The marker is not part of the heading text.
@@ -663,7 +668,7 @@ The Provider shall perform the marketing services described in this Article
 - The defined term is the text inside the quotation marks of the quoted span that immediately precedes the directive, as it would be printed, with leading and trailing whitespace removed. Several languages set a space inside the marks — French typography writes `« Services »`, commonly with a narrow no-break space — so the spacing is typographic, not part of the term. Implementations MUST strip it: the term of `« Services »` is `Services`, identical to that of `"Services"`. In this section, **whitespace** means any character with the Unicode `White_Space` property, which includes U+0020, tab, U+00A0 (no-break space), and U+202F (narrow no-break space); stripping only ASCII space and tab is not conformant
 - The directive MUST be on the same line as the quoted span; only optional spaces or tabs (no line break) may appear between the closing quotation mark and the directive. If any other character intervenes, also that of another directive, the directive is not attached to that span. Emphasis markers directly after the closing mark, as in `**"Services"** {{def: services}}`, are the one exception
 - A `{{def:}}` without a quoted span before it is an Error (`def-no-quoted-span`, §16.4) and declares nothing
-- A `{{placeholder:}}` MUST NOT stand inside the quoted term (`def-term-variable`, §16.4): the term, and any identifier derived from it, must be the same whatever fills the blank. A definition with a written identifier is still declared, so that its uses draw no further Errors
+- A `{{placeholder:}}` MUST NOT stand inside the quoted term (`def-term-variable`, §16.4): the term, and any identifier derived from it, must be the same whatever fills the blank. A definition with a written identifier is still declared, so that its uses draw no further Errors; one without declares nothing
 - Defined terms MUST NOT carry emphasis markers in source, inside or around the quotation marks; they are not part of the term and draw the Warning `def-emphasis` (§16.4). How a defined term is displayed (bold, underline, small caps) is determined at render time by the style template (§13.7)
 - The quotation marks are not part of the defined term. Where the term is defined, renderers print the quoted span as it is written, with its marks and the spacing inside them, so that `(the "Services" {{def: services}})` reads *(the "Services")*. A style template MAY leave the marks, and the spacing inside them, out there and show the definition by styling alone (§13.7). A `{{term:}}` displays the term without marks
 
@@ -849,7 +854,7 @@ Section 9 of the Original Agreement reads:
 
 ### 8.5 Horizontal Rules
 
-Horizontal rules (`---`, with an empty line before them, §4.1) MAY be used to visually separate major document divisions such as between the main agreement and schedules.
+Horizontal rules, which CommonMark calls thematic breaks (`---`, with an empty line before them, §4.1) MAY be used to visually separate major document divisions such as between the main agreement and schedules.
 
 ### 8.6 Comments
 
@@ -950,9 +955,10 @@ The price is {{money: 0.085 EUR}} per unit.
 
 - The value is a number (§10.1), one or more spaces or tabs, and the currency: an ISO 4217 code of three capital letters, such as `USD`, `EUR`, `CZK`, or `GBP`. Anything else, such as `12 500 USD`, `$500`, `USD 500`, or `500 Kč`, is an Error (`money-invalid-amount`, §16.5). Reductions and credits are expressed in the surrounding prose, because an amount cannot be negative
 - A number alone is an Error (`money-missing-currency`): LegalDown has no default currency, and a style template or renderer configuration MUST NOT supply one, because the same source would then state different debts under different styles
-- For three capital letters that are not a recognized ISO 4217 code, validators MUST emit a Warning (`money-unknown-currency`), and renderers MUST render the amount followed by the code as written (e.g., "5,000 XBT"), without padding to minor units. A unit of value with a longer name, such as `USDT`, is written as ordinary text
-- In many countries `12.500` means twelve thousand five hundred. Validators MUST emit a Warning (`money-amount-ambiguous`) for one to three digits that do not begin with `0`, a point, and exactly three digits, in a recognized currency that has fewer than three decimals. Write `12500 EUR` or `12.50 EUR`.
-- Renderers MUST format the amount according to the active locale or style template settings (e.g., "$10,000.00", "USD 10,000.00", "€500.00"): separators, currency symbol, and padding to the currency's conventional minor units
+- The **recognized** codes are those of the current ISO 4217 list of currencies and funds (List One) when the implementation was released, precious metals such as `XAU` included, except `XTS` and `XXX`, which name no currency. A withdrawn code, such as `HRK`, is not recognized
+- For three capital letters that are not a recognized code, validators MUST emit a Warning (`money-unknown-currency`), and renderers MUST render the amount followed by the code as written (e.g., "5,000 XBT"), without padding to minor units. A unit of value with a longer name, such as `USDT`, is written as ordinary text
+- In many countries `12.500` means twelve thousand five hundred. Validators MUST emit a Warning (`money-amount-ambiguous`) for one to three digits that do not begin with `0`, a point, and exactly three digits, in a recognized currency whose minor unit has fewer than three decimals on that list. A code without a minor unit there, such as `XAU`, is not meant. Write `12500 EUR` or `12.50 EUR`.
+- Renderers MUST format the amount according to the active locale or style template settings (e.g., "$10,000.00", "USD 10,000.00", "€500.00"): separators, currency symbol, and padding to the currency's minor unit, if it has one
 
 ### 10.4 Party Directive
 
@@ -1106,6 +1112,7 @@ digit            ::= "0" ... "9"
 - The entire directive MUST appear on a single line
 - A directive takes **at most one positional value**, which MUST precede all named parameters
 - An argument is a **named parameter** if and only if it begins with a `parameter-name` immediately followed by `=` (no intervening spaces or tabs); every other argument is positional. An unquoted positional value whose text would match that pattern MUST be written as a quoted value (§11.3) to avoid misinterpretation
+- A directive ends at the first `}}` after its `{{` that is not inside a quoted value. A third brace is ordinary text: `{{term: fees}}}` is the directive `{{term: fees}}` followed by `}`
 - Named parameters are **order-insensitive**
 - A directive MUST NOT contain the same named parameter more than once — a directive that does is malformed (§11.4), and the diagnostic SHOULD name the parameter
 - A named parameter whose name is not defined for the directive MUST be ignored for rendering and reported as a validation Warning
@@ -1167,7 +1174,7 @@ A character reference never forms part of a directive or marker: `&#123;&#123;` 
 
 A malformed directive has no effect. It declares and uses nothing, no other rule about directives applies to it, and renderers MUST show `[INVALID DIRECTIVE: name]` in place of its whole extent. The rest of the document is checked as if the directive were not there: a term that it was to define is undefined.
 
-In a recognized context, an unescaped `{{` **not** followed by a `name` and `:` is literal text; validators MUST emit a Warning, since stray double braces usually indicate a typo.
+In a recognized context, an unescaped `{{` **not** followed by a `name` and `:` is literal text; validators MUST emit a Warning (`brace-stray`, §16.2), since stray double braces usually indicate a typo. Reading continues at its second brace, so `{{{ref: fees}}}` holds the directive `{{ref: fees}}` between two ordinary braces. The Warning is reported once for a run of braces.
 
 ### 11.5 General Directive Rules
 
@@ -1531,7 +1538,7 @@ Validators MUST categorize issues at three levels:
 | `anchor-autogen-collision` | No heading without an explicit identifier shares its automatic identifier with another heading or an explicit identifier (§5.5). Reported at each heading that receives none for this reason | Warning |
 | `anchor-lossy-slug` | Auto-generated identifier lost non-transliterable letters or digits (§5.3 — explicit identifier recommended) | Warning |
 | `anchor-format` | Section identifiers, item and paragraph anchors, definition identifiers, and attachment ids follow the identifier format (§5.2) | Error |
-| `heading-hardcoded-number` | Headings do not contain hardcoded numbering | Warning |
+| `heading-hardcoded-number` | No heading begins with a number of its own (§4.2) | Warning |
 | `directive-malformed` | Directives follow the grammar (§11.2–§11.4) | Error |
 | `directive-unknown` | The directive name is defined by this specification (§11.5; Warning in the cases named there) | Error |
 | `directive-unknown-param` | Named parameter not defined for the directive (ignored for rendering) | Warning |
@@ -1569,7 +1576,7 @@ Validators MUST categorize issues at three levels:
 | `def-autogen-collision` | An automatic definition identifier (omitted id) equals the identifier of another definition, automatic or written | Error |
 | `def-lossy-slug` | Auto-derived definition identifier lost non-transliterable letters or digits (§5.3 — explicit id recommended) | Warning |
 | `def-emphasis` | No emphasis markers (`*`, `_`, `**`, `__`) stand inside or around the quotation marks of a defined term (§7.2) | Warning |
-| `def-unreferenced` | Declared definitions never referenced with `{{term:}}` | Warning |
+| `def-unreferenced` | Every definition is used by a `{{term:}}` outside drafting notes (§T6) | Warning |
 
 ### 16.5 Validation of Values and Blanks
 
@@ -1664,7 +1671,7 @@ Two Warnings report what an implementation did not do:
 | `attachment-title-empty` | Attachment `title` is non-empty | Error |
 | `attachment-file-missing` | Attachment `file` path exists | Error |
 | `attachment-number-mismatch` | The `title` of an attachment with a `number`, and the `label` of every `{{attach:}}` to it, contain the number (§3.9) | Warning |
-| `attachment-unreferenced` | Attachment declared but never referenced via `{{attach:}}` | Warning |
+| `attachment-unreferenced` | Every attachment is used by an `{{attach:}}` outside drafting notes (§T6) | Warning |
 | `attach-undeclared` | `{{attach:}}` references undeclared attachment id | Error |
 
 All other checks of body content in §16 apply to LegalDown attachment files as §12.4 states, among them those for fragments (§16.11). Non-LegalDown attachments: only file existence is checked.

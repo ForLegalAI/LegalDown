@@ -247,6 +247,7 @@ For {{duration: 12 months}} after the engagement ends, neither party shall solic
 - A block quote whose first line looks like an alert marker — `[!` followed by letters and `]` — but is not `[!DRAFTING]` is an ordinary quote; validators MUST emit a Warning (`drafting-note-unrecognized`), since a mistyped marker would otherwise leak guidance into the finished document
 - Drafting notes MAY appear in templates and drafts — in a template, not inside an included file (§T3). Assembly removes them first, before resolving anything else (§T7.2); the final check rejects any that remain (§16.12)
 - Directives inside a drafting note are recognized and validated, so that a `{{ref:}}` in a note cannot go stale unnoticed. A `{{def:}}` MUST NOT appear inside a drafting note, because assembly would remove the definition
+- A use inside a drafting note does not count, because assembly removes it. A term, an attachment, or a question that nothing else uses draws `def-unreferenced`, `attachment-unreferenced`, or `question-unused`
 - Drafting notes are not conditional units, carry no anchors, and are never numbered
 - `[!DRAFTING]` is a fixed keyword, like a directive name, and is never rendered as written: renderers label the note using text from the style template (§13.7), so the label follows the document's language
 
@@ -274,7 +275,7 @@ effective-date: 2026-10-01
 |---|---|
 | `text` | A non-empty text on one line, without leading or trailing whitespace (a space or any other character of Unicode category Zs, such as the no-break space U+00A0), and without the characters named below |
 | `date` | An ISO 8601 calendar date (`YYYY-MM-DD`) |
-| `money` | The value of a `{{money:}}` (§10.3), such as `48000.00 EUR`, with a recognized currency; or the number alone when every placeholder for the question fixes the same `currency` |
+| `money` | The value of a `{{money:}}` (§10.3), such as `48000.00 EUR`, with a recognized currency (§10.3); or the number alone when every placeholder for the question fixes the same `currency` |
 | `duration` | The value of a `{{duration:}}` (§10.5), such as `6 months`; or the number alone when every placeholder for the question fixes the same `unit`, if the number is valid with that unit |
 | `boolean` | `true` or `false`, in lower case |
 | `choice` | One of the question's declared value ids |
@@ -401,7 +402,7 @@ These checks apply to every document (§15):
 | ID | Check | Level |
 |---|---|---|
 | `question-invalid` | Each `questions` entry is well-formed; in a template, no `{{placeholder:}}` without an entry has one of the ids that §T2 excludes, such as `no`, and `questions` and `attachments` are in YAML block style (§T2) | Error |
-| `question-unused` | Each declared question is used by a `{{placeholder:}}`, a condition, or a `{{choose:}}` | Warning |
+| `question-unused` | Each declared question is used by a `{{placeholder:}}`, a condition, or a `{{choose:}}` outside drafting notes (§T6) | Warning |
 | `placeholder-question-mismatch` | A placeholder's inline `type` equals the type of its declared question, and no placeholder uses a decision question's id (§T2) | Error |
 | `condition-invalid` | Each condition names a declared decision question and value in the right form, no text holding `when=` fails to be a condition, and the items of a list with a conditional item begin in the same column (§T3) | Error |
 | `condition-never-true` | Each conditional unit's presence condition is satisfiable (§T4); otherwise the unit can never appear | Warning |

@@ -1,0 +1,16 @@
+---
+title: Hosting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Scope {#scope}
+
+The deposit was {{money: 5000 HRK}}.
+
+The pledge is {{money: 12.500 XAU}} and {{money: 100 XDR}}.
+
+The code for tests, {{money: 1 XTS}}, names no currency.
