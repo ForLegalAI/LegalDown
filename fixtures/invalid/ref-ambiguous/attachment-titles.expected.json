@@ -7,7 +7,8 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "full",
+  "requires": "render",
+  "files": "all",
   "spec": "16.3",
   "note": "Both attachments have the title \"Annex\", so \"1 (Annex)\" is the first section of either."
 }

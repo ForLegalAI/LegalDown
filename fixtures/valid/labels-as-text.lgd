@@ -1,21 +1,16 @@
 ---
 title: Fixture
-document_type: contract
-sides:
-  - name: providers
-    label: Provider
-    parties:
-      - name: acme
-        type: legal_entity
-        legal_name: Acme Corporation
-  - name: clients
-    label: Client
-    parties:
-      - name: beta
-        type: legal_entity
-        legal_name: Beta Industries Inc.
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
 ---
 
 # Area {#area}
 
-The "Hall" {{def: hall}} measures 60 m². The {{term: hall, label=*hall*}} is let to {{party: beta, label="Beta [the tenant]", note=**check** the name}}.
+The "Hall" {{def: hall}} measures 60 m². The {{term: hall, label=*hall*}} is let to {{party: beta, label=Beta [the tenant]}}<!-- **check** the name -->.

@@ -2,13 +2,14 @@
 
 | | |
 |---|---|
-| **Status** | Accepted — specified in [`spec/legaldown-spec.md`](../spec/legaldown-spec.md) §15 for v0.2 |
+| **Status** | Accepted — specified for v0.2 in §15, now in [`spec/legaldown-templates.md`](../spec/legaldown-templates.md) |
 | **Targets** | v0.2 |
 | **Tracks** | [ForLegalAI/LegalDown#38](https://github.com/ForLegalAI/LegalDown/issues/38) — Conditional content for templates |
 | **Date** | 2026-09-23 |
 
 This is a design proposal, not specification text; it is kept as a record of the design and its
-rationale. The normative text is §15 of [`spec/legaldown-spec.md`](../spec/legaldown-spec.md).
+rationale. The normative text is [`spec/legaldown-templates.md`](../spec/legaldown-templates.md). The syntax of
+some examples has changed since, for example `sides` and `document_type`.
 
 > **Superseded in detail by the specification.** Review of the specification refined several
 > points after this proposal was accepted, and the specification wins wherever the two differ.

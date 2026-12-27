@@ -3,11 +3,11 @@
     {
       "rule": "comment-malformed",
       "level": "error",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "8.6",
   "note": "CommonMark reads <!--> as a complete comment, so the note after it would be printed."
 }

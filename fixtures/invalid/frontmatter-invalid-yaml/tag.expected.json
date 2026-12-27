@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "3.1",
   "note": "A YAML tag. A text that begins with an exclamation mark needs quotation marks."
 }

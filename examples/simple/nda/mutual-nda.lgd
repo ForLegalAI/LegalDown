@@ -1,66 +1,56 @@
 ---
 title: Mutual Non-Disclosure Agreement
-document_type: contract
-effective_date: 2026-02-01
-sides:
-  - name: first-party
-    label: First Party
-    parties:
-      - name: acme
-        label: Acme
-        type: legal_entity
-        legal_name: Acme Corporation
-        identification_number: DE-12345678
-        address: 123 Main Street, Dover, DE 19901
-        representatives:
-          - name: John Smith
-            title: Chief Executive Officer
-  - name: second-party
-    label: Second Party
-    parties:
-      - name: beta
-        label: Beta
-        type: legal_entity
-        legal_name: Beta Industries Inc.
-        identification_number: TX-87654321
-        address: 456 Oak Avenue, Austin, TX 78701
-        representatives:
-          - name: Jane Doe
-            title: General Counsel
-governing_law: Delaware
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+    identification_number: DE-12345678
+    address: 123 Main Street, Dover, DE 19901
+    representatives:
+      - name: John Smith
+        title: Chief Executive Officer
+  - id: beta
+    legal_name: Beta Industries Inc.
+    identification_number: TX-87654321
+    address: 456 Oak Avenue, Austin, TX 78701
+    representatives:
+      - name: Jane Doe
+        title: General Counsel
 language: en
 attachments:
   - id: schedule-a
+    number: A
     title: "Schedule A: Categories of Confidential Information"
     file: attachments/confidential-categories.lgd
   - id: exhibit-1
+    number: 1
     title: "Exhibit 1: Prior Agreements"
     file: attachments/prior-agreements.pdf
 ---
 
 This Mutual Non-Disclosure Agreement (this "Agreement" {{def: agreement}}) is entered into on
-{{date: 2026-02-01}} between {{party: acme}} and {{party: beta}}.
+{{date: 2026-02-01}} between {{party: acme}} ("Acme" {{def: acme}}) and
+{{party: beta}} ("Beta" {{def: beta}}).
 
-# Definitions {#definitions}
+# Definitions
 
 "Confidential Information" {{def: confidential-info}} means any non-public information disclosed by
-one side to the other in connection with evaluating a potential business relationship.
+one party to the other in connection with evaluating a potential business relationship.
 
 # Confidentiality Obligations {#confidentiality}
 
 Each party shall protect the {{term: confidential-info}} of the other party
 using at least reasonable care.
 
-# Use Restrictions {#use}
+# Use Restrictions
 
-Each party may use the {{term: confidential-info}} of the other party solely for
-evaluating a potential business relationship between {{party: acme}} and
-{{party: beta}}.
+Each party may use the Confidential Information of the other party solely for
+evaluating a potential business relationship between {{term: acme}} and
+{{term: beta}}. This does not limit the duty of care under Section {{ref: confidentiality}}.
 
-Categories of {{term: confidential-info}} are described in {{attach: schedule-a}}.
+Categories of Confidential Information are described in Schedule {{attach: schedule-a}}.
 
-The {{term: agreement}} supersedes all prior agreements listed in {{attach: exhibit-1}}.
+The {{term: agreement}} supersedes all prior agreements listed in Exhibit {{attach: exhibit-1}}.
 
-# Governing Law {#governing-law}
+# Governing Law
 
-The {{term: agreement}} is governed by the laws of Delaware.
+The Agreement is governed by the laws of Delaware.

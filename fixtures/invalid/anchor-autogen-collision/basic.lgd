@@ -1,29 +1,24 @@
 ---
 title: Fixture
-document_type: contract
-sides:
-  - name: providers
-    label: Provider
-    parties:
-      - name: acme
-        type: legal_entity
-        legal_name: Acme Corporation
-  - name: clients
-    label: Client
-    parties:
-      - name: beta
-        type: legal_entity
-        legal_name: Beta Industries Inc.
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
 ---
 
 # Fees
 
-One.
+The fee for the first year is fixed.
 
 # Fees
 
-Two.
+The fee for later years is agreed each year.
 
 # Fees 2
 
-Three. See {{ref: fees}}, {{ref: fees-2}}, and {{ref: fees-2-2}}.
+Other fees are described in Section {{ref: fees-2}}.

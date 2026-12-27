@@ -1,0 +1,18 @@
+---
+title: Hosting Agreement
+attachments:
+  - id: services
+    title: "Schedule A: Services"
+    file: include-and-attachment/services.lgd
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Services {#services-section}
+
+The services are described in {{attach: services}}.
+
+{{include: include-and-attachment/services.lgd}}

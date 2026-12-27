@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "rule": "heading-underlined",
+      "level": "error",
+      "line": 13
+    },
+    {
+      "rule": "heading-underlined",
+      "level": "error",
+      "line": 16
+    }
+  ],
+  "exhaustive": true,
+  "requires": "validate",
+  "spec": "9.1",
+  "note": "Neither separator line holds a vertical bar, so neither pair is a table."
+}

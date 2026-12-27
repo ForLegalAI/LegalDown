@@ -3,11 +3,11 @@
     {
       "rule": "question-invalid",
       "level": "error",
-      "line": 18
+      "line": 13
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
-  "spec": "16.12",
+  "requires": "validate",
+  "spec": "T10",
   "note": "A choice question must declare at least two choices."
 }

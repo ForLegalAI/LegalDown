@@ -1,0 +1,20 @@
+---
+title: Hosting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Definitions {#definitions}
+
+‘Services’ {{def: services}} means hosting.
+
+‚Fees‘ {{def: fees}} means the monthly fee.
+
+‹Term› {{def: term}} means two years.
+
+'Client' {{def: client}} means the customer.
+
+The terms „Costs” or ‘Expenses’ {{def: costs}} mean the same.

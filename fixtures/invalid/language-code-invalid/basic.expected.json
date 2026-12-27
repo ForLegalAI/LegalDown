@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.6",
   "note": "language must be an ISO 639-1 code."
 }

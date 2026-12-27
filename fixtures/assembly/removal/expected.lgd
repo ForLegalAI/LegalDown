@@ -1,19 +1,14 @@
 ---
 title: Fixture
-document_type: contract
-sides:
-  - name: providers
-    label: Provider
-    parties:
-      - name: acme
-        type: legal_entity
-        legal_name: Acme Corporation
-  - name: clients
-    label: Client
-    parties:
-      - name: beta
-        type: legal_entity
-        legal_name: Beta Industries Inc.
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
 ---
 
 This agreement consists of:
@@ -41,13 +36,13 @@ The Provider shall:
 
 The fee covers:
 
-***
+---
 
 The Client pays:
 
 1. the fee
    - for the core services
-2. taxes, namely:
+3. taxes, namely:
 
    - value added tax
 

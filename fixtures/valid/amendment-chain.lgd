@@ -3,20 +3,15 @@ title: Second Amendment to the Hosting Agreement
 amends:
   title: Hosting Agreement
   file: amendment-chain/first-amendment.lgd
-document_type: contract
-sides:
-  - name: providers
-    label: Provider
-    parties:
-      - name: acme
-        type: legal_entity
-        legal_name: Acme Corporation
-  - name: clients
-    label: Client
-    parties:
-      - name: beta
-        type: legal_entity
-        legal_name: Beta Industries Inc.
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
 ---
 
 Terms not defined in this amendment have the meaning given in the {{term: agreement}}, as amended.

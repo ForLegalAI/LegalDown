@@ -3,11 +3,11 @@
     {
       "rule": "representative-name-empty",
       "level": "error",
-      "line": 10
+      "line": 9
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.6",
   "note": "Representative name must be non-empty."
 }

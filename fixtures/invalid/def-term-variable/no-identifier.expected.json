@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "rule": "def-term-variable",
+      "level": "error",
+      "line": 12
+    },
+    {
+      "rule": "term-undefined",
+      "level": "error",
+      "line": 14
+    }
+  ],
+  "exhaustive": true,
+  "requires": "validate",
+  "spec": "7.2",
+  "note": "The identifier would come from the term, which the blank leaves open, so the definition declares nothing."
+}

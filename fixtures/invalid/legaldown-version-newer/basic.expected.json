@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "3.2",
   "note": "No implementation supports version 99.0."
 }

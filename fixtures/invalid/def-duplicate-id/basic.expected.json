@@ -3,11 +3,11 @@
     {
       "rule": "def-duplicate-id",
       "level": "error",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.4",
   "note": "Two definitions share an identifier."
 }

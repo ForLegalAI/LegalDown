@@ -1,0 +1,22 @@
+---
+title: Fixture
+questions:
+  fixed-fee:
+    type: boolean
+    prompt: Is the fee fixed?
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
+---
+
+# Fees {#fees}
+
+The fee is fixed. {when=fixed-fee}{when=fixed-fee}
+
+The fee is due in advance. {when=fixed-fee}

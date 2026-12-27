@@ -1,0 +1,17 @@
+---
+title: Fixture
+file_number: |
+  {{placeholder: file-number}}
+register:
+  "{{placeholder: key}}": open
+  state: at {{placeholder:state}}
+  opened: "{{placeholder: opened, type=date}}"
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+    "{{placeholder: tax}}": 1
+---
+
+# Scope {#scope}
+
+The services are provided by {{party: acme}}.

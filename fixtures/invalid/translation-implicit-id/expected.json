@@ -9,7 +9,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.7",
   "note": "Headings in a translation file must carry explicit identifiers."
 }

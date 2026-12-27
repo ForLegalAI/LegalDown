@@ -3,11 +3,11 @@
     {
       "rule": "raw-html",
       "level": "warning",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "8.7",
   "note": "A blank in angle brackets is an HTML tag in Markdown. Renderers print it as written, so it does not disappear."
 }

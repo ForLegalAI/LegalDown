@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "fragment-repeated",
+      "level": "error",
+      "line": 16
+    }
+  ],
+  "exhaustive": false,
+  "requires": "validate",
+  "spec": "12.2",
+  "note": "One file included twice, the second time with another spelling of the same path."
+}

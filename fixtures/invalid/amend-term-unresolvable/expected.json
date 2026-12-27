@@ -9,7 +9,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "7.5",
   "note": "The amended document is a PDF, so the term cannot be looked up, but its label can be displayed."
 }

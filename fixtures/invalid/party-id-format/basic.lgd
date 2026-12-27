@@ -1,0 +1,8 @@
+---
+title: Fixture
+parties:
+  - id: Acme_Corp
+    legal_name: Acme Corporation
+---
+
+# Scope {#scope}

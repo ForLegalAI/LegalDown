@@ -3,21 +3,21 @@
     {
       "rule": "heading-not-plain",
       "level": "error",
-      "line": 19
+      "line": 14
     },
     {
       "rule": "heading-not-plain",
       "level": "error",
-      "line": 23
+      "line": 18
     },
     {
       "rule": "heading-not-plain",
       "level": "error",
-      "line": 27
+      "line": 22
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "11.4",
   "note": "An unfinished directive, an include, and an unknown directive in headings draw only heading-not-plain."
 }

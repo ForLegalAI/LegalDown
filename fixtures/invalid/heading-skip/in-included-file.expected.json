@@ -1,0 +1,15 @@
+{
+  "diagnostics": [
+    {
+      "rule": "heading-skip",
+      "level": "error",
+      "file": "in-included-file/part.lgd",
+      "line": 5
+    }
+  ],
+  "exhaustive": true,
+  "requires": "validate",
+  "files": "all",
+  "spec": "4.1",
+  "note": "An included file keeps the heading hierarchy too, counted from its first heading."
+}

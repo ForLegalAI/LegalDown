@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "party-id-format",
+      "level": "error",
+      "line": 4
+    }
+  ],
+  "exhaustive": true,
+  "requires": "validate",
+  "spec": "16.6",
+  "note": "An identifier has only lowercase letters, digits, and hyphens."
+}

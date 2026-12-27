@@ -9,7 +9,8 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "16.7",
   "note": "A heading in the attachment file of a translation needs an explicit identifier too (§14.2)."
 }

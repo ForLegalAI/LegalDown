@@ -3,11 +3,11 @@
     {
       "rule": "choose-invalid",
       "level": "error",
-      "line": 37
+      "line": 32
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
-  "spec": "16.12",
+  "requires": "validate",
+  "spec": "T10",
   "note": "The choose directive does not list a phrase for the arbitration answer."
 }

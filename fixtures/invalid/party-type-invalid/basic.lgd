@@ -1,11 +1,10 @@
 ---
 title: Fixture
-sides:
-  - name: providers
-    parties:
-      - name: acme
-        type: corporation
-        legal_name: Acme Corporation
+parties:
+  - id: acme
+    side: Providers
+    type: corporation
+    legal_name: Acme Corporation
 ---
 
 # Scope {#scope}

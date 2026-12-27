@@ -3,11 +3,12 @@
     {
       "rule": "amend-def-override",
       "level": "warning",
-      "line": 24
+      "line": 19
     }
   ],
   "exhaustive": true,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "7.5",
   "note": "The definition replaced is in the original agreement, two documents back."
 }

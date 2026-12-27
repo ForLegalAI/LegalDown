@@ -3,11 +3,11 @@
     {
       "rule": "directive-unknown",
       "level": "error",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.2",
   "note": "Unknown directive name; renders as [UNKNOWN DIRECTIVE: trem]."
 }

@@ -1,19 +1,14 @@
 ---
 title: Fixture
-document_type: contract
-sides:
-  - name: providers
-    label: Provider
-    parties:
-      - name: acme
-        type: legal_entity
-        legal_name: Acme Corporation
-  - name: clients
-    label: Client
-    parties:
-      - name: beta
-        type: legal_entity
-        legal_name: Beta Industries Inc.
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
 ---
 
 The Provider and the Client agree as follows.
@@ -27,3 +22,5 @@ The Provider and the Client agree as follows.
 {{include: include-paths/parts/services.lgd}} <!-- agreed text -->
 
 - the Client provides access
+
+{{include: include-paths/parts/support.lgd}}

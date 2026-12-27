@@ -1,6 +1,5 @@
 ---
 title: Services Agreement
-document_type: contract
 questions:
   extended:
     type: boolean
@@ -11,34 +10,32 @@ questions:
   hours:
     type: text
     prompt: When is support available?
-sides:
-  - name: providers
-    label: Provider
-    parties:
-      - name: acme
-        type: legal_entity
-        legal_name: Acme Corporation
-  - name: clients
-    label: Client
-    parties:
-      - name: beta
-        type: legal_entity
-        legal_name: Beta Industries Inc.
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
 attachments:
   - id: data
+    number: 1
     title: "Schedule 1: Data Processing"
     file: schedules/data.lgd
     when: data-processing
   - id: prices
+    number: 2
     title: "Schedule 2: Prices"
     file: schedules/prices.pdf
 ---
 
 # Services {#services}
 
-The Provider shall provide the services described below. Prices are set out in {{attach: prices}}.
+The Provider shall provide the services described below. Prices are set out in Schedule {{attach: prices}}.
 
-Personal data is processed as set out in {{attach: data}}. {when=data-processing}
+Personal data is processed as set out in Schedule {{attach: data}}. {when=data-processing}
 
 {{include: parts/core.lgd}}
 

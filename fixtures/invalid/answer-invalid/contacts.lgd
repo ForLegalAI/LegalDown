@@ -1,0 +1,16 @@
+---
+title: Fixture
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
+---
+
+# Notices {#notices}
+
+Notices are sent to {{placeholder: contact}} at {{placeholder: address}}. The file mark is {{placeholder: mark}}.

@@ -9,7 +9,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.10",
   "note": "Attachment id collides with a section identifier in the shared anchor namespace."
 }

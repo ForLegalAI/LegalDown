@@ -1,0 +1,25 @@
+---
+title: Hosting Agreement
+questions:
+  region:
+    type: text
+    prompt: Region of the servers?
+attachments:
+  - id: levels
+    title: Service Levels
+    file: a.pdf
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+The parties agree on hosting (the "Services" {{def: services}}).
+
+# Scope {#scope}
+
+> [!DRAFTING]
+> Compare the {{term: services}} with {{attach: levels}} for {{placeholder: region}}.
+
+The Provider hosts the website.

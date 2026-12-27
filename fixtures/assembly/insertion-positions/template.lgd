@@ -1,6 +1,5 @@
 ---
 title: Fixture
-document_type: contract
 questions:
   company:
     type: text
@@ -26,19 +25,15 @@ questions:
   second-line:
     type: boolean
     prompt: Is a department named in the address?
-sides:
-  - name: providers
-    label: Provider
-    parties:
-      - name: acme
-        type: legal_entity
-        legal_name: Acme Corporation
-  - name: clients
-    label: Client
-    parties:
-      - name: beta
-        type: legal_entity
-        legal_name: Beta Industries Inc.
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
 ---
 
 # Notices {#notices}
@@ -70,3 +65,11 @@ and the reference.
 | {{placeholder: code}} | {{placeholder: contact}} |
 
  {{placeholder: code}} is the file mark.
+
+**Addressee:**{{placeholder: company}} (AT&{{placeholder: city}}; **{{placeholder: company}}**).
+
+[Addressee]: {{placeholder: street}}
+
+{{choose: second-line, true="The department", false=""}}
+receives {{party: beta}}{{choose: second-line, true=", Legal Department", false=""}}, and
+nobody {{choose: second-line, true="but the department ", false=""}}else.

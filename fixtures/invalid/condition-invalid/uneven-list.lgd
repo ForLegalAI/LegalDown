@@ -1,0 +1,15 @@
+---
+title: Fixture
+questions:
+  confirmation:
+    type: boolean
+    prompt: Must the Provider confirm each order?
+---
+
+# Orders
+
+1. the Client orders {#order}
+ 2. the Provider confirms {when=confirmation}
+   3. the Client pays {#pay}
+
+Item {{ref: pay}} applies after item {{ref: order}}.

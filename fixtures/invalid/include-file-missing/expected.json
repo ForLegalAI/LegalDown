@@ -5,11 +5,12 @@
       "rule": "include-file-missing",
       "level": "error",
       "file": "main.lgd",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": false,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "16.11",
   "note": "Include target does not exist."
 }

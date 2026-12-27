@@ -1,0 +1,11 @@
+---
+title: Fixture
+parties:
+  - legal_name: Acme Corporation
+  - id: beta
+    side: Client
+  - id: ""
+    legal_name: Gamma Solutions Ltd.
+---
+
+# Scope {#scope}

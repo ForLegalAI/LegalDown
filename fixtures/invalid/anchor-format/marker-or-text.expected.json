@@ -3,21 +3,21 @@
     {
       "rule": "anchor-format",
       "level": "error",
-      "line": 21
+      "line": 16
     },
     {
       "rule": "anchor-misplaced",
       "level": "warning",
-      "line": 23
+      "line": 18
     },
     {
       "rule": "anchor-misplaced",
       "level": "warning",
-      "line": 25
+      "line": 20
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "5.2",
   "note": "A badly formed identifier leaves a marker; a second # or a second marker leaves ordinary text."
 }

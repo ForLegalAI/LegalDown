@@ -1,0 +1,14 @@
+---
+title: Hosting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Term {#term}
+
+The term is {{placeholder: term, type=duration, unit=months}}, at least one {{placeholder: term, type=duration, unit=month}}.
+
+It is {{placeholder: term, type=duration, unit=years}}.

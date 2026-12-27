@@ -3,16 +3,16 @@
     {
       "rule": "def-emphasis",
       "level": "warning",
-      "line": 21
+      "line": 16
     },
     {
       "rule": "def-emphasis",
       "level": "warning",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "7.2",
   "note": "Emphasis markers around the quotation marks and inside them. The terms are still defined."
 }

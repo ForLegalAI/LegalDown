@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "ref-broken",
+      "level": "error",
+      "line": 20
+    }
+  ],
+  "exhaustive": true,
+  "requires": "validate",
+  "spec": "5.8",
+  "note": "The heading was Fees before. Its automatic identifier is now fees-and-expenses, and the reference was not updated."
+}

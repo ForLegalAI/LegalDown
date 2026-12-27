@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "directive-malformed",
+      "level": "error",
+      "line": 9
+    }
+  ],
+  "exhaustive": false,
+  "requires": "validate",
+  "spec": "16.2",
+  "note": "`label=` has no value (§11.3)."
+}

@@ -6,7 +6,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "10.7",
   "note": "The same placeholder id fixes two different currencies, so no single answer can fill both occurrences. The diagnostic may point at either occurrence, so no line is asserted."
 }

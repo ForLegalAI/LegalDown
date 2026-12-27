@@ -3,11 +3,12 @@
     {
       "rule": "image-file-missing",
       "level": "error",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": false,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "16.2",
   "note": "The image file does not exist."
 }

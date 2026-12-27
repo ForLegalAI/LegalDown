@@ -1,0 +1,18 @@
+{
+  "entry": "values.lgd",
+  "diagnostics": [
+    {
+      "rule": "answer-invalid",
+      "level": "error",
+      "file": "other-unit.yaml",
+      "line": 3
+    }
+  ],
+  "exhaustive": false,
+  "requires": "assemble",
+  "requires_config": {
+    "answers": "other-unit.yaml"
+  },
+  "spec": "T7.1",
+  "note": "The blank fixes another unit, and units are never converted."
+}

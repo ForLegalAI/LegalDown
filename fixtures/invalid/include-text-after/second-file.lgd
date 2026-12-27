@@ -1,0 +1,16 @@
+---
+title: Hosting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Payment {#payment}
+
+{{include: second-file/late-payment.lgd}}
+
+<!-- agreed text -->
+
+{{include: second-file/vat.lgd}}

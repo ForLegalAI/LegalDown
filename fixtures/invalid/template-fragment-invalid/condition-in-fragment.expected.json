@@ -8,7 +8,8 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "full",
-  "spec": "15.3",
+  "requires": "validate",
+  "files": "all",
+  "spec": "T3",
   "note": "In a template, a fragment holds no conditions."
 }

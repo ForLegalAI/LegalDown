@@ -1,21 +1,14 @@
 ---
-title: Fixture
-document_type: contract
-sides:
-  - name: providers
-    label: Provider
-    parties:
-      - name: acme
-        type: legal_entity
-        legal_name: Acme Corporation
-  - name: clients
-    label: Client
-    parties:
-      - name: beta
-        type: legal_entity
-        legal_name: Beta Industries Inc.
+title: Hosting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
 ---
 
-# Scope {#scope}
+# Fees {#fees}
 
 Pay {{placeholder: fee, type=money, currency=XYZ}}.
+
+Pay {{placeholder: rent, type=money, currency=Kč}}.

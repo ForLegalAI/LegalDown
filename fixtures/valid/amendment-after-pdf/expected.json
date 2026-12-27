@@ -2,7 +2,8 @@
   "entry": "main.lgd",
   "diagnostics": [],
   "exhaustive": true,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "3.8",
   "note": "The first amendment exists only as a PDF, so amends.file names the original, and the term that the first amendment introduced is declared again."
 }

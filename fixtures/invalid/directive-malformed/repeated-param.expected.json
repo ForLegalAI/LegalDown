@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "directive-malformed",
+      "level": "error",
+      "line": 18
+    }
+  ],
+  "exhaustive": false,
+  "requires": "validate",
+  "spec": "11.4",
+  "note": "A parameter given twice. The diagnostic should name it."
+}

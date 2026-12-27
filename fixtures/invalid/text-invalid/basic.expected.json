@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "rule": "text-invalid",
+      "level": "error",
+      "line": 12
+    },
+    {
+      "rule": "text-invalid",
+      "level": "error",
+      "line": 18
+    }
+  ],
+  "exhaustive": true,
+  "requires": "validate",
+  "spec": "10.6",
+  "note": "A text directive has a value, which may be empty or a space in quotation marks, and no directive is read in it."
+}

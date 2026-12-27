@@ -3,11 +3,11 @@
     {
       "rule": "def-autogen-collision",
       "level": "error",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "7.2",
   "note": "The automatic identifier of the second definition equals the written one of the first."
 }

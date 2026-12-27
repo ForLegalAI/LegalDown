@@ -1,0 +1,17 @@
+---
+title: Hosting Agreement
+attachments:
+  - id: services
+    number: C
+    title: "Schedule C: Services"
+    file: services.pdf
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Scope {#scope}
+
+The services are described in {{attach: services, label=Schedule B}}. The Provider follows {{attach: services, label=the whole of Schedule C}}.

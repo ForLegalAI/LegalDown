@@ -3,11 +3,11 @@
     {
       "rule": "def-emphasis",
       "level": "warning",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.4",
   "note": "Defined term carries emphasis markers in source."
 }

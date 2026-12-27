@@ -1,0 +1,16 @@
+---
+title: Service Agreement
+document_type: contract
+sides:
+  - name: providers
+    label: Provider
+    parties:
+      - name: acme
+        label: Acme
+        type: legal_entity
+        legal_name: Acme Corporation
+---
+
+# Services {#services}
+
+{{party: acme}} performs the services.

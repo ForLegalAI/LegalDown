@@ -3,11 +3,11 @@
     {
       "rule": "placeholder-id-malformed",
       "level": "error",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.5",
   "note": "Placeholder id must start with a lowercase letter."
 }

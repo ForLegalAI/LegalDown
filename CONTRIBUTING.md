@@ -3,8 +3,9 @@
 LegalDown is an open specification. Contributions are welcome — from typo fixes to new language
 features.
 
-The specification is currently **v0.2 DRAFT**: breaking changes are still possible between draft
-revisions, and are recorded in [`CHANGELOG.md`](CHANGELOG.md).
+The released version is **v0.2**. The specification in this repository is a draft of the next one:
+breaking changes are still possible between draft revisions, and are recorded in
+[`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
@@ -32,7 +33,8 @@ argument:
 
 - **No hardcoded numbers in source.** Section numbers, list markers, and cross-reference text are
   generated at render time (§1.2). Anything that puts them back into the document is a regression.
-  The one exception is text quoted in a block quote, which is reproduced as written (§8.4).
+  There are two exceptions: text quoted in a block quote, which is reproduced as written (§8.4), and
+  the `number` of an attachment, which the author writes (§3.9).
 - **Content and presentation stay separate.** How something *looks* belongs to the style template
   (§13.7), not the document.
 - **Determinism.** Two conformant implementations must produce the same result for the same input.
@@ -40,15 +42,14 @@ argument:
   and the directive grammar (§11.2) are the reference standard for the level of precision expected.
 - **Minimal extensions.** LegalDown extends CommonMark only where legal drafting genuinely needs
   it. Prefer reusing an existing mechanism over adding a new directive.
-- **Every rule needs a severity.** A new requirement belongs in the §16 validation tables as an
+- **Every rule needs a severity.** A new requirement belongs in the tables of §16 or §T10 as an
   Error, Warning, or Info — otherwise implementations will disagree about what to do with it.
-- **Every rule needs a conformance level.** Decide whether the check is Core, Rendering, or Full
-  (§17). Roughly: a check needing only the document file is **Core**; one needing the active style
-  template or rendered output is **Rendering**; one needing another file is **Full**; one needing
-  an answers set belongs to the **Assembly** capability (§17.6). Where a rule sits in a §16 table
-  whose level differs, §17.2 carves it out by name — as it does for the two §16.3 rows that
-  depend on the style template, the rows that check whether a
-  file exists, and `content-not-rendered`.
+- **Say who reports a rule.** A validator reports every rule (§17.1), unless its row or table says that only renderers or an
+  assembly do, as for `ref-not-enumerated`, which depends on the style template. Whether a check needs other
+  files than the document need not be said: §17.1 says once what that means.
+- **Templates have a document of their own.** What concerns only questions, conditions, choices, drafting notes, or
+  assembly belongs in `spec/legaldown-templates.md`. A rule of the main document that differs in a template gets a row
+  in §T1.2, not a remark in the main document.
 
 ---
 
@@ -56,21 +57,22 @@ argument:
 
 A specification change usually touches more than the specification. Before opening a PR:
 
-- [ ] **[`spec/legaldown-spec.md`](spec/legaldown-spec.md)** — the normative change, including any
-      §16 validation rows and §17 conformance placement
-- [ ] **[`llm/legaldown-spec-llm.md`](llm/legaldown-spec-llm.md)** — the condensed reference, if the
-      change is authoring-facing (skip for implementation-only changes, and say so in the PR)
+- [ ] **[`spec/legaldown-spec.md`](spec/legaldown-spec.md)** or
+      **[`spec/legaldown-templates.md`](spec/legaldown-templates.md)** — the normative change, including any
+      validation rows (§16, §T10)
+- [ ] **[`llm/legaldown-spec-llm.md`](llm/legaldown-spec-llm.md)** — the short reference for AI models, if
+      an author must know the change to write a document. It has syntax and advice, no list of rules, and
+      at most 2,500 words (`python fixtures/verify.py` counts them): when something goes in, look for
+      something that can go
 - [ ] **[`README.md`](README.md)** — if the change affects the introductory material or examples
 - [ ] **[`examples/`](examples)** — if the change adds a feature, add or extend an example, and
       update the feature-coverage table in [`examples/README.md`](examples/README.md)
-- [ ] **§18 ↔ `examples/simple/` stay byte-identical** — three documents claim the specification's
-      §18 fenced blocks and the files in `examples/simple/` are the same text. If you edit either,
-      edit both
 - [ ] **[`CHANGELOG.md`](CHANGELOG.md)** — a dated entry under `[Unreleased]` (format below)
-- [ ] **The spec's `Revision:` date** — bump it when `spec/legaldown-spec.md` changes
+- [ ] **The `Revision:` date** — bump it in both documents when either changes
 - [ ] **[`fixtures/`](fixtures)** — a fixture per new or changed rule (see below); if the change
-      touches template assembly (§15.7), add or update a byte-exact case in `fixtures/assembly/`
+      touches template assembly (§T7), add or update a byte-exact case in `fixtures/assembly/`
 - [ ] Cross-references still resolve — section numbers shift when sections are added
+      (`python fixtures/verify.py` finds references to sections that do not exist)
 
 If you deliberately skip one of these, say why in the PR description. Reviewers check for this.
 
@@ -98,25 +100,31 @@ the file agree.
 
 ## Fixtures
 
-[`fixtures/`](fixtures) is the conformance corpus: one directory per §16 rule id, holding a
+[`fixtures/`](fixtures) is the conformance corpus: one directory per rule id, holding a
 document that trips that rule and the diagnostic a validator must produce. It is what lets
 independent implementations verify they agree.
 
 When you **add or change a validation rule**:
 
-- Give it a **rule id** in the §16 table (§16.1) — stable, lowercase, never renamed or reused
+- Give it a **rule id** in a table of §16 or §T10 (§16.1) — stable, lowercase, never renamed or reused
 - Add `fixtures/invalid/<rule-id>/` with a case that trips it, and an expectation file recording
   rule id, level, and line — **never message text**, which §16.1 leaves to implementations
 - If the rule cannot be exercised by a document — because it depends on a style template or on the
   implementation rather than the input — record it in `fixtures/coverage.json` under
   `not_mechanically_testable` with a reason, rather than writing a fixture that does not test it
-- If the rule is checked only when assembling a template, or only under the final option (§15.9),
-  say so in the expectation with `requires_capability: "assembly"` and `requires_config`
+- If the rule is checked only when assembling a template, or only under the final option (§16.12),
+  say so in the expectation with `"requires": "assemble"` or `"validate"`, and `requires_config`
   (`{"answers": "answers.yaml"}` or `{"final": true}`)
 - Run `python fixtures/verify.py`, which checks the corpus is self-consistent and that every rule
-  id in §16 is accounted for
+  id is accounted for
+- Write `"files": "all"` into the expectation where the case needs other files than its entry file
+- Run `python tools/reader.py`, which reads the fixtures, the examples, and the samples in the README and the
+  reference for AI models, and compares what it finds with what
+  they expect. It knows only the rules listed at its top (needs `pip install markdown-it-py pyyaml`)
+- When a change makes existing documents invalid and a script can convert them, extend `tools/migrate.py` and its
+  tests (`python tools/test_migrate.py`)
 
-When you **change how assembly works** (§15.7), add or update a case in `fixtures/assembly/` — a
+When you **change how assembly works** (§T7), add or update a case in `fixtures/assembly/` — a
 template, an answers set, and the exact output a conforming assembler must produce. Assembly is
 specified to be byte-identical across implementations, so these cases are compared byte for byte.
 
@@ -140,9 +148,8 @@ specified to be byte-identical across implementations, so these cases are compar
 ## Licensing
 
 The specification is licensed under [CC BY 4.0](LICENSE). By contributing, you agree that your
-contribution is licensed under the same terms. Examples, in [`examples/`](examples) and §18 of the
-specification, are released under CC0 1.0, so that anyone can copy them into a contract; by
-contributing one, you agree to that.
+contribution is licensed under the same terms. The documents in [`examples/`](examples), and the samples in
+the README and in the reference for AI models, are released under CC0 1.0, so that anyone can copy them into a contract; by contributing one, you agree to that.
 
 These licenses cover this repository's contents. They do **not** cover
 software that implements LegalDown — parsers, validators, renderers, and editors may be released

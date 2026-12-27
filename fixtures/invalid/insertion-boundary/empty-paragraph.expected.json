@@ -1,0 +1,28 @@
+{
+  "diagnostics": [
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
+      "line": 23
+    },
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
+      "line": 25
+    },
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
+      "line": 28
+    },
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
+      "line": 31
+    }
+  ],
+  "exhaustive": true,
+  "requires": "validate",
+  "spec": "T5",
+  "note": "A paragraph, a list item, a quoted paragraph, and a paragraph with a marker that consist only of phrases that can be empty. Each is reported once, at its first line. A condition alone makes the paragraph or item optional."
+}

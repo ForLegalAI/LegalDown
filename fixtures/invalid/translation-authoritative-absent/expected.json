@@ -9,7 +9,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.7",
   "note": "No authoritative declared, so the primary cannot be determined and auto-generated ids are warned about."
 }

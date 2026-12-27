@@ -1,0 +1,13 @@
+---
+title: Fixture
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Fees {#fees}
+
+The Client pays {{placeholder: fee, type=money, currency=EUR}} within {{placeholder: term, type=duration}}.
+The agreement lasts {{placeholder: length, type=duration, unit=years}}.

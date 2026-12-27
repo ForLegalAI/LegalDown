@@ -1,0 +1,7 @@
+{
+  "diagnostics": [],
+  "exhaustive": true,
+  "requires": "validate",
+  "spec": "16",
+  "note": "Every directive for a value or blank (§10) in one valid document."
+}

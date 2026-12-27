@@ -1,0 +1,14 @@
+---
+title: Hosting Agreement
+field_types:
+  invoice-id: Invoice identifier
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Fees {#fees}
+
+Invoice {{field: INV-1, type=invoice-id}}.

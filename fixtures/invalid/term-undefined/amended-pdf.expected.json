@@ -3,11 +3,11 @@
     {
       "rule": "term-undefined",
       "level": "error",
-      "line": 24
+      "line": 19
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "7.5",
   "note": "The amended document is a PDF, so the term cannot be looked up, and without a label there is no text to display."
 }

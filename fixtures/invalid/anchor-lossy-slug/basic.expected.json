@@ -3,11 +3,11 @@
     {
       "rule": "anchor-lossy-slug",
       "level": "warning",
-      "line": 19
+      "line": 14
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.2",
   "note": "Heading is entirely non-transliterable, so the auto-generated id loses all letters."
 }

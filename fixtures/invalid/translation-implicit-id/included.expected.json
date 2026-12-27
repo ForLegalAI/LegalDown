@@ -1,0 +1,16 @@
+{
+  "entry": "included-en.lgd",
+  "diagnostics": [
+    {
+      "rule": "translation-implicit-id",
+      "level": "error",
+      "file": "included/payment-fr.lgd",
+      "line": 1
+    }
+  ],
+  "exhaustive": false,
+  "requires": "validate",
+  "files": "all",
+  "spec": "16.7",
+  "note": "A heading in an included file of a translation needs an explicit identifier too (§14.2)."
+}

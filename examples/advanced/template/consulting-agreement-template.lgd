@@ -1,8 +1,6 @@
 ---
 legaldown: "0.2"
 title: "Consulting Agreement with {{placeholder: client-short-name}}"
-document_type: contract
-effective_date: "{{placeholder: effective-date, type=date}}"
 questions:
   client-short-name:
     type: text
@@ -28,101 +26,93 @@ questions:
       courts: State courts
       arbitration: ICC arbitration
     default: courts
-sides:
-  - name: consultants                    # identifier — stays concrete
-    label: Consultant
-    parties:
-      - name: acme                       # identifier — stays concrete
-        label: Acme
-        type: legal_entity               # structural — stays concrete
-        legal_name: Acme Corporation
-        identification_number: DE-12345678
-        address: 123 Main Street, Dover, DE 19901
-        representatives:
-          - name: John Smith
-            title: Chief Executive Officer
-  - name: clients
-    label: Client
-    parties:
-      - name: client                     # identifier — stays concrete
-        type: legal_entity               # structural — stays concrete
-        legal_name: "{{placeholder: client-legal-name}}"
-        identification_number: "{{placeholder: client-id}}"
-        address: "{{placeholder: client-address}}"
-        representatives:
-          - name: "{{placeholder: client-signatory}}"
-            title: "{{placeholder: client-signatory-title}}"
-governing_law: "{{placeholder: governing-law}}"
+parties:
+  - id: acme                       # identifier — stays concrete
+    legal_name: Acme Corporation
+    identification_number: DE-12345678
+    address: 123 Main Street, Dover, DE 19901
+    representatives:
+      - name: John Smith
+        title: Chief Executive Officer
+  - id: client                     # identifier — stays concrete
+    legal_name: "{{placeholder: client-legal-name}}"
+    identification_number: "{{placeholder: client-id}}"
+    address: "{{placeholder: client-address}}"
+    representatives:
+      - name: "{{placeholder: client-signatory}}"
+        title: "{{placeholder: client-signatory-title}}"
 language: en
 attachments:
   - id: dpa
+    number: 1
     title: "Schedule 1: Data Processing Terms"
     file: attachments/data-processing.lgd
     when: personal-data
 ---
 
 This Consulting Agreement (this "Agreement" {{def: agreement}}) is entered into on
-{{placeholder: effective-date, type=date}} between {{party: acme}} and {{party: client}}.
+{{placeholder: effective-date, type=date}} between
+{{party: acme}} (the "Consultant" {{def: consultant}}) and {{party: client}} (the "Client" {{def: client}}).
 
 > [!DRAFTING]
 > Use this template for fixed-fee advisory engagements only. For time-and-materials work, use
 > the time-and-materials template instead.
 
-# Definitions {#definitions}
+# Definitions
 
 "Consulting Services" {{def: consulting-services}} means the advisory services described in
 Section {{ref: scope}}.
 
 "Client Data" {{def: client-data}} means personal data processed by
-{{party: acme, label=the Consultant}} on behalf of the Client under the {{term: agreement}}. {when=personal-data}
+the Consultant on behalf of the Client under the Agreement. {when=personal-data}
 
 # Scope of Engagement {#scope}
 
-{{party: acme, label=The Consultant}} shall provide the {{term: consulting-services}},
+The {{term: consultant}} shall provide the {{term: consulting-services}} to the {{term: client}},
 comprising:
 
-- a strategic review of the Client's operations {#scope-review}
-- a written recommendations report {#scope-report}
-- processing of {{term: client-data}} strictly in accordance with {{attach: dpa}} {#scope-data when=personal-data}
+- a strategic review of the Client's operations
+- a written recommendations report
+- processing of {{term: client-data}} strictly in accordance with Schedule {{attach: dpa}} {when=personal-data}
 
 The engagement begins on {{placeholder: effective-date, type=date}} and continues for
-{{placeholder: engagement-term, unit=MO}} unless terminated earlier.
+{{placeholder: engagement-term, unit=months}} unless terminated earlier.
 
-# Fees {#fees}
+# Fees
 
 The Client shall pay {{placeholder: fee-amount, currency=EUR}} for the
-{{term: consulting-services}}, payable within {{duration: 30, unit=D}} of invoice.
+Consulting Services, payable within {{duration: 30 days}} of invoice.
 
 Expenses are reimbursed only where approved in advance in writing.
 
-# Non-Solicitation {#non-solicit when=non-solicit}
+# Non-Solicitation {when=non-solicit}
 
 > [!DRAFTING]
 > Twelve months is the firm's standard. Do not extend beyond twenty-four months without partner
 > approval.
 
-During the engagement and for {{duration: 12, unit=MO}} after it ends, neither party shall
+During the engagement and for {{duration: 12 months}} after it ends, neither party shall
 solicit for employment any employee of the other who was involved in the
-{{term: consulting-services}}.
+Consulting Services.
 
-# Confidentiality {#confidentiality}
+# Confidentiality
 
 Each party shall keep confidential all non-public information received from the other in
 connection with the {{term: agreement}}.
 
 # Dispute Resolution {#disputes when=forum:courts}
 
-Any dispute arising out of the {{term: agreement}} shall be resolved exclusively by the courts of
+Any dispute arising out of the Agreement shall be resolved exclusively by the courts of
 {{placeholder: forum-city}}.
 
 # Dispute Resolution {#disputes when=forum:arbitration}
 
-Any dispute arising out of the {{term: agreement}} shall be finally settled under the Rules of
+Any dispute arising out of the Agreement shall be finally settled under the Rules of
 Arbitration of the International Chamber of Commerce by a sole arbitrator. The seat of
 arbitration is {{placeholder: forum-city}}.
 
-# Governing Law {#governing-law}
+# Governing Law
 
-The {{term: agreement}} is governed by the laws of {{placeholder: governing-law}}. Nothing in
+The Agreement is governed by the laws of {{placeholder: governing-law}}. Nothing in
 Section {{ref: disputes}} prevents either party from seeking interim relief from
 {{choose: forum, courts="any competent court", arbitration="any competent court or an emergency arbitrator"}}.

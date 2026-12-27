@@ -1,0 +1,31 @@
+---
+title: Hosting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Payment {#payment}
+    The Client pays under Section {{ref: scoep}}.
+
+The Provider shall:
+
+    - host the platform
+
+    - support it
+
+	The fee is {{money: five}}.
+
+-     maintain the platform
+- report every month
+
+      Each report names the incidents.
+
+1.		The Client tests the platform.
+2. The Client accepts it.
+
+> Section 9 reads:
+>
+>     The Client may terminate.

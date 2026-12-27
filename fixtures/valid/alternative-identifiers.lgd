@@ -1,0 +1,31 @@
+---
+title: Fixture
+questions:
+  forum:
+    type: choice
+    prompt: How are disputes resolved?
+    choices:
+      courts: State courts
+      arbitration: Arbitration
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
+---
+
+# Services
+
+Section {{ref: disputes}} applies to the Services.
+
+# Court Proceedings {#disputes when=forum:courts}
+
+Disputes are resolved by the courts.
+
+# Disputes {when=forum:arbitration}
+
+Disputes are resolved by a sole arbitrator.

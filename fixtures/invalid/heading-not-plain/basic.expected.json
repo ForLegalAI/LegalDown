@@ -3,21 +3,21 @@
     {
       "rule": "heading-not-plain",
       "level": "error",
-      "line": 23
+      "line": 18
     },
     {
       "rule": "heading-not-plain",
       "level": "error",
-      "line": 27
+      "line": 22
     },
     {
       "rule": "heading-not-plain",
       "level": "error",
-      "line": 31
+      "line": 26
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "4.2",
   "note": "Formatting, a directive, and a code span in headings. The escaped ampersand and the comment in the first heading are allowed."
 }

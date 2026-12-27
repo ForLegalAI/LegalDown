@@ -1,0 +1,14 @@
+---
+title: Fixture
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+questions:
+  vat:
+    type: boolean
+    prompt: Is VAT added?
+---
+
+# Fees {#fees}
+
+{{party: acme}} is paid {{money: 500 EUR}}{{choose: vat, true=" plus VAT", true=" with VAT", false=""}}.

@@ -1,0 +1,18 @@
+{
+  "entry": "contacts.lgd",
+  "diagnostics": [
+    {
+      "rule": "answer-invalid",
+      "level": "error",
+      "file": "refused-tab.yaml",
+      "line": 3
+    }
+  ],
+  "exhaustive": false,
+  "requires": "assemble",
+  "requires_config": {
+    "answers": "refused-tab.yaml"
+  },
+  "spec": "T7.1",
+  "note": "A tab is a control character."
+}

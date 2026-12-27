@@ -3,11 +3,11 @@
     {
       "rule": "heading-skip",
       "level": "error",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.2",
   "note": "Level 1 followed by level 3 with no intervening level 2."
 }

@@ -3,11 +3,11 @@
     {
       "rule": "def-autogen-collision",
       "level": "error",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.4",
   "note": "Two omitted ids slug to the same identifier."
 }

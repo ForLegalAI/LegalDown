@@ -1,0 +1,24 @@
+---
+title: Fixture
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
+---
+
+# Fees
+
+The fee for the first year is fixed.
+
+# Fees
+
+The fee for later years is agreed each year.
+
+# Payment
+
+The fees of Section {{ref: fees}} are paid in advance.

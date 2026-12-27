@@ -3,11 +3,11 @@
     {
       "rule": "path-not-relative",
       "level": "error",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.2",
   "note": "A URI scheme makes the path absolute; remote resources are never fetched."
 }

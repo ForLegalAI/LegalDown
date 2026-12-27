@@ -3,11 +3,11 @@
     {
       "rule": "condition-invalid",
       "level": "error",
-      "line": 19
+      "line": 14
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
-  "spec": "16.12",
+  "requires": "validate",
+  "spec": "T10",
   "note": "The condition names a question that is not declared."
 }

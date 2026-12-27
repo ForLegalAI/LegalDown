@@ -3,11 +3,11 @@
     {
       "rule": "question-invalid",
       "level": "error",
-      "line": 8
+      "line": 7
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
-  "spec": "15.7.1",
+  "requires": "validate",
+  "spec": "T7.1",
   "note": "Values are read as text, so only true and false are answers to a boolean question."
 }

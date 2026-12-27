@@ -1,0 +1,18 @@
+{
+  "entry": "values.lgd",
+  "diagnostics": [
+    {
+      "rule": "answer-invalid",
+      "level": "error",
+      "file": "other-currency.yaml",
+      "line": 1
+    }
+  ],
+  "exhaustive": false,
+  "requires": "assemble",
+  "requires_config": {
+    "answers": "other-currency.yaml"
+  },
+  "spec": "T7.1",
+  "note": "The blank fixes another currency."
+}

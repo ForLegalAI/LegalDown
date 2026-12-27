@@ -1,46 +1,28 @@
 ---
 title: Notice of Termination
-document_type: unilateral_act
-sides:
-  - name: issuer
-    label: Issuer
-    parties:
-      - name: acme
-        label: Acme
-        type: legal_entity
-        legal_name: Acme Corporation
-        identification_number: DE-12345678
-        address: 123 Main Street, Dover, DE 19901
-        representatives:
-          - name: John Smith
-            title: Chief Executive Officer
-  - name: addressee
-    label: Addressee
-    parties:
-      - name: beta
-        label: Beta
-        type: legal_entity
-        legal_name: Beta Industries Inc.
-        identification_number: TX-87654321
-        address: 456 Oak Avenue, Austin, TX 78701
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+    identification_number: DE-12345678
+    address: 123 Main Street, Dover, DE 19901
+    representatives:
+      - name: John Smith
+        title: Chief Executive Officer
+  - id: beta
+    legal_name: Beta Industries Inc.
+    identification_number: TX-87654321
+    address: 456 Oak Avenue, Austin, TX 78701
+    signs: false
 language: en
 ---
 
-This notice is issued by {{party: acme}} to {{party: beta}} on
-{{date: 2026-05-01}}. It concerns the Services Agreement between them dated
-{{date: 2025-03-01}} (the "Services Agreement" {{def: services-agreement}}).
+{{party: acme}} gives this notice to {{party: beta}} on {{date: 2026-05-01}}.
 
-# Definitions {#definitions}
+# Termination
 
-"Termination Date" {{def: termination-date}} means {{date: 2026-06-01}}.
+{{party: acme}} terminates its Services Agreement with {{party: beta}} dated {{date: 2025-03-01}}
+under Section 8 (Termination for Convenience) of that agreement. The Services Agreement ends on {{date: 2026-06-01}}.
 
-# Notice {#notice}
+# Delivery
 
-{{party: acme, label=The Issuer}} hereby terminates the
-{{term: services-agreement}} under its Section 8 (Termination for Convenience),
-effective on the {{term: termination-date}}.
-
-# Delivery {#delivery}
-
-This notice shall be delivered in accordance with the notice provisions of the
-{{term: services-agreement}}.
+This notice is delivered in accordance with the notice provisions of the Services Agreement.

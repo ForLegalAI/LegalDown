@@ -9,7 +9,7 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.10",
-  "note": "Attachment declared in frontmatter but never referenced. It is a PDF, so no unread file could hold the reference and the check is Core (§17.5)."
+  "note": "Attachment declared in frontmatter but never referenced. It is a PDF, so no unread file could hold the reference and one file is enough for the check (§17.2)."
 }

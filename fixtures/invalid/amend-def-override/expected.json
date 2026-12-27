@@ -9,7 +9,8 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "16.8",
   "note": "Amendment redeclares a definition id that exists in the imported original."
 }

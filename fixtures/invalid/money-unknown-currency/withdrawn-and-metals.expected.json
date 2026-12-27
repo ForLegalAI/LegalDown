@@ -1,0 +1,18 @@
+{
+  "diagnostics": [
+    {
+      "rule": "money-unknown-currency",
+      "level": "warning",
+      "line": 12
+    },
+    {
+      "rule": "money-unknown-currency",
+      "level": "warning",
+      "line": 16
+    }
+  ],
+  "exhaustive": true,
+  "requires": "validate",
+  "spec": "10.3",
+  "note": "A withdrawn code and one that names no currency. Gold and special drawing rights are on the list, and gold has no minor unit, so 12.500 is not ambiguous."
+}

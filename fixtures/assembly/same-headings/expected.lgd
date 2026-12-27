@@ -1,0 +1,20 @@
+---
+title: Fixture
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
+---
+
+# Services
+
+The Provider shall provide the core services. Section {{ref: disputes}} applies to them.
+
+# Disputes
+
+Disputes are resolved by a sole arbitrator.

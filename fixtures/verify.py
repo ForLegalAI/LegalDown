@@ -4,10 +4,12 @@
 This does NOT validate LegalDown documents — that is an implementation's job.
 It checks that the corpus itself is well-formed and honest:
 
-  * every fixture directory names a rule id defined in specification §16.1
+  * every fixture directory names a rule id defined in specification §16 or §T10
   * every expectation file has the required fields and legal values
   * every referenced file exists and every asserted line is in range and non-blank
   * coverage.json matches what is actually on disk
+  * every section cited with § exists, and both documents of the specification have the same version and date
+  * the reference for AI models stays short
 
 Run from the repository root:  python fixtures/verify.py
 """
@@ -19,8 +21,8 @@ import sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(ROOT)
 LEVELS = {'error', 'warning', 'info'}
-TIERS = {'core', 'rendering', 'full'}
-CAPABILITIES = {'assembly'}
+LLM_WORDS = 2500
+CAPABILITIES = {'validate', 'render', 'assemble'}
 ASSEMBLY_INPUTS = ('template.lgd', 'answers.yaml')
 # Template constructs that must not survive assembly. Body patterns ignore escaped text
 # (assembly escapes every inserted "{", so a literal "\{when=" in expected output is correct);
@@ -57,7 +59,7 @@ def attachment_files(frontmatter):
 
 
 def template_reads_files(text):
-    """True when assembling the template reads other files (§15.7.2, §17.6)."""
+    """True when assembling the template reads other files (§T7.2, §17.1)."""
     front, body = '', text
     if text.startswith('---\n') and '\n---\n' in text[4:]:
         end = text.index('\n---\n', 4)
@@ -67,17 +69,58 @@ def template_reads_files(text):
     return any(LEGALDOWN_EXT.search(f) for f in attachment_files(front))
 
 
+def read(*path):
+    return open(os.path.join(REPO, *path), encoding='utf-8').read()
+
+
 def spec_rule_ids():
-    text = open(os.path.join(REPO, 'spec', 'legaldown-spec.md'), encoding='utf-8').read()
-    section = text[text.index('### 16.1 Validation'):text.index('## 17. Conformance')]
-    ids = set(re.findall(r'^\| `([a-z0-9-]+)` \|', section, re.M))
-    ids |= set(re.findall(r'rule id `([a-z0-9-]+)`', section))
-    return ids
+    """The rule ids of §16 of the specification and of §T10 of LegalDown Templates, each with every row that defines it."""
+    main, templates = read('spec', 'legaldown-spec.md'), read('spec', 'legaldown-templates.md')
+    rows = main[main.index('## 16. Validation'):main.index('## 17. ')] + templates[templates.index('## T10. '):]
+    return re.findall(r'^\| `([a-z0-9-]+)` \|', rows, re.M)
+
+
+def check_sections():
+    """Every cited section exists, the two documents of the specification belong together, and the reference is short."""
+    problems = []
+    documents = [read('spec', name) for name in ('legaldown-spec.md', 'legaldown-templates.md')]
+    if len({tuple(text.split('\n')[1:4]) for text in documents}) > 1:
+        problems.append('spec/: the two documents have different versions or revision dates')
+    words = len(read('llm', 'legaldown-spec-llm.md').split())
+    if words > LLM_WORDS:
+        problems.append('llm/legaldown-spec-llm.md has %d words; at most %d are allowed' % (words, LLM_WORDS))
+    sections = {s for text in documents for s in re.findall(r'^#{2,4} (T?\d+(?:\.\d+)*)', text, re.M)}
+    files = ['README.md', 'CONTRIBUTING.md']
+    for folder in ('spec', 'llm', 'examples', 'fixtures', 'tools'):
+        for root, _, names in os.walk(os.path.join(REPO, folder)):
+            files += [os.path.relpath(os.path.join(root, n), REPO) for n in names
+                      if n.endswith(('.md', '.json', '.py', '.yaml')) or folder == 'examples' and n.endswith('.lgd')]
+    for path in sorted(files):
+        text = read(path)
+        cited = re.findall(r'§(T?\d+(?:\.\d+)*)', text)
+        cited += [s for field in re.findall(r'"spec":\s*"([T\d., ]+)"', text) for s in field.split(', ')]
+        if path == os.path.join('examples', 'README.md'):          # the column "§" of the table of features
+            cited += [s for cell in re.findall(r'^\|.*\| (T?\d[T\d., –]*) \|', text, re.M)
+                      for s in re.split(r', |–', cell)]
+        problems += ['%s: there is no section %s' % (path, s) for s in sorted(set(cited) - sections)]
+    return problems
+
+
+def needs(name, case, fields=('requires', 'files')):
+    """What a case needs from an implementation (§17.1): a capability, and all files or, by default, one."""
+    problems = ['%s: old field "%s"' % (name, key) for key in ('requires_level', 'requires_capability') if key in case]
+    if 'requires' in fields and case.get('requires') not in CAPABILITIES:
+        problems.append('%s: "requires" is %r, not one of %s' % (name, case.get('requires'), sorted(CAPABILITIES)))
+    if case.get('files', 'all') != 'all':
+        problems.append('%s: "files" can only be "all"' % name)
+    return problems
 
 
 def check():
-    problems = []
-    known = spec_rule_ids()
+    problems = check_sections()
+    rows = spec_rule_ids()
+    known = set(rows)
+    problems += ['%s: defined in two rows' % rule for rule in known if rows.count(rule) > 1]
     if not known:
         return ['could not extract rule ids from the specification']
 
@@ -88,33 +131,28 @@ def check():
             continue
         covered.add(rule)
         if rule not in known:
-            problems.append('%s: not a rule id defined in §16' % rule)
+            problems.append('%s: not a rule id defined in §16 or §T10' % rule)
         expectations = [f for f in os.listdir(d) if f.endswith('.json')]
         if not expectations:
             problems.append('%s: no expectation file' % rule)
         for name in expectations:
             exp = json.load(open(os.path.join(d, name), encoding='utf-8'))
-            for key in ('diagnostics', 'exhaustive', 'requires_level'):
+            for key in ('diagnostics', 'exhaustive', 'requires'):
                 if key not in exp:
                     problems.append('%s/%s: missing "%s"' % (rule, name, key))
-            if exp.get('requires_level') not in TIERS:
-                problems.append('%s/%s: requires_level %r not in %s'
-                                % (rule, name, exp.get('requires_level'), sorted(TIERS)))
-            cap = exp.get('requires_capability')
-            if cap is not None and cap not in CAPABILITIES:
-                problems.append('%s/%s: requires_capability %r not in %s'
-                                % (rule, name, cap, sorted(CAPABILITIES)))
+            cap = exp.get('requires')
+            problems += needs('%s/%s' % (rule, name), exp)
             config = exp.get('requires_config', {})
             if not isinstance(config, dict):
                 problems.append('%s/%s: requires_config must be an object' % (rule, name))
                 config = {}
             answers = config.get('answers')
-            if cap == 'assembly' and not answers:
+            if cap == 'assemble' and not answers:
                 problems.append('%s/%s: an assembly case must name its answers set in '
                                 'requires_config.answers' % (rule, name))
-            if answers and cap != 'assembly':
+            if answers and cap != 'assemble':
                 problems.append('%s/%s: a case with an answers set must declare '
-                                'requires_capability: "assembly"' % (rule, name))
+                                '"requires": "assemble"' % (rule, name))
             if answers and not os.path.exists(os.path.join(d, answers)):
                 problems.append('%s/%s: answers set %s does not exist' % (rule, name, answers))
             if 'final' in config and config['final'] is not True:
@@ -152,6 +190,7 @@ def check():
         errors = [d for d in exp.get('diagnostics', []) if d.get('level') == 'error']
         if errors:
             problems.append('valid/%s: asserts Error-level diagnostics' % name)
+        problems += needs('valid/' + name, exp)
 
     assembly = os.path.join(ROOT, 'assembly')
     for case in sorted(os.listdir(assembly)) if os.path.isdir(assembly) else []:
@@ -162,16 +201,13 @@ def check():
             if not os.path.exists(os.path.join(d, f)):
                 problems.append('assembly/%s: missing %s' % (case, f))
         case_file = os.path.join(d, 'case.json')
-        level = 'core'
+        meta = {}
         if os.path.exists(case_file):
             meta = json.load(open(case_file, encoding='utf-8'))
             if not isinstance(meta, dict):
                 problems.append('assembly/%s: case.json must be an object' % case)
                 meta = {}
-            level = meta.get('requires_level', 'core')
-            if level not in TIERS:
-                problems.append('assembly/%s: case.json requires_level %r not in %s'
-                                % (case, level, sorted(TIERS)))
+            problems += needs('assembly/%s: case.json' % case, meta, ('files',))
         # Output is either a single expected.lgd, or an expected/ tree holding every output file
         # (template.lgd plus fragments and LegalDown attachment files at their relative paths).
         single = os.path.join(d, 'expected.lgd')
@@ -198,14 +234,14 @@ def check():
         template_path = os.path.join(d, 'template.lgd')
         if os.path.exists(template_path):
             source = open(template_path, encoding='utf-8').read()
-            if template_reads_files(source) and level != 'full':
+            if template_reads_files(source) and meta.get('files') != 'all':
                 problems.append('assembly/%s: the template has include fragments, LegalDown '
                                 'attachment files, or translations, so case.json must set '
-                                'requires_level "full" (§17.6)' % case)
+                                '"files": "all" (§17.1)' % case)
         for rel, path in sorted(outputs):
             text = open(path, encoding='utf-8').read()
             if text == '':
-                continue  # an emptied file is written as zero bytes (§15.7.2 step 8)
+                continue  # an emptied file is written as zero bytes (§T7.2 step 7)
             front, body = '', text
             if text.startswith('---\n') and '\n---\n' in text[4:]:
                 end = text.index('\n---\n', 4)
@@ -226,7 +262,7 @@ def check():
         if set(manifest.get('covered', [])) != covered:
             problems.append('coverage.json "covered" does not match the directories on disk')
         if manifest.get('total_rules') != len(known):
-            problems.append('coverage.json total_rules is %r, but §16 defines %d rule ids'
+            problems.append('coverage.json total_rules is %r, but §16 and §T10 define %d rule ids'
                             % (manifest.get('total_rules'), len(known)))
         claimed = covered | set(manifest.get('not_yet_covered', [])) \
             | set(manifest.get('not_mechanically_testable', {}))

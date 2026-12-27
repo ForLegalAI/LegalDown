@@ -1,0 +1,41 @@
+---
+title: Hosting Agreement
+attachments:
+  - id: prices
+    number: 1
+    title: "Schedule 1: Prices"
+    file: chapters/prices.lgd
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+This Agreement is made between {{party: acme}} (the "Provider" {{def: provider}}) and {{party: beta}}
+(the "Client" {{def: client}}).
+
+{{include: chapters/recitals.lgd}}
+
+{{include: chapters/definitions.lgd}}
+
+{{include: chapters/services.lgd}} <!-- agreed on 1 March -->
+
+***
+
+> [!DRAFTING]
+> The clauses on payment come from the clause library.
+
+# Payment {#payment}
+
+The {{term: client}} pays the fees in Schedule {{attach: prices}}.
+
+{{include: chapters/invoices.lgd}}
+
+{{include: chapters/late-payment.lgd}}
+
+## Taxes {#taxes}
+
+All amounts are exclusive of taxes. The rules of Section {{ref: late-payment}} apply to them too.
+
+{{include: chapters/tax-advice.lgd}}

@@ -3,11 +3,11 @@
     {
       "rule": "party-type-invalid",
       "level": "error",
-      "line": 7
+      "line": 6
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.6",
   "note": "Party type must be legal_entity or natural_person."
 }

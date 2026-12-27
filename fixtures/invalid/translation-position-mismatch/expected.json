@@ -7,7 +7,8 @@
     }
   ],
   "exhaustive": false,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "spec": "16.7",
   "note": "The items stand in a different order, so \"Section 1(a)\" is overdue payment in one language and insolvency in the other."
 }

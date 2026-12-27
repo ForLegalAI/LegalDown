@@ -1,0 +1,4 @@
+term: 30 days
+fee:
+  amount: 500
+  currency: EUR

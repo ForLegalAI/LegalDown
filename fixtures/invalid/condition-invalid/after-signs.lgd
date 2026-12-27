@@ -1,0 +1,41 @@
+---
+title: Fixture
+questions:
+  name:
+    type: text
+    prompt: Short name of the Client
+  courier:
+    type: boolean
+    prompt: Is delivery by courier permitted?
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
+---
+
+# Notices {#notices}
+
+Notices are sent by post to {{placeholder: name}}.
+=== {when=courier}
+
+2024 {when=courier}
+
+- by post
+- 24/7 {when=courier}
+
+{{placeholder: name}} {when=courier}
+
+Notices are sent by courier
+  {when=courier}
+
+- 24/7 {#always when=courier}
+- on request
+
+# § {when=courier}
+
+Notices are void on holidays.

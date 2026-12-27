@@ -1,0 +1,25 @@
+---
+title: Fixture
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
+---
+
+# Notices {#notices}
+
+Notices to the Client are addressed to {{text: "Smith *& Co.* [UK] \"A\\B\""}}.
+
+{{text: "1. draft"}} is the internal file reference.
+
+Notices are delivered through:
+
+- {{text: "# Portal, AT&T line"}}
+- registered post
+
+{{text: "2026"}}. The parties confirm the framework agreement of that year.

@@ -1,0 +1,25 @@
+---
+title: Hosting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Payment {#payment}
+
+The Client pays the "Fee" {{def: fee}} of {{money: 500 EUR}}.
+---
+
+The {{term: fee}} is due within {{duration: 30 days}}. {#due}
+-----
+
+# Term {#term}
+
+This Agreement ends when the {{term: fee}} is not paid under Section {{ref: due}}.
+
+Prague, {{date: 2026-12-01}}
+
+Jana Nováková
+--------------------

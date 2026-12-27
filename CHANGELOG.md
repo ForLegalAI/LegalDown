@@ -11,75 +11,768 @@ will be recorded here with a migration note.
 
 ## [Unreleased]
 
-> **Breaking changes.** These documents were accepted before and now draw an Error:
->
-> - an unclosed comment, or text after a comment on a line that begins with it (`comment-malformed`)
-> - a drafting note inside a list item or another block quote, or with a line that does not begin
->   with `>` (`drafting-note-invalid`)
-> - a link reference definition, `[label]: destination` (`link-definition`)
-> - a table row with more cells than the header row (`table-excess-cells`)
-> - `{when=...}` that is not a condition, because of its position, a second marker, a repeated
->   attribute, or a typing error such as `{when = fixed}` or `{when: fixed}` (`condition-invalid`)
-> - an `{{include:}}` that is not alone in its paragraph, or that is followed by `{#id}`
->   (`include-not-alone`)
-> - a reference to a list item before the first heading, which takes no anchor (`ref-broken`)
-> - a document whose first heading is not level 1 (`heading-skip`)
-> - Markdown formatting, or any directive, in a heading (`heading-not-plain`)
-> - a side without `parties`, a party without `legal_name`, or another required field that is missing
->   (`metadata-field-missing`), and a missing image file (`image-file-missing`)
-> - a badly formed item anchor, definition id, or attachment id, and text such as `{#Late Fees}` at the end
->   of a heading, list item, or paragraph, which used to be printed (`anchor-format`)
-> - a directive in a `label` (`note-invalid`)
-> - a file that begins with a `---` line but has no closing one, or has text between the two that is not a YAML
->   map, as where a rule was meant; frontmatter with repeated keys, tags, anchors, or aliases
->   (`frontmatter-invalid-yaml`), and a field of the wrong form, such as `title: [Name]`
->   (`metadata-form-invalid`)
-> - a frontmatter placeholder in a value without quotation marks (`placeholder-in-structural-field`)
-> - an amendment whose chain returns to a document already in it (`amends-cycle`)
-> - a file path with a backslash or a drive letter (`path-not-relative`)
-> - an answers set in which a question is answered twice (`answer-invalid`), and an answer or default `yes`,
->   `no`, or `True` for a boolean question (`answer-invalid`, `question-invalid`)
-> - a defined term with nested marks of the same kind, as in `"Company "Alpha" Ltd."`, with an odd number of
->   double quotation marks inside it, or with nothing between its marks (`def-no-quoted-span`)
-> - in an amendment of a PDF, or of a document named only by title, a `{{term:}}` without a `label` that
->   the amendment does not define (`term-undefined`); it used to be Info
-> - an attachment file whose headings do not start at `##` (`heading-skip`), or whose content breaks
->   any other rule for the body of a document
-> - linked translations whose attachment ids or attachment files do not match
->   (`translation-anchor-mismatch`, `translation-hierarchy-mismatch`, `translation-def-mismatch`,
->   `translation-implicit-id`)
-> - a blank or choice after an unfinished construct, in a table row without outer `|`, or alone on the
->   first line of a paragraph with an empty phrase (`insertion-boundary`)
->
-> *Migration:* put comments on lines of their own or after the text they concern. Move a note above the list
-> it concerns, and leave a blank line after every note. Write links inline, as `[text](url)`, or escape the
-> bracket where the line is text. Escape a `|` that belongs to the text of a cell. Write headings as plain
-> text. Write one marker, `{#fee when=fixed}`, instead of `{#fee} {when=fixed}`; the second form no longer
-> makes the clause conditional. Give an optional paragraph a condition, not an empty phrase.
->
-> Raw HTML, such as a blank written `<Client name>`, is now printed as written instead of being left out.
->
-> The quotation marks around a term are now printed where it is defined. *Migration:* to leave them out, set
-> it in the style template.
->
-> *Migration:* begin a file with `***` where a rule is meant, write boolean answers as `true` or `false`, and
-> use another kind of quotation marks inside a term.
->
-> A link whose address does not begin with `https:`, `http:`, `mailto:`, or `tel:` is printed as text without a
-> link. *Migration:* use `{{ref:}}` or `{{attach:}}` for parts of the document.
->
-> Rendered output changes for lists and headings inside block quotes: they are reproduced as written.
-> *Migration:* move a list that should be enumerated out of the block quote. Numbering restarts in every
-> attachment, and a reference into one reads "Section 2 (Schedule A: Services)" instead of
-> "Schedule A: Services, Section 2". *Migration:* do not write the title next to such a reference.
->
-> A reference to a paragraph is now an Error when the style template does not number paragraphs
-> (`ref-not-enumerated`); it used to print the number of the whole section. *Migration:* number the
-> paragraphs, refer to the section, or make the paragraph a subsection or a list item.
->
-> A fractional number of months or years is now an Error (`duration-invalid-value`), and style
-> templates can no longer supply a default currency. *Migration:* write 1.5 years as
-> `{{duration: 18, unit=MO}}`, and add `currency` to every `{{money:}}`.
+### Overview: what changes from version 0.2
+
+This version says the same with fewer forms: one list of parties, one form for each value, and one place for each fact. It is a
+breaking change.
+
+**Wait with a document that you must still print:** the released validator and renderer read version 0.2 only, and no released tool
+reads a converted document yet.
+
+To convert a document:
+
+1. Keep a copy, or commit it. The script changes the files in place.
+2. Run `pip install markdown-it-py pyyaml` once. `python tools/migrate.py FILE` names the files that would change and what is left to
+   you; `python tools/migrate.py --write FILE` changes them, with the included and attached files. Name answers files, and all documents
+   that share an included file, in one call. The wording of the text stays. Leave the field `legaldown` as it is.
+3. Compare the result with your copy, and decide what the lines marked `check:` name. Their line numbers are those of the old file.
+4. `python tools/reader.py FILE` finds many of the new Errors, but not all: the first two tables below name nearly every one. "Text that prints
+   differently" names what draws no Error.
+
+The entries after this overview are the full record, newest first. Each describes its own time, so an older one can name a
+section, form, or rule that a newer one changed.
+
+#### Forms that are written differently
+
+| Version 0.2 | Now |
+|---|---|
+| `sides`, each with `parties`; `name` of a party | one list `parties`; `id` of a party |
+| `label: Provider` of a party, then `{{party: acme}}` in the text | `{{party: acme}} (the "Provider" {{def: provider}})` once, then "the Provider" |
+| `{{side: buyers}}` | a defined term: `(together, the "Buyers" {{def: buyers}})` |
+| `document_type` | leave out; `signs: false` on every party that does not sign |
+| `{{money: 12500, currency=USD}}` | `{{money: 12500 USD}}`, always with a currency and without leading zeros |
+| `{{duration: 30, unit=D}}` | `{{duration: 30 days}}`; whole months and years only, so `18 months` for 1.5 years |
+| `unit=MO` in a blank, and the other codes | `unit=months` |
+| `{{field: INV-2026-0042, type=invoice-id}}`, `field_types` | ordinary text, or `{{text: 2*3*4 m}}` for text that Markdown would change |
+| `note=` in a directive | a comment after it: `<!-- closing date -->` |
+| `{{attach: pricing, label=Schedule B}}` | the same, or better `number: B` at the attachment and `Schedule {{attach: pricing}}`, which stays right |
+| `amends.file` of a second or later amendment: the original agreement | the amendment before it, so that the terms it added are known. No tool reports this |
+| answers as maps, such as `{amount: 500, currency: EUR}`; `yes` and `no` | `500 EUR`; `true` and `false` |
+| `effective_date`, `governing_law`, `version`, `supersedes`, `adopted_by`, `adoption_date`, `tags` | a sentence in the text for whatever is to bind the parties; the fields are allowed and mean nothing |
+
+Most of the earlier forms draw an Error, usually `old-syntax`, which names the new one. A leftover `note=` draws a Warning.
+`field_types` and the seven fields draw nothing.
+
+#### Text that is now an Error
+
+Each of these used to be accepted, and most of them could change or lose text without notice.
+
+| Topic | An Error now | Instead |
+|---|---|---|
+| Headings | text above a line of `-` or `=` (`heading-underlined`); formatting or a directive in a heading (`heading-not-plain`); a document whose first heading is not level 1, or a heading that continues a section of an included file (`heading-skip`) | `#` and plain text; an empty line before a rule |
+| Code | indented text (`code-indented`), a block that is not closed (`code-unclosed`) | move the text to the left; close the block |
+| Definitions | a term in single quotation marks, with nested marks of the same kind, with an odd number of double marks in it, or empty (`def-no-quoted-span`) | double marks around the term, another kind inside it |
+| References | to one of several headings with the same text, or to a list item before the first heading (`ref-broken`); to a paragraph that the style does not number (`ref-not-enumerated`) | write the identifier at the heading, `# Fees {#fees-2}`; refer to the section |
+| Identifiers | a badly formed one, also `{#Late Fees}` at the end of a heading, item, or paragraph (`anchor-format`) | small letters, digits, and hyphens |
+| Amendments | in an amendment of a PDF, a `{{term:}}` without a `label` that the amendment does not define (`term-undefined`); a chain that returns to itself (`amends-cycle`) | define the term, or write it as text |
+| Included and attached files | an `{{include:}}` in such a file (`include-nested`), beside other text (`include-not-alone`), a file used twice (`fragment-repeated`), headings of another level than the place requires (`fragment-heading-level`), and in attachments any breach of the rules for the body | one file per place, its first heading one level below the heading above it; `##` in an attachment |
+| Links, tables, comments | `[label]: address` (`link-definition`); a row with more cells than the header (`table-excess-cells`); an unclosed comment, or text after one on a line that begins with it (`comment-malformed`) | `[text](address)`, or `\[`; `\|` in a cell; a comment on lines of its own |
+| Files | a missing image (`image-file-missing`); a backslash or drive letter in a path (`path-not-relative`) | relative paths with `/` |
+| Frontmatter | a block that is not closed or not a map, repeated keys, tags, anchors, or aliases (`frontmatter-invalid-yaml`); a field of the wrong form (`metadata-form-invalid`) or a missing one, such as `legal_name` of a party (`metadata-field-missing`); a placeholder without quotation marks (`placeholder-in-structural-field`) | begin a file with `***` where a rule is meant; quotation marks around placeholders |
+| Directives | a directive in a `label`, or an empty one (`label-invalid`); a parameter without a value, as in `label=` (`directive-malformed`) | plain text; leave out what is empty |
+| Translations | attachment ids or files that do not match (the `translation-…` rules) | the same attachments in each language |
+| Conditions | `{when=…}` that has no effect: in the wrong place, mistyped, as a second marker, or after text without a letter; a conditional item in a list whose items begin in different columns (`condition-invalid`) | one marker at the end: `{#fee when=fixed}`; the same column for all items |
+| Alternatives | a reference whose alternatives depend on two questions together, or of which one is an attachment and the other a section (`condition-reference-unsafe`) | one `choice` question, or different identifiers |
+| Drafting notes | in a list or another block quote, or with a line without `>` (`drafting-note-invalid`) | above the list, with an empty line after it |
+| Answers, defaults, and phrases | `` ` ``, `<`, `>`, `{`, `}`, `\|`, and tabs (`answer-invalid`, `question-invalid`, `choose-invalid`); a question answered twice | `Jan Novák, jan@example.com` instead of `Jan Novák <jan@example.com>` |
+| Blanks | in raw HTML or a link address, or after an unfinished link or tag; a paragraph that only holds phrases which can be empty (`insertion-boundary`) | a condition on the paragraph |
+
+#### Text that prints differently
+
+- **The parties block is new.** Renderers should print the legal name, number, date of birth, address, and representatives of each
+  party between the title and the text. Where the text states them too, use a style that leaves the block out.
+- `effective_date` is printed only by a style that says so. The renderer of version 0.2 printed "Effective date: …" under the title. Nothing checks the seven fields
+  in the last row above, so say in the text when the document takes effect, who adopted it, and what it replaces.
+- `{{party:}}` prints the full legal name.
+- The quotation marks around a term are printed where it is defined. A style template can leave them out.
+- Numbering restarts in every attachment. A reference into one prints "Section 2 (Schedule A: Services)", so do not write the title
+  beside it.
+- Lists and headings in a block quote are reproduced as written, without numbers of their own. Move a list that is to be numbered out
+  of the quote.
+- Raw HTML, such as a blank written `<Client name>`, is printed as written instead of being left out. A link prints as text unless its
+  address begins with `https:`, `http:`, `mailto:`, or `tel:`.
+- Dates, amounts, and periods are always in the document's `language`, whatever the style says. An unknown currency code is printed.
+- An attachment that is not a LegalDown file appears with its content or a page with its title. In version 0.2 it could be missing
+  without notice; a style that leaves it out now draws a Warning.
+- Under a style that is not the default: a list continues where the letters of its section stop, so 1(a)(i) and not 1(a)(a);
+  numbered paragraphs in a section with subsections are (1), (2); and a list that something refers to always has letters.
+- Placeholders work in nearly every frontmatter field (§3.10), and the final check reports those that are not filled.
+- Assembly writes unusual answers as `{{text: "…"}}`, not with backslashes. A line whose only phrase is empty stays, as `{{text: ""}}`.
+  Put an optional line of an address at the end of the line before it:
+  `{{placeholder: company}}{{choose: department, true=", Legal Department", false=""}}`.
+
+#### What was given up
+
+These checks and features are gone without a replacement: a contract with only one side, circular definitions, terms used before their
+definition, automatic recognition of terms, a `{{field:}}` of a kind that was not declared, the form of the dates and
+of `supersedes` in frontmatter and the existence of the replaced file, included files that include others, and the mode that prints unknown
+directives as written.
+
+#### For tools
+
+The levels Core, Rendering, and Full are replaced by the capabilities Validate, Render, and Assemble, each for one file or for all files
+(§17.1). In the fixtures, `requires` and `files` take the place of `requires_level` and `requires_capability`.
+
+- Every value in frontmatter is read as text (§3.1), the set of quotation marks for terms is fixed (§7.2), and Warnings are reported
+  by default (§16.1).
+- Failure markers (§13.5, §17.2): `[INVALID DIRECTIVE: …]`, `[INVALID TEXT: …]`, and `[NOT PROCESSED: …]` for references, terms,
+  attachments, and images are new. `[UNKNOWN CURRENCY: …]`, `[INVALID DURATION UNIT: …]`, `[INVALID FIELD: …]`, `[INVALID PARTY: …]`,
+  `[INVALID SIDE: …]`, and `[UNKNOWN SIDE: …]` are gone.
+
+There are 115 rules instead of 116.
+
+| | Rule ids |
+|---|---|
+| New, Error | `amends-cycle`, `code-indented`, `code-unclosed`, `comment-malformed`, `drafting-note-invalid`, `fragment-has-frontmatter`, `fragment-heading-level`, `fragment-repeated`, `heading-not-plain`, `heading-underlined`, `image-file-missing`, `include-nested`, `include-not-alone`, `label-invalid`, `link-definition`, `metadata-field-missing`, `metadata-form-invalid`, `old-syntax`, `party-id-duplicate`, `party-id-format`, `table-excess-cells`, `text-invalid` |
+| New, Warning | `attachment-number-mismatch`, `check-not-performed`, `content-not-rendered`, `include-text-after`, `link-address-invalid`, `list-suspicious`, `money-amount-ambiguous`, `ref-ambiguous`, `translation-position-mismatch` |
+| Continued under another id | `amend-term-undefined` → `term-undefined`; `include-anchor-duplicate`, `attachment-anchor-duplicate` → `anchor-duplicate`; `include-has-h1`, `attachment-has-h1` → `fragment-heading-level`; `include-heading-skip` → `heading-skip`, `fragment-heading-level`; `include-has-frontmatter`, `attachment-has-frontmatter` → `fragment-has-frontmatter`; `include-cycle` → `include-nested`; `party-name-duplicate` → `party-id-duplicate`; `party-name-malformed` → `party-unknown`; `side-party-name-format` → `party-id-format`, for parties; `def-single-quote-ambiguous` → `def-no-quoted-span`; `directive-duplicate-param` → `directive-malformed`; `note-invalid` → `label-invalid` |
+| Removed | `definition-circular`, `definition-used-before-declaration`, `document-type-invalid`, `field-type-key-format`, `field-type-key-reserved`, `field-type-missing`, `field-type-undeclared`, `issuer-side-required`, `metadata-date-invalid`, `parties-minimum`, `side-name-duplicate`, `side-name-malformed`, `side-unknown`, `sides-absent`, `sides-minimum`, `supersedes-file-missing`, `supersedes-title-empty` |
+| Warning, now Error | `money-missing-currency`, `ref-not-enumerated`, and `placeholder-unknown-currency` for a code that is not three capital letters |
+
+Sections of version 0.2 that moved or hold something else now. All others keep their numbers; 5.8 and 16.13 are new.
+
+| Version 0.2 | Now |
+|---|---|
+| 3.6 Rendering Rules | 10.4 and 2.2; 3.6 is about the parties block |
+| 6.3 Reference Rendering | 13.3 |
+| 7.4 Optional Automatic Term Recognition | removed |
+| 9.2 Table Limitations | removed |
+| 10.6 Custom Field Directive | removed; 10.6 is the `{{text:}}` directive |
+| 10.8 Side Directive | removed |
+| 12.3 Distinction from Attachments | 12.2, 12.4 |
+| 13.4 Definition Resolution | 7.3; 13.4 is about values |
+| 13.5 Field Spec Resolution | 10; 13.5 lists the failure markers |
+| 14.3 Bilingual Validation | 14.2, 16.7 |
+| Linked templates, in 14.2 and 14.3 | T9 |
+| 15.1 to 15.8, for example 15.7.3 | T1 to T8, for example T7.3, in `spec/legaldown-templates.md` |
+| 15.9 The Final Check | 16.12 |
+| 16.12 Template Validation | T10; parts in 16.4 and 16.5 |
+| 17.1 to 17.4, 17.6 (levels, assembly) | 17.1 |
+| 17.5 Constructs Beyond the Claimed Level | 17.2 |
+| 18.1 to 18.4 (examples) | `examples/` |
+
+### Four rules that tools could read differently
+
+#### Changed
+
+- **§4.2** An exact list says when a heading, as it is printed, begins with a number of its own: `1. Fees`, `1.1 Fees`, `B. Fees`, `§ 5a Fees`,
+  and Article, Section, Clause, Part, or Chapter with a number, but not `2026 Budget` or `Phase 1`.
+- **§10.3, §T7.1** The recognized currency codes are those of the current ISO 4217 list, funds and precious metals included. `XTS`, `XXX`,
+  and withdrawn codes such as `HRK` are not recognized. A code without a minor unit draws no `money-amount-ambiguous`.
+- **§11.2, §11.4** A directive ends at the first `}}` outside a quoted value, and `{{{ref: fees}}}` holds a directive between two
+  ordinary braces, with one Warning.
+- **§T6** A use inside a drafting note does not count for `def-unreferenced`, `attachment-unreferenced`, and `question-unused`.
+- **§7.2** A definition whose term holds a blank declares nothing if its identifier is not written.
+- **`tools/reader.py`** It checks `heading-hardcoded-number`, so it knows 39 rules.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §4.2, §7.2, §8.5, §10.3, §11.2, §11.4, §16.2, §16.4, §16.10; `spec/legaldown-templates.md` §T6, §T7.1, §T10
+- `README.md`; `tools/reader.py`, `tools/migrate.py`, `tools/test_migrate.py`; new cases in `fixtures/invalid/heading-hardcoded-number`,
+  `money-unknown-currency`, `brace-stray`, `attachment-unreferenced`, and `def-term-variable`
+
+### Clearer wording and small corrections after the final review
+
+#### Changed
+
+- **Overview** It says when to convert a document and in which steps, and lists `amends.file` among the forms that are written differently.
+- **§7.2, §T3** The cases of `def-no-quoted-span` and `condition-invalid` are lists. The rules are the same.
+- **§8.6, §8.7, §12.2, §T4** Sentences that could be read in two ways. The rules are the same.
+- **§1.2, `CONTRIBUTING.md`, `README.md`** The `number` of an attachment is written by the author, like the numbers in quoted text.
+- **§7.2** A definition whose term holds a blank (`def-term-variable`) is still declared, if its identifier is written.
+- **§T1.1** Assembly makes a draft, or a final document where every blank has an answer.
+- **§T5** A `{{choose:}}` in a heading draws `heading-not-plain`, and only one in frontmatter draws `choose-invalid`.
+- **Fixtures** `condition-invalid/after-signs` and `valid/chapters` had a list with one item, which draws a Warning that the case did not
+  name.
+  `assembly/removal` tests the empty line before `---`, which could otherwise make a heading.
+- **`README.md`** What the numbers and the parties block print; how to write a schedule, and how to refer to a paragraph; the project
+  status names what comes next.
+- **`llm/legaldown-spec-llm.md`** HTML is printed as written, where a drafting note may stand, which grammatical forms are written as text,
+  `date_of_birth`, whole months and years, and what to do where a phrase of a `{{choose:}}` needs a directive.
+- **`tools/migrate.py`** It names a file that does not exist, and the fields that nothing checks any more, such as `effective_date`.
+
+#### Removed
+
+- **§7.3** The sentence about word forms and authoring tools, which stated no rule.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §1.2, §1.3, §3.2, §7.2, §7.3, §8.6, §8.7, §12.2, §16.11; `spec/legaldown-templates.md` §T1.1, §T3, §T4, §T5
+- `llm/legaldown-spec-llm.md`, `README.md`, `CONTRIBUTING.md`; `tools/migrate.py`, `tools/test_migrate.py`
+- `fixtures/invalid/condition-invalid`, `fixtures/valid/chapters`, `fixtures/assembly/removal`
+
+### Four cuts
+
+Passages that were not worth their length.
+
+#### Changed
+
+- **§T7.2** Assembly no longer renumbers ordered lists. Renderers count the items anyway. In a list with a conditional item, write `1.`
+  before every item: a gap such as 1, 2, 4 draws the Warning `list-suspicious`, which also finds paragraphs that begin with a date.
+- **§T7.3** A text in bold or italics is always inserted as `{{text: "…"}}`, as in `**{{text: "Novák s.r.o."}}**`. It prints the same, and
+  the exception for a text that fills an emphasis needed five conditions.
+- **§3.9** The number of an attachment stands in its title where no digit and no letter from A to Z is directly beside it.
+
+#### Removed
+
+- **§9.2** Table limitations, which allowed extended table syntax against §1.3.
+- **§5.4** The rule against paths with dots, which nothing suggests.
+
+#### Validation (§16)
+
+| Rule | Before | Now |
+| --- | --- | --- |
+| `attachment-number-mismatch` | Any letter with upper and lower case beside the number | A letter from A to Z |
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §3.9, §5.4, §8.2, §9; `spec/legaldown-templates.md` §T7.2, §T7.3; `llm/legaldown-spec-llm.md`;
+  `tools/reader.py`; `fixtures/README.md`; `fixtures/assembly/{ordered-lists,removal,plain-or-directive,insertion-positions}`
+
+### Corrections from the review of the whole
+
+Three reviews read the specification for contradictions, as a tool author, and as a lawyer.
+
+#### Changed
+
+- **§T3** The items of a list that holds a conditional item begin in the same column. In a list indented unevenly, removing one item
+  could make the next one part of the item before it, without notice.
+- **§T4** A section and an attachment may share an identifier, but `{{ref:}}` finds only the section and `{{attach:}}` only the attachment. Where a definition has a
+  condition, its term should be marked at every use.
+- **§T7.2** Blank lines in raw HTML blocks stay as they are.
+- **§T9** Linked templates need not reach the same state, draft or final. No rule could ensure it.
+- **§11.3, §11.5** A parameter without a value, as in `label=`, makes a directive malformed, and an empty `label` is an Error. A
+  directive without its value draws the Error for a value that is not found.
+- **§13.7** A renderer that prints no parties block or no signature blocks tells its user.
+- **§16.12** Under the final option, a renderer refuses a document with any Error, also one that depends on the style.
+- **§14.2** The headings and definitions of the included files of a translation carry identifiers too.
+- **§3.8, §7.5, §13.3, §14.2** Advice: cite an amended section with number and heading; name the text as signed; write "of this
+  Schedule" after a reference within it; compare amounts in two languages by hand.
+
+#### Validation (§16)
+
+| Rule | Before | Now |
+| --- | --- | --- |
+| `condition-invalid` | – | Also a conditional item in a list whose items begin in different columns |
+| `condition-reference-unsafe` | – | Also a reference that only a declaration of another kind covers |
+| `label-invalid` | A directive in a `label` | Also an empty `label`; its marker is `[INVALID DIRECTIVE: name]` |
+| `directive-malformed` | – | Also a parameter without a value |
+| `question-invalid` | – | Its row again names the ids that a placeholder in a template must not have |
+| `translation-implicit-id` | The document and its attachments | Also its included files |
+| `ref-ambiguous` | "Implementations" | Renderers only, as §16.3 said |
+
+#### Fixtures and tools
+
+- `fixtures/invalid/`: `condition-invalid/uneven-list`, `condition-reference-unsafe/other-kind`, `directive-malformed/param-without-value`,
+  `label-invalid/empty`, `question-invalid/placeholder-id`, `ref-broken/no-value`, `translation-implicit-id/included`
+- `tools/migrate.py` writes the identifiers that headings with the same text had in version 0.2, where something refers to them. It
+  reads `label: null` as no label, no longer writes fractions of months or years, and says what it does not check.
+- `tools/reader.py` reports a `label` on `{{ref:}}`, and says when it cannot read the frontmatter.
+
+### An overview of this version, and two markers in a row
+
+#### Changed
+
+- **§T3** Marker syntax that directly follows other marker syntax, as in `Pay now {when=c}{when=c}`, is an Error like
+  `{#fee} {when=c}`. The rule named only markers with a space or line break between them. Reported in
+  [#40](https://github.com/ForLegalAI/LegalDown/issues/40).
+- **§10, §10.1, §16.5** have new titles, "Values and Blanks", "Common Rules", and "Validation of Values and Blanks". "Field spec"
+  came from `{{field:}}`, which is gone.
+- The overview above replaces the long list of breaking changes.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §3.8, §4.4, §10, §16.5; `spec/legaldown-templates.md` §T3; `README.md`, `CONTRIBUTING.md`, `proposals/templates.md`
+- `fixtures/invalid/condition-invalid/adjacent-markers-no-space`; `fixtures/valid/values-and-blanks`, which was `all-field-specs`
+
+### A short reference for AI models, and documents that read like contracts
+
+The reference for AI models was a second specification of 8,683 words, and the examples marked almost
+every use of every term. Both made documents hard to read. No document becomes invalid, and no rule changes.
+
+#### Changed
+
+- **Reference for AI models:** rewritten, about 2,400 words. It has syntax, advice, and two complete samples, and says when
+  plain words are better than a directive. The lists of Errors and Warnings, the algorithm for automatic identifiers,
+  and the details of assembly are only in the specification.
+- **Defined terms (§7.3):** new advice. Mark a term with `{{term:}}` once in each file, at its first use after the definition,
+  and write plain words after that. Where the style highlights defined terms, mark every use.
+- **Explicit identifiers (§5.2):** new advice on when to write one: where something refers to the heading, or where the
+  heading receives no useful automatic one.
+- **Renaming a term (§5.8):** a tool SHOULD also list the uses of the old term in plain words.
+- **Examples:** 216 directives instead of 280, and 25 identifiers instead of 82. The notice needs no defined terms, and the NDA
+  has a cross-reference.
+- **README:** the sample follows the same advice. It no longer promises PDF, which no tool writes yet, and says that the released
+  tools follow v0.2.
+
+#### Added
+
+- `fixtures/verify.py` reports a reference for AI models of more than 2,500 words.
+- `tools/reader.py` also checks the complete samples in the README and in the reference.
+- **License:** the samples in the README and in the reference for AI models are released under CC0 1.0, like `examples/`.
+
+#### Affected
+
+- `spec/legaldown-spec.md` §5.2, §5.8, §7.3
+- `llm/legaldown-spec-llm.md`, `README.md`, `LICENSE`, `CONTRIBUTING.md`, `examples/`, `fixtures/verify.py`, `tools/reader.py`
+
+---
+
+### Capabilities instead of levels, and templates in a document of their own
+
+No document changes its meaning. Two things that a reader or a tool author met everywhere are now in one place.
+
+**Capabilities.** A tool claims to validate, render, or assemble, each for one file or for all files of a document. The three
+levels had no place for a tool that checks a contract with its attachments and prints nothing, or that assembles templates
+with included files:
+
+| Before | Now |
+| --- | --- |
+| Core | Validate, one file |
+| Rendering | Render, one file |
+| Full | Render, all files |
+| Core + Assembly | Assemble, one file |
+| – | Validate, all files |
+| – | Assemble, all files |
+
+**Templates.** `spec/legaldown-templates.md` is a second part of the specification, with the same version and not optional. Whoever
+writes an ordinary contract does not need it: placeholders and the final check stay in the main document. Its sections have a T:
+
+| Before | Now |
+| --- | --- |
+| §15.1 to §15.8, for example §15.7.3 | §T1 to §T8, for example §T7.3 |
+| §15.9, and the final checks of §16.12 | §16.12 |
+| The other rules of §16.12, and `translation-template-mismatch` | §T10 |
+| `def-term-variable`, `insertion-boundary` | §16.4, §16.5; where a blank may stand is in §10.7, and for choices in §T5 |
+| Linked templates in §14.2 | §T9 |
+| Two versions of one attachment, in §3.9 | §T3 |
+| §17.2 to §17.4, §17.6 | §17.1 |
+| §17.5 | §17.2 |
+
+The entries below use the numbers of their time.
+
+#### Changed
+
+- **§T1.2** (new) lists what differs in a template. Remarks such as "except between alternatives in a template" are gone from
+  the main document, but no rule is.
+- **§T7.2** The result of an assembly is checked by the rules for validators, no longer "at the level the implementation claims".
+  Every tool therefore accepts the same results. That a style prints no number for a paragraph (`ref-not-enumerated`) is
+  reported when the document is rendered.
+- **§17.1** Render and Assemble each include Validate for the same files. A tool that reads one file only refuses to assemble a
+  template with other files, as before, unless it reads all of them.
+- **§11.1** The table of directives has no column "Level".
+
+#### Fixtures
+
+- `"requires"` is `validate`, `render`, or `assemble`; `"files": "all"` is written where one file is not enough. The script that
+  runs the fixtures needs the new names. `spec` names the new sections.
+- `python fixtures/verify.py` also checks that every section cited with § exists, in the specification, the guides, the examples, the
+  fixtures, and the tools, and that both documents have the same version and date.
+
+#### Affected
+
+- `spec/legaldown-spec.md` §1.3, §1.5, §2.3, §3.9, §3.10, §4.2, §4.4, §5.2, §5.5–§5.8, §7.2, §7.5, §8.4, §8.7, §10.1, §10.3, §10.7,
+  §11.1, §11.4, §12, §13.1, §14.2, §15, §16, §17; `spec/legaldown-templates.md`; `llm/legaldown-spec-llm.md` (references only);
+  `README.md`, `CONTRIBUTING.md`, `examples/README.md`, `fixtures/`, `tools/`
+
+---
+
+### Templates: blanks anywhere, and answers without backslashes
+
+Six rules said what may stand next to a blank, and a drafter could hardly know them. Blanks and choices may now stand next to
+any character. The assembler decides how to write the answer, so that the text is always printed as it was given:
+
+| Template | Answer | Assembled text |
+| --- | --- | --- |
+| `**{{placeholder: name}}**` | `Novák s.r.o.` | `**Novák s.r.o.**` |
+| `due on {{placeholder: day}}` | `31. 12. 2026` | `due on 31. 12. 2026` |
+| `{{placeholder: day}}` at the start of a line | `31. 12. 2026` | `{{text: "31. 12. 2026"}}` |
+| `write to {{placeholder: mail}}` | `jan_novak@example.com` | `write to {{text: "jan_novak@example.com"}}` |
+| `**Addressee:**{{placeholder: name}}` (was an Error) | `Acme` | `**Addressee:**{{text: "Acme"}}` |
+
+This replaces the rules described below under "Where blanks and choices may stand".
+
+#### Changed
+
+- **§15.7.3** Where a blank may stand: three cases remain Errors. How a text is inserted: a test of its characters and of what
+  stands beside it replaces the escaping with backslashes, the nine patterns for line starts, and the rules for spaces at the
+  start and end of a line.
+- **§15.7.1, §15.5** Six characters and all control characters are refused in answers, `text` defaults, and phrases. They could
+  complete Markdown that stands before the blank, end a table cell, or begin a directive.
+- **§15.4** A reference is safe if one declaration covers it, or if the declarations cover it for every answer to one question. This
+  replaces the trial of all combinations of answers, with its limit of 4,096.
+- **§10.6, §11.3** `{{text: ""}}` is valid and prints nothing. `{{text:}}` stays an Error.
+- **§15.3** A marker that holds only `when=` stands after text with a letter, so that removing it cannot leave an underline or an
+  empty list item. It used to be escaped.
+- **§7.2** A directive beside the quotation marks of a defined term counts as a character: `{{placeholder: name}}"Services" {{def: services}}`
+  is an Error, and a space before the mark mends it.
+
+#### Validation (§16)
+
+| Rule | Before | Now |
+| --- | --- | --- |
+| `insertion-boundary` | Six conditions | Three cases: in a link address, autolink, or raw HTML; after an unfinished link or tag; a paragraph that can be empty |
+| `answer-invalid`, `question-invalid`, `choose-invalid` | – | Also a character that is not allowed |
+| `condition-reference-unsafe` | Every combination of answers | One declaration, or one question |
+| `condition-invalid` | – | Also after text without a letter |
+| `text-invalid` | Also an empty value and a value of spaces | No value, or a directive in it |
+| `check-not-performed` | Also for a limit on combinations | No longer for it |
+
+#### For implementers
+
+- `fixtures/assembly/escaping` is now `unusual-answers`. Four assembly cases have new results, and `plain-or-directive` is new.
+- Text that only looks like a directive or comment, after a backslash or in a code span, counts as ordinary text in the test of
+  §15.7.3. A search by pattern alone gets this wrong, and an answer could then create a link.
+- Judge every blank in the text as it stands after the markers are removed (§15.7.2 step 3), before any blank is filled.
+- The rules were tested with random hostile templates and answers: the assembled document always had the structure and text of the
+  template with the answers read into it.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §7.2, §7.5, §10.6, §11.3, §11.4, §13.5, §15.2–§15.5, §15.7, §16.5, §16.9, §16.12
+- `llm/legaldown-spec-llm.md`, `fixtures/README.md`, `tools/reader.py`, `tools/migrate.py`, `tools/test_migrate.py`
+- `fixtures/`: `insertion-boundary`, `text-invalid`, `choose-invalid`, `question-invalid`, `answer-invalid`, `condition-invalid`,
+  `condition-reference-unsafe`, `def-no-quoted-span`, `valid/insertion-positions`, `valid/reference-alternatives`, and `assembly/`
+
+### Seven metadata fields and rarely used rules are gone
+
+A document stated its date, its law, and the document it replaces twice: in frontmatter and in the text. No rule compared the
+two. The fields remain possible for contract registers, like a file number, but tools give them no meaning:
+
+```yaml
+title: Master Service Agreement
+contract_number: MSA-2026-014
+file_number: "{{placeholder: file-number}}"
+```
+
+#### Changed
+
+- **§3.2, §3.7** `version`, `effective_date`, `governing_law`, `adopted_by`, `adoption_date`, `supersedes`, and `tags` are other
+  fields. They may have any form, and a file that one of them names is not looked for. A renderer may print one where its
+  style template says so.
+- **§3.10** Placeholders may stand in every value within quotation marks, also in other fields and in their lists and maps,
+  except in the places listed there, to which a whole list or map such as `parties` now belongs. It was open whether they
+  work in a field that the specification does not know.
+- **§11.4** A directive that repeats a parameter is malformed. Its effect and its marker are the same as before.
+
+#### Removed
+
+- **§7.2** The scope of a definition, which only `definition-circular` used.
+- **§7.4** Automatic recognition of terms. Two tools could show different links in the same contract.
+- **§11.5** The permissive mode. It could print a typing error such as `{{trem: services}}` in a signed contract. An unknown
+  directive is still only a Warning in a document that declares a newer version of LegalDown.
+
+#### Validation (§16)
+
+| Rule | Before | Now |
+| --- | --- | --- |
+| `definition-circular` | Warning | Removed: LegalDown does not know where a definition ends, so the rule was unclear |
+| `definition-used-before-declaration` | Info | Removed: the order is normal, for example in an alphabetical list |
+| `metadata-date-invalid` | Error | Removed |
+| `supersedes-title-empty` | Error | Removed |
+| `supersedes-file-missing` | Error | Removed |
+| `directive-duplicate-param` | Error | Now part of `directive-malformed` |
+| `metadata-form-invalid` | Error | No longer for `tags` and the other six fields |
+| `placeholder-in-structural-field` | Error | Also a key, a whole list or map, and a value without quotation marks in an other field |
+
+The six ids are retired and not used again (§16.1).
+
+#### For implementers
+
+- Find a placeholder or choice in the source of a YAML value, not in the value after reading. `"\x7b{placeholder: x}}"` holds none,
+  and one that YAML would join from two lines is malformed.
+- The released renderer (0.9.0) prints `effective_date` under the title, and `version` if its style says so. That stays allowed,
+  but the date is not compared with the text, so it should not be the default.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §2.3, §3.1, §3.2, §3.4, §3.7, §3.8, §3.10, §7.2, §7.4, §11.2, §11.4, §11.5, §13.5, §15.2, §15.5,
+  §16.2–§16.6, §16.12, §16.13, §17.1, §17.4, §17.5, §19
+- `llm/legaldown-spec-llm.md`, `README.md`, `examples/README.md`, `fixtures/README.md`, `fixtures/coverage.json`, `tools/reader.py`
+- `examples/`: the seven fields are removed. The policy now states in its text when it was adopted. `advanced/msa` shows an
+  other field; its placeholder for the replaced agreement is deleted
+- `fixtures/valid/{other-fields,question-in-other-field,frontmatter-values,attachment-numbers}`, `fixtures/assembly/consulting`,
+  `fixtures/invalid/placeholder-in-structural-field/{other-fields,whole-list,whole-map}`,
+  `fixtures/invalid/{choose-invalid/frontmatter,placeholder-unfilled/other-field,metadata-form-invalid/basic}`,
+  `fixtures/invalid/directive-malformed/{repeated-param,repeated-param-no-effect,repeated-answer,frontmatter}`
+- Removed: the directories of the six rules under `fixtures/invalid/`
+
+### Text no longer turns into headings or code by accident
+
+A signature line of dashes under a name made the name a numbered article. A clause indented by four spaces was printed
+as program code, with its references unchecked (issue 41). Neither drew a message. Now both are Errors:
+
+```markdown
+Jana Nováková
+--------------------
+
+    The Client pays under Section {{ref: scoep}}.
+```
+
+#### Changed
+
+- **§4.1** Headings are written with `#` only. A heading that CommonMark forms from an underline is read as a paragraph
+  followed by a rule.
+- **§7.2** Seven pairs of double quotation marks define a term. Single marks do not, because `’` is also the apostrophe.
+- **§8.7** Indented code and code blocks without a closing line are not allowed. Fenced code stays.
+- **§9.1, §11.4** The header row and the separator row of a table each hold a `|`. Markdown programs disagreed about
+  `| Fee |` above `---`.
+- **§15.3** The first item of a list with which another item begins takes no condition, also where the list begins on the
+  next line. Removing it could move the text after it out of the list.
+- **§15.7.2** Assembly no longer has rules for indented code.
+
+#### Validation (§16)
+
+| Rule | Before | Now |
+| --- | --- | --- |
+| `heading-underlined` | – | Error: a line of `-` or `=` directly under text |
+| `code-indented` | – | Error: text that is code because of its indentation |
+| `code-unclosed` | – | Error: a code block without a closing line |
+| `def-single-quote-ambiguous` | Warning | Removed: a term in single marks draws `def-no-quoted-span` |
+| `list-suspicious` | Warning | Also a line that is indented too far to begin a list; no longer an indented `---` in an item |
+| `condition-invalid` | Error | Also on the first item of a list with which another item begins on the line before |
+
+#### For implementers
+
+Usual Markdown parsers do not mark these forms, but they can be told apart. A heading that covers more than one line has an
+underline. An indented code block is not opened by a fence line. A fenced block is closed if it has at least two lines and
+the last one, after the prefix of its list item or block quote, holds at most three spaces, the fence character at least as
+often as the opening line, and then only spaces or tabs. That line must lie in the same list item or block quote: some
+parsers, cmark among them, give an extent that is one line too long. Parsers also differ in what they read as a table:
+markdown-it takes `| Fee |` above `---`, and cmark-gfm `Fee` above `|---|` or `:-:`. Both need a check of the first two
+lines. `tools/reader.py` does all this with markdown-it.
+
+#### Fixtures
+
+- `fixtures/invalid/{heading-underlined,code-indented,code-unclosed}`, `list-suspicious/lost-list`,
+  `condition-invalid/first-item-of-item`, `def-no-quoted-span/single-marks`,
+  `fixtures/valid/{rules-and-indentation,nested-conditions}`
+- Removed: `fixtures/invalid/def-single-quote-ambiguous`
+
+### Values are written as they read
+
+A value was split into a number and a parameter, with codes to learn (`MO`, `MIN`), and an answer had a third form, a
+map. A `note` was never printed, and the declared types of `{{field:}}` had no effect. A value now has one form:
+
+```markdown
+The Client pays {{money: 12500 USD}} within {{duration: 30 days}}.
+```
+
+#### Changed
+
+- **§10.1, §10.3** The value of `{{money:}}` is a number, a space, and a currency code. An amount without a currency is
+  an Error. Leading zeros are not allowed.
+- **§10.5, §10.7** The value of `{{duration:}}` is a number, a space, and an English unit from `second` to `year`,
+  singular or plural, in a document of any language. A blank fixes its unit in the same way: `unit=months`.
+- **§10.6** `{{text: 2*3*4 m}}` prints its value exactly as written. It takes the place of `{{field:}}`; an invoice
+  number needs no directive.
+- **§15.7.1** An answer or `default` is written like the value: `48000.00 EUR`, `6 months`, or the number alone where
+  the blanks fix the rest. Maps are no longer answers.
+- **§15.7.2** Assembly writes one space and the unit in the plural, for `1` in the singular, also in frontmatter,
+  where it used to write `6 MO`.
+- **§13.5** An amount without a currency, and an amount or period in the earlier form, print `[INVALID AMOUNT: value]`
+  or `[INVALID DURATION: value]`. A blank whose currency or unit is an Error prints `[INVALID PLACEHOLDER: id]`.
+  `[INVALID DURATION UNIT: UNIT]` and `[INVALID FIELD: value]` are gone, and `[INVALID TEXT: value]` is new.
+- **§10.1** A renderer that does not support the document's language prints `30 days` instead of `30 D`.
+
+#### Removed
+
+- `note` on every directive. A comment after the directive says the same: `{{date: 2026-06-01}}<!-- closing date -->`.
+- **§3.2** `field_types`. It is ignored like any unknown field.
+
+#### Validation (§16)
+
+| Rule | Before | Now |
+| --- | --- | --- |
+| `money-amount-ambiguous` | – | Warning: a point before exactly three digits, as in `12.500 EUR` |
+| `money-missing-currency` | Warning | Error |
+| `money-invalid-amount` | The number | Also a code that is not three capital letters |
+| `duration-invalid-value`, `duration-invalid-unit` | `unit` codes | English words; no leading zeros |
+| `placeholder-unknown-currency` | Warning | Error for a code that is not three capital letters |
+| `text-invalid` | – | Error: an empty `{{text:}}`, or a directive in it |
+| `label-invalid` | – | Error: a directive in a `label` |
+| `note-invalid` | Error | Removed (`label-invalid`) |
+| `field-type-key-format`, `field-type-key-reserved`, `field-type-missing`, `field-type-undeclared` | Error, Warning | Removed |
+| `old-syntax` | Sides and party labels | Also `currency=` on `{{money:}}`, `unit=` on `{{duration:}}`, and unit codes on blanks |
+
+#### For implementers
+
+A value in the earlier form draws `old-syntax` alone, and no other rule about that value. `{{field:}}` draws
+`directive-unknown`, and a leftover `note` `directive-unknown-param`; both SHOULD name the present form. The released
+validator (0.6.0) and renderer (0.9.0) do not read the present form.
+
+#### Fixtures
+
+- `fixtures/valid/values`; `fixtures/invalid/{money-amount-ambiguous,text-invalid,label-invalid}`,
+  `old-syntax/values`, six answers files in `answer-invalid`, two defaults in `question-invalid`, and cases for every form that is not a value.
+- `answers-as-written` covers numbers alone, the singular, and amounts and periods in frontmatter.
+- `tools/reader.py` checks these rules, and `tools/migrate.py` converts the values.
+
+### Attachment numbers, and one model for included and attached files
+
+An attachment had only a title, so a sentence printed "in Schedule B: Pricing" or needed a `label=Schedule B`, which
+nobody corrected when the schedule became C. An attachment can now have a number, written once:
+
+```markdown
+The prices are in Schedule {{attach: pricing}}.
+```
+
+With `number: B` in the entry of the attachment, this prints "in Schedule B". The author writes the word, also in a
+language with cases: `v příloze č. {{attach: rozsah}}`.
+
+Included files could include others, in any depth, and could contain no level 1 heading, so a contract could not
+consist of one file per chapter. Whether heading levels were right depended on which included files were present. Now
+an included file and an attached file follow the same few rules, and each can be checked on its own.
+
+#### Added
+
+- **§3.9, §6.4** `number` of an attachment, a text such as `A`, `1`, or `III`. `{{attach:}}` prints it, otherwise the title.
+- **§12.1** Chapters: an included file may begin with a level 1 heading where no heading of the main file stands above it.
+- **§12.2** A Warning for text after an included file that contains a heading: the text belongs to the last section of
+  that file, which the author of the main file does not see.
+
+#### Changed
+
+- **§12.2** The first heading of an included file is exactly one level below the heading above its `{{include:}}`, and no
+  later heading is of a higher level. In an attachment file, the title counts as level 1.
+- **§12.2** A LegalDown file is used once in a document. This applied only to templates.
+- **§12.1, §12.2** An `{{include:}}` in the wrong place, and the second use of a file, are not expanded.
+- **§4.1, §15.3** Every file keeps the heading hierarchy on its own. In a template, it is no longer checked for every
+  combination of answers.
+
+#### Removed
+
+- **§12.1** Included files that include other files.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `include-nested`, `fragment-repeated`, `fragment-heading-level` | – | Error |
+| `fragment-has-frontmatter` | `include-has-frontmatter`, `attachment-has-frontmatter` | Error, one rule for both |
+| `attachment-number-mismatch`, `include-text-after` | – | Warning |
+| `heading-skip` | The document after inclusion | Each file on its own |
+| `template-fragment-invalid` | Error also for a file included twice and a nested include | No longer for these |
+| `include-cycle`, `include-has-h1`, `attachment-has-h1`, `include-has-frontmatter`, `attachment-has-frontmatter` | Error | Removed |
+
+#### For implementers
+
+The released validator (0.6.0) knows no `number` and needs the new rules. It no longer has to follow chains of included
+files, or to try combinations of answers for heading levels. The released renderer (0.9.0) prints the title for
+every `{{attach:}}` without a `label`, so "Schedule Schedule B: Pricing"; it must print the number.
+
+#### Files touched
+
+- `spec/legaldown-spec.md` §2.3, §3.1, §3.9, §3.10, §4.1, §4.4, §5.7, §6.4, §12, §13.8, §14.2, §15.3, §15.4, §15.7.4, §16.2,
+  §16.10, §16.11, §16.12, §17.3, §17.4, §17.5, §19; "included file" instead of "include fragment" throughout
+- `llm/legaldown-spec-llm.md`, `README.md`
+- `examples/README.md` and the examples with attachments
+- `tools/{migrate,test_migrate,reader}.py`: the test reader now opens included and attached files
+- `fixtures/`: new directories for the new rules, in place of those of the removed ones; new
+  `valid/{chapters,attachment-numbers,attachment-alternatives}`;
+  changed `valid/{include-paths,unread-files}`, `invalid/{heading-skip,check-not-performed,template-fragment-invalid}`,
+  `assembly/multi-file`; `coverage.json`, `README.md`
+
+### Parties: one list
+
+A party was an entry in a list inside a side, with an identifier, a short name, and a legal name, and the side had an
+identifier and a name of its own. The text used the short name, and only a generated block said who that was. Now a party
+is one entry with an identifier and a legal name, and the text defines its role, as lawyers usually draft it:
+
+```markdown
+{{party: acme}} (the "Provider" {{def: provider}}) and {{party: beta}} (the "Client" {{def: client}}) agree:
+```
+
+| Released version 0.2 | Now |
+|---|---|
+| `sides`, each with `parties` | `parties`; `side: Buyers` on each party of a group |
+| party `name` | `id` |
+| party `label: Provider` | `(the "Provider" {{def: provider}})` once, then `{{term: provider}}` |
+| `{{side: buyers}}` | `(together, the "Buyers" {{def: buyers}})` once, then `{{term: buyers}}` |
+| `document_type: unilateral_act` or `collective_act` | `signs: false` on every party outside the side `issuer`, such as the addressee |
+| `document_type`, any value | leave out |
+
+#### Added
+
+- **§3.3** `signs: false` marks a party that does not sign. Everyone else listed signs. A power of attorney that the
+  attorney accepts can now be written.
+- **§16.13** `old-syntax` reports forms of earlier versions, which would otherwise be ignored without notice.
+- `tools/migrate.py` converts documents; `tools/test_migrate.py` tests it.
+
+#### Changed
+
+- **§3.3, §3.4** `parties` is a flat list. `id` and `legal_name` are required; `type` is optional. A document may have
+  any number of parties, also a contract with one.
+- **§3.6** The parties block prints `side` as a heading and no short names.
+- **§10.4** `{{party:}}` prints the `legal_name`. `label` is for grammatical forms of the name.
+
+#### Removed
+
+- **§3.2** `document_type`. It only decided how many sides a document needs and who signs.
+- **§10.8** `{{side:}}`. A group of parties is a defined term. The other sections keep their numbers.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `old-syntax` | – | Error |
+| `party-id-format`, `party-id-duplicate` | – | Error |
+| `party-unknown` | Not reported for a missing or badly formed name | Error for every value that is the `id` of no party |
+| `metadata-form-invalid` | – | Error also for `signs` other than `true` or `false` |
+| `metadata-field-missing` | Error for a party without `type` | No longer for that |
+| `document-type-invalid`, `issuer-side-required`, `sides-minimum`, `sides-absent`, `side-name-duplicate`, `side-name-malformed`, `side-unknown`, `side-party-name-format`, `party-name-duplicate`, `party-name-malformed` | Error; `sides-absent` Warning | Removed |
+
+### Automatic identifiers: references follow their target
+
+A heading or term without an identifier receives one from its text. When the text changed, the references
+broke. Of two headings `Fees`, the first received `fees` and the second `fees-2`, so when the first was deleted, a
+reference to it silently meant the other one.
+
+#### Added
+
+- **§5.8** An editing tool updates the references in the same change, so that each still points to the same section
+  or definition: in the document, its fragments and attachment files, linked translations, and amendments. After
+  changes by hand, a reference to an identifier that no longer exists is an Error.
+
+#### Changed
+
+- **§5.5** Headings with the same automatic identifier receive none, instead of `-2`, `-3`. The same applies to
+  a heading whose automatic identifier is written elsewhere as an explicit one.
+- **§15.3** Headings in the include fragments of a template need no explicit identifier.
+
+#### Removed
+
+- **§15.7.2** Assembly no longer writes identifiers into headings (old step 7). No reference needs it now.
+
+#### Validation changes
+
+| Rule | Before | After |
+|---|---|---|
+| `anchor-autogen-collision` | Warning at each heading that receives a suffix | Warning at each heading that receives no identifier |
+| `ref-broken` | A reference to `fees` or `fees-2` meant the first or second heading `Fees` | Error |
+| `template-fragment-invalid` | Error also for a heading without an explicit identifier | No longer for that |
+
+### Shorter specification: repetition removed
+
+Many rules stood in the specification two or three times. Each now stands in one place. No rule, level, or
+document changes.
+
+#### Changed
+
+- **§13.4, §13.5** The steps for rendering each directive repeated §6, §7, §10, and §15. What only they said, the
+  markers for directives that cannot be rendered, is now one table in §13.5.
+- **§16** Rows that restated a rule at length now name it and point to its section.
+- **§17.2 to §17.4** The three levels are described by what separates them, not by lists of sections.
+- **§18** The examples are no longer printed in the specification. They are in `examples/`.
+
+#### Removed
+
+- **§6.3, §12.3, §14.3** They repeated §13.3, §12.2 and §12.4, and §14.2. The other sections keep their numbers.
+
+#### Added
+
+- `tools/reader.py`: a small reader that checks some of the fixtures and examples against the specification
+  while it changes.
 
 ### Examples, README, and licence
 
@@ -109,7 +802,6 @@ copied. Under CC BY, a contract based on an example would have needed an attribu
 - **§10.5** A printed duration may have the wrong grammatical case, as in Czech "do 4 hodiny". It is then
   written as text.
 - **§17.5** A path that breaks a rule is not looked for, so nothing further is reported about it.
-- **§16.6** `sides-minimum` counts the sides as written, also where two have the same name.
 - **§18.4** and `examples/advanced/amendment`: text that an amendment adds stands in a block quote, like text
   it replaces. The numbers of the amendment can then not be taken for those of the new provision.
 - **§8.2** A list with one item, such as `- 5 % on signature`, draws `list-suspicious` also when it is not
@@ -130,7 +822,7 @@ copied. Under CC BY, a contract based on an example would have needed an attribu
 | `def-autogen-collision` | Two automatic identifiers | Also an automatic and a written one, which was not assigned to a rule |
 | `comment-malformed` | — | Also `<!-->` and `<!--->` |
 
-The count of `sides-minimum` is clarified as described above. 104 fixtures are `exhaustive`, so a validator that reports anything else in them fails.
+104 fixtures are `exhaustive`, so a validator that reports anything else in them fails.
 
 #### For implementers
 
@@ -313,14 +1005,13 @@ could change the accepted set, so that one document was valid in one tool and no
 |---|---|---|
 | `def-no-quoted-span` | Error for `„…”` and `”…”`; accepted mixed marks after an earlier pair | Accepts the new pairs; Error for nested marks of the same kind and mixed marks, which gave a wrong term, and for an empty term |
 | `def-emphasis` | `**` and `__` | Also `*` and `_`; the markers may stand around the quotation marks |
-| `def-single-quote-ambiguous` | A term with an apostrophe | A term in single marks that holds `‘` or `’` |
 
 #### For implementers
 
 The released validator (0.6.0) and renderer (0.9.0) need the two new pairs. In `the "Fees" and the „Services"
 {{def: services}}` both take `and the „Services` as the term, without a diagnostic. For
 `"Company "Alpha" Ltd."` they take `Ltd.`. The validator warns of emphasis markers around the quotation marks
-but not inside them, warns of every term in single marks, and counts a mark written as `\"`. The renderer
+but not inside them, and counts a mark written as `\"`. The renderer
 leaves the marks out where a term is defined and must print them by default.
 
 #### Files touched
@@ -419,7 +1110,7 @@ The four ids are retired and not used again (§16.1).
 | `image-file-missing` | Check without an id | New Error (Full) |
 | `translation-position-mismatch` | — | New Warning (Full) |
 | `anchor-format` | Section identifiers | Also item and paragraph anchors, definition identifiers, attachment ids |
-| `heading-skip` | Included headings had their own rule | Covers the document after inclusion |
+| `heading-skip` | Included headings had their own rule | Covers them too |
 | `anchor-duplicate` | Fragments and attachments had their own rules | Covers all files of the document |
 | `choose-invalid` | Also in a heading | `heading-not-plain` |
 | `note-invalid` | `note` only | Also `label` |
@@ -480,7 +1171,7 @@ attachments.
 |---|---|---|
 | `check-not-performed` | Required by §17.5, without an id | New Warning, once per document; Info where only the existence of files was not checked; Error under the final option |
 | `content-not-rendered` | Required by §13.8 and §17.5, without an id | New Warning |
-| `ref-broken`, `term-undefined`, `heading-skip`, `def-unreferenced`, and others | Reported from the main file alone | Not reported where an unread file could change the result |
+| `ref-broken`, `term-undefined`, `def-unreferenced`, and others | Reported from the main file alone | Not reported where an unread file could change the result |
 | `placeholder-unfilled`, `template-construct-present` | Attachments not mentioned | Also in include fragments and LegalDown attachment files |
 
 #### For implementers
@@ -489,7 +1180,7 @@ The released validator (0.6.0) reports skipped checks as `ldv-check-skipped`; th
 already stops at 4,096 combinations. The released renderer (0.9.0) prints `[BROKEN REF: ...]` and
 `[UNDEFINED: ...]` for identifiers in files it does not read, and needs the marker of §17.5 instead.
 
-When an included file is missing, the validator also reports the references into it, and a heading after it,
+When an included file is missing, the validator also reports the references into it
 as Errors; it must stop doing so. The renderer shows an unread LegalDown attachment by its title and path,
 and must add the marker. With `--final` it renders such a document, which it must refuse.
 
@@ -511,7 +1202,7 @@ called it literal text.
 
 #### Added
 
-- **§12.2** An `{{include:}}` stands alone in a top-level or preamble paragraph.
+- **§12.1** An `{{include:}}` stands alone in a top-level or preamble paragraph.
 - **§12.2** Every file is read on its own, so a list or code block never continues from one file into the
   next. Assembly therefore needs no special rule for lists next to an `{{include:}}`.
 - **§2.3** A path starts from the folder of the file it is written in.
@@ -521,7 +1212,7 @@ called it literal text.
 
 - **§4.4, §15.3** List items before the first heading may be conditional, but take no anchor, because they
   have no number.
-- **§12.2** An `#id` after an `{{include:}}` is no longer ignored with a Warning. It is text like any
+- **§12.1** An `#id` after an `{{include:}}` is no longer ignored with a Warning. It is text like any
   other, so the directive does not stand alone.
 - **§5.3, §5.7, §11.4** A comment may follow a marker or an `{{include:}}`, and is not part of a generated
   identifier.
@@ -636,7 +1327,6 @@ had written. A PDF attachment could be missing from the output without any notic
 
 | Rule | Before | After |
 |---|---|---|
-| `heading-skip` | Did not apply to attachment files | Also a `###` before the first `##` in an attachment file |
 | All other checks of body content | Not stated for attachment files | Apply to them |
 | `translation-anchor-mismatch`, `translation-hierarchy-mismatch`, `translation-def-mismatch`, `translation-implicit-id` | Attachments not mentioned | Also cover attachment ids, their order, and LegalDown attachment files |
 
@@ -669,7 +1359,7 @@ one language and permanent in the other.
 - **§5.5** One rule for all documents: a heading takes the lowest suffix whose result is not taken by an
   explicit anchor or an earlier heading.
 - **§15.7.2** Step 7 repeats until every heading has the identifier it had in the template. It says
-  where the identifier goes on a heading with closing `#` or an underline.
+  where the identifier goes on a heading with closing `#`.
 - **§14.2, §14.3** Linked templates declare each definition under the same conditions.
 - **§15.7.4** The assembly guarantee states its scope. It covers Errors that depend on the document
   alone, not the final option, added checks, or the style template.

@@ -1,0 +1,11 @@
+---
+title: Fixture
+file_number: "{{placeholder: file-number}}"
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+---
+
+# Fees {#fees}
+
+{{party: acme}} is paid {{money: 500 EUR}}.

@@ -1,4 +1,4 @@
-# An answers set for consulting-agreement-template.lgd (specification §15.7.1).
+# An answers set for consulting-agreement-template.lgd (specification §T7.1).
 # Omitted decisions take their defaults: non-solicit is true, personal-data is false.
 client-short-name: Northwind
 client-legal-name: Northwind Trading s.r.o.

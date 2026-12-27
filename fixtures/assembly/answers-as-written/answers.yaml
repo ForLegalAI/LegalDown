@@ -1,6 +1,8 @@
 flat: 007
-rent:
-  amount: 1200.00
-  currency: EUR
+rent: 1200.00 EUR
+notice: 1
+term: 1 years
+cap: "900.50   EUR"
+renewal: 6
 pets: "false"
 access: null

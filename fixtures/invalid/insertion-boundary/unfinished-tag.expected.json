@@ -3,11 +3,21 @@
     {
       "rule": "insertion-boundary",
       "level": "error",
+      "line": 23
+    },
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
       "line": 25
+    },
+    {
+      "rule": "insertion-boundary",
+      "level": "error",
+      "line": 27
     }
   ],
   "exhaustive": false,
-  "requires_level": "core",
-  "spec": "16.12",
-  "note": "With the answer \"Beta\", the text from < to > would become an HTML tag and would not be rendered."
+  "requires": "validate",
+  "spec": "10.7",
+  "note": "A blank after < and a letter or slash. In the last line, the phrase \" b c=\" would complete the tag even in a text directive."
 }

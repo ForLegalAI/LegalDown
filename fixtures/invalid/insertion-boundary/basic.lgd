@@ -1,25 +1,27 @@
 ---
 title: Fixture
-document_type: contract
 questions:
-  client-short-name:
+  name:
     type: text
     prompt: Short name of the Client
-sides:
-  - name: providers
-    label: Provider
-    parties:
-      - name: acme
-        type: legal_entity
-        legal_name: Acme Corporation
-  - name: clients
-    label: Client
-    parties:
-      - name: beta
-        type: legal_entity
-        legal_name: Beta Industries Inc.
+  courier:
+    type: boolean
+    prompt: Is delivery by courier permitted?
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
 ---
 
 # Notices {#notices}
 
-Notices are sent by post to AT&{{placeholder: client-short-name}} at its registered office.
+Notices are sent as the [terms](https://example.com "See {{placeholder: name}} provide.
+
+| Party | Terms |
+|---|---|
+| Client | ![map](<https://example.com/{{choose: courier, true="a", false="b"}} |

@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "rule": "party-unknown",
+      "level": "error",
+      "line": 7
+    },
+    {
+      "rule": "party-unknown",
+      "level": "error",
+      "line": 7
+    },
+    {
+      "rule": "party-unknown",
+      "level": "error",
+      "line": 7
+    }
+  ],
+  "exhaustive": true,
+  "requires": "validate",
+  "spec": "10.4",
+  "note": "A value that is not an identifier, an identifier where the frontmatter lists no parties, and a directive without a value."
+}

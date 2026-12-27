@@ -5,11 +5,11 @@
       "rule": "attach-undeclared",
       "level": "error",
       "file": "main.lgd",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.10",
   "note": "Attachment reference names an id that frontmatter never declares."
 }

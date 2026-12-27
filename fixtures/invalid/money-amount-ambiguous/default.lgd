@@ -1,0 +1,17 @@
+---
+title: Hosting Agreement
+questions:
+  fee:
+    type: money
+    prompt: Monthly fee
+    default: 12.500 EUR
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Fees {#fees}
+
+The Client pays {{placeholder: fee}}.

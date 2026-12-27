@@ -1,0 +1,13 @@
+{
+  "diagnostics": [
+    {
+      "rule": "brace-stray",
+      "level": "warning",
+      "line": 16
+    }
+  ],
+  "exhaustive": true,
+  "requires": "validate",
+  "spec": "11.4",
+  "note": "The directive begins at the last two of three opening braces and ends at the first two closing ones. The other braces are ordinary text."
+}

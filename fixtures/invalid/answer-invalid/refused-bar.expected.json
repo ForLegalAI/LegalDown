@@ -1,0 +1,18 @@
+{
+  "entry": "contacts.lgd",
+  "diagnostics": [
+    {
+      "rule": "answer-invalid",
+      "level": "error",
+      "file": "refused-bar.yaml",
+      "line": 2
+    }
+  ],
+  "exhaustive": false,
+  "requires": "assemble",
+  "requires_config": {
+    "answers": "refused-bar.yaml"
+  },
+  "spec": "T7.1",
+  "note": "An answer does not hold |, which would end a table cell."
+}

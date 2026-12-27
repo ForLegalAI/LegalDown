@@ -1,0 +1,27 @@
+---
+title: Fixture
+questions:
+  name:
+    type: text
+    prompt: Short name of the Client
+  courier:
+    type: boolean
+    prompt: Is delivery by courier permitted?
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
+---
+
+# Notices {#notices}
+
+Notices are sent {{choose: courier, true="by courier <DHL>", false="by post"}} to {{placeholder: name}}.
+
+The notice period is {{choose: courier, true="{{duration: 3 days}}", false="a week"}}.
+
+The Client signs *{{choose: courier, true="A*B", false="[C]"}}*.

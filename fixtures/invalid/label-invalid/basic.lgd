@@ -1,0 +1,16 @@
+---
+title: Fixture
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
+---
+
+# Scope {#scope}
+
+The "Services" {{def: services}} are agreed. {{term: services, label="{{placeholder: services}}"}} may change.

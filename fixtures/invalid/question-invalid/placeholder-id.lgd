@@ -1,0 +1,11 @@
+---
+title: Fixture
+questions:
+  audit:
+    type: boolean
+    prompt: Is there an audit?
+---
+
+# Audit {when=audit}
+
+The Client may audit the Provider {{placeholder: no}} times a year.

@@ -1,0 +1,20 @@
+---
+title: Fixture
+questions:
+  inline:
+    type: boolean
+    prompt: Do the prices stand in the text?
+attachments:
+  - id: prices
+    title: "Price List"
+    file: other-kind/prices.lgd
+    when: "!inline"
+---
+
+# Prices {#prices when=inline}
+
+The unit price is {{money: 5 EUR}}.
+
+# Payment
+
+The Client pays the amounts in Section {{ref: prices}}.

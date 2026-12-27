@@ -3,11 +3,11 @@
     {
       "rule": "drafting-note-unrecognized",
       "level": "warning",
-      "line": 21
+      "line": 16
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
-  "spec": "16.12",
+  "requires": "validate",
+  "spec": "T10",
   "note": "A mistyped alert marker is an ordinary quote, so the guidance would reach the finished document."
 }

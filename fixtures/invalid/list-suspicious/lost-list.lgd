@@ -1,0 +1,30 @@
+---
+title: Hosting Agreement
+parties:
+  - id: acme
+    legal_name: Acme Corporation
+  - id: beta
+    legal_name: Beta Industries Inc.
+---
+
+# Services {#services}
+
+The Provider shall:
+    - host the platform
+    - support it
+
+The Provider shall also
+
+- report every month
+      - with all incidents
+- test the platform
+   - with the Client
+
+The steps are:
+    1. The Client tests the platform.
+
+The Client accepts it
+	* in writing.
+
+The Agreement begins on the last day of the year,
+    31. prosince 2026.

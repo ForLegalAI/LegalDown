@@ -3,19 +3,20 @@
     {
       "rule": "include-file-missing",
       "level": "error",
-      "line": 23
+      "line": 18
     },
     {
       "rule": "check-not-performed",
       "level": "error",
-      "line": 23
+      "line": 18
     }
   ],
   "exhaustive": true,
-  "requires_level": "full",
+  "requires": "validate",
+  "files": "all",
   "requires_config": {
     "final": true
   },
-  "spec": "15.9",
+  "spec": "16.12",
   "note": "Under the final option, a fragment that was not read makes the final check fail."
 }

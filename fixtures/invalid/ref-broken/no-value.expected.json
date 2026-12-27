@@ -1,0 +1,28 @@
+{
+  "diagnostics": [
+    {
+      "rule": "ref-broken",
+      "level": "error",
+      "line": 9
+    },
+    {
+      "rule": "term-undefined",
+      "level": "error",
+      "line": 9
+    },
+    {
+      "rule": "attach-undeclared",
+      "level": "error",
+      "line": 9
+    },
+    {
+      "rule": "date-invalid",
+      "level": "error",
+      "line": 9
+    }
+  ],
+  "exhaustive": false,
+  "requires": "validate",
+  "spec": "11.5",
+  "note": "A directive without its value draws the Error for a value that is not found or not valid."
+}

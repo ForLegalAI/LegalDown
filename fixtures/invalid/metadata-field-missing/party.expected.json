@@ -1,0 +1,20 @@
+{
+  "diagnostics": [
+    {
+      "rule": "metadata-field-missing",
+      "level": "error"
+    },
+    {
+      "rule": "metadata-field-missing",
+      "level": "error"
+    },
+    {
+      "rule": "metadata-field-missing",
+      "level": "error"
+    }
+  ],
+  "exhaustive": true,
+  "requires": "validate",
+  "spec": "16.6",
+  "note": "A party without id, a party without legal_name, and an empty id, for which no format check is reported."
+}

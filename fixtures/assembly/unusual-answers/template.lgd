@@ -1,0 +1,38 @@
+---
+title: Fixture
+questions:
+  client-name:
+    type: text
+    prompt: Client's name as it should appear in the notice
+  reference:
+    type: text
+    prompt: Internal file reference
+  first-channel:
+    type: text
+    prompt: First notice channel
+  year:
+    type: text
+    prompt: Year of the framework agreement
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
+---
+
+# Notices {#notices}
+
+Notices to the Client are addressed to {{placeholder: client-name}}.
+
+{{placeholder: reference}} is the internal file reference.
+
+Notices are delivered through:
+
+- {{placeholder: first-channel}}
+- registered post
+
+{{placeholder: year}}. The parties confirm the framework agreement of that year.

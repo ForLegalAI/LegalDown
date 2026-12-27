@@ -3,11 +3,11 @@
     {
       "rule": "anchor-format",
       "level": "error",
-      "line": 19
+      "line": 14
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "16.2",
   "note": "Anchor contains an uppercase letter and an underscore."
 }

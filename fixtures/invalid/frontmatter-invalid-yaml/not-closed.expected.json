@@ -7,7 +7,7 @@
     }
   ],
   "exhaustive": true,
-  "requires_level": "core",
+  "requires": "validate",
   "spec": "3.1",
   "note": "The frontmatter has no closing line, so no part of the file can be read as the body."
 }

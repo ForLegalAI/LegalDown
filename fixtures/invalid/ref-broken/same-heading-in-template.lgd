@@ -1,0 +1,28 @@
+---
+title: Fixture
+questions:
+  extended-scope:
+    type: boolean
+    prompt: Include the extended scope?
+parties:
+  - id: acme
+    side: Provider
+    type: legal_entity
+    legal_name: Acme Corporation
+  - id: beta
+    side: Client
+    type: legal_entity
+    legal_name: Beta Industries Inc.
+---
+
+# Services {when=extended-scope}
+
+The Provider shall provide the extended services.
+
+# Services
+
+The Provider shall provide the core services.
+
+# Payment
+
+The fee covers Section {{ref: services}}.
