@@ -11,7 +11,19 @@ will be recorded here with a migration note.
 
 ## [Unreleased]
 
-Nothing yet.
+### The released tools read version 0.3
+
+`legaldown-validator` 0.7.0 and `legaldown-render` 0.11.0 follow version 0.3. The specification has not changed.
+
+#### Changed
+
+- **Overview of version 0.3, `README.md`, `examples/README.md`** They no longer advise waiting for the tools. They say what the renderer
+  cannot do yet: insert included files.
+
+#### Fixed
+
+- **Fixture `valid/insertion-positions`** It held an image with a web address, which is the Error `path-not-relative` (§2.3). It holds a
+  link in its place. Found with `legaldown-validator` 0.7.0.
 
 ---
 
@@ -22,8 +34,8 @@ Nothing yet.
 This version says the same with fewer forms: one list of parties, one form for each value, and one place for each fact. It is a
 breaking change.
 
-**Wait with a document that you must still print:** the released validator and renderer read version 0.2 only, and no released tool
-reads a converted document yet.
+**Update the tools too:** `legaldown-validator` reads version 0.3 from 0.7.0 on, and `legaldown-render` from 0.11.0 on. Earlier versions read
+version 0.2 only. The renderer does not insert included files yet, so wait with a document that has them and that you must still print.
 
 To convert a document:
 
@@ -33,8 +45,7 @@ To convert a document:
    that share an included file, in one call. The wording of the text stays. The field
    `legaldown` becomes `"0.3"`.
 3. Compare the result with your copy, and decide what the lines marked `check:` name. Their line numbers are those of the old file.
-4. `python tools/reader.py FILE` finds many of the new Errors, but not all: the first two tables below name nearly every one. "Text that prints
-   differently" names what draws no Error.
+4. `legaldown validate FILE` finds the new Errors. "Text that prints differently" names what draws no Error.
 
 The entries after this overview are the full record, newest first. Each describes its own time, so an older one can name a
 section, form, or rule that a newer one changed.

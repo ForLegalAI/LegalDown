@@ -228,9 +228,8 @@ Schedule {{attach: pricing}}             ← Number of an attachment
 
 Give the model the short [LLM reference](llm/legaldown-spec-llm.md), about 2,500 words with
 the syntax, advice, and complete samples, and describe the document you need. Then read the
-result as you would any draft, and check it: `python tools/reader.py contract.lgd` in this
-repository follows v0.3, though it knows only some of the
-rules (it needs `pip install markdown-it-py pyyaml`). The released validator still follows v0.2 (see Tools below).
+result as you would any draft, and check it with
+`legaldown validate contract.lgd` (see Tools below).
 
 ---
 
@@ -265,7 +264,7 @@ assembler must generate.
 | Version | Status | Document |
 |---------|--------|----------|
 | [v0.3](../../releases/tag/v0.3) | 🚧 DRAFT — latest release: simpler than v0.2 and not compatible with it, see the [overview in the changelog](CHANGELOG.md) | [spec/legaldown-spec.md](spec/legaldown-spec.md), [spec/legaldown-templates.md](spec/legaldown-templates.md) |
-| [v0.2](../../releases/tag/v0.2) | Previous draft: adds templates. The released tools still read this version | [spec/legaldown-spec.md @ v0.2](../../blob/v0.2/spec/legaldown-spec.md) |
+| [v0.2](../../releases/tag/v0.2) | Previous draft: adds templates | [spec/legaldown-spec.md @ v0.2](../../blob/v0.2/spec/legaldown-spec.md) |
 | [v0.1](../../releases/tag/v0.1) | Previous draft | [spec/legaldown-spec.md @ v0.1](../../blob/v0.1/spec/legaldown-spec.md) |
 
 The specification is in early draft. It is not yet stable and may change
@@ -278,7 +277,8 @@ following this repository for changes.
 
 LegalDown is in early draft stage. Current priorities:
 
-- [ ] Update the released validator and renderer to v0.3
+- [x] Update the released validator and renderer to v0.3
+- [ ] Render documents with included files
 - [ ] Gather community feedback, especially on template assembly (§T7)
 
 This repository holds the specification, examples, conformance fixtures, and two
@@ -288,18 +288,16 @@ small scripts in [`tools/`](tools). Implementations verify themselves against [`
 
 ### Tools 🛠️
 
-The reference implementations are developed in separate repositories. The released versions
-follow v0.2, so they report Errors in the new forms of v0.3, such as the sample
-above. [`examples/` at v0.2](../../tree/v0.2/examples) has documents that they read.
+The reference implementations are developed in separate repositories. They follow v0.3 from
+`legaldown-validator` 0.7.0 and `legaldown-render` 0.11.0 on. Earlier versions follow v0.2.
 
 To bring a document of v0.2 to v0.3, use `tools/migrate.py`. It keeps the wording and names
-what you must decide. The released tools cannot read the result, so first see the
-[overview in the changelog](CHANGELOG.md).
+what you must decide. The [overview in the changelog](CHANGELOG.md) says what changes.
 
 | Package | What it does | Capabilities (§17.1) |
 |---|---|---|
-| [`legaldown-validator`](https://github.com/ForLegalAI/legaldown-validator) | Parses, validates, and serializes documents, and assembles templates. Gives the `legaldown` command and Python API | Validate and Assemble, one file |
-| [`legaldown-render`](https://github.com/ForLegalAI/legaldown-render) | Renders documents to HTML, DOCX, and plain text, with numbering, cross-references, defined terms, and formatted values. Built on the validator. PDF is planned | Render, one file |
+| [`legaldown-validator`](https://github.com/ForLegalAI/legaldown-validator) | Parses, validates, and serializes documents, and assembles templates. Gives the `legaldown` command and Python API | Validate and Assemble, all files |
+| [`legaldown-render`](https://github.com/ForLegalAI/legaldown-render) | Renders documents to HTML, DOCX, and plain text, with numbering, cross-references, defined terms, and formatted values, and attachments with `--attachments`. Included files are not inserted yet. Built on the validator. PDF is planned | Render, one file |
 
 ```bash
 pip install legaldown-validator   # legaldown validate contract.lgd
