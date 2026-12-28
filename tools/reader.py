@@ -2,9 +2,9 @@
 """A small reader for LegalDown, written from the specification alone.
 
 fixtures/verify.py checks the form of the fixtures, not whether a document really draws the diagnostic that
-its fixture expects. The released validator still follows version 0.2. This reader fills the gap until it
-follows this version: it reads a document with its included and attached files (§11.4, phases 1 to 5) and
-checks the rules in RULES. It is not a validator. It knows few rules and opens no earlier document or translation.
+its fixture expects. This reader checks that, without the reference validator, so that the two cannot share
+a mistake: it reads a document with its included and attached files (§11.4, phases 1 to 5) and checks the
+rules in RULES. It is not a validator. It knows few rules and opens no earlier document or translation.
 
     pip install markdown-it-py pyyaml
     python tools/reader.py              check all fixtures, examples, and samples
